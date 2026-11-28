@@ -57,3 +57,18 @@ func test_a_closed_season_reads_as_dates_and_knows_today() -> void:
 	screen.refresh()
 	assert_true(screen._body.text.contains(tr("MONTH_4")) and screen._body.text.contains(tr("ALMANAC_CLOSED_NOW")), "the screen writes the months in the player's language and says it is closed now")
 	screen.free()
+
+
+func test_the_log_says_which_fish_of_the_season_are_missing() -> void:
+	var screen: FishingScreen = load("res://scenes/fishing/fishing_screen.tscn").instantiate()
+	screen.request = Game.fishing_request("", "", "", {"slot": "evening", "month": 11, "wind_dir": "NE", "wind_ms": 3})
+	screen.setup("")
+	screen._update_log()
+	var a := Almanac.today(Db.database(), Db.constants(), screen.spot(), 11, "evening")
+	var in_season := (a["species"] as Array).filter(func(r: Dictionary) -> bool: return r["level"] != "out").size()
+	assert_true(screen._ui.log_text.text.begins_with(tr("LOG_SEASON_GOAL") % [in_season, in_season]), "nothing caught: every fish in season is missing")
+	screen.save["log"] = {"istavrit": {"count": 1, "best_length_cm": 14.0, "best_weight_kg": 0.03, "first_seen": "2026-11-28"}}
+	screen._update_log()
+	assert_true(screen._ui.log_text.text.begins_with(tr("LOG_SEASON_GOAL") % [in_season - 1, in_season]), "one fewer after a horse mackerel")
+	assert_true(screen._ui.log_text.text.contains(tr("ALMANAC_LEVEL_GOOD")), "and each row says how likely it is now")
+	screen.free()

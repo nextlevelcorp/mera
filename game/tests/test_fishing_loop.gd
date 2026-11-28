@@ -184,7 +184,7 @@ func test_save_file_round_trip_and_corrupt_file() -> void:
 # ------------------------------------------------------------------ cues and fish
 
 func test_generated_cues_are_short_sounds() -> void:
-	for cue: String in ["nibble", "take", "landed"]:
+	for cue: String in ["nibble", "take", "landed", "line_break"]:
 		var wav := CueSynth.make(cue)
 		var seconds := wav.data.size() / 2.0 / CueSynth.MIX_RATE
 		assert_true(seconds > 0.02 and seconds < 1.0, "%s lasts %.2f s" % [cue, seconds])

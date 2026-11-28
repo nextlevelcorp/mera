@@ -26,6 +26,10 @@ static func make(cue: String) -> AudioStreamWAV:
 			var click := _tick(0.025, 3800.0, 0.9, 23)
 			var thump := _tone([140.0], 0.12, 0.7, 0.002, 0.10)
 			return _to_wav(_mix(click, thump))
+		"line_break":
+			# The line parts: a sharp crack, then the slack line whipping back.
+			var crack := _tick(0.02, 5200.0, 1.0, 53)
+			return _to_wav(_mix(crack, _delay(_chirp(0.18, 1800.0, 400.0, 0.4), 0.01)))
 		"landed":
 			var a := _tone([523.25, 1046.5], 0.22, 0.45, 0.01, 0.20)
 			var b := _tone([659.25, 1318.5], 0.30, 0.45, 0.01, 0.28)
