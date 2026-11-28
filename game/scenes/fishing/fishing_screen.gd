@@ -766,6 +766,11 @@ func _finish_fight() -> void:
 			_snd("splash", -2.0)
 		_set_phase(Phase.LIFT)
 		return
+	if outcome in [FightSim.OUTCOME_LINE_BREAK, FightSim.OUTCOME_LEADER_CUT]:
+		# Felt as well as read: the crack, the rod springing back, a buzz.
+		_play("line_break")
+		_rod.kick(-9.0)
+		Input.vibrate_handheld(150)
 	_landing_view.finish("fall")   # lost on the wall: it falls back
 	if outcome == FightSim.OUTCOME_LOST_AT_EDGE:
 		# It drops back into the water.
@@ -1407,7 +1412,7 @@ func _apply_settings() -> void:
 
 func _build_audio() -> void:
 	AudioBuses.ensure()
-	for cue: String in ["nibble", "take", "landed"]:
+	for cue: String in ["nibble", "take", "landed", "line_break"]:
 		var player := AudioStreamPlayer.new()
 		player.stream = CueSynth.make(cue)
 		player.bus = AudioBuses.INTERFACE
@@ -1563,14 +1568,30 @@ func _show_result() -> void:
 
 func _update_log() -> void:
 	var lines: Array[String] = []
+	# What this place gives now (Almanac): a goal for the log this month.
+	var now := {}
+	for row: Dictionary in Almanac.today(_db, _k, spot(), int(conditions["month"]), String(conditions["slot"]))["species"]:
+		now[row["species_id"]] = row
+	var missing := 0
+	var in_season := 0
+	for id: String in now:
+		if String(now[id]["level"]) != "out":
+			in_season += 1
+			if not save["log"].has(id):
+				missing += 1
+	lines.append(tr("LOG_SEASON_GOAL") % [missing, in_season])
+	lines.append("")
 	for entry: Dictionary in spot()["species"]:
 		var id: String = entry["species_id"]
 		var species_name := tr(_species_by_id(id)["name_key"])
+		var hint := ""
+		if now.has(id):
+			hint = "  (" + tr("LOG_NOW") % [tr("ALMANAC_LEVEL_%s" % String(now[id]["level"]).to_upper()), tr("SLOT_%s" % String(now[id]["best_slot"]).to_upper())] + ")"
 		if save["log"].has(id):
 			var e: Dictionary = save["log"][id]
-			lines.append(tr("LOG_ROW") % [species_name, int(e["count"]), float(e["best_length_cm"]), float(e["best_weight_kg"]), e["first_seen"]])
+			lines.append(tr("LOG_ROW") % [species_name, int(e["count"]), float(e["best_length_cm"]), float(e["best_weight_kg"]), e["first_seen"]] + hint)
 		else:
-			lines.append(tr("LOG_EMPTY_ROW") % species_name)
+			lines.append(tr("LOG_EMPTY_ROW") % species_name + hint)
 	lines.append("")
 	lines.append(skills_text())
 	lines.append("")
