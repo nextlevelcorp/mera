@@ -162,7 +162,7 @@ TRIP_SUMMARY,"Last trip: %d casts, %d fish landed","Son sefer: %d atış, %d bal
 BAG_SUMMARY,In the bag: %d fish,Çantada: %d balık,En la bolsa: %d peces
 MAIN_WALK,Walk the bridge,Köprüde yürü,Caminar por el puente
 WORLD_FISH_HERE,Fish here,Burada balık tut,Pescar aquí
-WORLD_WALK_HINT,Walk to a fishing spot on the rail,Korkuluktaki bir olta yerine yürü,Camina a un puesto de pesca en la barandilla
+WORLD_WALK_HINT,Walk to a fishing spot (a rope ring by the water),Bir olta yerine yürü (sudaki halat halkası),Camina a un puesto de pesca (un aro de cuerda junto al agua)
 DBG_NEXT_MARKER,Next fishing spot,Sonraki olta yeri,Siguiente puesto de pesca
 DBG_STAGE,Place,Mekân,Lugar
 DBG_STAGE_DATA,from data,veriden,de los datos
@@ -486,3 +486,12 @@ BOAT_ANCHOR_DOWN,Drop anchor,Demir at,Echar el ancla
 BOAT_ANCHOR_UP,Weigh anchor,Demir al,Levar el ancla
 BOAT_ANCHORED,At anchor: the boat holds over this water,Demirde: tekne aynı suyun üstünde duruyor,Fondeado: el barco se queda sobre esta agua
 BOAT_DRIFTING,Drifting with the wind,Rüzgârla sürükleniyor,A la deriva con el viento
+NPC_KEMAL,Kemal,Kemal,Kemal
+NPC_ZEYNEP,Zeynep,Zeynep,Zeynep
+NPC_SELIM,Selim,Selim,Selim
+NPC_DERYA,Derya,Derya,Derya
+WORLD_SIGN_KADIKOY,Kadıköy,Kadıköy,Kadıköy
+WORLD_SIGN_INCIBURNU,İnciburnu,İnciburnu,İnciburnu
+WORLD_SIGN_MODA,Moda,Moda,Moda
+WORLD_SIGN_KADIKOY_ISKELE,Kadıköy ferry quay,Kadıköy İskelesi,Muelle de Kadıköy
+WORLD_SIGN_MODA_CLUB,Moda Sailing Club,Moda Deniz Kulübü,Club Náutico de Moda

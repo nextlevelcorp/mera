@@ -227,6 +227,90 @@
     0.22
    ],
    "shop": "tackle"
+  },
+  {
+   "id": "kemal",
+   "name_key": "NPC_KEMAL",
+   "role": "angler",
+   "area": "moda",
+   "jacket": [
+    0.22,
+    0.18,
+    0.3
+   ],
+   "schedule": {
+    "dawn": {
+     "activity": "fish",
+     "position_id": "moda_inciburnu",
+     "offset_m": -3.0
+    },
+    "day": {
+     "activity": "away"
+    },
+    "evening": {
+     "activity": "fish",
+     "position_id": "moda_inciburnu",
+     "offset_m": -3.0
+    },
+    "night": {
+     "activity": "fish",
+     "position_id": "kadikoy_sahil",
+     "offset_m": -2.0
+    }
+   }
+  },
+  {
+   "id": "zeynep",
+   "name_key": "NPC_ZEYNEP",
+   "role": "angler",
+   "area": "moda",
+   "jacket": [
+    0.45,
+    0.2,
+    0.16
+   ],
+   "schedule": {
+    "dawn": {
+     "activity": "away"
+    },
+    "day": {
+     "activity": "fish",
+     "position_id": "moda_koyu",
+     "offset_m": -3.0
+    },
+    "evening": {
+     "activity": "fish",
+     "position_id": "moda_koyu",
+     "offset_m": -3.0
+    },
+    "night": {
+     "activity": "away"
+    }
+   }
+  },
+  {
+   "id": "selim",
+   "name_key": "NPC_SELIM",
+   "role": "vendor",
+   "area": "moda",
+   "jacket": [
+    0.86,
+    0.84,
+    0.8
+   ],
+   "shop": "fishmonger"
+  },
+  {
+   "id": "derya",
+   "name_key": "NPC_DERYA",
+   "role": "vendor",
+   "area": "moda",
+   "jacket": [
+    0.16,
+    0.32,
+    0.4
+   ],
+   "shop": "tackle"
   }
  ]
 }
