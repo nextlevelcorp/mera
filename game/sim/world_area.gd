@@ -13,7 +13,7 @@ const KINDS := ["plaza", "walkway", "road", "water", "crossing", "building", "pi
 const OPENS := ["crossing"]
 const SHOPS := ["fishmonger", "tackle"]
 ## How a building is drawn (WorldPainter): a row of houses, or a landmark.
-const LOOKS := ["houses", "galata_tower", "mosque", "bazaar", "castle"]
+const LOOKS := ["houses", "galata_tower", "mosque", "bazaar", "castle", "lighthouse"]
 const ROAD_AXES := ["x", "y"]
 
 var id := ""

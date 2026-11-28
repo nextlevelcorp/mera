@@ -544,6 +544,8 @@ func _draw_item(kind: String, data: Variant, lit: bool) -> void:
 					WorldPainter.bazaar(self, fp, sign_text)
 				"castle":
 					WorldPainter.castle(self, fp)
+				"lighthouse":
+					WorldPainter.lighthouse(self, fp, lit)
 				_:
 					WorldPainter.house_row(self, fp, int(data["seed"]), sign_text)
 		"kiosk_back":

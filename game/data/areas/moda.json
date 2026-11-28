@@ -1,0 +1,276 @@
+{
+ "id": "moda",
+ "spot_id": "moda",
+ "design_fill": true,
+ "note": "Layout is a design fill, not to scale: Kadıköy and Moda's shore as seen from the sea, the Kadıköy ferry quay at the left, the İnciburnu point with its lighthouse in the middle and the Moda Sailing Club's jetty at the right. The houses above the road stand for Kadıköy and Moda, placed for recognition, not at their real distance.",
+ "size_m": [
+  100.0,
+  76.0
+ ],
+ "px_per_m": 16.0,
+ "start_m": [
+  50.0,
+  19.0
+ ],
+ "rects": [
+  {
+   "kind": "building",
+   "rect": [
+    0.0,
+    0.0,
+    30.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "houses",
+   "seed": 6,
+   "sign_key": "WORLD_SIGN_KADIKOY_ISKELE"
+  },
+  {
+   "kind": "building",
+   "rect": [
+    30.0,
+    0.0,
+    36.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "houses",
+   "seed": 7
+  },
+  {
+   "kind": "building",
+   "rect": [
+    66.0,
+    0.0,
+    34.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "houses",
+   "seed": 8,
+   "sign_key": "WORLD_SIGN_MODA_CLUB"
+  },
+  {
+   "kind": "road",
+   "rect": [
+    0.0,
+    6.0,
+    100.0,
+    6.0
+   ],
+   "blocked": true
+  },
+  {
+   "kind": "plaza",
+   "rect": [
+    0.0,
+    12.0,
+    100.0,
+    14.0
+   ],
+   "blocked": false
+  },
+  {
+   "kind": "water",
+   "rect": [
+    0.0,
+    26.0,
+    100.0,
+    50.0
+   ],
+   "blocked": true
+  },
+  {
+   "kind": "pier",
+   "rect": [
+    2.0,
+    25.0,
+    22.0,
+    9.0
+   ],
+   "blocked": false
+  },
+  {
+   "kind": "pier",
+   "rect": [
+    40.0,
+    25.0,
+    10.0,
+    36.0
+   ],
+   "blocked": false
+  },
+  {
+   "kind": "building",
+   "rect": [
+    43.0,
+    54.0,
+    4.0,
+    4.0
+   ],
+   "blocked": true,
+   "look": "lighthouse"
+  },
+  {
+   "kind": "pier",
+   "rect": [
+    78.0,
+    25.0,
+    6.0,
+    26.0
+   ],
+   "blocked": false
+  }
+ ],
+ "rails": [],
+ "lamps_m": [
+  [
+   8.0,
+   25.0
+  ],
+  [
+   30.0,
+   25.0
+  ],
+  [
+   56.0,
+   25.0
+  ],
+  [
+   70.0,
+   25.0
+  ],
+  [
+   92.0,
+   25.0
+  ]
+ ],
+ "markers": [
+  {
+   "position_id": "kadikoy_sahil",
+   "pos_m": [
+    23.3,
+    29.5
+   ],
+   "facing": "E"
+  },
+  {
+   "position_id": "moda_inciburnu",
+   "pos_m": [
+    49.3,
+    48.0
+   ],
+   "facing": "E"
+  },
+  {
+   "position_id": "moda_koyu",
+   "pos_m": [
+    83.3,
+    44.0
+   ],
+   "facing": "E"
+  }
+ ],
+ "shops": [
+  {
+   "id": "fishmonger",
+   "pos_m": [
+    38.0,
+    18.0
+   ]
+  },
+  {
+   "id": "tackle",
+   "pos_m": [
+    62.0,
+    18.0
+   ]
+  }
+ ],
+ "traffic": {
+  "axis": "x",
+  "trams": false,
+  "car_lanes": [
+   [
+    7.6,
+    1.0
+   ],
+   [
+    10.4,
+    -1.0
+   ]
+  ]
+ },
+ "ferry_lanes": [
+  [
+   70.0,
+   -1.0
+  ]
+ ],
+ "signs": [
+  {
+   "pos_m": [
+    6.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_KADIKOY"
+  },
+  {
+   "pos_m": [
+    36.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_INCIBURNU"
+  },
+  {
+   "pos_m": [
+    74.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_MODA"
+  }
+ ],
+ "pigeons_m": [
+  44.0,
+  14.0,
+  10.0,
+  5.0
+ ],
+ "gulls_m": [
+  [
+   30.0,
+   45.0
+  ],
+  [
+   62.0,
+   40.0
+  ],
+  [
+   90.0,
+   60.0
+  ],
+  [
+   14.0,
+   55.0
+  ],
+  [
+   55.0,
+   68.0
+  ]
+ ],
+ "entries_m": [
+  [
+   1.5,
+   19.0
+  ],
+  [
+   98.5,
+   19.0
+  ]
+ ],
+ "lanes_y": [
+  19.0
+ ],
+ "look_ahead_m": 7.0
+}

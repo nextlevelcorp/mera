@@ -533,6 +533,20 @@ static func castle(ci: CanvasItem, footprint: Rect2) -> void:
 	box(ci, gx - 1.1, front - wall - 0.6, 2.2, 0.15, Color(0.75, 0.72, 0.66))
 
 
+## A small lighthouse on a rock point (Moda's İnciburnu): a white tower
+## with a red band, the lantern room on top, lit after dusk.
+static func lighthouse(ci: CanvasItem, footprint: Rect2, lit: bool) -> void:
+	var base := Vector2(footprint.get_center().x, footprint.end.y)
+	shadow(ci, base, 3.0)
+	block(ci, base.x - 1.6, base.y - 1.0, 3.2, 1.0, Color(0.55, 0.55, 0.55))
+	block(ci, base.x - 0.9, base.y - 6.0, 1.8, 5.0, Color(0.94, 0.94, 0.92))
+	box(ci, base.x + 0.4, base.y - 5.9, 0.4, 4.8, Color(0.8, 0.8, 0.8))
+	box(ci, base.x - 0.9, base.y - 4.0, 1.8, 0.6, Color(0.75, 0.2, 0.18))
+	block(ci, base.x - 1.2, base.y - 6.4, 2.4, 0.4, INK)
+	block(ci, base.x - 0.7, base.y - 7.4, 1.4, 1.0, Color(1.0, 0.9, 0.5) if lit else GLASS)
+	block(ci, base.x - 0.9, base.y - 7.9, 1.8, 0.5, Color(0.75, 0.2, 0.18))
+
+
 ## A blue place-name sign on two posts, as the city uses.
 static func place_sign(ci: CanvasItem, base_m: Vector2, text: String) -> void:
 	shadow(ci, base_m, 2.4)
