@@ -361,9 +361,12 @@ func _set_phase(p: int) -> void:
 	_ui.main_button.text = tr("FISH_STRIKE") if p == Phase.WAIT else tr("FISH_CAST")
 	_ui.reel_in_button.visible = p == Phase.WAIT
 	_ui.speed_button.visible = p == Phase.WAIT
-	_ui.rig_button.visible = p == Phase.READY
-	_ui.log_button.visible = p in [Phase.READY, Phase.RESULT]
-	_ui.bait_button.visible = p == Phase.READY
+	# Before the first fish only cast and strike: the tackle, the bait and
+	# an empty log come in once one is landed (proof sprint, 2026-11-28).
+	var newcomer := first_trip()
+	_ui.rig_button.visible = p == Phase.READY and not newcomer
+	_ui.log_button.visible = p in [Phase.READY, Phase.RESULT] and not newcomer
+	_ui.bait_button.visible = p == Phase.READY and not newcomer
 	_update_boat_button()
 	_ui.distance_label.visible = p in [Phase.WAIT, Phase.FIGHT]
 	_ui.depth_label.visible = p == Phase.WAIT
@@ -1368,6 +1371,7 @@ func _show_why() -> void:
 		for a: Variant in l["args"]:
 			args.append(tr(a) if (typeof(a) == TYPE_STRING and (a as String).begins_with("WHY_")) else a)
 		texts.append(tr(l["key"]) % args if not args.is_empty() else tr(l["key"]))
+	texts.append(tr("FIGHT_DETAIL") % [_hud["time_s"], _hud["max_tension_kg"], _hud["line_strength_kg"]] + ("\n" + tr("FIGHT_CAP") if _hud["cap_applied"] else ""))
 	texts.append(tr("DATA_NOTE"))
 	_ui.why_text.text = "\n\n".join(texts)
 	_ui.result_panel.visible = false
@@ -1548,10 +1552,8 @@ func _show_result() -> void:
 		lines.append(tr("XP_GAINED") % " · ".join(xp_parts))
 	if _result.get("lure_lost", false):
 		lines.append(tr("LURE_LOST") % lure_stock())
-	lines.append(tr("FIGHT_DETAIL") % [_hud["time_s"], _hud["max_tension_kg"], _hud["line_strength_kg"]])
-	if _hud["cap_applied"]:
-		lines.append(tr("FIGHT_CAP"))
-	lines.append(tr("DATA_NOTE"))
+	# The fight's numbers and the data note are in the why view (proof
+	# sprint: the result fits the screen and leads with the fish).
 	_ui.result_detail.text = "\n".join(lines)
 	_ui.reel_pressed = false
 	_ui.pull_pressed = false

@@ -1,0 +1,43 @@
+extends "res://tests/test_base.gd"
+## What is biting now (proof sprint, 2026-11-28): the game's estimate next
+## to the sourced facts of a real place.
+
+
+func _galata() -> Dictionary:
+	return Db.record("spot", "galata_bridge")
+
+
+func test_a_november_evening_at_galata_leads_with_horse_mackerel() -> void:
+	var a := Almanac.today(Db.database(), Db.constants(), _galata(), 11, "evening")
+	var first: Dictionary = a["species"][0]
+	assert_eq(String(first["species_id"]), "istavrit", "the likeliest fish first")
+	assert_eq(String(first["level"]), "good", "and it is likely now")
+	assert_eq(float(first["min_length_cm"]), 12.0, "with its legal size from the official text")
+	assert_true(bool(a["temp_sourced"]) and float(a["temp_c"]) == float(_galata()["water_temp_by_month_c"][10]), "the sea temperature of the month, sourced")
+	assert_eq(float(a["day_limit_kg"]), 5.0, "and the day limit")
+	for i in range(1, (a["species"] as Array).size()):
+		assert_true(float(a["species"][i - 1]["chance"]) >= float(a["species"][i]["chance"]), "sorted by chance")
+
+
+func test_bonito_is_out_of_season_in_spring_and_shows_its_closed_season() -> void:
+	var a := Almanac.today(Db.database(), Db.constants(), _galata(), 4, "dawn")
+	var bonito := {}
+	for row: Dictionary in a["species"]:
+		if row["species_id"] == "palamut":
+			bonito = row
+	assert_eq(String(bonito["level"]), "out", "no bonito in April")
+	assert_true(String(bonito["closed_season"]) != "", "and its closed season is named")
+
+
+func test_each_place_has_an_almanac_and_the_screen_steps_round() -> void:
+	for spot: Dictionary in Db.database()["spot"]:
+		var a := Almanac.today(Db.database(), Db.constants(), spot, 6, "day")
+		assert_true(not (a["species"] as Array).is_empty(), "%s lists its fish" % spot["id"])
+	var screen := AlmanacScreen.new()
+	screen.month = 11
+	screen.slot = "evening"
+	screen.refresh()
+	assert_true(screen._body.text.contains(tr("ALMANAC_MIN") % 12.0), "the screen shows the legal size")
+	screen.step(-1)
+	assert_eq(screen.spot_index, (Db.database()["spot"] as Array).size() - 1, "and steps round the list")
+	screen.free()
