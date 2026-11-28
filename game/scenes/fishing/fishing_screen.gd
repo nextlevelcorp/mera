@@ -605,6 +605,8 @@ func _step_wait(delta: float) -> void:
 		_on_wait_event(_wait.events[i])
 	_last_event_count = _wait.events.size()
 	if _wait_state["phase"] == WaitSim.PHASE_HOOKED:
+		if bool((_wait_state["hooked"] as Dictionary).get("self_hooked", false)):
+			_toast(tr("FISH_SELF_HOOKED"), 2.5)   # it hooked itself on the sabiki
 		_start_fight(_wait_state["hooked"])
 	elif _wait_state["phase"] == WaitSim.PHASE_RETRIEVED:
 		if String(_wait_state.get("fouled", "")) == "":
