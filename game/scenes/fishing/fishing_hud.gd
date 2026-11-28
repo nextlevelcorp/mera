@@ -108,11 +108,11 @@ func _build_hud() -> void:
 
 	tension_label = _label(24)
 	add_child(tension_label)
-	_top_center(tension_label, 98.0, 32.0)
+	_top_center(tension_label, 108.0, 32.0)
 	tension_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	distance_label = _label(30)
 	add_child(distance_label)
-	_top_center(distance_label, 132.0, 40.0)
+	_top_center(distance_label, 140.0, 40.0)
 	distance_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	depth_label = _label(22)
 	add_child(depth_label)

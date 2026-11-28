@@ -51,6 +51,35 @@ static func today(db: Dictionary, k: Dictionary, spot: Dictionary, month: int, s
 	return out
 
 
+const MONTHS: Array[String] = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+
+
+## A closed season as the data writes it ("1 April - 14 August") in numbers:
+## [from_day, from_month, to_day, to_month]; empty if it does not read so.
+static func closed_dates(text: String) -> Array[int]:
+	var ends := text.split("-")
+	if ends.size() != 2:
+		return []
+	var out: Array[int] = []
+	for e: String in ends:
+		var bits := e.strip_edges().split(" ")
+		if bits.size() != 2 or not bits[0].is_valid_int() or not MONTHS.has(bits[1]):
+			return []
+		out.append_array([int(bits[0]), MONTHS.find(bits[1]) + 1])
+	return out
+
+
+## True when a day (day, month) falls inside closed_dates (which may run over
+## the new year).
+static func is_closed(dates: Array[int], day: int, month: int) -> bool:
+	if dates.size() != 4:
+		return false
+	var at := month * 100 + day
+	var from := dates[1] * 100 + dates[0]
+	var to := dates[3] * 100 + dates[2]
+	return (at >= from and at <= to) if from <= to else (at >= from or at <= to)
+
+
 ## "good", "some", "few" or "out" (out of season) for a chance 0..1.
 static func level(k: Dictionary, chance: float) -> String:
 	if chance >= float(k["ALMANAC_GOOD"]):
