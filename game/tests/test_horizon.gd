@@ -34,3 +34,9 @@ func test_the_texture_encodes_the_profile_by_bearing() -> void:
 	assert_eq(img.get_width(), 360, "a pixel per degree")
 	assert_true(absf(img.get_pixel(95, 0).r - Horizon.elevation(prof, 95.0) / Horizon.MAX_RAD) < 0.01, "red is the height")
 	assert_eq(Horizon.bearing("E"), deg_to_rad(90.0), "east is 90 degrees")
+
+
+func test_moda_looks_across_at_the_old_city() -> void:
+	var prof := Horizon.profile("moda_inciburnu")
+	assert_true(Horizon.elevation(prof, 300.0) > 0.005, "the historic peninsula across the water (%.3f rad)" % Horizon.elevation(prof, 300.0))
+	assert_eq(int((prof["urban"] as Array)[300]), 1, "and it is town")

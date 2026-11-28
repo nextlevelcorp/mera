@@ -282,8 +282,13 @@ func _draw() -> void:
 		draw_circle(p, 4.0, Color("0a1a24"))
 		var name := tr(s["name_key"])
 		var w := font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
-		# A label that would run off the chart goes on the pin's other side.
-		var at := p + (Vector2(18, -14) if p.x + 18.0 + w < chart_rect().end.x - 8.0 else Vector2(-18.0 - w, -14))
+		# A label that would run off the chart goes on the pin's other side;
+		# a pin moved aside onto a ring writes away from its real place, so
+		# the labels of a crowded city do not cover each other.
+		var right := p.x + 18.0 + w < chart_rect().end.x - 8.0
+		if p.distance_to(real) > 1.0 and p.x < real.x - 1.0 and p.x - 18.0 - w > chart_rect().position.x + 8.0:
+			right = false
+		var at := p + (Vector2(18, -14) if right else Vector2(-18.0 - w, -14))
 		draw_string_outline(font, at, name, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 6, Color(0, 0, 0, 0.7))
 		draw_string(font, at, name, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, UiTheme.ROPE)
 

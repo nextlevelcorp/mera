@@ -11,7 +11,7 @@ func test_every_spot_names_a_known_jurisdiction() -> void:
 func test_countries_with_spots_come_first_and_the_rest_are_coming() -> void:
 	var list := MapModel.countries(Db.database())
 	assert_eq(list[0]["country"], "TR", "Turkey, where the spots are, first")
-	assert_eq((list[0]["spots"] as Array).size(), 3, "with Galata, Sarayburnu and İzmir Kordon")
+	assert_eq((list[0]["spots"] as Array).size(), 4, "with Galata, Sarayburnu, İzmir Kordon and Moda")
 	var codes: Array[String] = []
 	for c: Dictionary in list:
 		codes.append(String(c["country"]))
@@ -94,6 +94,12 @@ func test_close_pins_are_spread_so_each_can_be_tapped() -> void:
 	var shown := MapModel.spread([Vector2(100, 100), Vector2(104, 102), Vector2(400, 300)] as Array[Vector2], 46.0)
 	assert_true(shown[0].distance_to(shown[1]) >= 46.0 * 0.9 * 1.9, "the two close pins move apart (%.0f px)" % shown[0].distance_to(shown[1]))
 	assert_eq(shown[2], Vector2(400, 300), "a lone pin stays put")
+
+
+func test_spread_pins_keep_their_direction() -> void:
+	var shown := MapModel.spread([Vector2(100, 100), Vector2(90, 104), Vector2(112, 108)] as Array[Vector2], 46.0)
+	assert_true(shown[1].x < shown[2].x, "the western pin stays west of the eastern one")
+	assert_true(shown[0].y < shown[2].y, "and the northern one north")
 
 
 func test_spain_has_three_spots_with_its_own_rules_and_fish() -> void:

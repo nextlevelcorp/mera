@@ -16,7 +16,7 @@ func test_game_data_is_valid() -> void:
 	var loaded := DataStore.load_all("res://data")
 	assert_true(loaded["ok"], "res://data validates: %s" % str(loaded["errors"]))
 	var turkish: Array = (_db["spot"] as Array).filter(func(s: Dictionary) -> bool: return String(s.get("jurisdiction", "tr_national")) == "tr_national")
-	assert_eq(turkish.size(), 3, "three Turkish spots: the Galata Bridge, Sarayburnu (R14) and İzmir Kordon (R17)")
+	assert_eq(turkish.size(), 4, "four Turkish spots: the Galata Bridge, Sarayburnu (R14), İzmir Kordon (R17) and Moda (2026-11-28)")
 	assert_eq(_db["spot"][0]["id"], "galata_bridge", "the Galata Bridge stays the first")
 
 

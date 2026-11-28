@@ -478,3 +478,7 @@ FIGHT_MARK_BREAK,line breaks,misina kopar,se rompe
 FIGHT_MARK_STRAIN,strain,zorlanma,esfuerzo
 LOG_SEASON_GOAL,This month here: %d of the %d fish in season are not in your log yet,Bu ay burada: %d tür henüz defterinde yok (mevsimi olan %d türden),Este mes aquí: %d de los %d peces de temporada aún no están en tu registro
 LOG_NOW,%s · best at %s,%s · en iyi: %s,%s · mejor: %s
+SPOT_MODA,"Moda, Kadıköy","Moda, Kadıköy","Moda, Kadıköy"
+POS_MODA_INCIBURNU,İnciburnu lighthouse,İnciburnu Feneri,Faro de İnciburnu
+POS_MODA_KOYU,"Moda bay, by the sailing club","Moda Koyu, Deniz Kulübü önü","Bahía de Moda, junto al club náutico"
+POS_KADIKOY_SAHIL,Kadıköy waterfront,Kadıköy sahili,Paseo marítimo de Kadıköy

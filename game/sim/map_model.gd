@@ -122,6 +122,24 @@ static func spread(points: Array[Vector2], min_px: float) -> Array[Vector2]:
 		for k: int in members:
 			mid += points[k]
 		mid /= members.size()
+		# Each pin keeps its own direction from the group's middle, so east
+		# stays east (a pin at the very middle takes an even slot); pins whose
+		# directions are close are then pushed apart round the ring.
+		var angles: Array[float] = []
 		for n in members.size():
-			out[members[n]] = mid + Vector2.from_angle(-PI * 0.5 + TAU * float(n) / members.size()) * min_px * 0.9
+			var away := points[members[n]] - mid
+			angles.append(away.angle() if away.length() > 0.5 else -PI * 0.5 + TAU * float(n) / members.size())
+		var gap := TAU / members.size() * 0.75
+		for _pass in 40:
+			for a in members.size():
+				for b in members.size():
+					if a == b:
+						continue
+					var d := angle_difference(angles[a], angles[b])   # from a to b
+					if absf(d) < gap:
+						var push := (gap - absf(d)) * 0.5 * (1.0 if d > 0.0 else -1.0)
+						angles[a] -= push * 0.5
+						angles[b] += push * 0.5
+		for n in members.size():
+			out[members[n]] = mid + Vector2.from_angle(angles[n]) * min_px * 0.9
 	return out

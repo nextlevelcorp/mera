@@ -603,6 +603,263 @@
   }
  },
  {
+  "id": "moda",
+  "name_key": "SPOT_MODA",
+  "region": "Istanbul, Kadıköy: Moda point (İnciburnu) on the Asian shore of the Sea of Marmara, facing the historic peninsula",
+  "jurisdiction": "tr_national",
+  "lat": 40.99256,
+  "lon": 29.01488,
+  "shore_type": "rock",
+  "water_class": "marine",
+  "typical_clarity": 8,
+  "pressure": 10,
+  "access_difficulty": 2,
+  "water_temp_by_month_c": [
+   9.3,
+   8.2,
+   8.7,
+   11.3,
+   15.4,
+   20.2,
+   23.4,
+   24.2,
+   22.3,
+   18.8,
+   15.2,
+   12.0
+  ],
+  "species": [
+   {
+    "species_id": "istavrit",
+    "abundance_by_month": [
+     0.5,
+     0.5,
+     0.7,
+     0.8,
+     0.8,
+     0.7,
+     0.6,
+     0.6,
+     0.8,
+     0.9,
+     0.8,
+     0.6
+    ]
+   },
+   {
+    "species_id": "lufer",
+    "abundance_by_month": [
+     0.2,
+     0.1,
+     0.1,
+     0.2,
+     0.3,
+     0.3,
+     0.3,
+     0.4,
+     0.7,
+     1.0,
+     0.9,
+     0.5
+    ]
+   },
+   {
+    "species_id": "palamut",
+    "abundance_by_month": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.1,
+     0.3,
+     0.8,
+     1.0,
+     0.7,
+     0.1
+    ]
+   },
+   {
+    "species_id": "izmarit",
+    "abundance_by_month": [
+     0.4,
+     0.4,
+     0.4,
+     0.4,
+     0.4,
+     0.4,
+     0.4,
+     0.4,
+     0.4,
+     0.4,
+     0.4,
+     0.4
+    ]
+   }
+  ],
+  "provenance": {
+   "default": {
+    "design_fill": true
+   },
+   "fields": {
+    "lat": {
+     "source": "Wikidata Q6345873 (İnciburnu Feneri, Moda), P625, CC0",
+     "accessed": "2026-11-28"
+    },
+    "lon": {
+     "source": "Wikidata Q6345873 (İnciburnu Feneri, Moda), P625, CC0",
+     "accessed": "2026-11-28"
+    },
+    "water_temp_by_month_c": {
+     "source": "MGM, Marmara Denizi deniz suyu sıcaklık 2025, 1970-2025 monthly means (sea-wide mean, not a station): https://mgm.gov.tr/FILES/resmi-istatistikler/denizSuyu/2025-Marmara.pdf",
+     "accessed": "2026-11-28"
+    },
+    "species": {
+     "source": "GBIF occurrence search, box 40.93-41.04 N, 28.96-29.10 E (Moda and the facing shores): Pomatomus saltatrix 11, Sarda sarda 7, Trachurus mediterraneus 1, Spicara smaris 1 records: https://api.gbif.org/v1/occurrence/search. Bluefish and bonito are sourced by these counts; horse mackerel and picarel at Moda are design fills (one record each). Monthly abundances are design fills, shaped as at Sarayburnu across the water.",
+     "accessed": "2026-11-28"
+    }
+   }
+  },
+  "positions": [
+   {
+    "id": "moda_inciburnu",
+    "name_key": "POS_MODA_INCIBURNU",
+    "map_x": 0.3,
+    "map_y": 0.4,
+    "facing": "W",
+    "depth_profile": [
+     {
+      "distance_m": 0,
+      "depth_m": 3
+     },
+     {
+      "distance_m": 15,
+      "depth_m": 10
+     },
+     {
+      "distance_m": 40,
+      "depth_m": 22
+     }
+    ],
+    "bottom_type": "rock",
+    "structure": 14,
+    "structure_tags": [
+     "rock point",
+     "lighthouse"
+    ],
+    "exposure_by_wind": {
+     "N": 0.4,
+     "NE": 0.3,
+     "E": 0.1,
+     "SE": 0.2,
+     "S": 0.6,
+     "SW": 0.8,
+     "W": 0.7,
+     "NW": 0.5
+    },
+    "current": 12,
+    "landing_difficulty": 0.6,
+    "stage": "quay",
+    "provenance": {
+     "default": {
+      "design_fill": true
+     }
+    }
+   },
+   {
+    "id": "moda_koyu",
+    "name_key": "POS_MODA_KOYU",
+    "map_x": 0.55,
+    "map_y": 0.7,
+    "facing": "S",
+    "depth_profile": [
+     {
+      "distance_m": 0,
+      "depth_m": 2
+     },
+     {
+      "distance_m": 15,
+      "depth_m": 6
+     },
+     {
+      "distance_m": 40,
+      "depth_m": 14
+     }
+    ],
+    "bottom_type": "mixed",
+    "structure": 9,
+    "structure_tags": [
+     "sheltered bay",
+     "rocks"
+    ],
+    "exposure_by_wind": {
+     "N": 0.1,
+     "NE": 0.1,
+     "E": 0.3,
+     "SE": 0.6,
+     "S": 0.8,
+     "SW": 0.7,
+     "W": 0.3,
+     "NW": 0.1
+    },
+    "current": 5,
+    "landing_difficulty": 0.5,
+    "stage": "quay",
+    "provenance": {
+     "default": {
+      "design_fill": true
+     }
+    }
+   },
+   {
+    "id": "kadikoy_sahil",
+    "name_key": "POS_KADIKOY_SAHIL",
+    "map_x": 0.4,
+    "map_y": 0.15,
+    "facing": "NW",
+    "depth_profile": [
+     {
+      "distance_m": 0,
+      "depth_m": 5
+     },
+     {
+      "distance_m": 20,
+      "depth_m": 10
+     },
+     {
+      "distance_m": 40,
+      "depth_m": 16
+     }
+    ],
+    "bottom_type": "mud",
+    "structure": 10,
+    "structure_tags": [
+     "waterfront wall",
+     "ferry piers"
+    ],
+    "exposure_by_wind": {
+     "N": 0.6,
+     "NE": 0.3,
+     "E": 0.1,
+     "SE": 0.1,
+     "S": 0.2,
+     "SW": 0.4,
+     "W": 0.6,
+     "NW": 0.7
+    },
+    "current": 8,
+    "landing_difficulty": 0.6,
+    "stage": "quay",
+    "provenance": {
+     "default": {
+      "design_fill": true
+     }
+    }
+   }
+  ]
+ },
+ {
   "id": "izmir_kordon",
   "name_key": "SPOT_IZMIR_KORDON",
   "region": "İzmir, the Kordon waterfront of the inner bay, from Alsancak to Konak",

@@ -50,6 +50,7 @@ SRTM_N = 3601                # samples per side of a 1 arc-second tile
 TOWN = {
     "galata_bridge": {"city_m": 20, "city_km": 4.0},
     "sarayburnu": {"city_m": 20, "city_km": 4.0},
+    "moda": {"city_m": 20, "city_km": 3.0},
     "izmir_kordon": {"city_m": 20, "city_km": 3.0},
     "puerto_banus": {"city_m": 10, "city_km": 1.0},
     "maro": {"city_m": 0, "city_km": 0.0},
