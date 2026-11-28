@@ -17,6 +17,10 @@ func test_a_first_trip_starts_at_the_galata_rail_with_the_sabiki() -> void:
 	assert_eq(screen.spot()["id"], "galata_bridge", "at the Galata Bridge")
 	assert_true(not screen._session.needs_baiting(screen._ctx), "ready to cast: no baiting before the first cast")
 	assert_true(not screen._ui.boat_button.visible, "and no boat key before the first fish")
+	assert_true(not screen._ui.rig_button.visible and not screen._ui.bait_button.visible and not screen._ui.log_button.visible, "nor tackle, bait or an empty log")
+	screen.save["log"] = {"istavrit": {"count": 1}}
+	screen._set_phase(FishingScreen.Phase.READY)
+	assert_true(screen._ui.rig_button.visible and screen._ui.bait_button.visible and screen._ui.log_button.visible, "they come in after the first fish")
 	screen.free()
 
 

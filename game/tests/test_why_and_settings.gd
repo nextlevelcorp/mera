@@ -162,7 +162,7 @@ func test_why_panel_explains_a_lost_fish() -> void:
 	screen._show_why()
 	assert_true(screen._why_panel.visible and not screen._result_panel.visible, "the why panel replaces the result panel")
 	var parts: PackedStringArray = screen._why_text.text.split("\n\n")
-	assert_eq(parts.size(), 6, "five reasons and the data note")
+	assert_eq(parts.size(), 7, "five reasons, the fight's numbers and the data note")
 	assert_true(screen._why_text.text.contains("2.60"), "the peak tension is named")
 	assert_true(not screen._why_text.text.contains("WHY_"), "no raw translation key leaks through")
 	screen.free()
