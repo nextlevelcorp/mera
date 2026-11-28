@@ -39,6 +39,13 @@ func _ready() -> void:
 	_map_button.custom_minimum_size = _walk.custom_minimum_size
 	_map_button.pressed.connect(_open_map)
 	$Column.add_child(_map_button)
+	# What is biting now at a real place (proof sprint): a reason to open the
+	# game on a day without fishing, and of use on a day with it.
+	var almanac := Button.new()
+	almanac.text = tr("MAIN_ALMANAC")
+	almanac.custom_minimum_size = _walk.custom_minimum_size
+	almanac.pressed.connect(_open_almanac)
+	$Column.add_child(almanac)
 
 
 ## The map opens over the title; a spot with a walkable area opens the
@@ -56,6 +63,22 @@ func _open_map() -> void:
 			_open_fishing(Game.fishing_request(spot_id)))
 	_show_title(false)
 	add_child(map)
+
+
+## The almanac opens over the title; "Fish here" goes to the place as the map does.
+func _open_almanac() -> void:
+	var screen := AlmanacScreen.new()
+	screen.closed.connect(func() -> void:
+		screen.queue_free()
+		_show_title(true))
+	screen.spot_chosen.connect(func(spot_id: String) -> void:
+		screen.queue_free()
+		if FileAccess.file_exists("res://data/areas/%s.json" % spot_id):
+			_open_world(spot_id)
+		else:
+			_open_fishing(Game.fishing_request(spot_id)))
+	_show_title(false)
+	add_child(screen)
 
 
 ## The top-down world opens over the title. Its fishing markers open the
