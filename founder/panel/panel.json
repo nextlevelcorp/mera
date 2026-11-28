@@ -1,0 +1,94 @@
+{
+ "n": 20,
+ "seed": 75705,
+ "customer": {
+  "business": "Mera, a realistic shore-fishing game for phones set at real, sourced places",
+  "target": "Rod-and-lure shore anglers in Turkey (first Istanbul) who play fishing games on their phone when they cannot go fishing, plus realism-minded sim players and cozy collectors elsewhere in Europe",
+  "where": "Turkey (Istanbul) first; Spain, Italy, Portugal, Greece online. Incomes are yearly, in euros.",
+  "age": [
+   16,
+   70
+  ],
+  "segments": [
+   {
+    "name": "Turkish shore angler (Istanbul bridges, piers, breakwaters)",
+    "share": 0.55,
+    "income": [
+     6000,
+     30000
+    ]
+   },
+   {
+    "name": "European realism sim player (has played Fishing Planet or Russian Fishing 4)",
+    "share": 0.25,
+    "income": [
+     15000,
+     60000
+    ]
+   },
+   {
+    "name": "Cozy collector (plays Stardew Valley, Cast n Chill)",
+    "share": 0.2,
+    "income": [
+     10000,
+     50000
+    ]
+   }
+  ],
+  "behaviours": [
+   {
+    "name": "Weekend angler",
+    "share": 0.22,
+    "how": "Fishes the Galata Bridge or a breakwater most weekends; plays on the phone in the week."
+   },
+   {
+    "name": "Free-to-play veteran",
+    "share": 0.18,
+    "how": "Has spent money in Fishing Clash or Fishing Planet and resents pop-ups and energy timers."
+   },
+   {
+    "name": "Never pays for apps",
+    "share": 0.18,
+    "how": "Only installs free apps; uninstalls at the first paywall."
+   },
+   {
+    "name": "Realism critic",
+    "share": 0.14,
+    "how": "Judges a fishing game by whether the fight, the line and the lure behave like real ones."
+   },
+   {
+    "name": "Can no longer fish often",
+    "share": 0.1,
+    "how": "Older or busy; plays fishing games instead of going out."
+   },
+   {
+    "name": "Reads every review",
+    "share": 0.1,
+    "how": "Checks store ratings and YouTube reviews before trying anything."
+   },
+   {
+    "name": "Collector",
+    "share": 0.08,
+    "how": "Plays for the logbook: every species, every size, every badge."
+   }
+  ],
+  "objections": [
+   "Fishing games are all pay-to-win in the end",
+   "A browser game on a phone will lag or drain the battery",
+   "I would rather spend the money on real tackle",
+   "Real fishing is about being outside; a game is boring waiting",
+   "Is it really realistic, or just another arcade timing bar?",
+   "Who made it? A tiny developer may abandon it",
+   "I do not know the Spanish or Italian spots; I care about my own",
+   "Why pay later if the web version is free?"
+  ],
+  "habits": [
+   "you take the ferry past the Galata Bridge and see the anglers on the rail",
+   "you watch fishing videos on YouTube at night",
+   "you buy tackle in the shops of Karaköy",
+   "you play on the phone on the commute",
+   "you follow an angling group on Instagram or a forum"
+  ]
+ },
+ "pitch": "Mera: a fishing game for your phone, set at real places. Start at the Galata Bridge in Istanbul, then 14 more shore spots in Turkey, Spain, Italy, Portugal and Greece.\nThe fish, their sizes, the seasons and the legal minimum sizes come from real sources. Whether a fish bites and whether you land it depends on depth, time of day, your tackle and the line's tension, and the screen shows you why.\nWalk the waterfront, buy bait and tackle, cast, fight the fish, land it, fill your catch log and rise in rank. In Turkish, English and Spanish.\nFree to play now in the phone's browser: no ads, no energy timers, no paying to win, no account.\nA one-time paid app for iPhone and Android is planned, at 149 TL (about 4 euros), with nothing else to buy."
+}

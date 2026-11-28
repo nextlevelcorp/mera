@@ -1,0 +1,13 @@
+{
+  "id": "P002",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "I never pay for apps. If it is free in the browser I might open it on the ferry and catch a few fish at Galata, but I am not paying 149 lira for something I can already play for nothing.",
+  "objection": "Why would I pay when the browser version is free? And most of those spots are in Spain, Italy and Greece, places I will never fish; I only care about Galata, the piers and the breakwaters here.",
+  "would_change_my_mind": "",
+  "price_too_cheap": 0,
+  "price_cheap": 20,
+  "price_expensive": 50,
+  "price_too_expensive": 80
+}

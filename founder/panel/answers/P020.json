@@ -1,0 +1,13 @@
+{
+  "id": "P020",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "There's nothing to buy yet, and I don't pay for a game with no store rating and no YouTube reviews. I might poke at the free browser version one evening, but a browser game on my phone isn't where I settle in to relax.",
+  "objection": "I can't tell whether it's really realistic or just another timing bar with real place names on it. It also sounds a bit serious and technical for me, all depth and line tension, when what I want is something calm to collect in.",
+  "would_change_my_mind": "A few honest YouTube reviews and a solid store rating once the app is out, showing a relaxing pace and a catch log worth filling.",
+  "price_too_cheap": 30,
+  "price_cheap": 100,
+  "price_expensive": 250,
+  "price_too_expensive": 400
+}

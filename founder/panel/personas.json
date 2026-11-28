@@ -1,0 +1,222 @@
+[
+ {
+  "id": "P001",
+  "name": "Sofia",
+  "age": 48,
+  "segment": "Turkish shore angler (Istanbul bridges, piers, breakwaters)",
+  "income": 21000,
+  "behaviour": "Free-to-play veteran",
+  "behaviour_how": "Has spent money in Fishing Clash or Fishing Planet and resents pop-ups and energy timers.",
+  "objection": "Why pay later if the web version is free?",
+  "habit": "you play on the phone on the commute"
+ },
+ {
+  "id": "P002",
+  "name": "Rhys",
+  "age": 64,
+  "segment": "Turkish shore angler (Istanbul bridges, piers, breakwaters)",
+  "income": 11000,
+  "behaviour": "Never pays for apps",
+  "behaviour_how": "Only installs free apps; uninstalls at the first paywall.",
+  "objection": "I do not know the Spanish or Italian spots; I care about my own",
+  "habit": "you play on the phone on the commute"
+ },
+ {
+  "id": "P003",
+  "name": "Min",
+  "age": 59,
+  "segment": "Turkish shore angler (Istanbul bridges, piers, breakwaters)",
+  "income": 16000,
+  "behaviour": "Realism critic",
+  "behaviour_how": "Judges a fishing game by whether the fight, the line and the lure behave like real ones.",
+  "objection": "A browser game on a phone will lag or drain the battery",
+  "habit": "you take the ferry past the Galata Bridge and see the anglers on the rail"
+ },
+ {
+  "id": "P004",
+  "name": "Andre",
+  "age": 21,
+  "segment": "Turkish shore angler (Istanbul bridges, piers, breakwaters)",
+  "income": 11000,
+  "behaviour": "Never pays for apps",
+  "behaviour_how": "Only installs free apps; uninstalls at the first paywall.",
+  "objection": "Fishing games are all pay-to-win in the end",
+  "habit": "you follow an angling group on Instagram or a forum"
+ },
+ {
+  "id": "P005",
+  "name": "Kai",
+  "age": 48,
+  "segment": "European realism sim player (has played Fishing Planet or Russian Fishing 4)",
+  "income": 16000,
+  "behaviour": "Realism critic",
+  "behaviour_how": "Judges a fishing game by whether the fight, the line and the lure behave like real ones.",
+  "objection": "Is it really realistic, or just another arcade timing bar?",
+  "habit": "you take the ferry past the Galata Bridge and see the anglers on the rail"
+ },
+ {
+  "id": "P006",
+  "name": "Ezra",
+  "age": 62,
+  "segment": "European realism sim player (has played Fishing Planet or Russian Fishing 4)",
+  "income": 28000,
+  "behaviour": "Collector",
+  "behaviour_how": "Plays for the logbook: every species, every size, every badge.",
+  "objection": "I would rather spend the money on real tackle",
+  "habit": "you play on the phone on the commute"
+ },
+ {
+  "id": "P007",
+  "name": "Julian",
+  "age": 53,
+  "segment": "Turkish shore angler (Istanbul bridges, piers, breakwaters)",
+  "income": 27000,
+  "behaviour": "Free-to-play veteran",
+  "behaviour_how": "Has spent money in Fishing Clash or Fishing Planet and resents pop-ups and energy timers.",
+  "objection": "I do not know the Spanish or Italian spots; I care about my own",
+  "habit": "you take the ferry past the Galata Bridge and see the anglers on the rail"
+ },
+ {
+  "id": "P008",
+  "name": "Zoe",
+  "age": 36,
+  "segment": "Cozy collector (plays Stardew Valley, Cast n Chill)",
+  "income": 49000,
+  "behaviour": "Weekend angler",
+  "behaviour_how": "Fishes the Galata Bridge or a breakwater most weekends; plays on the phone in the week.",
+  "objection": "Real fishing is about being outside; a game is boring waiting",
+  "habit": "you play on the phone on the commute"
+ },
+ {
+  "id": "P009",
+  "name": "Quinn",
+  "age": 41,
+  "segment": "European realism sim player (has played Fishing Planet or Russian Fishing 4)",
+  "income": 59000,
+  "behaviour": "Free-to-play veteran",
+  "behaviour_how": "Has spent money in Fishing Clash or Fishing Planet and resents pop-ups and energy timers.",
+  "objection": "Who made it? A tiny developer may abandon it",
+  "habit": "you take the ferry past the Galata Bridge and see the anglers on the rail"
+ },
+ {
+  "id": "P010",
+  "name": "Clara",
+  "age": 68,
+  "segment": "Cozy collector (plays Stardew Valley, Cast n Chill)",
+  "income": 35000,
+  "behaviour": "Can no longer fish often",
+  "behaviour_how": "Older or busy; plays fishing games instead of going out.",
+  "objection": "Is it really realistic, or just another arcade timing bar?",
+  "habit": "you watch fishing videos on YouTube at night"
+ },
+ {
+  "id": "P011",
+  "name": "Diego",
+  "age": 18,
+  "segment": "Turkish shore angler (Istanbul bridges, piers, breakwaters)",
+  "income": 28000,
+  "behaviour": "Free-to-play veteran",
+  "behaviour_how": "Has spent money in Fishing Clash or Fishing Planet and resents pop-ups and energy timers.",
+  "objection": "A browser game on a phone will lag or drain the battery",
+  "habit": "you take the ferry past the Galata Bridge and see the anglers on the rail"
+ },
+ {
+  "id": "P012",
+  "name": "Grace",
+  "age": 39,
+  "segment": "European realism sim player (has played Fishing Planet or Russian Fishing 4)",
+  "income": 32000,
+  "behaviour": "Weekend angler",
+  "behaviour_how": "Fishes the Galata Bridge or a breakwater most weekends; plays on the phone in the week.",
+  "objection": "Is it really realistic, or just another arcade timing bar?",
+  "habit": "you take the ferry past the Galata Bridge and see the anglers on the rail"
+ },
+ {
+  "id": "P013",
+  "name": "Seth",
+  "age": 59,
+  "segment": "European realism sim player (has played Fishing Planet or Russian Fishing 4)",
+  "income": 55000,
+  "behaviour": "Realism critic",
+  "behaviour_how": "Judges a fishing game by whether the fight, the line and the lure behave like real ones.",
+  "objection": "I would rather spend the money on real tackle",
+  "habit": "you watch fishing videos on YouTube at night"
+ },
+ {
+  "id": "P014",
+  "name": "Mei",
+  "age": 44,
+  "segment": "Turkish shore angler (Istanbul bridges, piers, breakwaters)",
+  "income": 20000,
+  "behaviour": "Reads every review",
+  "behaviour_how": "Checks store ratings and YouTube reviews before trying anything.",
+  "objection": "Fishing games are all pay-to-win in the end",
+  "habit": "you take the ferry past the Galata Bridge and see the anglers on the rail"
+ },
+ {
+  "id": "P015",
+  "name": "Priya",
+  "age": 63,
+  "segment": "Turkish shore angler (Istanbul bridges, piers, breakwaters)",
+  "income": 12000,
+  "behaviour": "Weekend angler",
+  "behaviour_how": "Fishes the Galata Bridge or a breakwater most weekends; plays on the phone in the week.",
+  "objection": "Real fishing is about being outside; a game is boring waiting",
+  "habit": "you take the ferry past the Galata Bridge and see the anglers on the rail"
+ },
+ {
+  "id": "P016",
+  "name": "Owen",
+  "age": 70,
+  "segment": "Cozy collector (plays Stardew Valley, Cast n Chill)",
+  "income": 43000,
+  "behaviour": "Never pays for apps",
+  "behaviour_how": "Only installs free apps; uninstalls at the first paywall.",
+  "objection": "A browser game on a phone will lag or drain the battery",
+  "habit": "you play on the phone on the commute"
+ },
+ {
+  "id": "P017",
+  "name": "Declan",
+  "age": 47,
+  "segment": "Turkish shore angler (Istanbul bridges, piers, breakwaters)",
+  "income": 27000,
+  "behaviour": "Weekend angler",
+  "behaviour_how": "Fishes the Galata Bridge or a breakwater most weekends; plays on the phone in the week.",
+  "objection": "Is it really realistic, or just another arcade timing bar?",
+  "habit": "you follow an angling group on Instagram or a forum"
+ },
+ {
+  "id": "P018",
+  "name": "Liam",
+  "age": 16,
+  "segment": "Turkish shore angler (Istanbul bridges, piers, breakwaters)",
+  "income": 17000,
+  "behaviour": "Can no longer fish often",
+  "behaviour_how": "Older or busy; plays fishing games instead of going out.",
+  "objection": "Fishing games are all pay-to-win in the end",
+  "habit": "you play on the phone on the commute"
+ },
+ {
+  "id": "P019",
+  "name": "Ben",
+  "age": 29,
+  "segment": "Turkish shore angler (Istanbul bridges, piers, breakwaters)",
+  "income": 20000,
+  "behaviour": "Collector",
+  "behaviour_how": "Plays for the logbook: every species, every size, every badge.",
+  "objection": "I would rather spend the money on real tackle",
+  "habit": "you buy tackle in the shops of Karaköy"
+ },
+ {
+  "id": "P020",
+  "name": "Ada",
+  "age": 63,
+  "segment": "Cozy collector (plays Stardew Valley, Cast n Chill)",
+  "income": 36000,
+  "behaviour": "Reads every review",
+  "behaviour_how": "Checks store ratings and YouTube reviews before trying anything.",
+  "objection": "Is it really realistic, or just another arcade timing bar?",
+  "habit": "you watch fishing videos on YouTube at night"
+ }
+]

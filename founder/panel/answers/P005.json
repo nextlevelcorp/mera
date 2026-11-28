@@ -1,0 +1,13 @@
+{
+  "id": "P005",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "quality",
+  "reason": "I would open the free browser version once to see how the fight feels, but I would not pay for the app until I know the line and drag behave like Russian Fishing 4 and not like a tap-in-the-green-zone minigame. Four euros is not the problem; a phone fishing game that calls itself realistic usually is.",
+  "objection": "On a phone screen, in a browser, I doubt the fight models real drag, line stretch and lure action. 'The screen shows you why' sounds good, but every arcade fishing game says it is realistic.",
+  "would_change_my_mind": "Playing the free version and feeling a real fight: drag I can set, a line that actually snaps when I overdo it, and a lure that swims differently at different retrieve speeds.",
+  "price_too_cheap": 1,
+  "price_cheap": 3,
+  "price_expensive": 8,
+  "price_too_expensive": 15
+}
