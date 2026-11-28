@@ -31,6 +31,7 @@ var rig_button: Button
 var log_button: Button
 var bait_button: Button
 var boat_button: Button
+var anchor_button: Button
 var status_label: Label
 var toast_label: Label
 var hint_label: Label
@@ -216,7 +217,17 @@ func _build_hud() -> void:
 	boat_button.offset_bottom = 262.0 + TOUCH_MIN
 	_glass_key(boat_button, "rig")
 	boat_button.visible = false
+	anchor_button = _button("", 22, func() -> void: scr.toggle_anchor())
+	anchor_button.anchor_left = 1.0
+	anchor_button.anchor_right = 1.0
+	anchor_button.offset_left = -296.0
+	anchor_button.offset_right = -16.0
+	anchor_button.offset_top = 262.0 + TOUCH_MIN + 12.0
+	anchor_button.offset_bottom = 262.0 + 2.0 * TOUCH_MIN + 12.0
+	_glass_key(anchor_button, "rig")
+	anchor_button.visible = false
 	add_child(boat_button)
+	add_child(anchor_button)
 
 
 func _build_rig_panel() -> void:

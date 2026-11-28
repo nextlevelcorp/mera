@@ -78,7 +78,7 @@ func _init(ctx: Dictionary, k: Dictionary, species_records: Array, cast_m: float
 	lure_distance_m = cast_m
 	boat = BoatDrift.is_boat(ctx["position"])
 	if boat:
-		drift_ms = BoatDrift.drift_ms(k, float(ctx["conditions"].get("wind_ms", 0.0)))
+		drift_ms = 0.0 if bool(ctx.get("anchored", false)) else BoatDrift.drift_ms(k, float(ctx["conditions"].get("wind_ms", 0.0)))
 	if Presentation.is_float(ctx["lure"]):
 		depth_m = minf(float(ctx["lure"]["run_depth_max_m"]), CatchModel.depth_at(ctx["position"]["depth_profile"], cast_m) * 0.9)
 	_species = []

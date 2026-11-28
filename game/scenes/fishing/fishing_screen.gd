@@ -1726,6 +1726,7 @@ func debug_boat() -> void:
 ## in the boat, goes back to the shore.
 func toggle_boat() -> void:
 	if in_boat():
+		_session.anchored = false   # the anchor comes up with the boat returned
 		for p: Dictionary in spot()["positions"]:
 			if not BoatDrift.is_boat(p):
 				set_rig(rig, p["id"])
@@ -1748,7 +1749,20 @@ func toggle_boat() -> void:
 	_update_boat_button()
 
 
+## Drops or weighs the boat's anchor (R23 part 2): at anchor the boat holds
+## over the same water instead of drifting with the wind.
+func toggle_anchor() -> void:
+	if not in_boat() or phase != Phase.READY:
+		return
+	_session.anchored = not _session.anchored
+	apply_conditions()
+	_toast(tr("BOAT_ANCHORED") if _session.anchored else tr("BOAT_DRIFTING"), 2.0)
+	_update_boat_button()
+
+
 func _update_boat_button() -> void:
+	_ui.anchor_button.visible = phase == Phase.READY and in_boat()
+	_ui.anchor_button.text = tr("BOAT_ANCHOR_UP") if _session != null and _session.anchored else tr("BOAT_ANCHOR_DOWN")
 	var b := boat_position()
 	# Not on a first trip: one less key before the first fish (proof sprint).
 	_ui.boat_button.visible = phase == Phase.READY and not b.is_empty() and (not first_trip() or in_boat())

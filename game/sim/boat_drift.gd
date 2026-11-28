@@ -9,7 +9,10 @@ extends RefCounted
 ## settles where its own sink rate and the drift balance: the deepest it can
 ## reach is the line's length times cos(atan(drift / sink)). Drifting covers
 ## ground and passes more fish: interest rises with drift up to
-## BOAT_DRIFT_GAIN at BOAT_DRIFT_REF_MS. All constants are design fills. Pure.
+## BOAT_DRIFT_GAIN at BOAT_DRIFT_REF_MS. At anchor (R23 part 2) the boat holds
+## still: no drift, the line straight down, the same water under the hull,
+## and no extra fish from covering ground (WaitSim reads ctx.anchored). All
+## constants are design fills. Pure.
 
 
 static func is_boat(position: Dictionary) -> bool:
