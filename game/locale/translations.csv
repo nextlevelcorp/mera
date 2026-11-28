@@ -443,3 +443,5 @@ WORLD_SIGN_MOLOSIGLIO,Molosiglio,Molosiglio,Molosiglio
 WORLD_SIGN_STAZIONE_MARITTIMA,Stazione Marittima,Stazione Marittima,Stazione Marittima
 FISH_FIRST_TAKE_HINT,A fish has it: tap Strike now!,Balık aldı: hemen Tak!'a bas!,¡Un pez ha picado: pulsa Clava ya!
 FISH_FIRST_MISS_HINT,"It let go. When Strike turns red, tap it at once.",Bıraktı. Tak! kırmızıya dönünce hemen bas.,"Lo ha soltado. Cuando Clava se ponga roja, púlsalo enseguida."
+CARD_SAVE,Save the catch card,Av kartını kaydet,Guardar la tarjeta de la captura
+CARD_SAVED,Catch card saved,Av kartı kaydedildi,Tarjeta guardada

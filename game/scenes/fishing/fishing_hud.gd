@@ -46,6 +46,7 @@ var rig_cycle: Button
 var position_cycle: Button
 var result_panel: Control
 var release_button: Button
+var card_button: Button
 var result_label: Label
 var result_detail: Label
 var log_panel: Control
@@ -260,6 +261,9 @@ func _build_result() -> void:
 	release_button = _button("", 24, scr.release_small)
 	release_button.visible = false
 	box.add_child(release_button)
+	card_button = _button(tr("CARD_SAVE"), 24, scr.save_card)
+	card_button.visible = false
+	box.add_child(card_button)
 	why_button = _button(tr("WHY_BUTTON"), 24, scr._show_why)
 	box.add_child(why_button)
 	var again := _button(tr("FISH_CAST_AGAIN"), 28, func() -> void:

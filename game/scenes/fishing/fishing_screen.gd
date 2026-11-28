@@ -1481,8 +1481,44 @@ func release_small() -> void:
 	_open_bucket(0)
 
 
+## The catch card of the fish just landed (CatchCard.info_of); empty when
+## the last cast landed nothing.
+func card_info() -> Dictionary:
+	if String(_result.get("outcome", "")) != FightSim.OUTCOME_LANDED:
+		return {}
+	return CatchCard.info_of(_fight_ctx["species"], float(_result["length_cm"]), float(_result["weight_kg"]), spot(), _ctx["position"],
+		String(conditions.get("slot", "day")), Time.get_date_string_from_system())
+
+
+## Saves the catch card as a PNG: the browser downloads it on the web build;
+## elsewhere it goes to user://cards/. Nothing is sent anywhere.
+func save_card() -> void:
+	var info := card_info()
+	if info.is_empty():
+		return
+	var vp := SubViewport.new()
+	vp.size = Vector2i(CatchCard.SIZE)
+	vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	var card := CatchCard.new()
+	card.info = info
+	vp.add_child(card)
+	add_child(vp)
+	await RenderingServer.frame_post_draw
+	var img := vp.get_texture().get_image()
+	vp.queue_free()
+	if img == null:
+		return
+	if OS.has_feature("web"):
+		JavaScriptBridge.download_buffer(img.save_png_to_buffer(), String(info["file"]), "image/png")
+	else:
+		DirAccess.make_dir_recursive_absolute("user://cards")
+		img.save_png("user://cards/" + String(info["file"]))
+	_toast(tr("CARD_SAVED"), 2.5)
+
+
 func _show_result() -> void:
 	_ui.release_button.visible = false
+	_ui.card_button.visible = String(_result.get("outcome", "")) == FightSim.OUTCOME_LANDED
 	var outcome: String = _result["outcome"]
 	_ui.result_label.text = tr("FIGHT_%s" % outcome.to_upper())
 	var lines: Array[String] = []
