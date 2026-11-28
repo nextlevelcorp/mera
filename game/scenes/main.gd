@@ -16,6 +16,12 @@ var _map_button: Button
 
 func _ready() -> void:
 	UiTheme.install()   # every screen shares the controls' look (R21)
+	# The web build is an installable app that plays offline (owner approval
+	# 2026-11-28). Its service worker keeps the last version; a new one is
+	# taken at the title, where nothing is lost by reloading.
+	if OS.has_feature("web"):
+		JavaScriptBridge.pwa_update_available.connect(_on_pwa_update)
+		_on_pwa_update()
 	_title.text = tr("TITLE")
 	_note.text = tr("MAIN_TAGLINE")
 	_version.text = "v%s · Godot %s" % [
@@ -121,10 +127,19 @@ func _open_fishing(request: Dictionary, world: WorldScreen = null) -> void:
 	add_child(screen)
 
 
+## A newer version of the web app is waiting: reload into it now when the
+## title is showing, else when it shows again.
+func _on_pwa_update() -> void:
+	if JavaScriptBridge.pwa_needs_update() and $Column.visible:
+		JavaScriptBridge.pwa_update()
+
+
 ## The title's column and background are canvas items and would cover a 3D scene.
 func _show_title(on: bool) -> void:
 	$Column.visible = on
 	$Background.visible = on
+	if on and OS.has_feature("web"):
+		_on_pwa_update()
 
 
 ## The weekly tasks done this week (for announcing new ones after a trip).
