@@ -85,6 +85,7 @@ func test_pulling_the_rod_brings_the_fish_in_while_the_drag_holds() -> void:
 
 func test_the_hooked_fish_carries_the_depth_and_speed_it_was_caught_at() -> void:
 	var screen = load("res://scenes/fishing/fishing_screen.tscn").instantiate()
+	screen.request = Game.fishing_request("", "", "lrf")   # a jig head that sinks
 	screen.setup("")
 	screen.cast_with_power(0.8)
 	screen._land_lure()

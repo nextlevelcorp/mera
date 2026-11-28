@@ -1,0 +1,13 @@
+{
+  "id": "P001",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "I would happily play the free browser version on the ferry, and no pop-ups or energy timers is exactly what I want. But the paid app does not exist yet, and if the web version is free and complete, I see no reason to pay 149 TL for the same game.",
+  "objection": "Why pay later if the web version is free? I have been burned by fishing games before, so I want to see if it stays fun after a few weeks before I pay anything.",
+  "would_change_my_mind": "If the paid app gave me something the free web version does not, like playing offline on the commute without signal or spots near me beyond Galata, after I had already played it for a month and liked it.",
+  "price_too_cheap": 20,
+  "price_cheap": 60,
+  "price_expensive": 150,
+  "price_too_expensive": 250
+}

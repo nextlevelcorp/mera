@@ -1,0 +1,13 @@
+{
+  "id": "P018",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "I am sixteen, I barely get to the bridge anymore, and I have no card of my own, so I would play the free browser version on the bus and that is it. If the free one already has Galata and no ads, I am not asking my parents for 149 lira for the same game.",
+  "objection": "Every fishing game says no pay-to-win at the start and then the gold rods and the paid bait show up after an update. And if the browser one is free now, why would I ever pay for the app?",
+  "would_change_my_mind": "If I played it free for a few weeks, it was still honest with nothing to buy, and the app worked offline on the metro where the browser version cuts out, I might ask for it as a small gift.",
+  "price_too_cheap": 15,
+  "price_cheap": 40,
+  "price_expensive": 100,
+  "price_too_expensive": 180
+}

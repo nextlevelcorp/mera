@@ -31,13 +31,14 @@ func test_a_request_sets_the_rig_position_and_conditions() -> void:
 	var plain: FishingScreen = load("res://scenes/fishing/fishing_screen.tscn").instantiate()
 	plain.request = Game.fishing_request("", "nowhere", "harpoon")
 	plain.setup("")
-	assert_eq(plain.rig, "lrf", "an unknown rig falls back to the saved one")
+	assert_eq(plain.rig, FishingScreen.FIRST_TRIP_RIG, "an unknown rig falls back: on a first trip, to the sabiki")
 	assert_eq(plain.position_id, positions[0]["id"], "an unknown position falls back")
 	plain.free()
 
 
 func test_a_session_reports_what_happened() -> void:
 	var screen: FishingScreen = load("res://scenes/fishing/fishing_screen.tscn").instantiate()
+	screen.request = Game.fishing_request("", "", "lrf")   # one fish per landing (a sabiki can bring several)
 	screen.setup("")
 	assert_eq(screen.result(), Game.empty_result(), "nothing yet")
 	var species_id: String = Db.database()["spot"][0]["species"][0]["species_id"]

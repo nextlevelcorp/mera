@@ -40,6 +40,8 @@ var phase: int = Phase.READY
 var conditions := {"slot": "evening", "month": 10, "wind_dir": "SW", "wind_ms": 3}
 var clarity_override := -1.0
 var rig := "lrf"
+const FIRST_TRIP_RIG := "capari"
+var _take_hint_shown := false
 var position_id := ""
 var save: Dictionary
 var save_status := ""
@@ -284,13 +286,22 @@ func apply_rig_look() -> void:
 	_water.rig3d.set_look(Color.html(String(rod.get("blank_colour", "#121214"))), int(rod["power"]), int(_ctx["reel"]["size"]))
 
 
+## Nothing is in the log yet: the angler has not landed a first fish.
+func first_trip() -> bool:
+	return (save.get("log", {}) as Dictionary).is_empty()
+
+
 ## The rig to fish: the request's when it names one (tests and the debug
-## menu), else the saved one if the angler's rank opens it (R22), else the
-## light rod.
+## menu); on the first trip (nothing in the log, the fresh save's rig) the
+## sabiki, the bridge's own rig for horse mackerel and the quickest first fish
+## (proof sprint, 2026-11-28); else the saved one if the angler's rank opens
+## it (R22), else the light rod.
 static func pick_rig(requested: String, save: Dictionary, fallback: String) -> String:
 	if requested in FightSetup.TACKLES:
 		return requested
 	var saved := String(save.get("last_rig", ""))
+	if (save.get("log", {}) as Dictionary).is_empty() and saved == SaveGame.fresh()["last_rig"]:
+		return FIRST_TRIP_RIG
 	if saved in FightSetup.TACKLES:
 		return saved if Db.is_open(save, "rig", saved) else "lrf"
 	return fallback
@@ -624,6 +635,9 @@ func _on_wait_event(e: Dictionary) -> void:
 			_play("take")
 			Input.vibrate_handheld(60)
 			_speed_on = false
+			if first_trip() and not _take_hint_shown:
+				_take_hint_shown = true
+				_toast(tr("FISH_FIRST_TAKE_HINT"), 2.5)   # a newcomer does not know the red key yet
 		"take_missed":
 			if String(e.get("kind", "")) != "":
 				_toast(tr("FISH_TAKE_MISSED"), 1.8)   # it was not a fish; nothing is lost
@@ -632,7 +646,7 @@ func _on_wait_event(e: Dictionary) -> void:
 			if _session.bait_mouthed():
 				_toast(tr("BAIT_STOLEN"), 2.2)
 				return
-			_toast(tr("FISH_TAKE_MISSED"), 1.8)
+			_toast(tr("FISH_FIRST_MISS_HINT") if first_trip() else tr("FISH_TAKE_MISSED"), 3.5 if first_trip() else 1.8)
 		"hook_failed":
 			_bitten = true
 			if _session.lure_torn(_ctx) and Economy.lose_lure(save, _ctx["lure"]["id"]):
@@ -1675,7 +1689,8 @@ func toggle_boat() -> void:
 
 func _update_boat_button() -> void:
 	var b := boat_position()
-	_ui.boat_button.visible = phase == Phase.READY and not b.is_empty()
+	# Not on a first trip: one less key before the first fish (proof sprint).
+	_ui.boat_button.visible = phase == Phase.READY and not b.is_empty() and (not first_trip() or in_boat())
 	_ui.boat_button.text = tr("BOAT_BACK_KEY") if in_boat() else tr("BOAT_RENT_KEY") % int(b.get("rent_tl", 0))
 
 
