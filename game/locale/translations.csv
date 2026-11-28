@@ -472,3 +472,7 @@ MONTH_10,October,Ekim,Octubre
 MONTH_11,November,Kasım,Noviembre
 MONTH_12,December,Aralık,Diciembre
 FISH_SELF_HOOKED,It hooked itself on the sabiki!,Çapariye kendi takıldı!,¡Se ha clavado solo en la potera!
+ALMANAC_CLOSED_NOW,closed now: do not keep it,şu an yasak: tutma,veda ahora: no lo guardes
+FIGHT_MARK_DRAG,drag,fren,freno
+FIGHT_MARK_BREAK,line breaks,misina kopar,se rompe
+FIGHT_MARK_STRAIN,strain,zorlanma,esfuerzo

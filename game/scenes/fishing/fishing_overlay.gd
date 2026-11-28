@@ -229,6 +229,14 @@ func _draw_tension_bar(size: Vector2) -> void:
 	var drag_ratio: float = clampf(float(scr._hud["drag_set_kg"]) / float(scr._hud["line_strength_kg"]), 0.0, 1.0)
 	var nx := x + w * drag_ratio
 	draw_colored_polygon(PackedVector2Array([Vector2(nx, y + h + 3), Vector2(nx - 9, y + h + 18), Vector2(nx + 9, y + h + 18)]), UiTheme.BRASS)
+	# What each mark is, in words (proof sprint: the panel's realism critics
+	# want to see the drag and the break point, not guess them).
+	var font := get_theme_default_font()
+	var fs := 18
+	draw_string(font, Vector2(nx - 60, y + h + 34), tr("FIGHT_MARK_DRAG"), HORIZONTAL_ALIGNMENT_CENTER, 120, fs, UiTheme.BRASS)
+	draw_string(font, Vector2(x + w - 128, y + h + 34), tr("FIGHT_MARK_BREAK"), HORIZONTAL_ALIGNMENT_RIGHT, 128, fs, UiTheme.SIGNAL)
+	if absf(thr - drag_ratio) > 0.15 and thr < 0.8:   # room for its word between the others
+		draw_string(font, Vector2(x + w * thr - 60, y + h + 34), tr("FIGHT_MARK_STRAIN"), HORIZONTAL_ALIGNMENT_CENTER, 120, fs, UiTheme.ROPE)
 	var strain: float = clampf(float(scr._hud["strain_ratio"]), 0.0, 1.0)
 	if strain > 0.0:
 		draw_rect(Rect2(x, y - 14, w * strain, 6), UiTheme.SIGNAL)

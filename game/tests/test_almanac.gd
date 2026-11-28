@@ -41,3 +41,19 @@ func test_each_place_has_an_almanac_and_the_screen_steps_round() -> void:
 	screen.step(-1)
 	assert_eq(screen.spot_index, (Db.database()["spot"] as Array).size() - 1, "and steps round the list")
 	screen.free()
+
+
+func test_a_closed_season_reads_as_dates_and_knows_today() -> void:
+	var dates := Almanac.closed_dates("1 April - 14 August")
+	assert_eq(dates, [1, 4, 14, 8] as Array[int], "day and month of each end")
+	assert_true(Almanac.is_closed(dates, 10, 6), "June is closed")
+	assert_true(not Almanac.is_closed(dates, 15, 8) and not Almanac.is_closed(dates, 31, 3), "the day after and the day before are open")
+	assert_true(Almanac.is_closed(Almanac.closed_dates("15 December - 15 January"), 3, 1), "a season over the new year")
+	assert_true(Almanac.closed_dates("spring").is_empty(), "text it cannot read is left as it is")
+	var screen := AlmanacScreen.new()
+	screen.month = 6
+	screen.day = 10
+	screen.slot = "dawn"
+	screen.refresh()
+	assert_true(screen._body.text.contains(tr("MONTH_4")) and screen._body.text.contains(tr("ALMANAC_CLOSED_NOW")), "the screen writes the months in the player's language and says it is closed now")
+	screen.free()

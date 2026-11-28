@@ -14,6 +14,7 @@ const LEVEL_COLOURS := {"good": Color(0.45, 0.8, 0.5), "some": Color(0.9, 0.78, 
 
 var spot_index := 0
 var month := 1
+var day := 15
 var slot := "day"
 var _title: Label
 var _sub: Label
@@ -79,6 +80,7 @@ func _init() -> void:
 	add_child(go)
 	var now := Time.get_datetime_dict_from_system()
 	month = int(now["month"])
+	day = int(now["day"])
 	slot = SessionConditions.slot_for_hour(int(now["hour"]))
 
 
@@ -115,7 +117,13 @@ func refresh() -> void:
 		else:
 			rules.append(tr("ALMANAC_NO_MIN"))
 		if String(row["closed_season"]) != "":
-			rules.append(tr("ALMANAC_CLOSED") % String(row["closed_season"]))
+			var dates := Almanac.closed_dates(String(row["closed_season"]))
+			var span := String(row["closed_season"])
+			if dates.size() == 4:
+				span = "%d %s – %d %s" % [dates[0], tr("MONTH_%d" % dates[1]), dates[2], tr("MONTH_%d" % dates[3])]
+			rules.append(tr("ALMANAC_CLOSED") % span)
+			if Almanac.is_closed(dates, day, month):
+				rules.append("[color=#e07a5f]%s[/color]" % tr("ALMANAC_CLOSED_NOW"))
 		line += " · " + " · ".join(rules)
 		parts.append(line)
 	if float(a["day_limit_kg"]) > 0.0:
