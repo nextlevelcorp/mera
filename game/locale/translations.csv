@@ -1,6 +1,6 @@
 keys,en,tr,es
 TITLE,Mera,Mera,Mera
-SKELETON_NOTE,Empty skeleton build,Boş iskelet sürümü,Versión esqueleto vacía
+MAIN_TAGLINE,Shore fishing at real places,Gerçek yerlerde kıyı balıkçılığı,Pesca desde la orilla en lugares reales
 TURN_PHONE,Turn your phone sideways,Telefonunu yan çevir,Gira el teléfono en horizontal
 PROTO_OPEN,Water prototype,Su prototipi,Prototipo de agua
 PROTO_NOTE,Prototype with test controls. Not the game.,Test kontrollü prototip. Oyun değil.,Prototipo con controles de prueba. No es el juego.
@@ -51,7 +51,7 @@ FIGHT_HOOK_PULLED,Hook pulled out,Kanca çıktı,Se soltó el anzuelo
 FIGHT_LOST_AT_EDGE,Lost at the edge,Kenarda kaçtı,Se perdió en la orilla
 FIGHT_DETAIL,Fight %.0f s · peak tension %.2f kg · line strength %.2f kg,Savaş %.0f sn · en yüksek gerginlik %.2f kg · misina dayanımı %.2f kg,Pelea %.0f s · tensión máxima %.2f kg · resistencia del sedal %.2f kg
 FIGHT_CAP,The 90 s rule ended this fight.,90 sn kuralı bu savaşı bitirdi.,La regla de 90 s terminó esta pelea.
-FISH_OPEN,Fishing (demo data),Balık tut (demo veri),Pescar (datos de demostración)
+FISH_OPEN,Fish at the Galata Bridge,Galata Köprüsü'nde balık tut,Pescar en el puente de Gálata
 FISH_CAST,Cast,At,Lanzar
 FISH_STRIKE,Strike!,Tak!,¡Clava!
 FISH_REEL_IN,Reel in,Topla,Recoger
@@ -160,7 +160,7 @@ WHY_OUT_JUMP,The fish jumped and threw the hook while the rod was pulled hard (h
 FISH_SHOAL_HINT,Gulls mark a feeding shoal: cast near them,Martılar beslenen sürüyü gösterir: yakınına at,Las gaviotas marcan un banco: lanza cerca
 TRIP_SUMMARY,"Last trip: %d casts, %d fish landed","Son sefer: %d atış, %d balık karaya alındı","Última salida: %d lances, %d peces en tierra"
 BAG_SUMMARY,In the bag: %d fish,Çantada: %d balık,En la bolsa: %d peces
-MAIN_WALK,Walk the bridge (prototype),Köprüde yürü (prototip),Caminar por el puente (prototipo)
+MAIN_WALK,Walk the bridge,Köprüde yürü,Caminar por el puente
 WORLD_FISH_HERE,Fish here,Burada balık tut,Pescar aquí
 WORLD_WALK_HINT,Walk to a fishing spot on the rail,Korkuluktaki bir olta yerine yürü,Camina a un puesto de pesca en la barandilla
 DBG_NEXT_MARKER,Next fishing spot,Sonraki olta yeri,Siguiente puesto de pesca
@@ -441,3 +441,5 @@ WORLD_SIGN_MOLO_BEVERELLO,Molo Beverello,Molo Beverello,Molo Beverello
 WORLD_SIGN_MOLO_SAN_VINCENZO,Molo San Vincenzo,Molo San Vincenzo,Molo San Vincenzo
 WORLD_SIGN_MOLOSIGLIO,Molosiglio,Molosiglio,Molosiglio
 WORLD_SIGN_STAZIONE_MARITTIMA,Stazione Marittima,Stazione Marittima,Stazione Marittima
+FISH_FIRST_TAKE_HINT,A fish has it: tap Strike now!,Balık aldı: hemen Tak!'a bas!,¡Un pez ha picado: pulsa Clava ya!
+FISH_FIRST_MISS_HINT,"It let go. When Strike turns red, tap it at once.",Bıraktı. Tak! kırmızıya dönünce hemen bas.,"Lo ha soltado. Cuando Clava se ponga roja, púlsalo enseguida."

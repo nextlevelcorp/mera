@@ -16,28 +16,29 @@ var _map_button: Button
 
 func _ready() -> void:
 	UiTheme.install()   # every screen shares the controls' look (R21)
-	_walk.theme_type_variation = UiTheme.PRIMARY   # the world is the game; the rest are prototypes
 	_title.text = tr("TITLE")
-	_note.text = tr("SKELETON_NOTE")
+	_note.text = tr("MAIN_TAGLINE")
 	_version.text = "v%s · Godot %s" % [
 		ProjectSettings.get_setting("application/config/version", "0.0.0"),
 		Engine.get_version_info().string,
 	]
+	# A new player's way in is one tap to the rail (proof sprint, 2026-11-28):
+	# fishing at the Galata Bridge is the primary key, then the walk and the
+	# map; the water prototype is for the debug build only.
 	_prototype.text = tr("PROTO_OPEN")
 	_prototype.pressed.connect(func() -> void: get_tree().change_scene_to_file.call_deferred(WATER_PROTOTYPE))
+	_prototype.visible = OS.has_feature("mera_debug")
 	_fishing.text = tr("FISH_OPEN")
+	_fishing.theme_type_variation = UiTheme.PRIMARY
 	_fishing.pressed.connect(func() -> void: _open_fishing(Game.fishing_request()))
 	_walk.text = tr("MAIN_WALK")
 	_walk.pressed.connect(_open_world)
-	# The map (R17): a country, then a spot; the primary way in.
+	# The map (R17): a country, then a spot.
 	_map_button = Button.new()
 	_map_button.text = tr("MAIN_MAP")
-	_map_button.theme_type_variation = UiTheme.PRIMARY
 	_map_button.custom_minimum_size = _walk.custom_minimum_size
 	_map_button.pressed.connect(_open_map)
 	$Column.add_child(_map_button)
-	$Column.move_child(_map_button, _walk.get_index())
-	_walk.theme_type_variation = &""
 
 
 ## The map opens over the title; a spot with a walkable area opens the

@@ -48,6 +48,15 @@ func test_the_rig_panel_skips_a_locked_rig_and_says_why() -> void:
 	scr.free()
 
 
+func test_a_first_trip_fishes_the_sabiki_and_a_later_one_the_saved_rig() -> void:
+	var fresh := SaveGame.fresh()
+	assert_eq(FishingScreen.pick_rig("", fresh, "lrf"), "capari", "nothing caught yet: the bridge's sabiki, the quickest first fish")
+	assert_eq(FishingScreen.pick_rig("lrf", fresh, "lrf"), "lrf", "a named request still wins")
+	var later := SaveGame.fresh()
+	later["log"] = {"istavrit": {"count": 1}}
+	assert_eq(FishingScreen.pick_rig("", later, "lrf"), "lrf", "once a fish is in the log, the saved rig")
+
+
 func test_a_saved_locked_rig_falls_back_to_the_light_rod() -> void:
 	var save := SaveGame.fresh()
 	save["last_rig"] = "float"
