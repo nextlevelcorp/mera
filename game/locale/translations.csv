@@ -482,3 +482,7 @@ SPOT_MODA,"Moda, Kadıköy","Moda, Kadıköy","Moda, Kadıköy"
 POS_MODA_INCIBURNU,İnciburnu lighthouse,İnciburnu Feneri,Faro de İnciburnu
 POS_MODA_KOYU,"Moda bay, by the sailing club","Moda Koyu, Deniz Kulübü önü","Bahía de Moda, junto al club náutico"
 POS_KADIKOY_SAHIL,Kadıköy waterfront,Kadıköy sahili,Paseo marítimo de Kadıköy
+BOAT_ANCHOR_DOWN,Drop anchor,Demir at,Echar el ancla
+BOAT_ANCHOR_UP,Weigh anchor,Demir al,Levar el ancla
+BOAT_ANCHORED,At anchor: the boat holds over this water,Demirde: tekne aynı suyun üstünde duruyor,Fondeado: el barco se queda sobre esta agua
+BOAT_DRIFTING,Drifting with the wind,Rüzgârla sürükleniyor,A la deriva con el viento

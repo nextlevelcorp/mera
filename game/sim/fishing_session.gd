@@ -29,6 +29,8 @@ var live := {}
 ## hand, and the quality 0..1 of that baiting. A lure rig starts rigged.
 var shrimp_on := false
 var rigged := ""
+## The rented boat lies at anchor (R23 part 2): it does not drift.
+var anchored := false
 var rig_quality := 1.0
 var _rng := RandomNumberGenerator.new()
 
@@ -60,6 +62,7 @@ func context(species_id: String, overrides: Dictionary = {}) -> Dictionary:
 			o = overrides.duplicate()
 		o["rig_quality"] = rig_quality
 	var ctx := FightSetup.build(db, species_id, rig, position_id, 0.5, conditions, o)
+	ctx["anchored"] = anchored and BoatDrift.is_boat(ctx["position"])
 	if not save.is_empty():
 		ctx["angler"] = Progress.angler(ctx["angler"], save, k)
 	if clarity_override > 0.0:

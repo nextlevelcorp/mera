@@ -81,3 +81,33 @@ func test_the_debug_menu_boards_the_boat_for_free() -> void:
 	scr.debug_boat()
 	assert_true(not scr.in_boat(), "and back")
 	scr.free()
+
+
+func test_at_anchor_the_boat_holds_over_the_same_water() -> void:
+	var ctx := FightSetup.build(Db.database(), "istavrit", "capari", "galata_bridge_boat", 0.5, _cond(8.0))
+	ctx["anchored"] = true
+	var w := WaitSim.new(ctx, Db.constants(), [], float(Db.constants()["BOAT_DROP_M"]), 3)
+	var water := w.water_depth()
+	for i in 1200:
+		w.advance(0.1, {"reel": 0.0})
+		if w.is_over():
+			break
+	assert_eq(w.drift_ms, 0.0, "no drift at anchor, even in a fresh wind")
+	assert_eq(w.drift_m, 0.0, "the boat has not moved")
+	assert_eq(w.water_depth(), water, "the same water under the hull")
+
+
+func test_the_anchor_key_drops_and_weighs_the_anchor_in_a_boat_only() -> void:
+	var screen: FishingScreen = load("res://scenes/fishing/fishing_screen.tscn").instantiate()
+	screen.request = Game.fishing_request("galata_bridge", "", "capari", _cond(6.0))
+	screen.setup("")
+	screen.toggle_anchor()
+	assert_true(not screen._session.anchored and not screen._ui.anchor_button.visible, "no anchor on the bridge")
+	screen.debug_boat()
+	assert_true(screen.in_boat() and screen._ui.anchor_button.visible, "in the boat the key shows")
+	screen.toggle_anchor()
+	assert_true(bool(screen._ctx["anchored"]), "the next cast is at anchor")
+	assert_eq(screen._ui.anchor_button.text, tr("BOAT_ANCHOR_UP"), "and the key now weighs it")
+	screen.debug_boat()
+	assert_true(not screen.in_boat() and not screen._session.anchored, "back ashore the anchor is up")
+	screen.free()
