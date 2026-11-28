@@ -200,3 +200,13 @@ Files in `.claude/skills/`; licences and copyright lines in `.claude/skills/THIR
 | `design-skills.md` | Anthropic frontend-design skill | Apache 2.0 | Paraphrased; the requested repository was not named |
 | `gltf-transform.md`, `rapier.md` (part) | gltf-transform.dev; rapier.rs | MIT; Apache 2.0 | Compiled from general knowledge |
 | `.mcp.json` firecrawl | npm firecrawl-mcp 3.35.0 | MIT | Agent tooling; the Firecrawl service needs an API key (free and paid plans) |
+
+## Moda, Kadıköy (2026-11-28)
+| Value | Source | Licence |
+| --- | --- | --- |
+| Spot coordinates (İnciburnu lighthouse) | Wikidata Q6345873, P625, accessed 2026-11-28 | CC0 |
+| Sea temperature by month | MGM, Marmara Denizi deniz suyu sıcaklık 2025 (sea-wide monthly means) | Turkish state statistics, cited |
+| Bluefish and bonito present | GBIF occurrence search, box 40.93-41.04 N, 28.96-29.10 E: Pomatomus saltatrix 11, Sarda sarda 7 records (accessed 2026-11-28) | GBIF records under their own CC0/CC BY licences; counts only, no records copied |
+| Horse mackerel, picarel, monthly abundances, depths, currents | Design fill (one GBIF record each for T. mediterraneus and S. smaris; no study of Moda's shore anglers was found) | n/a |
+| Positions (Moda bay, Kadıköy waterfront) | Wikidata Q133817648 (Moda Deniz Kulübü), Q125299505 (Kadıköy Sahili), for naming only | CC0 |
+
