@@ -1,0 +1,118 @@
+class_name CatchCard
+extends Control
+## A catch card to keep or share (proof sprint, 2026-11-28: a reason to come
+## back, and a way for anglers to show a friend). One square picture: the
+## fish side on in its own colours (LandingView.LOOKS), its name and
+## scientific name, length and weight, the real place, the date and the time
+## of day, and the game's name and address. Drawn in code; the fishing screen
+## renders it in a SubViewport and saves it as a PNG.
+
+const SIZE := Vector2(1080, 1080)
+const ADDRESS := "nextlevelcorp.github.io/mera"
+
+var info := {}
+
+
+## What the card says, from a landed fish: plain strings and numbers, so a
+## test can read them without drawing.
+static func info_of(species: Dictionary, length_cm: float, weight_kg: float, spot: Dictionary, position: Dictionary, slot: String, date: String) -> Dictionary:
+	return {
+		"species_id": String(species["id"]),
+		"name": TranslationServer.translate(String(species["name_key"])),
+		"scientific": String(species.get("scientific_name", "")),
+		"size": "%.1f cm · %.2f kg" % [length_cm, weight_kg],
+		"length_cm": length_cm,
+		"place": "%s · %s" % [TranslationServer.translate(String(spot["name_key"])), TranslationServer.translate(String(position["name_key"]))],
+		"when": "%s · %s" % [date, TranslationServer.translate("SLOT_%s" % slot.to_upper())],
+		"file": "mera-%s-%s.png" % [String(species["id"]), date],
+	}
+
+
+func _init() -> void:
+	size = SIZE
+	custom_minimum_size = SIZE
+
+
+func _draw() -> void:
+	if info.is_empty():
+		return
+	# Sea at dusk behind, a lighter band where the fish lies.
+	var top := Color(0.1, 0.2, 0.3)
+	var bottom := Color(0.05, 0.1, 0.16)
+	for i in 36:
+		var t := float(i) / 35.0
+		draw_rect(Rect2(0, SIZE.y * t, SIZE.x, SIZE.y / 35.0 + 1.0), top.lerp(bottom, t))
+	draw_rect(Rect2(60, 300, SIZE.x - 120, 380), Color(1, 1, 1, 0.05))
+	_draw_fish(Vector2(SIZE.x * 0.5, 490), 760.0)
+	var font := get_theme_default_font()
+	var cream := Color(0.96, 0.92, 0.82)
+	var brass := Color(0.86, 0.72, 0.42)
+	draw_string(font, Vector2(80, 150), String(info["name"]), HORIZONTAL_ALIGNMENT_LEFT, SIZE.x - 160, 84, cream)
+	draw_string(font, Vector2(80, 215), String(info["scientific"]), HORIZONTAL_ALIGNMENT_LEFT, SIZE.x - 160, 40, brass)
+	draw_string(font, Vector2(80, 800), String(info["size"]), HORIZONTAL_ALIGNMENT_LEFT, SIZE.x - 160, 64, cream)
+	draw_string(font, Vector2(80, 870), String(info["place"]), HORIZONTAL_ALIGNMENT_LEFT, SIZE.x - 160, 38, cream)
+	draw_string(font, Vector2(80, 920), String(info["when"]), HORIZONTAL_ALIGNMENT_LEFT, SIZE.x - 160, 34, Color(cream, 0.75))
+	draw_line(Vector2(80, 965), Vector2(SIZE.x - 80, 965), Color(brass, 0.6), 2.0)
+	draw_string(font, Vector2(80, 1008), "Mera · %s" % TranslationServer.translate("MAIN_TAGLINE"), HORIZONTAL_ALIGNMENT_LEFT, SIZE.x - 160, 32, brass)
+	draw_string(font, Vector2(80, 1050), ADDRESS, HORIZONTAL_ALIGNMENT_LEFT, SIZE.x - 160, 26, Color(cream, 0.7))
+
+
+## The fish side on, head to the right: body, tail, fins, eye and its mark.
+func _draw_fish(c: Vector2, length_px: float) -> void:
+	var look: Array = LandingView.LOOKS.get(String(info["species_id"]), LandingView.LOOKS["istavrit"])
+	var back: Color = look[0]
+	var flank: Color = look[1]
+	var belly: Color = look[2]
+	var mark := String(look[3])
+	var h := length_px * 0.2
+	var head := c + Vector2(length_px * 0.5, 0)
+	var tail := c - Vector2(length_px * 0.36, 0)
+	if mark == "squid":
+		# A squid: the mantle with its fins to the right, the arms trailing.
+		draw_colored_polygon(PackedVector2Array([head, c + Vector2(length_px * 0.25, -h * 0.9), c + Vector2(length_px * 0.25, h * 0.9)]), back.darkened(0.05))
+		draw_colored_polygon(PackedVector2Array([c + Vector2(length_px * 0.42, 0), c + Vector2(-length_px * 0.1, -h * 0.45), c + Vector2(-length_px * 0.2, 0), c + Vector2(-length_px * 0.1, h * 0.45)]), back)
+		for a in 8:
+			var y := (float(a) - 3.5) * h * 0.09
+			draw_line(c + Vector2(-length_px * 0.2, y), c + Vector2(-length_px * 0.5, y * 2.2), back.darkened(0.15), 8.0, true)
+		draw_circle(c + Vector2(-length_px * 0.16, -h * 0.12), h * 0.07, Color(0.05, 0.05, 0.05))
+		return
+	# Tail fin, then the body in three bands, back to belly.
+	draw_colored_polygon(PackedVector2Array([tail, tail + Vector2(-h * 0.9, -h * 0.75), tail + Vector2(-h * 0.55, 0), tail + Vector2(-h * 0.9, h * 0.75)]), back.darkened(0.1))
+	var pts := PackedVector2Array()
+	for i in 25:
+		var t := float(i) / 24.0
+		pts.append(c + Vector2(lerpf(-length_px * 0.36, length_px * 0.5, t), -h * 0.5 * sin(PI * pow(t, 0.8))))
+	for i in 25:
+		var t := 1.0 - float(i) / 24.0
+		pts.append(c + Vector2(lerpf(-length_px * 0.36, length_px * 0.5, t), h * 0.5 * sin(PI * pow(t, 0.8))))
+	draw_colored_polygon(pts, flank)
+	var top_band := PackedVector2Array()
+	for i in 25:
+		var t := float(i) / 24.0
+		top_band.append(c + Vector2(lerpf(-length_px * 0.36, length_px * 0.5, t), -h * 0.5 * sin(PI * pow(t, 0.8))))
+	for i in 25:
+		var t := 1.0 - float(i) / 24.0
+		top_band.append(c + Vector2(lerpf(-length_px * 0.36, length_px * 0.5, t), -h * 0.12 * sin(PI * pow(t, 0.8))))
+	draw_colored_polygon(top_band, back)
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-length_px * 0.1, h * 0.2), c + Vector2(length_px * 0.35, h * 0.12), c + Vector2(length_px * 0.3, h * 0.34), c + Vector2(-length_px * 0.05, h * 0.42)]), Color(belly, 0.7))
+	# Dorsal fin and the gill line.
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-length_px * 0.05, -h * 0.47), c + Vector2(length_px * 0.15, -h * 0.75), c + Vector2(length_px * 0.22, -h * 0.45)]), back.darkened(0.15))
+	draw_arc(head - Vector2(length_px * 0.15, 0), h * 0.35, -PI * 0.4, PI * 0.4, 12, back.darkened(0.25), 4.0, true)
+	match mark:
+		"scutes":
+			draw_line(c + Vector2(-length_px * 0.33, 0), c + Vector2(length_px * 0.3, -h * 0.05), flank.darkened(0.35), 6.0, true)
+		"stripes":
+			for i in 5:
+				var x := -length_px * 0.2 + float(i) * length_px * 0.1
+				draw_line(c + Vector2(x, -h * 0.4), c + Vector2(x + length_px * 0.08, -h * 0.12), back.darkened(0.3), 6.0, true)
+		"spot":
+			draw_circle(c + Vector2(length_px * 0.05, -h * 0.05), h * 0.1, back.darkened(0.4))
+		"gold_brow":
+			draw_line(head - Vector2(length_px * 0.2, h * 0.25), head - Vector2(length_px * 0.1, h * 0.28), Color(0.9, 0.75, 0.3), 8.0, true)
+		"bands":
+			for i in 4:
+				var x := -length_px * 0.2 + float(i) * length_px * 0.13
+				draw_line(c + Vector2(x, -h * 0.45), c + Vector2(x, h * 0.4), back.darkened(0.3), 10.0, true)
+			draw_circle(c + Vector2(-length_px * 0.32, 0), h * 0.09, Color(0.1, 0.1, 0.1))
+	draw_circle(head - Vector2(length_px * 0.1, h * 0.06), h * 0.08, Color(0.95, 0.9, 0.7))
+	draw_circle(head - Vector2(length_px * 0.1, h * 0.06), h * 0.045, Color(0.05, 0.05, 0.05))
