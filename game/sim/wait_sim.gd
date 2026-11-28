@@ -122,6 +122,8 @@ func step() -> void:
 	if phase == PHASE_TAKE:
 		_take["elapsed_s"] = float(_take["elapsed_s"]) + DT
 		if float(_take["elapsed_s"]) > float(_take["window_s"]):
+			if _self_hooks():
+				return
 			_log("take_missed", {"species_id": _take["species_id"], "kind": _take.get("kind", "")})
 			_end_take()
 		return
@@ -237,6 +239,25 @@ func _strike() -> void:
 	else:
 		_log("hook_failed", {"species_id": id, "timing_quality": timing, "stage_hook": hk, "roll": roll})
 		_end_take()
+
+
+## A fish that takes one of a sabiki's flies and is not struck often hooks
+## itself on the jigging string (2026-11-28, design fill): with probability
+## SABIKI_SELF_HOOK times the hook at a middling strike. True when it did.
+func _self_hooks() -> bool:
+	if String(_take.get("kind", "")) != "" or String(_ctx["lure"].get("type", "")) != "sabiki":
+		return false
+	var id: String = _take["species_id"]
+	var hk := CatchModel.hook(_k, _species_by_id(id), _ctx["rod"], _ctx["line"], _ctx["lure"], 0.5)
+	var roll := _rng.randf()
+	if roll >= float(_k["SABIKI_SELF_HOOK"]) * float(hk["hook"]):
+		return false
+	hooked = {"species_id": id, "u": _rng.randf(), "timing_quality": 0.5, "hook": hk["hook"], "distance_m": lure_distance_m,
+			"lure_depth_m": float(_ctx["play"]["lure_depth_m"]), "retrieve_speed": float(_ctx["play"]["retrieve_speed"]), "self_hooked": true}
+	_log("hooked", {"species_id": id, "timing_quality": 0.5, "stage_hook": hk, "roll": roll, "self_hooked": true})
+	phase = PHASE_HOOKED
+	_take = {}
+	return true
 
 
 ## A pull that is not a fish: weed (or rubbish) or the bottom.
