@@ -495,3 +495,9 @@ WORLD_SIGN_INCIBURNU,İnciburnu,İnciburnu,İnciburnu
 WORLD_SIGN_MODA,Moda,Moda,Moda
 WORLD_SIGN_KADIKOY_ISKELE,Kadıköy ferry quay,Kadıköy İskelesi,Muelle de Kadıköy
 WORLD_SIGN_MODA_CLUB,Moda Sailing Club,Moda Deniz Kulübü,Club Náutico de Moda
+QUEST_KEMAL_LIGHTHOUSE_TITLE,Bluefish off the lighthouse,Fenerin dibinden lüfer,Anjovas junto al faro
+QUEST_KEMAL_LIGHTHOUSE_ASK,"When the bluefish run past İnciburnu at dusk, I am always one short. Bring me two, legal size.",Akşamüstü lüfer İnciburnu'nun önünden geçerken hep bir eksik kalırım. Bana yasal boy iki lüfer getir.,"Cuando las anjovas pasan por İnciburnu al atardecer, siempre me falta una. Tráeme dos de talla legal."
+QUEST_KEMAL_LIGHTHOUSE_THANKS,"There they are! Take this minnow, it swims well in the current off the point.","İşte bunlar! Al şu maketi, burnun önündeki akıntıda iyi yüzer.","¡Ahí están! Toma este minnow, nada bien en la corriente de la punta."
+QUEST_ZEYNEP_PICAREL_TITLE,Picarel for the pan,Tava için izmarit,Caramel para la sartén
+QUEST_ZEYNEP_PICAREL_ASK,Picarel fried crisp is the best of Moda. Four from the bay and we will have a plate.,"Çıtır kızarmış izmarit Moda'nın en iyisidir. Koydan dört tane getir, bir tabak olsun.",El caramel frito crujiente es lo mejor de Moda. Cuatro de la bahía y tendremos un plato.
+QUEST_ZEYNEP_PICAREL_THANKS,"Lovely. Have these soft baits, the picarel like them on a light jig.","Harika. Al şu silikonları, izmarit hafif jig kafasında sever.","Precioso. Toma estos vinilos, al caramel le gustan con una cabeza ligera."

@@ -74,7 +74,11 @@ func _refresh() -> void:
 	_title.text = tr(quest["title_key"])
 	_text.text = tr(quest["ask_key"])
 	var have := Quests.matching(save, quest, species).size()
-	var parts: Array[String] = ["%s × %d (%s)" % [tr(species["name_key"]), int(quest["need"]["count"]), tr("QUEST_MIN_LENGTH") % int(ceilf(Quests.min_length(quest, species)))]]
+	var need := "%s × %d" % [tr(species["name_key"]), int(quest["need"]["count"])]
+	var least := Quests.min_length(quest, species)
+	if least > 0.0:   # a fish with no legal size and no wish asks for no length
+		need += " (%s)" % (tr("QUEST_MIN_LENGTH") % int(ceilf(least)))
+	var parts: Array[String] = [need]
 	if Quests.is_active(save, quest["id"]):
 		parts.append(tr("QUEST_PROGRESS") % [mini(have, int(quest["need"]["count"])), int(quest["need"]["count"])])
 	parts.append(tr("QUEST_REWARD") % reward_text(quest))
