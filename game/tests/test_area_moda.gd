@@ -41,3 +41,14 @@ func test_moda_has_its_people_and_its_lighthouse() -> void:
 	world.walk.teleport(world.area.markers[1]["pos"] + Vector2(-0.5, 0.0))
 	assert_eq(String(world.fishing_request().get("position_id", "")), "moda_inciburnu", "fishing from the lighthouse point")
 	world.free()
+
+
+func test_moda_people_give_their_own_quests() -> void:
+	var roster := NpcRoster.load_roster(_area())
+	var q := Quests.load_quests(roster["all"], Db.database(), Db.shop())
+	assert_true(q["ok"], str(q["errors"]))
+	var givers := {}
+	for quest: Dictionary in q["quests"]:
+		givers[quest["id"]] = quest["giver"]
+	assert_eq(String(givers.get("kemal_lighthouse", "")), "kemal", "Kemal asks for bluefish off the lighthouse")
+	assert_eq(String(givers.get("zeynep_picarel", "")), "zeynep", "Zeynep for picarel from the bay")

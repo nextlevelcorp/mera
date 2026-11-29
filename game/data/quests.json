@@ -94,6 +94,46 @@
     "items": {},
     "xp": {}
    }
+  },
+  {
+   "id": "kemal_lighthouse",
+   "giver": "kemal",
+   "title_key": "QUEST_KEMAL_LIGHTHOUSE_TITLE",
+   "ask_key": "QUEST_KEMAL_LIGHTHOUSE_ASK",
+   "thanks_key": "QUEST_KEMAL_LIGHTHOUSE_THANKS",
+   "need": {
+    "species": "lufer",
+    "count": 2
+   },
+   "reward": {
+    "money": 90,
+    "items": {
+     "spin_minnow": 1
+    },
+    "xp": {
+     "strike": 10
+    }
+   }
+  },
+  {
+   "id": "zeynep_picarel",
+   "giver": "zeynep",
+   "title_key": "QUEST_ZEYNEP_PICAREL_TITLE",
+   "ask_key": "QUEST_ZEYNEP_PICAREL_ASK",
+   "thanks_key": "QUEST_ZEYNEP_PICAREL_THANKS",
+   "need": {
+    "species": "izmarit",
+    "count": 4
+   },
+   "reward": {
+    "money": 50,
+    "items": {
+     "lrf_soft": 4
+    },
+    "xp": {
+     "cast": 8
+    }
+   }
   }
  ]
 }

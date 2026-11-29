@@ -4,7 +4,7 @@ extends "res://tests/test_base.gd"
 
 func _quests() -> Array:
 	var area: WorldArea = WorldArea.load_area("galata_bridge", Db.database())["area"]
-	var npcs: Array = NpcRoster.load_roster(area)["npcs"]
+	var npcs: Array = NpcRoster.load_roster(area)["all"]   # every place's people give quests
 	var q := Quests.load_quests(npcs, Db.database(), Db.shop())
 	assert_true(q["ok"], "the quests load: %s" % str(q["errors"]))
 	return q["quests"]
@@ -21,7 +21,7 @@ func test_quests_are_valid_labelled_and_translated() -> void:
 		for key: String in ["title_key", "ask_key", "thanks_key"]:
 			assert_true(TranslationServer.translate(q[key]) != q[key], "%s: %s is translated" % [q["id"], key])
 		var species := Db.record("species", q["need"]["species"])
-		assert_true(Quests.min_length(q, species) >= float(species["regulation"]["min_length_cm"]), "%s never asks for an undersize fish" % q["id"])
+		assert_true(Quests.min_length(q, species) >= float((species["regulation"] as Dictionary).get("min_length_cm", 0.0)), "%s never asks for an undersize fish" % q["id"])
 
 
 func test_a_giver_offers_quests_one_after_another() -> void:
