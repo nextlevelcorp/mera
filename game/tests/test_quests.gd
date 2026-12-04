@@ -110,3 +110,13 @@ func test_talking_in_the_world_takes_and_completes_a_quest() -> void:
 	assert_true(Quests.is_done(Profile.save, "hasan_supper"), "done")
 	assert_true(world._toast_s > 0.0, "with a toast")
 	world.free()
+
+
+func test_every_reward_names_its_items() -> void:
+	for q: Dictionary in _quests():
+		var text := TalkPanel.reward_text(q)
+		for id: String in (q["reward"]["items"] as Dictionary):
+			var record := Db.record("lure", id)
+			if record.is_empty():
+				record = Db.record("bait", id)
+			assert_true(not record.is_empty() and text.contains(tr(String(record["name_key"]))), "%s names %s: %s" % [q["id"], id, text])

@@ -134,6 +134,47 @@
      "cast": 8
     }
    }
+  },
+  {
+   "id": "gennaro_orata",
+   "giver": "gennaro",
+   "title_key": "QUEST_GENNARO_ORATA_TITLE",
+   "ask_key": "QUEST_GENNARO_ORATA_ASK",
+   "thanks_key": "QUEST_GENNARO_ORATA_THANKS",
+   "need": {
+    "species": "cipura",
+    "count": 1,
+    "min_length_cm": 22
+   },
+   "reward": {
+    "money": 110,
+    "items": {
+     "shrimp": 12
+    },
+    "xp": {
+     "strike": 12
+    }
+   }
+  },
+  {
+   "id": "salvatore_calamari",
+   "giver": "salvatore",
+   "title_key": "QUEST_SALVATORE_CALAMARI_TITLE",
+   "ask_key": "QUEST_SALVATORE_CALAMARI_ASK",
+   "thanks_key": "QUEST_SALVATORE_CALAMARI_THANKS",
+   "need": {
+    "species": "kalamar",
+    "count": 2
+   },
+   "reward": {
+    "money": 80,
+    "items": {
+     "egi_jig": 1
+    },
+    "xp": {
+     "knots": 10
+    }
+   }
   }
  ]
 }

@@ -73,3 +73,40 @@ func test_the_world_opens_naples_and_fishes_there() -> void:
 	assert_eq(String(request.get("spot_id", "")), "napoli_moli", "fishing at the area's spot")
 	assert_eq(String(request.get("position_id", "")), "napoli_beverello", "from the Molo Beverello")
 	world.free()
+
+
+func test_naples_people_give_their_own_quests() -> void:
+	var roster := NpcRoster.load_roster(_area("napoli_moli"))
+	var q := Quests.load_quests(roster["all"], Db.database(), Db.shop())
+	assert_true(q["ok"], str(q["errors"]))
+	var by_id := {}
+	for quest: Dictionary in q["quests"]:
+		by_id[quest["id"]] = quest
+	assert_eq(String((by_id.get("gennaro_orata", {}) as Dictionary).get("giver", "")), "gennaro", "Gennaro asks for a bream for Sunday")
+	assert_eq(String((by_id.get("salvatore_calamari", {}) as Dictionary).get("giver", "")), "salvatore", "Salvatore for squid under the lamps")
+	var spot_species: Array[String] = []
+	for e: Dictionary in Db.record("spot", "napoli_moli")["species"]:
+		spot_species.append(String(e["species_id"]))
+	for id: String in ["gennaro_orata", "salvatore_calamari"]:
+		var quest: Dictionary = by_id[id]
+		var sid := String(quest["need"]["species"])
+		assert_true(spot_species.has(sid), "%s asks for a fish of the Naples moli (%s)" % [id, sid])
+		var legal := float(Regulations.rule(Db.database(), "it_national", sid).get("min_length_cm", 0.0))
+		assert_true(Quests.min_length(quest, Db.record("species", sid)) >= legal, "%s never asks for a fish under Italy's legal size" % id)
+
+
+func test_gennaro_wants_a_good_bream_not_any_legal_one() -> void:
+	var roster := NpcRoster.load_roster(_area("napoli_moli"))
+	var quests: Array = Quests.load_quests(roster["all"], Db.database(), Db.shop())["quests"]
+	var save := SaveGame.fresh()
+	var q := Quests.current(quests, "gennaro", save)
+	assert_eq(String(q.get("id", "")), "gennaro_orata", "Gennaro's first quest")
+	var bream := Db.record("species", "cipura")
+	Quests.accept(save, q)
+	Inventory.add_fish(save, "cipura", 21.0, 0.17, "2026-12-04")
+	assert_true(not Quests.can_complete(save, q, bream), "a 21 cm bream is legal but not good enough")
+	Inventory.add_fish(save, "cipura", 23.5, 0.22, "2026-12-04")
+	assert_true(Quests.can_complete(save, q, bream), "a 23.5 cm one is")
+	var shrimp := Inventory.count(save, "shrimp")
+	assert_true(Quests.complete(save, q, bream, Db.constants())["ok"], "handed over")
+	assert_eq(Inventory.count(save, "shrimp"), shrimp + 12, "and the shrimp are given")
