@@ -899,6 +899,18 @@
      "type": "string",
      "pattern": "^[A-Z]{2}$"
     },
+    "utc_offset_h": {
+     "type": "number",
+     "min": -12,
+     "max": 14
+    },
+    "summer_time": {
+     "type": "enum",
+     "values": [
+      "none",
+      "eu"
+     ]
+    },
     "scope": {
      "type": "string"
     },

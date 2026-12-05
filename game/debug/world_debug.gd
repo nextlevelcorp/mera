@@ -49,6 +49,7 @@ func _ready() -> void:
 	_slot.pressed.connect(func() -> void:
 		var c: Dictionary = _world.conditions
 		c["slot"] = SLOTS[(SLOTS.find(c["slot"]) + 1) % SLOTS.size()]
+		_world.stop_clock()   # a slot set here stays; the clock no longer moves it
 		_world.apply_conditions()
 		_refresh())
 	box.add_child(_slot)

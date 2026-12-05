@@ -7,9 +7,23 @@ extends RefCounted
 
 enum Mode { TITLE, WORLD, FISHING }
 
+## The game's clock (architecture.md 4): the real time, plus what the player
+## chose to wait this session (PRD F3: the player picks the time of day). Read
+## at a place with WorldClock. Not saved: every start is the real now.
+static var waited_s := 0.0
+## Tests: the real time is read as this instead (NAN: the phone's clock).
+static var fixed_utc := NAN
+
+
+## The clock as UTC seconds since 1970.
+static func now_utc() -> float:
+	return (Time.get_unix_time_from_system() if is_nan(fixed_utc) else fixed_utc) + waited_s
+
 
 ## What starts a fishing session. Empty rig or position: the fishing view
-## uses the last ones from the save. conditions empty: from the phone's clock.
+## uses the last ones from the save. conditions empty: the game's clock at the
+## spot (WorldClock); conditions with a time ("minute", from the world) keep
+## following the clock, without one they stay as given (tests, the debug menu).
 ## neighbours: [{id, jacket: Color}] of the anglers fishing beside that
 ## position in the world; null (the title's direct entry) keeps the default four.
 static func fishing_request(spot_id: String = "", position_id: String = "", rig: String = "", conditions: Dictionary = {}, neighbours: Variant = null) -> Dictionary:

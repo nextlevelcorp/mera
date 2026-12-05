@@ -507,3 +507,12 @@ QUEST_GENNARO_ORATA_THANKS,"Bellissima! Take these shrimp. Under a float, a brea
 QUEST_SALVATORE_CALAMARI_TITLE,Squid under the lamps,Lambaların altında kalamar,Calamares bajo las farolas
 QUEST_SALVATORE_CALAMARI_ASK,On winter nights the squid come up to the lights of the Molosiglio. Bring me two for the frying pan.,Kış gecelerinde kalamarlar Molosiglio'nun ışıklarına çıkar. Tavaya iki tane getir.,En las noches de invierno los calamares suben a las luces del Molosiglio. Tráeme dos para la sartén.
 QUEST_SALVATORE_CALAMARI_THANKS,Two beauties. Have this squid jig: work it slowly and they follow it up out of the dark.,"İki güzellik. Al şu kalamar zokasını: yavaş çalıştır, karanlıktan peşinden gelirler.",Dos preciosidades. Toma esta jibionera: muévela despacio y la siguen desde la oscuridad.
+CLOCK_NOW_DAWN,Dawn is breaking,Şafak söküyor,Amanece
+CLOCK_NOW_DAY,Full daylight now,Gün ağardı,Ya es de día
+CLOCK_NOW_EVENING,Evening is coming on,Akşam oluyor,Cae la tarde
+CLOCK_NOW_NIGHT,Night has fallen,Gece oldu,Ha caído la noche
+WAIT_TITLE,Now %s. Wait at the water until:,Şimdi %s. Suyun başında bekle:,Ahora %s. Esperar junto al agua hasta:
+WAIT_FOR,"%s, from %s","%s, saat %s","%s, desde las %s"
+WAIT_LATER,%s (%d h %d min later),%s (%d sa %d dk sonra),%s (%d h %d min después)
+ALMANAC_SUN,"sunrise %s, sunset %s","gün doğumu %s, batımı %s","sale el sol %s, se pone %s"
+FISH_WAIT,Wait,Bekle,Esperar

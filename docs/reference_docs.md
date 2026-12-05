@@ -210,3 +210,13 @@ Files in `.claude/skills/`; licences and copyright lines in `.claude/skills/THIR
 | Horse mackerel, picarel, monthly abundances, depths, currents | Design fill (one GBIF record each for T. mediterraneus and S. smaris; no study of Moda's shore anglers was found) | n/a |
 | Positions (Moda bay, Kadıköy waterfront) | Wikidata Q133817648 (Moda Deniz Kulübü), Q125299505 (Kadıköy Sahili), for naming only | CC0 |
 
+
+## World clock (2026-12-05)
+| Value | Source | Licence |
+| --- | --- | --- |
+| Standard offsets and summer time: Turkey UTC+3 all year (since 2016); Spain and Italy UTC+1, Greece UTC+2 and Portugal UTC+0, each with the EU rule | IANA time zone database, file `europe` (https://github.com/eggert/tz, read 2026-12-04): `Rule EU 1981 max Mar lastSun 1:00u`, `Rule EU 1996 max Oct lastSun 1:00u` and the current lines of Europe/Istanbul, Madrid, Rome, Athens and Lisbon; Turkey's change from Resmî Gazete 2016-09-08, cited in the file | Public domain |
+| EU summer-time dates | Directive 2000/84/EC, as cited in the tz file (EUR-Lex returned an empty page) | EU law, cited only |
+| Equation of time and declination | J. W. Spencer (1971), "Fourier series representation of the position of the sun", Search 2(5), 172, with the constant term as Spencer corrected it; coefficients read in pvlib-python's `equation_of_time_spencer71` and `declination_spencer71` (https://github.com/pvlib/pvlib-python, read 2026-12-05) | Formulas are facts; pvlib's code (BSD-3-Clause) was read, not copied or shipped |
+| Sunrise zenith 90.833° and the hour angle | NOAA GML, "General Solar Position Calculations" (https://gml.noaa.gov/grad/solcalc/solareqns.PDF); the host is not reachable from the build environment (2026-12-05), so the result is checked by computation (next row) | US government work, public domain |
+| Check of sunrise and sunset | astral 3.2 (Python), run in a scratch environment, not committed or shipped: within 3 minutes of `WorldClock.sun` at all sixteen spots through 2026 | Apache-2.0 |
+| How long dawn and evening last (`DAWN_BEFORE_MIN`, `DAWN_AFTER_MIN`, `DUSK_BEFORE_MIN`, `DUSK_AFTER_MIN`) | Design fill | n/a |
