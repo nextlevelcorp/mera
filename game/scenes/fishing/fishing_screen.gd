@@ -85,6 +85,8 @@ var _time := 0.0
 var _clock_driven := false
 var _clock_applied := {}
 var _clock_check_s := 0.0
+## The browser can hand the catch card to other apps (CardShare).
+var _can_share := false
 var _splash_clock := 0.0
 var _last_state := ""
 var _last_event_count := 0
@@ -174,6 +176,7 @@ func setup(save_path: String = SaveFile.DEFAULT_PATH) -> void:
 	save = Profile.save
 	save_status = Profile.status
 	save_enabled = Profile.persistent()
+	_can_share = CardShare.can_share()
 	# The request's spot (the first one if it names none), then its position,
 	# else the last one used if it is at this spot, else the spot's first.
 	var want: Dictionary = _db["spot"][0]
@@ -1564,8 +1567,9 @@ func card_info() -> Dictionary:
 		String(conditions.get("slot", "day")), Time.get_date_string_from_system())
 
 
-## Saves the catch card as a PNG: the browser downloads it on the web build;
-## elsewhere it goes to user://cards/. Nothing is sent anywhere.
+## The catch card as a PNG: where the browser can share files (phones) the
+## share sheet opens with it; otherwise the browser downloads it, and other
+## builds save it under user://cards/. The game sends nothing itself.
 func save_card() -> void:
 	var info := card_info()
 	if info.is_empty():
@@ -1583,16 +1587,22 @@ func save_card() -> void:
 	if img == null:
 		return
 	if OS.has_feature("web"):
-		JavaScriptBridge.download_buffer(img.save_png_to_buffer(), String(info["file"]), "image/png")
+		var png := img.save_png_to_buffer()
+		if not _can_share:
+			JavaScriptBridge.download_buffer(png, String(info["file"]), "image/png")
+		elif CardShare.share(png, String(info["file"]), CatchCard.share_text(info)) == "sharing":
+			return   # the share sheet is the answer
 	else:
 		DirAccess.make_dir_recursive_absolute("user://cards")
 		img.save_png("user://cards/" + String(info["file"]))
-	_toast(tr("CARD_SAVED"), 2.5)
+	# Said on the key itself: a toast would sit under the result panel.
+	_ui.card_button.text = tr("CARD_SAVED")
 
 
 func _show_result() -> void:
 	_ui.release_button.visible = false
 	_ui.card_button.visible = String(_result.get("outcome", "")) == FightSim.OUTCOME_LANDED
+	_ui.card_button.text = tr("CARD_SHARE") if _can_share else tr("CARD_SAVE")
 	var outcome: String = _result["outcome"]
 	_ui.result_label.text = tr("FIGHT_%s" % outcome.to_upper())
 	var lines: Array[String] = []
