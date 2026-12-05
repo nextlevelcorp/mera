@@ -3,6 +3,8 @@
   "id": "tr_national",
   "name_key": "JUR_TR",
   "country": "TR",
+  "utc_offset_h": 3,
+  "summer_time": "none",
   "scope": "Turkish seas, amateur fishing (Tebliğ 6/2)",
   "official": true,
   "day_limit_kg": 5,
@@ -58,6 +60,16 @@
    "default": {
     "source": "Tebliğ 6/2 (2024/21) Çizelge 7, Resmî Gazete 32629, amended by Tebliğ 2026/26 (Resmî Gazete 33372): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm",
     "accessed": "2026-11-20"
+   },
+   "fields": {
+    "utc_offset_h": {
+     "source": "IANA Time Zone Database (public domain), file europe, https://github.com/eggert/tz/blob/main/europe: Europe/Istanbul: 3:00 with no rules since 2016 Sep 7 (Turkey stays on +03 all year; Resmî Gazete 08.09.2016, http://www.resmigazete.gov.tr/eskiler/2016/09/20160908-2.pdf)",
+     "accessed": "2026-12-04"
+    },
+    "summer_time": {
+     "source": "IANA Time Zone Database (public domain), file europe, https://github.com/eggert/tz/blob/main/europe: Europe/Istanbul: 3:00 with no rules since 2016 Sep 7 (Turkey stays on +03 all year; Resmî Gazete 08.09.2016, http://www.resmigazete.gov.tr/eskiler/2016/09/20160908-2.pdf)",
+     "accessed": "2026-12-04"
+    }
    }
   }
  },
@@ -65,6 +77,8 @@
   "id": "es_andalusia",
   "name_key": "JUR_ES_AN",
   "country": "ES",
+  "utc_offset_h": 1,
+  "summer_time": "eu",
   "scope": "Andalusia, inner waters (shore fishing), recreational",
   "official": true,
   "day_limit_kg": 5,
@@ -116,6 +130,16 @@
    "default": {
     "source": "Decreto 205/2023 (BOJA 169, 4.9.2023), Article 8: recreational fishing in Andalusia's inner waters respects the minimum conservation reference sizes of Regulation (EU) 2019/1241; Article 9: 5 kg a day. https://www.juntadeandalucia.es/boja/2023/169/BOJA23-169-00019-13843-01_00288842.pdf ; Regulation (EU) 2019/1241 Annex IX Part A (Mediterranean): https://publications.europa.eu/resource/celex/32019R1241",
     "accessed": "2026-11-20"
+   },
+   "fields": {
+    "utc_offset_h": {
+     "source": "IANA Time Zone Database (public domain), file europe, https://github.com/eggert/tz/blob/main/europe: Europe/Madrid: 1:00 with the EU rules; the EU rules: summer time from 01:00 UTC on the last Sunday of March to 01:00 UTC on the last Sunday of October (Rule EU 1981 max and 1996 max; Directive 2000/84/EC)",
+     "accessed": "2026-12-04"
+    },
+    "summer_time": {
+     "source": "IANA Time Zone Database (public domain), file europe, https://github.com/eggert/tz/blob/main/europe: Europe/Madrid: 1:00 with the EU rules; the EU rules: summer time from 01:00 UTC on the last Sunday of March to 01:00 UTC on the last Sunday of October (Rule EU 1981 max and 1996 max; Directive 2000/84/EC)",
+     "accessed": "2026-12-04"
+    }
    }
   }
  },
@@ -123,6 +147,8 @@
   "id": "it_national",
   "name_key": "JUR_IT",
   "country": "IT",
+  "utc_offset_h": 1,
+  "summer_time": "eu",
   "scope": "Italian seas, sport fishing",
   "official": true,
   "day_limit_kg": 5,
@@ -174,6 +200,16 @@
    "default": {
     "source": "DPR 1639/1968, Article 87 (text in force since 30.06.1987) and Article 142 (5 kg a day), Normattiva: https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.del.presidente.della.repubblica:1968-10-02;1639~art87",
     "accessed": "2026-11-20"
+   },
+   "fields": {
+    "utc_offset_h": {
+     "source": "IANA Time Zone Database (public domain), file europe, https://github.com/eggert/tz/blob/main/europe: Europe/Rome: 1:00 with the EU rules; the EU rules: summer time from 01:00 UTC on the last Sunday of March to 01:00 UTC on the last Sunday of October (Rule EU 1981 max and 1996 max; Directive 2000/84/EC)",
+     "accessed": "2026-12-04"
+    },
+    "summer_time": {
+     "source": "IANA Time Zone Database (public domain), file europe, https://github.com/eggert/tz/blob/main/europe: Europe/Rome: 1:00 with the EU rules; the EU rules: summer time from 01:00 UTC on the last Sunday of March to 01:00 UTC on the last Sunday of October (Rule EU 1981 max and 1996 max; Directive 2000/84/EC)",
+     "accessed": "2026-12-04"
+    }
    }
   }
  },
@@ -181,6 +217,8 @@
   "id": "pt_national",
   "name_key": "JUR_PT",
   "country": "PT",
+  "utc_offset_h": 0,
+  "summer_time": "eu",
   "scope": "Portuguese mainland waters, recreational (pesca lúdica)",
   "official": true,
   "rules": [
@@ -237,6 +275,16 @@
    "default": {
     "source": "DGRM, Tabela de tamanhos mínimos (espécies, peixes), 27.02.2026; the DGRM recreational fishing FAQ (2018) says the sizes apply to recreational fishing too (Portaria 14/2014, Article 10(2)): https://www.dgrm.pt/documents/20143/121101/Esp%C3%A9cies+-+Peixes+-+2026-02-27.pdf/163f9588-b859-eb23-c134-4413c40da185",
     "accessed": "2026-11-20"
+   },
+   "fields": {
+    "utc_offset_h": {
+     "source": "IANA Time Zone Database (public domain), file europe, https://github.com/eggert/tz/blob/main/europe: Europe/Lisbon: 0:00 with the EU rules; the EU rules: summer time from 01:00 UTC on the last Sunday of March to 01:00 UTC on the last Sunday of October (Rule EU 1981 max and 1996 max; Directive 2000/84/EC)",
+     "accessed": "2026-12-04"
+    },
+    "summer_time": {
+     "source": "IANA Time Zone Database (public domain), file europe, https://github.com/eggert/tz/blob/main/europe: Europe/Lisbon: 0:00 with the EU rules; the EU rules: summer time from 01:00 UTC on the last Sunday of March to 01:00 UTC on the last Sunday of October (Rule EU 1981 max and 1996 max; Directive 2000/84/EC)",
+     "accessed": "2026-12-04"
+    }
    }
   }
  },
@@ -244,6 +292,8 @@
   "id": "gr_national",
   "name_key": "JUR_GR",
   "country": "GR",
+  "utc_offset_h": 2,
+  "summer_time": "eu",
   "scope": "Greek seas, recreational (unofficial reading)",
   "official": false,
   "day_limit_kg": 5,
@@ -277,6 +327,16 @@
    "default": {
     "source": "Unofficial: vgo.gr recreational fishing guide (2025), citing P.D. 373/1985 and its revisions (sea bass 25 cm, groupers 45 cm, octopus 750 g, other fish under 150 g go back): https://www.vgo.gr/tips/177.html?lang=En ; the official texts (minagric.gr) could not be read from the cloud (HTTP 403)",
     "accessed": "2026-11-20"
+   },
+   "fields": {
+    "utc_offset_h": {
+     "source": "IANA Time Zone Database (public domain), file europe, https://github.com/eggert/tz/blob/main/europe: Europe/Athens: 2:00 with the EU rules; the EU rules: summer time from 01:00 UTC on the last Sunday of March to 01:00 UTC on the last Sunday of October (Rule EU 1981 max and 1996 max; Directive 2000/84/EC)",
+     "accessed": "2026-12-04"
+    },
+    "summer_time": {
+     "source": "IANA Time Zone Database (public domain), file europe, https://github.com/eggert/tz/blob/main/europe: Europe/Athens: 2:00 with the EU rules; the EU rules: summer time from 01:00 UTC on the last Sunday of March to 01:00 UTC on the last Sunday of October (Rule EU 1981 max and 1996 max; Directive 2000/84/EC)",
+     "accessed": "2026-12-04"
+    }
    }
   }
  }

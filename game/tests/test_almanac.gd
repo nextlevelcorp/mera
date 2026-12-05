@@ -34,6 +34,7 @@ func test_each_place_has_an_almanac_and_the_screen_steps_round() -> void:
 		var a := Almanac.today(Db.database(), Db.constants(), spot, 6, "day")
 		assert_true(not (a["species"] as Array).is_empty(), "%s lists its fish" % spot["id"])
 	var screen := AlmanacScreen.new()
+	screen.clock = {}
 	screen.month = 11
 	screen.slot = "evening"
 	screen.refresh()
@@ -51,6 +52,7 @@ func test_a_closed_season_reads_as_dates_and_knows_today() -> void:
 	assert_true(Almanac.is_closed(Almanac.closed_dates("15 December - 15 January"), 3, 1), "a season over the new year")
 	assert_true(Almanac.closed_dates("spring").is_empty(), "text it cannot read is left as it is")
 	var screen := AlmanacScreen.new()
+	screen.clock = {}
 	screen.month = 6
 	screen.day = 10
 	screen.slot = "dawn"

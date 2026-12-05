@@ -80,6 +80,11 @@ var _log_text: Label:
 var _fx := SplashFx.new(9)
 var _rng := RandomNumberGenerator.new()
 var _time := 0.0
+## In the real game the conditions follow Game's clock at the spot: time
+## passes here as it does in the world. A change waits for the next cast.
+var _clock_driven := false
+var _clock_applied := {}
+var _clock_check_s := 0.0
 var _splash_clock := 0.0
 var _last_state := ""
 var _last_event_count := 0
@@ -169,18 +174,24 @@ func setup(save_path: String = SaveFile.DEFAULT_PATH) -> void:
 	save = Profile.save
 	save_status = Profile.status
 	save_enabled = Profile.persistent()
-	if not (request.get("conditions", {}) as Dictionary).is_empty():
-		conditions = request["conditions"]
-	elif save_enabled:
-		# Real place, real time: the slot, month and wind come from the phone's clock.
-		conditions = SessionConditions.from_clock(Time.get_datetime_dict_from_system())
-	rig = pick_rig(String(request.get("rig", "")), save, rig)
 	# The request's spot (the first one if it names none), then its position,
 	# else the last one used if it is at this spot, else the spot's first.
 	var want: Dictionary = _db["spot"][0]
 	for s: Dictionary in _db["spot"]:
 		if s["id"] == String(request.get("spot_id", "")):
 			want = s
+	# Real place, real time: the slot from the sun there, the month and the
+	# wind. A request's conditions with a time are the clock's (the world's)
+	# and keep following it; without one they are fixed (tests, the debug menu).
+	var asked: Dictionary = request.get("conditions", {})
+	if save_enabled and (asked.is_empty() or asked.has("minute")):
+		_clock_driven = true
+		_clock_applied = WorldClock.at(_db, _k, want, Game.now_utc())
+	if not asked.is_empty():
+		conditions = asked
+	elif save_enabled:
+		conditions = _clock_applied.duplicate()
+	rig = pick_rig(String(request.get("rig", "")), save, rig)
 	position_id = want["positions"][0]["id"]
 	for candidate: String in [String(request.get("position_id", "")), String(save["last_position"])]:
 		# A boat is rented each time, never where a visit starts (R23).
@@ -189,7 +200,7 @@ func setup(save_path: String = SaveFile.DEFAULT_PATH) -> void:
 			break
 	_rng.seed = 7
 	# Shoals of the hour: the same for everyone at the same place and time.
-	_shoals = ShoalField.new(_k, int(conditions["month"]) * 1000 + int(Time.get_datetime_dict_from_system()["hour"]) if save_enabled else 77)
+	_shoals = ShoalField.new(_k, int(conditions["month"]) * 1000 + int(conditions.get("hour", 0)) if save_enabled else 77)
 	_gulls = GullFlock.new(_shoals.shoals.size())
 	if request.has("neighbours"):
 		# The anglers beside this spot in the world, and no one else.
@@ -367,6 +378,8 @@ func _set_phase(p: int) -> void:
 	_ui.rig_button.visible = p == Phase.READY and not newcomer
 	_ui.log_button.visible = p in [Phase.READY, Phase.RESULT] and not newcomer
 	_ui.bait_button.visible = p == Phase.READY and not newcomer
+	if p != Phase.READY:
+		_ui.wait_panel.visible = false
 	_update_boat_button()
 	_ui.distance_label.visible = p in [Phase.WAIT, Phase.FIGHT]
 	_ui.depth_label.visible = p == Phase.WAIT
@@ -1202,6 +1215,10 @@ func _step_rod_and_line(delta: float) -> void:
 func _process(delta: float) -> void:
 	_time += delta
 	_session.add_time(delta)
+	_clock_check_s -= delta
+	if _clock_check_s <= 0.0:
+		_clock_check_s = 1.0
+		follow_clock()
 	_stats.add(delta)
 	_update_motion(delta)
 	_landing_view.advance(delta)
@@ -1457,6 +1474,52 @@ func leave() -> void:
 		finished.emit(result())
 
 
+## Time passed at the spot: when the clock's slot or hour changed, the
+## conditions follow before the next cast (never in the middle of one), and a
+## new time of day is told in a toast. The time shown moves every minute.
+func follow_clock() -> void:
+	if not _clock_driven:
+		return
+	var now := WorldClock.at(_db, _k, spot(), Game.now_utc())
+	conditions["hour"] = now["hour"]
+	conditions["minute"] = now["minute"]
+	if phase == Phase.READY and (now["slot"] != _clock_applied.get("slot") or now["hour"] != _clock_applied.get("hour")):
+		var new_slot: bool = now["slot"] != _clock_applied.get("slot")
+		_clock_applied = now
+		conditions.merge(now, true)
+		apply_conditions()
+		if new_slot:
+			_toast(tr("CLOCK_NOW_%s" % String(now["slot"]).to_upper()), 3.0)
+	_update_texts()
+
+
+## Waits at the water until the slot next begins here (PRD F3: the player
+## picks the time of day). Only between casts, so the conditions follow at once.
+func wait_for(slot: String) -> void:
+	var waited := WorldClock.until(_db, _k, spot(), Game.now_utc(), slot)
+	Game.waited_s += waited
+	_clock_driven = true
+	follow_clock()
+	_toast(WaitPanel.waited_text(slot, waited), 4.0)
+
+
+## Opens the wait panel with the times of day still to come here.
+func open_wait() -> void:
+	_ui.rig_panel.visible = false
+	_ui.log_panel.visible = false
+	_ui.settings_panel.visible = false
+	var now := "%02d:%02d · %s" % [int(conditions.get("hour", 0)), int(conditions.get("minute", 0)), tr("SLOT_%s" % String(conditions["slot"]).to_upper())]
+	_ui.wait_panel.open(WorldClock.choices(_db, _k, spot(), Game.now_utc(), String(conditions["slot"])), now)
+
+
+## The conditions stay as they are set (the debug menu): the clock no longer
+## moves them and its time is no longer shown. Waiting returns to it.
+func stop_clock() -> void:
+	_clock_driven = false
+	conditions.erase("minute")
+	_update_boat_button()
+
+
 ## The session so far as a FishingResult (Game.empty_result).
 func result() -> Dictionary:
 	return _session.result()
@@ -1618,7 +1681,8 @@ func _update_texts() -> void:
 		_ui.motion_chip.visible = st != DeviceMotion.STATUS_NONE and phase != Phase.RESULT
 		_ui.motion_chip.text = tr({DeviceMotion.STATUS_ON: "MOTION_ON", DeviceMotion.STATUS_TAP: "MOTION_TAP", DeviceMotion.STATUS_DENIED: "MOTION_DENIED"}.get(st, "MOTION_ON"))
 	var pos: Dictionary = _ctx["position"]
-	_ui.status_label.text = tr(spot()["name_key"]) + " · " + tr("FISH_STATUS") % [tr("SLOT_%s" % String(conditions["slot"]).to_upper()), conditions["wind_dir"], int(conditions["wind_ms"]), tr(pos["name_key"])]
+	var clock := "%02d:%02d · " % [int(conditions["hour"]), int(conditions["minute"])] if conditions.has("minute") else ""
+	_ui.status_label.text = tr(spot()["name_key"]) + " · " + clock + tr("FISH_STATUS") % [tr("SLOT_%s" % String(conditions["slot"]).to_upper()), conditions["wind_dir"], int(conditions["wind_ms"]), tr(pos["name_key"])]
 	_ui.rig_cycle.text = "%s: %s" % [tr("FIGHT_TACKLE"), tr(_ctx["rod"]["name_key"])]
 	_ui.position_cycle.text = "%s: %s" % [tr("FISH_POSITION"), tr(pos["name_key"])]
 	var cast_check := CatchModel.cast(_k, _ctx["rod"], _ctx["lure"], _ctx["angler"], pos, conditions, 1.0)
@@ -1767,6 +1831,12 @@ func _update_boat_button() -> void:
 	# Not on a first trip: one less key before the first fish (proof sprint).
 	_ui.boat_button.visible = phase == Phase.READY and not b.is_empty() and (not first_trip() or in_boat())
 	_ui.boat_button.text = tr("BOAT_BACK_KEY") if in_boat() else tr("BOAT_RENT_KEY") % int(b.get("rent_tl", 0))
+	# The wait key shares the right column, under the boat key (the left is
+	# the aim gauge's); ashore only, like the first trip's other keys.
+	_ui.wait_button.visible = phase == Phase.READY and not first_trip() and _clock_driven and not in_boat()
+	var top := 262.0 + (FishingHud.TOUCH_MIN + 12.0 if _ui.boat_button.visible else 0.0)
+	_ui.wait_button.offset_top = top
+	_ui.wait_button.offset_bottom = top + FishingHud.TOUCH_MIN
 
 
 static func _spot_has(spot_record: Dictionary, id: String) -> bool:

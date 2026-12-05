@@ -30,6 +30,8 @@ var speed_button: Button
 var rig_button: Button
 var log_button: Button
 var bait_button: Button
+var wait_button: Button
+var wait_panel: WaitPanel
 var boat_button: Button
 var anchor_button: Button
 var status_label: Label
@@ -206,6 +208,19 @@ func _build_hud() -> void:
 	_top_left(bait_button, 336.0)
 	_glass_key(bait_button, "hook")
 	add_child(bait_button)
+	# Wait at the water for another time of day (PRD F3); right column, its
+	# height set with the boat key's (FishingScreen._update_boat_button).
+	wait_button = _button(tr("FISH_WAIT"), 24, scr.open_wait)
+	wait_button.anchor_left = 1.0
+	wait_button.anchor_right = 1.0
+	wait_button.offset_left = -296.0
+	wait_button.offset_right = -16.0
+	_glass_key(wait_button, "clock")
+	wait_button.visible = false
+	add_child(wait_button)
+	wait_panel = WaitPanel.new()
+	wait_panel.chosen.connect(scr.wait_for)
+	add_child(wait_panel)
 	# Rent the spot's boat, or go back to the shore (R23).
 	boat_button = _button("", 22, func() -> void: scr.toggle_boat())
 	# Top right, under the motion chip: the left side is the aim gauge's.

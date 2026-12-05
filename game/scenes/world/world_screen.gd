@@ -52,6 +52,13 @@ var _touching := false
 var _time := 0.0
 var _moving := false
 var _audio: WorldAudio
+## The conditions follow Game's clock at this place (not fixed by a test).
+var _clock_driven := false
+var _clock_applied := {}   ## the clock's slot and hour last applied
+var _clock_now := {}       ## the clock's last reading, for the time shown
+var _clock_check_s := 0.0
+var _clock: Button         ## the time and slot, top right; opens the wait panel
+var _wait: WaitPanel
 
 
 func _ready() -> void:
@@ -59,7 +66,7 @@ func _ready() -> void:
 
 
 ## Loads the area and builds the controls. conditions: set before for a fixed
-## set (tests, the debug menu); empty gives the phone's clock.
+## set (tests, the debug menu); empty follows the clock at the area's place.
 func setup() -> void:
 	var loaded := WorldArea.load_area(area_id, Db.database())
 	if not loaded["ok"]:
@@ -69,7 +76,10 @@ func setup() -> void:
 	Profile.open(profile_path)
 	walk = WorldWalk.new(area, Db.constants())
 	if conditions.is_empty():
-		conditions = SessionConditions.from_clock(Time.get_datetime_dict_from_system())
+		conditions = clock_conditions()
+		_clock_driven = true
+		_clock_applied = conditions.duplicate()
+		_clock_now = _clock_applied
 	_build_art()
 	var roster := NpcRoster.load_roster(area)
 	if not roster["ok"]:
@@ -114,6 +124,69 @@ func setup() -> void:
 func apply_conditions() -> void:
 	_apply_art_light()
 	_replan_npcs()
+
+
+## The conditions at this place by Game's clock (WorldClock).
+func clock_conditions() -> Dictionary:
+	return WorldClock.at(Db.database(), Db.constants(), Db.record("spot", area.spot_id), Game.now_utc())
+
+
+## Time moved on (it passes as it does outside, or the player waited): when
+## the clock's slot or hour changed, the conditions follow and the world
+## relights, and a new time of day is told in a toast.
+func follow_clock() -> void:
+	if not _clock_driven:
+		return
+	_clock_now = clock_conditions()
+	if _clock_now["slot"] == _clock_applied.get("slot") and _clock_now["hour"] == _clock_applied.get("hour"):
+		return
+	var new_slot: bool = _clock_now["slot"] != _clock_applied.get("slot")
+	_clock_applied = _clock_now
+	conditions.merge(_clock_now, true)
+	apply_conditions()
+	if new_slot:
+		show_toast(tr("CLOCK_NOW_%s" % String(_clock_now["slot"]).to_upper()), 3.0)
+
+
+## Waits at the water until the slot next begins here (PRD F3: the player
+## picks the time of day); the clock and the world move on at once.
+func wait_for(slot: String) -> void:
+	var waited := WorldClock.until(Db.database(), Db.constants(), Db.record("spot", area.spot_id), Game.now_utc(), slot)
+	Game.waited_s += waited
+	_clock_driven = true
+	follow_clock()
+	show_toast(WaitPanel.waited_text(slot, waited), 4.0)
+
+
+## The slots to wait for here, in the order they come (WorldClock.choices).
+func wait_choices() -> Array:
+	return WorldClock.choices(Db.database(), Db.constants(), Db.record("spot", area.spot_id), Game.now_utc(), String(conditions.get("slot", "")))
+
+
+## The conditions stay as they are set (the debug menu): the clock no longer
+## moves them and its time is no longer shown, here or in the fishing view
+## (a request's conditions without a time are fixed). Waiting returns to it.
+func stop_clock() -> void:
+	_clock_driven = false
+	_clock_now = {}
+	conditions.erase("minute")
+
+
+## The time and slot now: "17:42 · Evening", or the slot alone when the
+## conditions are fixed.
+func clock_text() -> String:
+	var slot := tr("SLOT_%s" % String(conditions.get("slot", "day")).to_upper())
+	if _clock_now.is_empty():
+		return slot
+	return "%02d:%02d · %s" % [int(_clock_now["hour"]), int(_clock_now["minute"]), slot]
+
+
+## Opens the wait panel with the times of day still to come here.
+func open_wait() -> void:
+	_shop.visible = false
+	_talk.visible = false
+	_bag.visible = false
+	_wait.open(wait_choices(), clock_text())
 
 
 ## Everyone gets their plan for the slot; someone who was away arrives from
@@ -262,6 +335,11 @@ func _process(delta: float) -> void:
 	if walk == null:
 		return
 	_time += delta
+	_clock_check_s -= delta
+	if _clock_check_s <= 0.0:
+		_clock_check_s = 1.0
+		follow_clock()
+		_clock.text = clock_text()
 	var keys := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	walk.step(delta, keys if keys.length() > 0.0 else _stick)
 	var speed := float(Db.constants()["NPC_WALK_M_PER_S"])
@@ -283,7 +361,7 @@ func _process(delta: float) -> void:
 	var m := walk.nearest_marker()
 	var shop := walk.nearest_shop()
 	var person := talk_target()
-	_action.visible = (not m.is_empty() or not shop.is_empty() or not person.is_empty()) and not _shop.visible and not _talk.visible and not _bag.visible
+	_action.visible = (not m.is_empty() or not shop.is_empty() or not person.is_empty()) and not _shop.visible and not _talk.visible and not _bag.visible and not _wait.visible
 	if not shop.is_empty():
 		_prompt.text = tr("SHOP_%s" % String(shop["id"]).to_upper())
 		_action.text = tr("WORLD_OPEN_SHOP")
@@ -322,7 +400,7 @@ func journal_text() -> String:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_accept") and not _shop.visible and not _talk.visible and not _bag.visible and _action.visible:
+	if event.is_action_pressed("ui_accept") and not _shop.visible and not _talk.visible and not _bag.visible and not _wait.visible and _action.visible:
 		act()
 
 
@@ -699,6 +777,20 @@ func _build_hud() -> void:
 	_hud.add_child(_talk)
 	_bag = BagPanel.new()
 	_hud.add_child(_bag)
+	# The time at this place, top right: a tap offers to wait for another
+	# time of day (PRD F3).
+	_clock = _button(clock_text(), 22)
+	_clock.anchor_left = 1.0
+	_clock.anchor_right = 1.0
+	_clock.offset_left = -276.0
+	_clock.offset_right = -16.0
+	_clock.offset_top = 16.0
+	_clock.offset_bottom = 88.0
+	_clock.pressed.connect(open_wait)
+	_hud.add_child(_clock)
+	_wait = WaitPanel.new()
+	_wait.chosen.connect(wait_for)
+	_hud.add_child(_wait)
 
 
 func _center_knob() -> void:
@@ -734,3 +826,5 @@ func _build_debug() -> void:
 		return
 	var menu: Control = (load(DEBUG_MENU) as GDScript).new(self)
 	_hud.add_child(menu)
+	_clock.offset_left -= 136.0   # the debug key takes the corner
+	_clock.offset_right -= 136.0

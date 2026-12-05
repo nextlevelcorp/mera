@@ -1,8 +1,9 @@
 class_name AlmanacScreen
 extends Control
-## "What is biting now" (proof sprint, 2026-11-28): for a real place, this
-## month and this hour, the fish found there with the game's estimate of how
-## likely each is now and its best time, next to what is sourced: the sea
+## "What is biting now" (proof sprint, 2026-11-28): for a real place, its
+## month and time of day now (by its own clock and sun, WorldClock), the fish
+## found there with the game's estimate of how likely each is now and its best
+## time, next to what is sourced: the sunrise and sunset there today, the sea
 ## temperature, the legal size, the closed season and the day limit. One
 ## place at a time, stepped with the arrows; "Fish here" goes to it. Reads
 ## Almanac; holds no rules. Emits spot_chosen(spot_id) or closed.
@@ -16,6 +17,7 @@ var spot_index := 0
 var month := 1
 var day := 15
 var slot := "day"
+var clock := {}   ## WorldClock.at for the place now (empty: a moment set by hand)
 var _title: Label
 var _sub: Label
 var _body: RichTextLabel
@@ -78,14 +80,19 @@ func _init() -> void:
 	go.position = Vector2(-180, -96)
 	go.custom_minimum_size = Vector2(360, 80)
 	add_child(go)
-	var now := Time.get_datetime_dict_from_system()
-	month = int(now["month"])
-	day = int(now["day"])
-	slot = SessionConditions.slot_for_hour(int(now["hour"]))
+	read_clock()
 
 
 func _ready() -> void:
 	refresh()
+
+
+## The place's month, day and time of day now, by its own clock and sun.
+func read_clock() -> void:
+	clock = WorldClock.at(Db.database(), Db.constants(), Db.database()["spot"][spot_index], Game.now_utc())
+	month = int(clock["month"])
+	day = int(clock["day"])
+	slot = String(clock["slot"])
 
 
 func spot_id() -> String:
@@ -95,6 +102,7 @@ func spot_id() -> String:
 ## The next or previous place, round the list.
 func step(by: int) -> void:
 	spot_index = posmod(spot_index + by, (Db.database()["spot"] as Array).size())
+	read_clock()
 	refresh()
 
 
@@ -103,8 +111,14 @@ func refresh() -> void:
 	var spot: Dictionary = Db.database()["spot"][spot_index]
 	var a := Almanac.today(Db.database(), Db.constants(), spot, month, slot)
 	_title.text = tr("ALMANAC_TITLE") % tr(String(spot["name_key"]))
-	var temp := tr("ALMANAC_TEMP") % float(a["temp_c"]) if not is_nan(float(a["temp_c"])) else ""
-	_sub.text = "%s · %s%s" % [tr("MONTH_%d" % month), tr("SLOT_%s" % slot.to_upper()), (" · " + temp) if temp != "" else ""]
+	var sub: Array[String] = [tr("MONTH_%d" % month), tr("SLOT_%s" % slot.to_upper())]
+	if clock.has("minute"):
+		sub[1] = "%02d:%02d %s" % [int(clock["hour"]), int(clock["minute"]), sub[1]]
+		if not is_nan(float(clock["rise_min"])):
+			sub.append(tr("ALMANAC_SUN") % [WorldClock.hhmm(float(clock["rise_min"])), WorldClock.hhmm(float(clock["set_min"]))])
+	if not is_nan(float(a["temp_c"])):
+		sub.append(tr("ALMANAC_TEMP") % float(a["temp_c"]))
+	_sub.text = " · ".join(sub)
 	var parts: Array[String] = []
 	for row: Dictionary in a["species"]:
 		var c: Color = LEVEL_COLOURS[row["level"]]

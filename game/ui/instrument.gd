@@ -185,6 +185,10 @@ func _draw_glyph(c: Vector2, r: float) -> void:
 			draw_arc(c + Vector2(0, s * 0.25), s * 0.5, 0.0, PI, 16, g, 3.0, true)
 			draw_line(c + Vector2(s * 0.5, s * 0.25), c + Vector2(s * 0.5, -s * 0.9), g, 3.0, true)
 			draw_line(c + Vector2(-s * 0.5, s * 0.25), c + Vector2(-s * 0.5, -s * 0.15), g, 3.0, true)
+		"clock":
+			draw_arc(c, s, 0.0, TAU, 32, g, 2.5, true)
+			draw_line(c, c + Vector2(0, -s * 0.7), g, 3.0, true)
+			draw_line(c, c + Vector2(s * 0.5, 0), g, 3.0, true)
 		"settings":
 			draw_arc(c, s * 0.55, 0.0, TAU, 24, g, 3.0, true)
 			for i in 6:

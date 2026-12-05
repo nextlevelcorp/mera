@@ -71,19 +71,23 @@ func _ready() -> void:
 	_add(grid, "slot", func() -> void:
 		var c: Dictionary = _screen.conditions
 		c["slot"] = SLOTS[(SLOTS.find(c["slot"]) + 1) % SLOTS.size()]
+		_screen.stop_clock()   # conditions set here stay; the clock no longer moves them
 		_screen.apply_conditions())
 	_add(grid, "month", func() -> void:
 		var c: Dictionary = _screen.conditions
 		c["month"] = int(c["month"]) % 12 + 1
+		_screen.stop_clock()
 		_screen.apply_conditions())
 	_add(grid, "wind", func() -> void:
 		var c: Dictionary = _screen.conditions
 		c["wind_ms"] = WINDS[(WINDS.find(int(c["wind_ms"])) + 1) % WINDS.size()]
+		_screen.stop_clock()
 		_screen.apply_conditions())
 	_add(grid, "dir", func() -> void:
 		var c: Dictionary = _screen.conditions
 		var dirs := CatchModel.WIND_DIRECTIONS
 		c["wind_dir"] = dirs[(dirs.find(c["wind_dir"]) + 1) % dirs.size()]
+		_screen.stop_clock()
 		_screen.apply_conditions())
 	_add(grid, "clarity", func() -> void:
 		_clarity_i = (_clarity_i + 1) % CLARITIES.size()
