@@ -217,6 +217,48 @@
      "cast": 10
     }
    }
+  },
+  {
+   "id": "stavros_tsipoura",
+   "giver": "stavros",
+   "title_key": "QUEST_STAVROS_TSIPOURA_TITLE",
+   "ask_key": "QUEST_STAVROS_TSIPOURA_ASK",
+   "thanks_key": "QUEST_STAVROS_TSIPOURA_THANKS",
+   "need": {
+    "species": "cipura",
+    "count": 2,
+    "min_length_cm": 21
+   },
+   "reward": {
+    "money": 90,
+    "items": {
+     "lrf_soft": 6
+    },
+    "xp": {
+     "knots": 10
+    }
+   }
+  },
+  {
+   "id": "eleni_lavraki",
+   "giver": "eleni",
+   "title_key": "QUEST_ELENI_LAVRAKI_TITLE",
+   "ask_key": "QUEST_ELENI_LAVRAKI_ASK",
+   "thanks_key": "QUEST_ELENI_LAVRAKI_THANKS",
+   "need": {
+    "species": "levrek",
+    "count": 1,
+    "min_length_cm": 30
+   },
+   "reward": {
+    "money": 130,
+    "items": {
+     "spin_minnow": 1
+    },
+    "xp": {
+     "strike": 12
+    }
+   }
   }
  ]
 }

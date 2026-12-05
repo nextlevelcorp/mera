@@ -639,6 +639,12 @@ func _draw_item(kind: String, data: Variant, lit: bool) -> void:
 					WorldPainter.ore_loader(self, fp)
 				"armour_blocks":
 					WorldPainter.armour_blocks(self, fp, int(data["seed"]))
+				"white_tower":
+					WorldPainter.white_tower(self, fp)
+				"arcades":
+					WorldPainter.arcades(self, fp, int(data["seed"]))
+				"port_cranes":
+					WorldPainter.port_cranes(self, fp, int(data["seed"]))
 				_:
 					WorldPainter.house_row(self, fp, int(data["seed"]), sign_text)
 		"kiosk_back":

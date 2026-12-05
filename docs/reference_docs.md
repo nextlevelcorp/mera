@@ -217,6 +217,13 @@ Files in `.claude/skills/`; licences and copyright lines in `.claude/skills/THIR
 | The walkable area's landmarks and their order along the shore: the Alcazaba west of the port, the Puerta del Mar in the middle of the waterfront, the Cable Inglés to the east | Wikidata Q97265929 (Alcazaba de Almería, P625 36.84108 N, 2.47192 W), Q130281853 (Indalo de la Puerta del Mar, 36.83604 N, 2.46695 W), Q3199756 (Port of Almería, 36.83368 N, 2.4669 W) and Q8254482 (Cargadero de mineral El Alquife, alias Cable Inglés, 36.83215 N, 2.46337 W, inception 1902), accessed 2026-12-04 | CC0 |
 | The layout (the breakwater's shape and blocks, distances, the houses), the people and their quests | Design fill | n/a |
 
+## Thessaloniki (2026-12-05)
+| Value | Source | Licence |
+| --- | --- | --- |
+| The walkable area's landmarks and their order along the shore: the port west of the centre, Aristotelous Square in the middle, the White Tower to the east, where Nea Paralia begins | Wikidata Q7231282 (Port of Thessaloniki, P625 40.636 N, 22.922 E), Q667472 (Aristotelous Square, 40.63246 N, 22.94119 E), Q550576 (White Tower of Thessaloniki, 40.62639 N, 22.94833 E) and Q127242062 (Nea Paralia, a park in Thessaloniki, inception 2006, no coordinates), accessed 2026-12-05 | CC0 |
+| The flag on the tower: nine equal stripes, five blue and four white, blue at the top and bottom, and a blue canton in the upper hoist corner with a white cross; the blue #014488 | Law 851/1978, Article 1, Clause 1, and the 2010 design guide for the national emblem (HEX #014488 for screens), both as quoted in Wikipedia's "Flag of Greece" (read 2026-12-05) | A national symbol, drawn from its description |
+| The layout (the port's sheds and cranes, the mole, the tower's platform, the jetty, distances), the drawings of the landmarks (the flag's canton drawn five stripes square), the people and their quests | Design fill | n/a |
+
 ## World clock (2026-12-05)
 | Value | Source | Licence |
 | --- | --- | --- |
