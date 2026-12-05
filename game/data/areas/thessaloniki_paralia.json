@@ -1,0 +1,297 @@
+{
+ "id": "thessaloniki_paralia",
+ "spot_id": "thessaloniki_paralia",
+ "design_fill": true,
+ "note": "Layout is a design fill, not to scale: Thessaloniki's waterfront seen from the Thermaic Gulf. The port's sheds and cranes at the left with a mole running out, Leoforos Nikis in the middle with the arcaded buildings of Aristotelous Square opening onto it, the White Tower on the waterfront where Nea Paralia begins, and a jetty along Nea Paralia at the right. The tower is given a platform of its own so it can be walked round. Placed for recognition, not at their real distance (Wikidata Q7231282, Q667472, Q550576, Q127242062).",
+ "size_m": [
+  110.0,
+  76.0
+ ],
+ "px_per_m": 16.0,
+ "start_m": [
+  55.0,
+  19.0
+ ],
+ "rects": [
+  {
+   "kind": "building",
+   "rect": [
+    0.0,
+    0.0,
+    28.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "port_cranes",
+   "seed": 2
+  },
+  {
+   "kind": "building",
+   "rect": [
+    28.0,
+    0.0,
+    22.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "houses",
+   "seed": 6
+  },
+  {
+   "kind": "building",
+   "rect": [
+    50.0,
+    0.0,
+    26.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "arcades",
+   "seed": 0
+  },
+  {
+   "kind": "building",
+   "rect": [
+    76.0,
+    0.0,
+    34.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "houses",
+   "seed": 7
+  },
+  {
+   "kind": "road",
+   "rect": [
+    0.0,
+    6.0,
+    110.0,
+    6.0
+   ],
+   "blocked": true
+  },
+  {
+   "kind": "plaza",
+   "rect": [
+    0.0,
+    12.0,
+    110.0,
+    14.0
+   ],
+   "blocked": false
+  },
+  {
+   "kind": "water",
+   "rect": [
+    0.0,
+    26.0,
+    110.0,
+    50.0
+   ],
+   "blocked": true
+  },
+  {
+   "kind": "pier",
+   "rect": [
+    6.0,
+    25.0,
+    8.0,
+    40.0
+   ],
+   "blocked": false
+  },
+  {
+   "kind": "pier",
+   "rect": [
+    72.0,
+    25.0,
+    22.0,
+    13.0
+   ],
+   "blocked": false
+  },
+  {
+   "kind": "pier",
+   "rect": [
+    100.0,
+    25.0,
+    6.0,
+    20.0
+   ],
+   "blocked": false
+  },
+  {
+   "kind": "building",
+   "rect": [
+    79.0,
+    28.0,
+    8.0,
+    8.0
+   ],
+   "blocked": true,
+   "look": "white_tower"
+  }
+ ],
+ "rails": [],
+ "lamps_m": [
+  [
+   4.0,
+   25.0
+  ],
+  [
+   20.0,
+   25.0
+  ],
+  [
+   36.0,
+   25.0
+  ],
+  [
+   52.0,
+   25.0
+  ],
+  [
+   68.0,
+   25.0
+  ],
+  [
+   98.0,
+   25.0
+  ]
+ ],
+ "markers": [
+  {
+   "position_id": "thessaloniki_port",
+   "pos_m": [
+    6.7,
+    58.0
+   ],
+   "facing": "W"
+  },
+  {
+   "position_id": "thessaloniki_white_tower",
+   "pos_m": [
+    93.3,
+    33.0
+   ],
+   "facing": "E"
+  },
+  {
+   "position_id": "thessaloniki_nea_paralia",
+   "pos_m": [
+    105.3,
+    40.0
+   ],
+   "facing": "E"
+  }
+ ],
+ "shops": [
+  {
+   "id": "fishmonger",
+   "pos_m": [
+    40.0,
+    18.0
+   ]
+  },
+  {
+   "id": "tackle",
+   "pos_m": [
+    66.0,
+    18.0
+   ]
+  }
+ ],
+ "traffic": {
+  "axis": "x",
+  "trams": false,
+  "car_lanes": [
+   [
+    7.6,
+    1.0
+   ],
+   [
+    10.4,
+    -1.0
+   ]
+  ]
+ },
+ "ferry_lanes": [
+  [
+   71.0,
+   1.0
+  ]
+ ],
+ "signs": [
+  {
+   "pos_m": [
+    18.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_THESS_PORT"
+  },
+  {
+   "pos_m": [
+    58.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_ARISTOTELOUS"
+  },
+  {
+   "pos_m": [
+    70.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_WHITE_TOWER"
+  },
+  {
+   "pos_m": [
+    97.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_NEA_PARALIA"
+  }
+ ],
+ "pigeons_m": [
+  52.0,
+  13.0,
+  10.0,
+  4.0
+ ],
+ "gulls_m": [
+  [
+   24.0,
+   45.0
+  ],
+  [
+   55.0,
+   40.0
+  ],
+  [
+   92.0,
+   55.0
+  ],
+  [
+   40.0,
+   64.0
+  ],
+  [
+   70.0,
+   50.0
+  ]
+ ],
+ "entries_m": [
+  [
+   1.5,
+   19.0
+  ],
+  [
+   108.5,
+   19.0
+  ]
+ ],
+ "lanes_y": [
+  19.0
+ ],
+ "look_ahead_m": 7.0
+}

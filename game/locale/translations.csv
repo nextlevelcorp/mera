@@ -531,3 +531,17 @@ QUEST_MANOLO_SARGOS_THANKS,Now those are sargos! Take these shrimp: on the block
 QUEST_ENCARNA_LUBINA_TITLE,A sea bass for the oven,Fırınlık levrek,Una lubina para el horno
 QUEST_ENCARNA_LUBINA_ASK,"My grandchildren come on Sunday and they want sea bass baked in salt. Find me one in the harbour, 28 cm or more.","Pazar günü torunlarım geliyor, tuzda levrek istiyorlar. Limanın içinden bana bir tane bul, 28 santim ve üstü.","El domingo vienen mis nietos y quieren lubina a la sal. Búscame una en el puerto, de 28 cm o más."
 QUEST_ENCARNA_LUBINA_THANKS,What a fish! Have this minnow: at dusk the sea bass hunt along the harbour wall.,Ne balık ama! Al şu maketi: akşamüstü levrekler liman duvarı boyunca avlanır.,¡Qué pescado! Toma este minnow: al atardecer las lubinas cazan junto al muro del puerto.
+NPC_STAVROS,Stavros,Stavros,Stavros
+NPC_ELENI,Eleni,Eleni,Eleni
+NPC_KOSTAS,Kostas,Kostas,Kostas
+NPC_DESPINA,Despina,Despina,Despina
+WORLD_SIGN_THESS_PORT,Port,Liman,Puerto
+WORLD_SIGN_ARISTOTELOUS,Aristotelous Square,Aristotelous Meydanı,Plaza Aristotelous
+WORLD_SIGN_WHITE_TOWER,White Tower,Beyaz Kule,Torre Blanca
+WORLD_SIGN_NEA_PARALIA,Nea Paralia,Nea Paralia,Nea Paralia
+QUEST_STAVROS_TSIPOURA_TITLE,Bream for the grill,Izgaralık çipura,Doradas para la parrilla
+QUEST_STAVROS_TSIPOURA_ASK,"I light the charcoal on my balcony on Saturday. Bring me two gilthead bream from the mole, 21 cm or more.","Cumartesi balkonda mangal yakıyorum. Bana mendirekten iki çipura getir, 21 santim ve üstü.","El sábado enciendo el carbón en mi balcón. Tráeme dos doradas del dique, de 21 cm o más."
+QUEST_STAVROS_TSIPOURA_THANKS,"Good bream, these! Take these soft baits: the bream nose along the mole's stones for them.",İşte çipura bu! Al şu silikonları: çipuralar mendireğin taşları boyunca bunlara burun sürter.,¡Buenas doradas! Toma estos vinilos: las doradas los buscan entre las piedras del dique.
+QUEST_ELENI_LAVRAKI_TITLE,A sea bass for a name day,İsim günü levreği,Una lubina para un santo
+QUEST_ELENI_LAVRAKI_ASK,"Sunday is my father's name day and he wants a sea bass in the oven with lemon. Catch me one by the White Tower, 30 cm or more.","Pazar babamın isim günü, fırında limonlu levrek istiyor. Beyaz Kule'nin önünden bana bir tane tut, 30 santim ve üstü.","El domingo es el santo de mi padre y quiere lubina al horno con limón. Péscame una junto a la Torre Blanca, de 30 cm o más."
+QUEST_ELENI_LAVRAKI_THANKS,My father will be so pleased! Have this minnow: in the evening the sea bass come right under the tower.,Babam çok sevinecek! Al şu maketi: akşamları levrekler kulenin dibine kadar gelir.,¡Mi padre se pondrá muy contento! Toma este minnow: al atardecer las lubinas llegan hasta el pie de la torre.

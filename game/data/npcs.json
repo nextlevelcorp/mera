@@ -395,6 +395,90 @@
     0.45
    ],
    "shop": "tackle"
+  },
+  {
+   "id": "stavros",
+   "name_key": "NPC_STAVROS",
+   "role": "angler",
+   "area": "thessaloniki_paralia",
+   "jacket": [
+    0.24,
+    0.28,
+    0.48
+   ],
+   "schedule": {
+    "dawn": {
+     "activity": "fish",
+     "position_id": "thessaloniki_port",
+     "offset_m": -3.0
+    },
+    "day": {
+     "activity": "away"
+    },
+    "evening": {
+     "activity": "fish",
+     "position_id": "thessaloniki_port",
+     "offset_m": -3.0
+    },
+    "night": {
+     "activity": "fish",
+     "position_id": "thessaloniki_white_tower",
+     "offset_m": -3.0
+    }
+   }
+  },
+  {
+   "id": "eleni",
+   "name_key": "NPC_ELENI",
+   "role": "angler",
+   "area": "thessaloniki_paralia",
+   "jacket": [
+    0.72,
+    0.56,
+    0.18
+   ],
+   "schedule": {
+    "dawn": {
+     "activity": "away"
+    },
+    "day": {
+     "activity": "fish",
+     "position_id": "thessaloniki_nea_paralia",
+     "offset_m": -3.0
+    },
+    "evening": {
+     "activity": "fish",
+     "position_id": "thessaloniki_white_tower",
+     "offset_m": 3.0
+    },
+    "night": {
+     "activity": "away"
+    }
+   }
+  },
+  {
+   "id": "kostas",
+   "name_key": "NPC_KOSTAS",
+   "role": "vendor",
+   "area": "thessaloniki_paralia",
+   "jacket": [
+    0.9,
+    0.9,
+    0.88
+   ],
+   "shop": "fishmonger"
+  },
+  {
+   "id": "despina",
+   "name_key": "NPC_DESPINA",
+   "role": "vendor",
+   "area": "thessaloniki_paralia",
+   "jacket": [
+    0.25,
+    0.45,
+    0.35
+   ],
+   "shop": "tackle"
   }
  ]
 }

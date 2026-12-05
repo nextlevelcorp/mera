@@ -13,7 +13,7 @@ const KINDS := ["plaza", "walkway", "road", "water", "crossing", "building", "pi
 const OPENS := ["crossing"]
 const SHOPS := ["fishmonger", "tackle"]
 ## How a building is drawn (WorldPainter): a row of houses, or a landmark.
-const LOOKS := ["houses", "galata_tower", "mosque", "bazaar", "castle", "lighthouse", "hill_fort", "ore_loader", "armour_blocks"]
+const LOOKS := ["houses", "galata_tower", "mosque", "bazaar", "castle", "lighthouse", "hill_fort", "ore_loader", "armour_blocks", "white_tower", "arcades", "port_cranes"]
 const ROAD_AXES := ["x", "y"]
 
 var id := ""
@@ -148,6 +148,10 @@ static func load_area(area_id: String, database: Dictionary) -> Dictionary:
 func blocked_at(p: Vector2, radius: float) -> bool:
 	if p.x < radius or p.y < radius or p.x > size_m.x - radius or p.y > size_m.y - radius:
 		return true
+	for r: Dictionary in rects:
+		# A building blocks wherever it stands, on a pier too (a lighthouse, a tower).
+		if r["kind"] == "building" and r["blocked"] and (r["rect"] as Rect2).grow(radius).has_point(p):
+			return true
 	for r: Dictionary in rects:
 		if r["kind"] in OPENS and (r["rect"] as Rect2).grow_individual(radius, -radius, radius, -radius).has_point(p):
 			return false

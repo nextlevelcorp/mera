@@ -644,6 +644,140 @@ static func armour_blocks(ci: CanvasItem, footprint: Rect2, seed_value: int) -> 
 		y += size * 0.8
 
 
+## The White Tower of Thessaloniki: a round tower of pale stone on the
+## waterfront, battlements round its top, a narrower turret above them and
+## the flag of Greece.
+static func white_tower(ci: CanvasItem, footprint: Rect2) -> void:
+	var base := Vector2(footprint.get_center().x, footprint.end.y)
+	var w := minf(footprint.size.x - 1.0, 7.0)
+	var body := 9.0
+	var x := base.x - w * 0.5
+	var top := base.y - body
+	var stone := Color(0.9, 0.87, 0.79)
+	shadow(ci, base, w + 1.2)
+	block(ci, x, top, w, body, stone)
+	# Rounded shading: light on the left, dark on the right.
+	box(ci, x + 0.1, top + 0.1, 0.9, body - 0.2, stone.lightened(0.07))
+	box(ci, x + w - 1.3, top + 0.1, 1.2, body - 0.2, stone.darkened(0.14))
+	# Floor courses and small windows, set unevenly as on the tower.
+	for i in 4:
+		box(ci, x + 0.1, top + 1.9 + i * 1.8, w - 0.2, 0.08, stone.darkened(0.1))
+	for row in 4:
+		for k in 3:
+			var wx := x + 1.3 + k * (w - 2.9) * 0.5 + (0.3 if row % 2 == 1 else 0.0)
+			block(ci, wx, top + 0.8 + row * 1.8, 0.35, 0.6, INK)
+	block(ci, base.x - 0.6, base.y - 1.8, 1.2, 1.8, Color(0.32, 0.24, 0.18))
+	# The parapet and its battlements.
+	box(ci, x - 0.2, top - 0.35, w + 0.4, 0.45, stone.darkened(0.06))
+	var bx := x - 0.1
+	while bx < x + w - 0.1:
+		box(ci, bx, top - 0.85, 0.45, 0.5, stone.darkened(0.06))
+		bx += 0.8
+	# The turret, with battlements of its own.
+	var tw := w * 0.45
+	block(ci, base.x - tw * 0.5, top - 3.2, tw, 2.9, stone)
+	box(ci, base.x + tw * 0.5 - 0.6, top - 3.1, 0.5, 2.7, stone.darkened(0.14))
+	block(ci, base.x - 0.15, top - 2.4, 0.3, 0.5, INK)
+	var tx := base.x - tw * 0.5
+	while tx < base.x + tw * 0.5 - 0.1:
+		box(ci, tx, top - 3.6, 0.35, 0.4, stone.darkened(0.06))
+		tx += 0.7
+	# The flag of Greece (Law 851/1978), one art pixel to a stripe: nine
+	# stripes, blue at the top and bottom, and a blue canton with a white
+	# cross (drawn five stripes square). The blue is the one given for screens.
+	box(ci, base.x - 0.03, top - 5.6, 0.08, 2.0, INK)
+	var blue := Color("#014488")
+	var u := 1.0 / PX
+	var fx := base.x + 0.05
+	var fy := top - 5.5
+	for s in 9:
+		box(ci, fx, fy + s * u, 14.0 * u, u, blue if s % 2 == 0 else Color(1, 1, 1))
+	box(ci, fx, fy, 5.0 * u, 5.0 * u, blue)
+	box(ci, fx + 2.0 * u, fy, u, 5.0 * u, Color(1, 1, 1))
+	box(ci, fx, fy + 2.0 * u, 5.0 * u, u, Color(1, 1, 1))
+
+
+## A row of arcaded buildings of the kind that lines Aristotelous Square:
+## pale stucco, a cornice, windows with small balconies, and round arches
+## along the street.
+static func arcades(ci: CanvasItem, footprint: Rect2, seed_value: int) -> void:
+	var colours: Array[Color] = [Color(0.94, 0.87, 0.72), Color(0.91, 0.8, 0.66), Color(0.95, 0.91, 0.8)]
+	var front := footprint.end.y
+	var h := 6.4
+	var x := footprint.position.x
+	var i := seed_value
+	while x < footprint.end.x - 0.5:
+		var w := minf(7.0 + float(i % 2) * 2.0, footprint.end.x - x)
+		var c := colours[i % colours.size()]
+		block(ci, x, front - h, w, h, c)
+		box(ci, x - 0.1, front - h - 0.35, w + 0.2, 0.4, c.darkened(0.14))
+		box(ci, x + 0.1, front - h + 0.05, w - 0.2, 0.12, c.lightened(0.1))
+		# Upper floors: windows, each with a small iron balcony.
+		var wx := x + 0.6
+		while wx < x + w - 0.9:
+			for row in 3:
+				block(ci, wx, front - h + 0.6 + row * 1.25, 0.55, 0.85, GLASS)
+				box(ci, wx - 0.12, front - h + 1.45 + row * 1.25, 0.8, 0.12, INK)
+			wx += 1.25
+		# The arcade: dark openings with rounded tops, pillars between.
+		box(ci, x + 0.1, front - 2.3, w - 0.2, 0.18, c.darkened(0.1))
+		var ax := x + 0.35
+		while ax < x + w - 1.2:
+			box(ci, ax, front - 2.0, 0.95, 2.0, Color(0.26, 0.22, 0.2))
+			box(ci, ax, front - 2.0, 0.18, 0.18, c)
+			box(ci, ax + 0.77, front - 2.0, 0.18, 0.18, c)
+			ax += 1.3
+		x += w
+		i += 1
+
+
+## The old port (Thessaloniki): long brick sheds with grey roofs and wide
+## doors, and an orange quay crane in the gap after each shed, its jib
+## raised back over the roof. Kept low: the camera shows little above the
+## top of the area, so the whole crane fits in view from the promenade.
+static func port_cranes(ci: CanvasItem, footprint: Rect2, seed_value: int) -> void:
+	var front := footprint.end.y
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var bays := maxi(1, int(footprint.size.x / 13.0))
+	var x := footprint.position.x + (footprint.size.x - bays * 13.0) / 2.0
+	for k in bays:
+		_shed(ci, x, front, 9.0)
+		_quay_crane(ci, x + 11.0, front, rng)
+		x += 13.0
+
+
+static func _shed(ci: CanvasItem, x: float, front: float, w: float) -> void:
+	block(ci, x, front - 3.0, w, 3.0, Color(0.66, 0.38, 0.3))
+	block(ci, x - 0.1, front - 3.8, w + 0.2, 0.9, LEAD)
+	box(ci, x + 0.1, front - 3.7, w - 0.2, 0.2, LEAD.lightened(0.15))
+	var dx := x + 0.8
+	while dx < x + w - 2.0:
+		block(ci, dx, front - 2.2, 1.6, 2.2, Color(0.32, 0.34, 0.36))
+		box(ci, dx + 0.1, front - 2.8, 1.4, 0.4, GLASS)
+		dx += 2.8
+
+
+## A portal crane on the quay, its jib reaching back to the left.
+static func _quay_crane(ci: CanvasItem, cx: float, front: float, rng: RandomNumberGenerator) -> void:
+	var steel := Color(0.85, 0.42, 0.15)
+	for leg: float in [-1.3, 1.0]:
+		block(ci, cx + leg, front - 3.4, 0.3, 3.4, steel.darkened(0.1))
+	px_line(ci, Vector2(cx - 1.1, front - 0.3), Vector2(cx + 1.1, front - 3.2), steel.darkened(0.2))
+	box(ci, cx - 1.4, front - 3.75, 2.8, 0.35, steel)
+	block(ci, cx - 0.9, front - 5.0, 1.8, 1.25, steel)
+	box(ci, cx - 0.7, front - 4.7, 0.6, 0.5, GLASS)
+	var apex := Vector2(cx + 0.3, front - 5.8)
+	px_line(ci, Vector2(cx - 0.3, front - 5.0), apex, steel.darkened(0.2))
+	px_line(ci, apex, Vector2(cx + 0.8, front - 5.0), steel.darkened(0.2))
+	var tip := Vector2(cx - 5.8 + rng.randf_range(-0.4, 0.4), front - 6.8 + rng.randf_range(-0.3, 0.3))
+	px_line(ci, Vector2(cx - 0.9, front - 4.5), tip, steel.darkened(0.15))
+	px_line(ci, Vector2(cx - 0.9, front - 4.9), tip, steel.darkened(0.15))
+	px_line(ci, apex, tip, INK)
+	px_line(ci, tip, Vector2(tip.x, front - 4.6), INK)
+	box(ci, tip.x - 0.15, front - 4.75, 0.3, 0.3, INK)
+
+
 ## A blue place-name sign on two posts, as the city uses.
 static func place_sign(ci: CanvasItem, base_m: Vector2, text: String) -> void:
 	shadow(ci, base_m, 2.4)
