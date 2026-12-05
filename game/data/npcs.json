@@ -311,6 +311,90 @@
     0.4
    ],
    "shop": "tackle"
+  },
+  {
+   "id": "manolo",
+   "name_key": "NPC_MANOLO",
+   "role": "angler",
+   "area": "almeria_espigon",
+   "jacket": [
+    0.26,
+    0.34,
+    0.22
+   ],
+   "schedule": {
+    "dawn": {
+     "activity": "fish",
+     "position_id": "almeria_sea",
+     "offset_m": -3.0
+    },
+    "day": {
+     "activity": "away"
+    },
+    "evening": {
+     "activity": "fish",
+     "position_id": "almeria_sea",
+     "offset_m": -3.0
+    },
+    "night": {
+     "activity": "fish",
+     "position_id": "almeria_tip",
+     "offset_m": -3.0
+    }
+   }
+  },
+  {
+   "id": "encarna",
+   "name_key": "NPC_ENCARNA",
+   "role": "angler",
+   "area": "almeria_espigon",
+   "jacket": [
+    0.55,
+    0.18,
+    0.3
+   ],
+   "schedule": {
+    "dawn": {
+     "activity": "away"
+    },
+    "day": {
+     "activity": "fish",
+     "position_id": "almeria_inner",
+     "offset_m": -3.0
+    },
+    "evening": {
+     "activity": "fish",
+     "position_id": "almeria_inner",
+     "offset_m": -3.0
+    },
+    "night": {
+     "activity": "away"
+    }
+   }
+  },
+  {
+   "id": "rocio",
+   "name_key": "NPC_ROCIO",
+   "role": "vendor",
+   "area": "almeria_espigon",
+   "jacket": [
+    0.88,
+    0.86,
+    0.82
+   ],
+   "shop": "fishmonger"
+  },
+  {
+   "id": "juanjo",
+   "name_key": "NPC_JUANJO",
+   "role": "vendor",
+   "area": "almeria_espigon",
+   "jacket": [
+    0.2,
+    0.25,
+    0.45
+   ],
+   "shop": "tackle"
   }
  ]
 }

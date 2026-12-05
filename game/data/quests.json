@@ -175,6 +175,48 @@
      "knots": 10
     }
    }
+  },
+  {
+   "id": "manolo_sargos",
+   "giver": "manolo",
+   "title_key": "QUEST_MANOLO_SARGOS_TITLE",
+   "ask_key": "QUEST_MANOLO_SARGOS_ASK",
+   "thanks_key": "QUEST_MANOLO_SARGOS_THANKS",
+   "need": {
+    "species": "sargoz",
+    "count": 2,
+    "min_length_cm": 25
+   },
+   "reward": {
+    "money": 100,
+    "items": {
+     "shrimp": 12
+    },
+    "xp": {
+     "strike": 10
+    }
+   }
+  },
+  {
+   "id": "encarna_lubina",
+   "giver": "encarna",
+   "title_key": "QUEST_ENCARNA_LUBINA_TITLE",
+   "ask_key": "QUEST_ENCARNA_LUBINA_ASK",
+   "thanks_key": "QUEST_ENCARNA_LUBINA_THANKS",
+   "need": {
+    "species": "levrek",
+    "count": 1,
+    "min_length_cm": 28
+   },
+   "reward": {
+    "money": 120,
+    "items": {
+     "spin_minnow": 1
+    },
+    "xp": {
+     "cast": 10
+    }
+   }
   }
  ]
 }

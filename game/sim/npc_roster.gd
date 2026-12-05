@@ -90,19 +90,10 @@ static func entry_point(target: Vector2, area: WorldArea) -> Vector2:
 ## One walking step towards target, around blocked ground: someone whose way
 ## is blocked first walks to the nearer of the area's open lanes (the plazas
 ## with the zebra crossings on the bridge, the promenade on a waterfront),
-## goes along it and comes back along the walkway or pier. Returns the new
-## position.
+## goes along it and comes back along the walkway or pier; on a breakwater
+## that turns, they go by its bend. Returns the new position.
 static func walk_step(pos: Vector2, target: Vector2, dt: float, area: WorldArea, speed: float) -> Vector2:
-	var goal := target
-	if _blocked_between(pos, target, area):
-		var y_cross := area.lanes_y[0]
-		for y: float in area.lanes_y:
-			if absf(pos.y - y) + absf(target.y - y) < absf(pos.y - y_cross) + absf(target.y - y_cross):
-				y_cross = y
-		if absf(pos.y - y_cross) > 0.3 and absf(pos.x - target.x) > 0.3:
-			goal = Vector2(pos.x, y_cross)
-		else:
-			goal = Vector2(target.x, y_cross) if absf(pos.x - target.x) > 0.3 else target
+	var goal := _next_goal(pos, target, area)
 	var step := goal - pos
 	var d := step.length()
 	if d <= ARRIVE_M:
@@ -117,6 +108,41 @@ static func walk_step(pos: Vector2, target: Vector2, dt: float, area: WorldArea,
 		if next != pos and not area.blocked_at(next, 0.2):
 			return next
 	return pos
+
+
+## Where to head next: target when the way there is open; a bend when pos is
+## out beyond it, or target is (no lane runs straight to the far side of a
+## bend); else along the nearer open lane.
+static func _next_goal(pos: Vector2, target: Vector2, area: WorldArea) -> Vector2:
+	if not _blocked_between(pos, target, area):
+		return target
+	for bend: Vector2 in area.bends:
+		if _beyond(pos, bend, area):
+			return bend
+	var to := target
+	for bend: Vector2 in area.bends:
+		if _beyond(target, bend, area):
+			if not _blocked_between(pos, bend, area):
+				return bend
+			to = bend
+	var y_cross := area.lanes_y[0]
+	for y: float in area.lanes_y:
+		if absf(pos.y - y) + absf(to.y - y) < absf(pos.y - y_cross) + absf(to.y - y_cross):
+			y_cross = y
+	if absf(pos.y - y_cross) > 0.3 and absf(pos.x - to.x) > 0.3:
+		return Vector2(pos.x, y_cross)
+	return Vector2(to.x, y_cross) if absf(pos.x - to.x) > 0.3 else to
+
+
+## True when p is out beyond the bend: it sees the bend, but no lane straight
+## up or down from it.
+static func _beyond(p: Vector2, bend: Vector2, area: WorldArea) -> bool:
+	if p.distance_to(bend) <= ARRIVE_M or _blocked_between(p, bend, area):
+		return false
+	for y: float in area.lanes_y:
+		if not _blocked_between(p, Vector2(p.x, y), area):
+			return false
+	return true
 
 
 static func _blocked_between(a: Vector2, b: Vector2, area: WorldArea) -> bool:
