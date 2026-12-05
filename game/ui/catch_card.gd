@@ -5,7 +5,7 @@ extends Control
 ## fish side on in its own colours (LandingView.LOOKS), its name and
 ## scientific name, length and weight, the real place, the date and the time
 ## of day, and the game's name and address. Drawn in code; the fishing screen
-## renders it in a SubViewport and saves it as a PNG.
+## renders it in a SubViewport and shares or saves it as a PNG (CardShare).
 
 const SIZE := Vector2(1080, 1080)
 const ADDRESS := "nextlevelcorp.github.io/mera"
@@ -26,6 +26,13 @@ static func info_of(species: Dictionary, length_cm: float, weight_kg: float, spo
 		"when": "%s · %s" % [date, TranslationServer.translate("SLOT_%s" % slot.to_upper())],
 		"file": "mera-%s-%s.png" % [String(species["id"]), date],
 	}
+
+
+## The words that go with a shared card: "Horse mackerel, 21.4 cm · 0.09 kg,
+## Galata Bridge · Karaköy end, Bosphorus side. Caught in Mera:
+## https://nextlevelcorp.github.io/mera/".
+static func share_text(card: Dictionary) -> String:
+	return TranslationServer.translate("CARD_SHARE_TEXT") % [String(card["name"]), String(card["size"]), String(card["place"]), "https://%s/" % ADDRESS]
 
 
 func _init() -> void:

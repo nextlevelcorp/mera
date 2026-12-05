@@ -516,3 +516,5 @@ WAIT_FOR,"%s, from %s","%s, saat %s","%s, desde las %s"
 WAIT_LATER,%s (%d h %d min later),%s (%d sa %d dk sonra),%s (%d h %d min después)
 ALMANAC_SUN,"sunrise %s, sunset %s","gün doğumu %s, batımı %s","sale el sol %s, se pone %s"
 FISH_WAIT,Wait,Bekle,Esperar
+CARD_SHARE,Share the catch card,Av kartını paylaş,Compartir la tarjeta de la captura
+CARD_SHARE_TEXT,"%s, %s, %s. Caught in Mera: %s","%s, %s, %s. Mera'da tutuldu: %s","%s, %s, %s. Pescado en Mera: %s"

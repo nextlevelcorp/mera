@@ -220,3 +220,10 @@ Files in `.claude/skills/`; licences and copyright lines in `.claude/skills/THIR
 | Sunrise zenith 90.833° and the hour angle | NOAA GML, "General Solar Position Calculations" (https://gml.noaa.gov/grad/solcalc/solareqns.PDF); the host is not reachable from the build environment (2026-12-05), so the result is checked by computation (next row) | US government work, public domain |
 | Check of sunrise and sunset | astral 3.2 (Python), run in a scratch environment, not committed or shipped: within 3 minutes of `WorldClock.sun` at all sixteen spots through 2026 | Apache-2.0 |
 | How long dawn and evening last (`DAWN_BEFORE_MIN`, `DAWN_AFTER_MIN`, `DUSK_BEFORE_MIN`, `DUSK_AFTER_MIN`) | Design fill | n/a |
+
+
+## Sharing the catch card (2026-12-05)
+| Value | Source | Licence |
+| --- | --- | --- |
+| Sharing a file to other apps, and checking first whether the browser can (`navigator.share`, `navigator.canShare` with `files`) | W3C Web Share API (https://www.w3.org/TR/web-share/); MDN "Navigator: share() method" and "Navigator: canShare() method" | Specification and documentation cited only; no text or code copied |
+| The share call may come a frame after the tap: transient user activation lasts 5 s in Chrome, and in WebKit since 2022 | WebKit bug 239832 (landed in r293635, 2022), which set WebKit's transient activation to 5 s to match Chrome; HTML Standard, "transient activation" | Cited only |
