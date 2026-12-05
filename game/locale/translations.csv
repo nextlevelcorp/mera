@@ -518,3 +518,16 @@ ALMANAC_SUN,"sunrise %s, sunset %s","gün doğumu %s, batımı %s","sale el sol 
 FISH_WAIT,Wait,Bekle,Esperar
 CARD_SHARE,Share the catch card,Av kartını paylaş,Compartir la tarjeta de la captura
 CARD_SHARE_TEXT,"%s, %s, %s. Caught in Mera: %s","%s, %s, %s. Mera'da tutuldu: %s","%s, %s, %s. Pescado en Mera: %s"
+NPC_MANOLO,Manolo,Manolo,Manolo
+NPC_ENCARNA,Encarna,Encarna,Encarna
+NPC_ROCIO,Rocío,Rocío,Rocío
+NPC_JUANJO,Juanjo,Juanjo,Juanjo
+WORLD_SIGN_ALCAZABA,Alcazaba,Alcazaba,Alcazaba
+WORLD_SIGN_PUERTA_DEL_MAR,Puerta del Mar,Puerta del Mar,Puerta del Mar
+WORLD_SIGN_CABLE_INGLES,Cable Inglés,Cable Inglés,Cable Inglés
+QUEST_MANOLO_SARGOS_TITLE,White bream off the blocks,Bloklardan sargoz,Sargos de los bloques
+QUEST_MANOLO_SARGOS_ASK,"When the sea is up, the white bream come in along the blocks to feed. Bring me two good ones, 25 cm or more.","Deniz kabardığında sargozlar yem için blokların dibine gelir. Bana iki iyisini getir, 25 santim ve üstü.","Cuando hay mar de fondo, los sargos se arriman a los bloques a comer. Tráeme dos buenos, de 25 cm o más."
+QUEST_MANOLO_SARGOS_THANKS,Now those are sargos! Take these shrimp: on the blocks there is no better bait.,İşte sargoz dediğin bu! Al şu karidesleri: bloklarda bundan iyi yem yok.,¡Eso sí son sargos! Toma estas gambas: en los bloques no hay mejor cebo.
+QUEST_ENCARNA_LUBINA_TITLE,A sea bass for the oven,Fırınlık levrek,Una lubina para el horno
+QUEST_ENCARNA_LUBINA_ASK,"My grandchildren come on Sunday and they want sea bass baked in salt. Find me one in the harbour, 28 cm or more.","Pazar günü torunlarım geliyor, tuzda levrek istiyorlar. Limanın içinden bana bir tane bul, 28 santim ve üstü.","El domingo vienen mis nietos y quieren lubina a la sal. Búscame una en el puerto, de 28 cm o más."
+QUEST_ENCARNA_LUBINA_THANKS,What a fish! Have this minnow: at dusk the sea bass hunt along the harbour wall.,Ne balık ama! Al şu maketi: akşamüstü levrekler liman duvarı boyunca avlanır.,¡Qué pescado! Toma este minnow: al atardecer las lubinas cazan junto al muro del puerto.

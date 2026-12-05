@@ -547,6 +547,103 @@ static func lighthouse(ci: CanvasItem, footprint: Rect2, lit: bool) -> void:
 	block(ci, base.x - 0.9, base.y - 7.9, 1.8, 0.5, Color(0.75, 0.2, 0.18))
 
 
+## A fortress along the ridge of a hill above a town (Almería's Alcazaba):
+## a stepped hill of dry rock and scrub, ochre walls with battlements and
+## square towers along its top, and a taller keep at the right end.
+static func hill_fort(ci: CanvasItem, footprint: Rect2, seed_value: int) -> void:
+	var front := footprint.end.y
+	var rock := Color(0.66, 0.56, 0.4)
+	var wall := Color(0.84, 0.7, 0.48)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var steps := 6
+	for i in steps:
+		var share := float(i) / steps
+		var w := footprint.size.x * (1.0 - share * 0.55)
+		var x := footprint.get_center().x - w * 0.5
+		var y := front - (i + 1) * 0.6
+		box(ci, x, y, w, 0.62, rock.darkened(0.1 * share))
+		box(ci, x, y, w, 0.1, rock.lightened(0.12))
+		for k in int(w / 2.5):
+			box(ci, x + rng.randf_range(0.2, w - 0.6), y + rng.randf_range(0.15, 0.4), 0.4, 0.25, Color(0.42, 0.5, 0.3))
+	var ridge := front - steps * 0.6
+	var x0 := footprint.position.x + footprint.size.x * 0.25
+	var x1 := footprint.end.x - footprint.size.x * 0.25
+	block(ci, x0, ridge - 2.0, x1 - x0, 2.0, wall)
+	box(ci, x0 + 0.1, ridge - 0.5, x1 - x0 - 0.2, 0.4, wall.darkened(0.12))
+	var bx := x0
+	while bx < x1 - 0.3:
+		box(ci, bx, ridge - 2.45, 0.4, 0.45, wall)
+		bx += 0.8
+	var tx := x0
+	while tx < x1 - 2.0:
+		_fort_tower(ci, tx, ridge, 1.6, rng.randf_range(2.6, 3.4), wall)
+		tx += rng.randf_range(3.0, 4.5)
+	_fort_tower(ci, x1 - 1.3, ridge, 2.6, 4.4, wall)
+
+
+static func _fort_tower(ci: CanvasItem, cx: float, base_y: float, w: float, h: float, c: Color) -> void:
+	block(ci, cx - w * 0.5, base_y - h, w, h, c.lightened(0.04))
+	box(ci, cx + w * 0.5 - 0.4, base_y - h + 0.1, 0.3, h - 0.2, c.darkened(0.15))
+	var mx := cx - w * 0.5
+	while mx < cx + w * 0.5 - 0.2:
+		box(ci, mx, base_y - h - 0.4, 0.4, 0.4, c.lightened(0.04))
+		mx += 0.7
+	box(ci, cx - 0.1, base_y - h + 0.8, 0.2, 0.45, INK)
+
+
+## Almería's Cable Inglés (the El Alquife ore loader, early 1900s): a long
+## iron deck on a lattice girder, on braced iron legs standing in the sea,
+## seen from the side and dark with rust.
+static func ore_loader(ci: CanvasItem, footprint: Rect2) -> void:
+	var iron := Color(0.33, 0.2, 0.16)
+	var front := footprint.end.y
+	var legs := 5.0
+	var top := front - legs - 1.0
+	var x := footprint.position.x + 0.4
+	var step := 3.2
+	while x < footprint.end.x - 0.6:
+		block(ci, x, top + 1.0, 0.6, legs, iron.darkened(0.1))
+		box(ci, x - 0.15, front - 0.12, 0.9, 0.12, Color(0.85, 0.92, 0.95, 0.6))
+		var nx := minf(x + step, footprint.end.x - 0.6)
+		if nx > x + 1.0:
+			px_line(ci, Vector2(x + 0.6, top + 1.1), Vector2(nx, front - 0.3), iron.lightened(0.12))
+			px_line(ci, Vector2(nx, top + 1.1), Vector2(x + 0.6, front - 0.3), iron.lightened(0.12))
+			box(ci, x + 0.6, top + 1.0 + legs * 0.5, nx - x - 0.6, 0.12, iron)
+		x += step
+	block(ci, footprint.position.x, top, footprint.size.x, 1.0, iron)
+	var gx := footprint.position.x + 0.5
+	while gx < footprint.end.x - 1.0:
+		px_line(ci, Vector2(gx, top + 0.15), Vector2(gx + 0.5, top + 0.85), iron.lightened(0.2))
+		px_line(ci, Vector2(gx + 0.5, top + 0.85), Vector2(gx + 1.0, top + 0.15), iron.lightened(0.2))
+		gx += 1.0
+	box(ci, footprint.position.x, top - 0.6, footprint.size.x, 0.1, iron.darkened(0.2))
+	var px := footprint.position.x
+	while px <= footprint.end.x - 0.1:
+		box(ci, px, top - 0.6, 0.1, 0.6, iron.darkened(0.2))
+		px += 1.0
+
+
+## Concrete blocks piled along a breakwater's sea side (Almería's): grey
+## cubes, a little askew, lit on top, drawn back to front.
+static func armour_blocks(ci: CanvasItem, footprint: Rect2, seed_value: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var size := 1.2
+	var y := footprint.position.y + size
+	while y <= footprint.end.y + 0.01:
+		var x := footprint.position.x + rng.randf_range(-0.2, 0.2)
+		while x < footprint.end.x - size * 0.5:
+			var s := size * rng.randf_range(0.85, 1.05)
+			var c := Color(0.7, 0.69, 0.66).darkened(rng.randf_range(0.0, 0.18))
+			var by := y + rng.randf_range(-0.15, 0.15)
+			block(ci, x, by - s, s, s, c)
+			box(ci, x + 0.06, by - s + 0.06, s - 0.12, 0.25, c.lightened(0.15))
+			box(ci, x + s - 0.3, by - s + 0.3, 0.24, s - 0.36, c.darkened(0.15))
+			x += size + rng.randf_range(-0.05, 0.15)
+		y += size * 0.8
+
+
 ## A blue place-name sign on two posts, as the city uses.
 static func place_sign(ci: CanvasItem, base_m: Vector2, text: String) -> void:
 	shadow(ci, base_m, 2.4)

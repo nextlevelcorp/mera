@@ -1,0 +1,306 @@
+{
+ "id": "almeria_espigon",
+ "spot_id": "almeria_espigon",
+ "design_fill": true,
+ "note": "Layout is a design fill, not to scale: Almería's port seen from the sea. The Alcazaba on its hill behind the town at the left, the Puerta del Mar in the middle of the waterfront, the breakwater of concrete blocks running out and turning east, and the Cable Inglés (the El Alquife ore loader) standing in the water at the right. Placed for recognition, not at their real distance (Wikidata Q97265929, Q130281853, Q3199756, Q8254482).",
+ "size_m": [
+  100.0,
+  76.0
+ ],
+ "px_per_m": 16.0,
+ "start_m": [
+  40.0,
+  19.0
+ ],
+ "rects": [
+  {
+   "kind": "building",
+   "rect": [
+    0.0,
+    0.0,
+    30.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "hill_fort",
+   "seed": 3
+  },
+  {
+   "kind": "building",
+   "rect": [
+    30.0,
+    0.0,
+    36.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "houses",
+   "seed": 9
+  },
+  {
+   "kind": "building",
+   "rect": [
+    66.0,
+    0.0,
+    34.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "houses",
+   "seed": 10
+  },
+  {
+   "kind": "road",
+   "rect": [
+    0.0,
+    6.0,
+    100.0,
+    6.0
+   ],
+   "blocked": true
+  },
+  {
+   "kind": "plaza",
+   "rect": [
+    0.0,
+    12.0,
+    100.0,
+    14.0
+   ],
+   "blocked": false
+  },
+  {
+   "kind": "water",
+   "rect": [
+    0.0,
+    26.0,
+    100.0,
+    50.0
+   ],
+   "blocked": true
+  },
+  {
+   "kind": "pier",
+   "rect": [
+    34.0,
+    25.0,
+    8.0,
+    36.0
+   ],
+   "blocked": false
+  },
+  {
+   "kind": "pier",
+   "rect": [
+    34.0,
+    53.0,
+    32.0,
+    8.0
+   ],
+   "blocked": false
+  },
+  {
+   "kind": "building",
+   "rect": [
+    31.5,
+    26.5,
+    2.5,
+    34.5
+   ],
+   "blocked": true,
+   "look": "armour_blocks",
+   "seed": 4
+  },
+  {
+   "kind": "building",
+   "rect": [
+    34.0,
+    61.5,
+    32.0,
+    2.2
+   ],
+   "blocked": true,
+   "look": "armour_blocks",
+   "seed": 5
+  },
+  {
+   "kind": "building",
+   "rect": [
+    66.0,
+    53.5,
+    2.4,
+    10.2
+   ],
+   "blocked": true,
+   "look": "armour_blocks",
+   "seed": 6
+  },
+  {
+   "kind": "building",
+   "rect": [
+    72.0,
+    27.0,
+    28.0,
+    7.0
+   ],
+   "blocked": true,
+   "look": "ore_loader"
+  }
+ ],
+ "rails": [],
+ "lamps_m": [
+  [
+   6.0,
+   25.0
+  ],
+  [
+   20.0,
+   25.0
+  ],
+  [
+   48.0,
+   25.0
+  ],
+  [
+   62.0,
+   25.0
+  ],
+  [
+   88.0,
+   25.0
+  ]
+ ],
+ "markers": [
+  {
+   "position_id": "almeria_sea",
+   "pos_m": [
+    34.7,
+    44.0
+   ],
+   "facing": "W"
+  },
+  {
+   "position_id": "almeria_inner",
+   "pos_m": [
+    41.3,
+    40.0
+   ],
+   "facing": "E"
+  },
+  {
+   "position_id": "almeria_tip",
+   "pos_m": [
+    65.3,
+    57.0
+   ],
+   "facing": "E"
+  }
+ ],
+ "shops": [
+  {
+   "id": "fishmonger",
+   "pos_m": [
+    28.0,
+    18.0
+   ]
+  },
+  {
+   "id": "tackle",
+   "pos_m": [
+    52.0,
+    18.0
+   ]
+  }
+ ],
+ "traffic": {
+  "axis": "x",
+  "trams": false,
+  "car_lanes": [
+   [
+    7.6,
+    1.0
+   ],
+   [
+    10.4,
+    -1.0
+   ]
+  ]
+ },
+ "ferry_lanes": [
+  [
+   70.0,
+   -1.0
+  ]
+ ],
+ "signs": [
+  {
+   "pos_m": [
+    8.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_ALCAZABA"
+  },
+  {
+   "pos_m": [
+    46.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_PUERTA_DEL_MAR"
+  },
+  {
+   "pos_m": [
+    80.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_CABLE_INGLES"
+  }
+ ],
+ "pigeons_m": [
+  14.0,
+  14.0,
+  10.0,
+  5.0
+ ],
+ "gulls_m": [
+  [
+   20.0,
+   45.0
+  ],
+  [
+   55.0,
+   40.0
+  ],
+  [
+   85.0,
+   55.0
+  ],
+  [
+   10.0,
+   62.0
+  ],
+  [
+   50.0,
+   70.0
+  ]
+ ],
+ "entries_m": [
+  [
+   1.5,
+   19.0
+  ],
+  [
+   98.5,
+   19.0
+  ]
+ ],
+ "lanes_y": [
+  19.0
+ ],
+ "bends_m": [
+  [
+   38.0,
+   57.0
+  ]
+ ],
+ "look_ahead_m": 8.0
+}

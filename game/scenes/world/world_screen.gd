@@ -422,6 +422,8 @@ func _position_name_key(position_id: String) -> String:
 
 ## Pixel-art tiles of each walkable ground kind (PixelArt.tile).
 const TILES := {"plaza": "cobble", "walkway": "paving", "road": "asphalt", "building": "asphalt", "pier": "paving"}
+## Looks that stand in the sea: the water shows round them, not a ground tile.
+const IN_WATER := ["ore_loader", "armour_blocks"]
 const WATER_SHADER := preload("res://scenes/world/world_water.gdshader")
 ## Lamps and windows light up from dusk.
 const LIT_SLOTS := ["dawn", "evening", "night"]
@@ -479,7 +481,7 @@ func _build_art() -> void:
 	add_child(_boats)
 	for r: Dictionary in area.rects:
 		var kind := String(r["kind"])
-		if not TILES.has(kind):
+		if not TILES.has(kind) or (kind == "building" and r["look"] in IN_WATER):
 			continue
 		var rect: Rect2 = r["rect"]
 		if kind == "road" and area.road_axis == "y":
@@ -631,6 +633,12 @@ func _draw_item(kind: String, data: Variant, lit: bool) -> void:
 					WorldPainter.castle(self, fp)
 				"lighthouse":
 					WorldPainter.lighthouse(self, fp, lit)
+				"hill_fort":
+					WorldPainter.hill_fort(self, fp, int(data["seed"]))
+				"ore_loader":
+					WorldPainter.ore_loader(self, fp)
+				"armour_blocks":
+					WorldPainter.armour_blocks(self, fp, int(data["seed"]))
 				_:
 					WorldPainter.house_row(self, fp, int(data["seed"]), sign_text)
 		"kiosk_back":
