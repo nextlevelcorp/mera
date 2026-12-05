@@ -421,9 +421,10 @@ func _position_name_key(position_id: String) -> String:
 # ------------------------------------------------------------------ drawing
 
 ## Pixel-art tiles of each walkable ground kind (PixelArt.tile).
-const TILES := {"plaza": "cobble", "walkway": "paving", "road": "asphalt", "building": "asphalt", "pier": "paving"}
-## Looks that stand in the sea: the water shows round them, not a ground tile.
-const IN_WATER := ["ore_loader", "armour_blocks"]
+const TILES := {"plaza": "cobble", "walkway": "paving", "road": "asphalt", "building": "asphalt", "pier": "paving", "beach": "sand", "rocks": "rock"}
+## Looks with no ground tile of their own: they stand in the sea (the water
+## shows round them) or on the sand (the beach shows round them).
+const NO_TILE := ["ore_loader", "armour_blocks", "moored_boats", "sea_fort"]
 const WATER_SHADER := preload("res://scenes/world/world_water.gdshader")
 ## Lamps and windows light up from dusk.
 const LIT_SLOTS := ["dawn", "evening", "night"]
@@ -481,7 +482,7 @@ func _build_art() -> void:
 	add_child(_boats)
 	for r: Dictionary in area.rects:
 		var kind := String(r["kind"])
-		if not TILES.has(kind) or (kind == "building" and r["look"] in IN_WATER):
+		if not TILES.has(kind) or (kind == "building" and r["look"] in NO_TILE):
 			continue
 		var rect: Rect2 = r["rect"]
 		if kind == "road" and area.road_axis == "y":
@@ -578,8 +579,13 @@ func _draw() -> void:
 	for rail: Dictionary in area.rails:
 		WorldPainter.rail(self, rail["from"], rail["to"])
 	for r: Dictionary in area.rects:
-		if r["kind"] == "pier":
-			WorldPainter.pier_edge(self, r["rect"])
+		match String(r["kind"]):
+			"pier":
+				WorldPainter.pier_edge(self, r["rect"])
+			"beach":
+				WorldPainter.beach_edge(self, r["rect"], _time)
+			"rocks":
+				WorldPainter.rock_edge(self, r["rect"], int(r["seed"]))
 	var near := walk.nearest_marker()
 	for m: Dictionary in area.markers:
 		WorldPainter.marker(self, m["pos"], m["facing"], not near.is_empty() and near["position_id"] == m["position_id"], _time)
@@ -645,6 +651,10 @@ func _draw_item(kind: String, data: Variant, lit: bool) -> void:
 					WorldPainter.arcades(self, fp, int(data["seed"]))
 				"port_cranes":
 					WorldPainter.port_cranes(self, fp, int(data["seed"]))
+				"sea_fort":
+					WorldPainter.sea_fort(self, fp)
+				"moored_boats":
+					WorldPainter.moored_boats(self, fp, int(data["seed"]))
 				_:
 					WorldPainter.house_row(self, fp, int(data["seed"]), sign_text)
 		"kiosk_back":

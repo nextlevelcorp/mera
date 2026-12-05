@@ -8,12 +8,15 @@ extends RefCounted
 ## database. Pure data: no nodes. The layout is a design fill; the file says so.
 
 const DIR := "res://data/areas"
-const KINDS := ["plaza", "walkway", "road", "water", "crossing", "building", "pier"]
+const KINDS := ["plaza", "walkway", "road", "water", "crossing", "building", "pier", "beach", "rocks"]
 ## Open ground that wins over blocked ground under it (a zebra crossing on the road).
 const OPENS := ["crossing"]
+## Ground that runs out over the water (a pier or mole, a beach, a rocky point):
+## open, keeping off its edges.
+const OVER_WATER := ["pier", "beach", "rocks"]
 const SHOPS := ["fishmonger", "tackle"]
 ## How a building is drawn (WorldPainter): a row of houses, or a landmark.
-const LOOKS := ["houses", "galata_tower", "mosque", "bazaar", "castle", "lighthouse", "hill_fort", "ore_loader", "armour_blocks", "white_tower", "arcades", "port_cranes"]
+const LOOKS := ["houses", "galata_tower", "mosque", "bazaar", "castle", "lighthouse", "hill_fort", "ore_loader", "armour_blocks", "white_tower", "arcades", "port_cranes", "sea_fort", "moored_boats"]
 const ROAD_AXES := ["x", "y"]
 
 var id := ""
@@ -155,9 +158,9 @@ func blocked_at(p: Vector2, radius: float) -> bool:
 	for r: Dictionary in rects:
 		if r["kind"] in OPENS and (r["rect"] as Rect2).grow_individual(radius, -radius, radius, -radius).has_point(p):
 			return false
-		# A pier or mole runs out over the water: open, keeping off its edges
-		# (it starts a little inside the promenade, so the two join).
-		if r["kind"] == "pier" and (r["rect"] as Rect2).grow(-radius).has_point(p):
+		# A pier, a beach or a rocky point runs out over the water: open, keeping
+		# off its edges (it starts a little inside the promenade, so the two join).
+		if r["kind"] in OVER_WATER and (r["rect"] as Rect2).grow(-radius).has_point(p):
 			return false
 	for r: Dictionary in rects:
 		if r["blocked"] and (r["rect"] as Rect2).grow(radius).has_point(p):

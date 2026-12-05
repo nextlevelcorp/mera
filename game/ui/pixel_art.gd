@@ -3,9 +3,9 @@ extends RefCounted
 ## Pixel art for the top-down world, made in code (owner, 2026-11-18: the 2D
 ## world should look like Stardew Valley; no pixel-art asset host is
 ## reachable, so nothing is downloaded). Ground tiles are 16 x 16 px (one
-## metre); people are 16 x 24 px sprites in four directions with a three-frame
-## walk, drawn part by part and outlined. Deterministic: the same palette
-## gives the same sprite. Cached.
+## metre; the rock 32 x 32); people are 16 x 24 px sprites in four directions
+## with a three-frame walk, drawn part by part and outlined. Deterministic:
+## the same palette gives the same sprite. Cached.
 
 const OUTLINE := Color(0.16, 0.11, 0.13)
 const SKINS: Array[Color] = [Color(0.96, 0.78, 0.62), Color(0.86, 0.63, 0.47), Color(0.66, 0.45, 0.31), Color(0.47, 0.31, 0.22)]
@@ -15,6 +15,11 @@ const SHIRTS: Array[Color] = [
 	Color(0.55, 0.35, 0.65), Color(0.9, 0.9, 0.88), Color(0.2, 0.25, 0.35), Color(0.8, 0.5, 0.2),
 ]
 const TROUSERS: Array[Color] = [Color(0.2, 0.25, 0.38), Color(0.25, 0.22, 0.2), Color(0.4, 0.4, 0.42), Color(0.15, 0.15, 0.17), Color(0.5, 0.42, 0.3)]
+
+## The rock tile is two metres across, so its boulders do not repeat every metre.
+const ROCK_TILE := 32
+const ROCK_CRACK := Color(0.25, 0.23, 0.22)
+const BOULDER_SIZES: Array[Vector2i] = [Vector2i(20, 14), Vector2i(26, 17), Vector2i(16, 12), Vector2i(23, 15)]
 
 ## Directions of the sprite rows.
 enum Dir { DOWN, LEFT, RIGHT, UP }
@@ -136,7 +141,8 @@ static func _outline(img: Image) -> void:
 					break
 
 
-## A 16 x 16 ground tile: cobble, paving, asphalt or crossing (zebra stripe).
+## A ground tile: one metre (16 x 16) of cobble, paving, asphalt, crossing
+## (zebra stripe) or sand, or two metres (32 x 32) of rock.
 static func tile(kind: String) -> ImageTexture:
 	var key := "tile:" + kind
 	if _cache.has(key):
@@ -176,6 +182,106 @@ static func tile(kind: String) -> ImageTexture:
 			img.fill(Color(0.3, 0.3, 0.33))
 			img.fill_rect(Rect2i(0, 2, 16, 5), Color(0.9, 0.9, 0.86))
 			img.fill_rect(Rect2i(0, 10, 16, 5), Color(0.9, 0.9, 0.86))
+		"sand":
+			# Pale sand with lighter and darker grains and a ripple.
+			img.fill(Color(0.87, 0.79, 0.6))
+			for i in 26:
+				img.set_pixel(rng.randi() % 16, rng.randi() % 16, Color(0.93, 0.87, 0.7) if i % 2 == 0 else Color(0.79, 0.7, 0.52))
+			for i in 5:
+				img.set_pixel(5 + i, 11 - i % 2, Color(0.82, 0.74, 0.56))
+		"rock":
+			img = Image.create(ROCK_TILE, ROCK_TILE, false, Image.FORMAT_RGBA8)
+			_rock_tile(img, rng)
+	var tex := ImageTexture.create_from_image(img)
+	_cache[key] = tex
+	return tex
+
+
+## Weathered limestone: rounded boulders of mixed sizes with dark cracks
+## between them, each lit from the top left in three tones. Cellular noise:
+## every pixel belongs to the nearest of nine jittered points, distances wrap
+## round the tile so it tiles without a seam, and the border between two cells
+## is a crack.
+static func _rock_tile(img: Image, rng: RandomNumberGenerator) -> void:
+	var n := img.get_width()
+	var step := n / 3.0
+	var points: Array[Vector2] = []
+	var tones: Array[Color] = []
+	for cy in 3:
+		for cx in 3:
+			points.append(Vector2((cx + rng.randf_range(0.15, 0.85)) * step, (cy + rng.randf_range(0.15, 0.85)) * step))
+			tones.append(Color(0.6, 0.57, 0.52).lerp(Color(0.72, 0.68, 0.6), rng.randf()))
+	for y in n:
+		for x in n:
+			var p := Vector2(x + 0.5, y + 0.5)
+			var d1 := INF
+			var d2 := INF
+			var near := 0
+			var off := Vector2.ZERO
+			for i in points.size():
+				var d := p - points[i]
+				d.x -= n * roundf(d.x / n)
+				d.y -= n * roundf(d.y / n)
+				var dist := d.length()
+				if dist < d1:
+					d2 = d1
+					d1 = dist
+					near = i
+					off = d
+				elif dist < d2:
+					d2 = dist
+			var gap := d2 - d1
+			if gap < 1.2:
+				img.set_pixel(x, y, ROCK_CRACK)
+				continue
+			# From the boulder's middle (0) to its edge (1), on the lit side or not.
+			var t := d1 / (d1 + gap * 0.5)
+			var lit := -(off.x + off.y) / maxf(d1, 0.001) * 0.7071 * t
+			var c: Color = tones[near]
+			if lit > 0.4:
+				c = c.lightened(0.16)
+			elif lit < -0.3 or (gap < 2.6 and off.y > 0.0):
+				c = c.darkened(0.2)
+			if rng.randf() < 0.025:
+				c = c.darkened(0.14)
+			img.set_pixel(x, y, c)
+
+
+## A boulder for the broken edge of a rocky point, in one of four sizes: an
+## irregular round stone lit from the top left, dark and wet at its foot,
+## outlined. Cached.
+static func boulder(variant: int) -> ImageTexture:
+	var key := "boulder:%d" % posmod(variant, BOULDER_SIZES.size())
+	if _cache.has(key):
+		return _cache[key]
+	var size := BOULDER_SIZES[posmod(variant, BOULDER_SIZES.size())]
+	var img := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(key)
+	var base := Color(0.6, 0.57, 0.52).lerp(Color(0.7, 0.66, 0.58), rng.randf())
+	# The radius bumps in and out round the stone, so no two are the same oval.
+	var bumps: Array[float] = []
+	for i in 8:
+		bumps.append(rng.randf_range(0.84, 1.0))
+	var centre := Vector2(size) * 0.5
+	var radius := centre - Vector2(1.5, 1.5)
+	for y in size.y:
+		for x in size.x:
+			var d := (Vector2(x + 0.5, y + 0.5) - centre) / radius
+			var a := fposmod(atan2(d.y, d.x) / TAU * 8.0, 8.0)
+			var i := int(a)
+			if d.length() > lerpf(bumps[i], bumps[(i + 1) % 8], a - i):
+				continue
+			var c := base
+			if d.y > 0.7:
+				c = base.darkened(0.45)
+			elif d.y > 0.4 or -(d.x + d.y) * 0.7071 < -0.45:
+				c = base.darkened(0.22)
+			elif -(d.x + d.y) * 0.7071 > 0.3:
+				c = base.lightened(0.18)
+			img.set_pixel(x, y, c)
+	_outline(img)
 	var tex := ImageTexture.create_from_image(img)
 	_cache[key] = tex
 	return tex

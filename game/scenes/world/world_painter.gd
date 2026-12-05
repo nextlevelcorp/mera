@@ -123,6 +123,53 @@ static func pier_edge(ci: CanvasItem, r: Rect2) -> void:
 	box(ci, r.position.x, r.end.y, r.size.x, 0.5, face)
 
 
+## Where a beach meets the sea: a band of wet sand and the foam of small
+## waves lapping at it (along the bottom, and down the side that ends in the
+## water), moving with time.
+static func beach_edge(ci: CanvasItem, r: Rect2, t: float) -> void:
+	var wet := Color(0.74, 0.65, 0.47)
+	var foam := Color(0.95, 0.97, 1.0, 0.85)
+	box(ci, r.position.x, r.end.y - 0.7, r.size.x, 0.7, wet)
+	box(ci, r.position.x, r.position.y + 1.0, 0.5, r.size.y - 1.0, wet)
+	var x := r.position.x + 0.3
+	while x < r.end.x - 0.6:
+		var lap := sin(t * 0.9 + x * 0.35) * 0.25
+		box(ci, x, r.end.y - 0.12 + lap, 0.8, 0.24, foam)
+		box(ci, x + 0.5, r.end.y + 0.35 + lap, 0.4, 0.15, Color(foam, 0.45))
+		x += 1.2
+	var y := r.position.y + 1.4
+	while y < r.end.y - 0.6:
+		var lap := sin(t * 0.9 + y * 0.35) * 0.25
+		box(ci, r.position.x - 0.12 - lap, y, 0.24, 0.8, foam)
+		y += 1.2
+
+
+## The broken edge of a rocky point: boulders down its sides and along its
+## end, straddling the line so the ground does not end square, each with a
+## little foam where it meets the water. Back to front, so nearer stones
+## cover those behind.
+static func rock_edge(ci: CanvasItem, r: Rect2, seed_value: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var y := r.position.y + 1.5
+	while y < r.end.y - 0.4:
+		for side: float in [r.position.x, r.end.x]:
+			_boulder(ci, Vector2(side + rng.randf_range(-0.15, 0.15), y), rng.randi())
+		y += rng.randf_range(0.6, 0.9)
+	var x := r.position.x + 0.2
+	while x < r.end.x:
+		_boulder(ci, Vector2(x, r.end.y + rng.randf_range(-0.1, 0.1)), rng.randi())
+		x += rng.randf_range(0.9, 1.3)
+
+
+## One boulder (PixelArt.boulder) centred on a point of the edge, foam at its foot.
+static func _boulder(ci: CanvasItem, at: Vector2, variant: int) -> void:
+	var tex := PixelArt.boulder(variant)
+	var s := tex.get_size() / PX
+	box(ci, at.x - s.x * 0.4, at.y + s.y * 0.5 - 0.1, s.x * 0.8, 0.14, Color(0.95, 0.97, 1.0, 0.6))
+	ci.draw_texture(tex, ((at - s * 0.5) * PX).round())
+
+
 ## The railing along the water: posts every metre and a green handrail.
 static func rail(ci: CanvasItem, from_m: Vector2, to_m: Vector2) -> void:
 	var y := from_m.y
@@ -776,6 +823,69 @@ static func _quay_crane(ci: CanvasItem, cx: float, front: float, rng: RandomNumb
 	px_line(ci, apex, tip, INK)
 	px_line(ci, tip, Vector2(tip.x, front - 4.6), INK)
 	box(ci, tip.x - 0.15, front - 4.75, 0.3, 0.3, INK)
+
+
+## A low sea fort on the sand (Sesimbra's Fortress of Santiago): pale walls
+## between two corner bastions, each with a domed sentry box, a parapet with
+## its crenels, the gate in the middle and the tiled roof of the house
+## inside showing above the wall.
+static func sea_fort(ci: CanvasItem, footprint: Rect2) -> void:
+	var front := footprint.end.y
+	var x0 := footprint.position.x
+	var w := footprint.size.x
+	var stone := Color(0.93, 0.91, 0.85)
+	var wall := 3.0
+	shadow(ci, Vector2(footprint.get_center().x, front), w)
+	block(ci, x0 + 3.0, front - wall - 1.7, w - 6.0, 1.7, Color(0.96, 0.95, 0.9))
+	block(ci, x0 + 2.6, front - wall - 2.4, w - 5.2, 0.8, Color(0.72, 0.38, 0.26))
+	block(ci, x0 + 1.0, front - wall, w - 2.0, wall, stone)
+	box(ci, x0 + 1.1, front - wall + 0.1, w - 2.2, 0.2, stone.lightened(0.04))
+	box(ci, x0 + 1.1, front - 0.5, w - 2.2, 0.4, Color(0.78, 0.7, 0.55))
+	var cx := x0 + 2.0
+	while cx < x0 + w - 2.4:
+		box(ci, cx, front - wall - 0.45, 0.5, 0.45, stone)
+		cx += 1.0
+	for bx: float in [x0 + 1.2, x0 + w - 1.2]:
+		block(ci, bx - 1.2, front - wall - 0.8, 2.4, wall + 0.8, stone.darkened(0.04))
+		box(ci, bx - 1.1, front - 0.5, 2.2, 0.4, Color(0.78, 0.7, 0.55))
+		block(ci, bx - 0.4, front - wall - 1.7, 0.8, 0.9, stone)
+		box(ci, bx - 0.15, front - wall - 1.4, 0.3, 0.4, INK)
+		block(ci, bx - 0.5, front - wall - 2.1, 1.0, 0.4, stone.darkened(0.08))
+	var gx := footprint.get_center().x
+	block(ci, gx - 0.8, front - 2.2, 1.6, 2.2, stone.darkened(0.1))
+	block(ci, gx - 0.55, front - 1.9, 1.1, 1.9, Color(0.32, 0.24, 0.18))
+
+
+## Small fishing boats moored in the harbour, in two rows: hulls painted in
+## bright colours with a band of another, some with a wheelhouse, some with
+## a mast, each tied to a buoy.
+static func moored_boats(ci: CanvasItem, footprint: Rect2, seed_value: int) -> void:
+	var hulls: Array[Color] = [Color(0.15, 0.35, 0.65), Color(0.75, 0.2, 0.18), Color(0.95, 0.95, 0.92), Color(0.2, 0.55, 0.35), Color(0.95, 0.75, 0.2)]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	for row in 2:
+		var y := footprint.position.y + 2.5 + row * 4.0
+		var x := footprint.position.x + 0.5 + row * 1.5
+		while x + 5.0 <= footprint.end.x:
+			var hull := hulls[rng.randi() % hulls.size()]
+			var band := hulls[rng.randi() % hulls.size()]
+			if band == hull:
+				band = INK
+			var bow := 1.0 if rng.randf() < 0.5 else -1.0
+			box(ci, x - 0.2, y + 0.2, 5.4, 0.5, Color(0.0, 0.05, 0.1, 0.25))
+			block(ci, x, y - 1.0, 5.0, 1.1, hull)
+			box(ci, x + 0.1, y - 0.85, 4.8, 0.25, band)
+			box(ci, x + (4.6 if bow > 0.0 else 0.0), y - 1.4, 0.4, 0.5, hull)
+			if rng.randf() < 0.6:
+				block(ci, x + 2.5 - bow * 1.0 - 0.6, y - 2.0, 1.2, 1.0, Color(0.95, 0.95, 0.92))
+				box(ci, x + 2.5 - bow * 1.0 - 0.45, y - 1.8, 0.9, 0.3, GLASS)
+			else:
+				box(ci, x + 2.5 - 0.05, y - 3.2, 0.1, 2.2, INK)
+				box(ci, x + 2.5 + 0.05, y - 3.2, 0.5, 0.3, Color(0.85, 0.2, 0.18))
+			var buoy := Vector2(x + (5.8 if bow > 0.0 else -0.8), y - 0.3)
+			px_line(ci, Vector2(x + (5.0 if bow > 0.0 else 0.0), y - 0.6), buoy, INK)
+			box(ci, buoy.x - 0.2, buoy.y - 0.2, 0.4, 0.4, Color(0.95, 0.4, 0.15))
+			x += 6.0
 
 
 ## A blue place-name sign on two posts, as the city uses.

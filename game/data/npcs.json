@@ -479,6 +479,88 @@
     0.35
    ],
    "shop": "tackle"
+  },
+  {
+   "id": "joao",
+   "name_key": "NPC_JOAO",
+   "role": "angler",
+   "area": "sesimbra_port",
+   "jacket": [
+    0.2,
+    0.32,
+    0.3
+   ],
+   "schedule": {
+    "dawn": {
+     "activity": "fish",
+     "position_id": "sesimbra_rocks",
+     "offset_m": -3.0
+    },
+    "day": {
+     "activity": "away"
+    },
+    "evening": {
+     "activity": "fish",
+     "position_id": "sesimbra_breakwater",
+     "offset_m": -3.0
+    },
+    "night": {
+     "activity": "away"
+    }
+   }
+  },
+  {
+   "id": "teresa",
+   "name_key": "NPC_TERESA",
+   "role": "angler",
+   "area": "sesimbra_port",
+   "jacket": [
+    0.7,
+    0.22,
+    0.3
+   ],
+   "schedule": {
+    "dawn": {
+     "activity": "away"
+    },
+    "day": {
+     "activity": "fish",
+     "position_id": "sesimbra_harbour",
+     "offset_m": -3.0
+    },
+    "evening": {
+     "activity": "away"
+    },
+    "night": {
+     "activity": "fish",
+     "position_id": "sesimbra_harbour",
+     "offset_m": 3.0
+    }
+   }
+  },
+  {
+   "id": "fernanda",
+   "name_key": "NPC_FERNANDA",
+   "role": "vendor",
+   "area": "sesimbra_port",
+   "jacket": [
+    0.9,
+    0.9,
+    0.88
+   ],
+   "shop": "fishmonger"
+  },
+  {
+   "id": "rui",
+   "name_key": "NPC_RUI",
+   "role": "vendor",
+   "area": "sesimbra_port",
+   "jacket": [
+    0.2,
+    0.36,
+    0.58
+   ],
+   "shop": "tackle"
   }
  ]
 }

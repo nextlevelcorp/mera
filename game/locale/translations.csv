@@ -545,3 +545,18 @@ QUEST_STAVROS_TSIPOURA_THANKS,"Good bream, these! Take these soft baits: the bre
 QUEST_ELENI_LAVRAKI_TITLE,A sea bass for a name day,İsim günü levreği,Una lubina para un santo
 QUEST_ELENI_LAVRAKI_ASK,"Sunday is my father's name day and he wants a sea bass in the oven with lemon. Catch me one by the White Tower, 30 cm or more.","Pazar babamın isim günü, fırında limonlu levrek istiyor. Beyaz Kule'nin önünden bana bir tane tut, 30 santim ve üstü.","El domingo es el santo de mi padre y quiere lubina al horno con limón. Péscame una junto a la Torre Blanca, de 30 cm o más."
 QUEST_ELENI_LAVRAKI_THANKS,My father will be so pleased! Have this minnow: in the evening the sea bass come right under the tower.,Babam çok sevinecek! Al şu maketi: akşamları levrekler kulenin dibine kadar gelir.,¡Mi padre se pondrá muy contento! Toma este minnow: al atardecer las lubinas llegan hasta el pie de la torre.
+NPC_JOAO,João,João,João
+NPC_TERESA,Teresa,Teresa,Teresa
+NPC_FERNANDA,Fernanda,Fernanda,Fernanda
+NPC_RUI,Rui,Rui,Rui
+WORLD_SIGN_PONTA_CAVALO,Ponta do Cavalo,Cavalo Burnu,Punta del Cavalo
+WORLD_SIGN_SESIMBRA_HARBOUR,Fishing harbour,Balıkçı limanı,Puerto pesquero
+WORLD_SIGN_PRAIA_OURO,Praia do Ouro,Praia do Ouro,Praia do Ouro
+WORLD_SIGN_SANTIAGO_FORT,Santiago Fortress,Santiago Kalesi,Fortaleza de Santiago
+WORLD_SIGN_PRAIA_CALIFORNIA,Praia da Califórnia,Praia da Califórnia,Praia da Califórnia
+QUEST_JOAO_SARGO_TITLE,A sargo from the rocks,Kayalıktan bir sargoz,Un sargo de las rocas
+QUEST_JOAO_SARGO_ASK,"Forty years I have fished these rocks for sargo, and my knees no longer like the climb. Bring me one of 30 cm or more, from the rocks under the Cavalo light.","Kırk yıldır bu kayalarda sargoz tutarım, artık dizlerim tırmanmayı sevmiyor. Cavalo fenerinin altındaki kayalardan bana 30 santim ve üstü bir tane getir.","Cuarenta años llevo pescando sargos en estas rocas y mis rodillas ya no quieren subir. Tráeme uno de 30 cm o más, de las rocas bajo el faro del Cavalo."
+QUEST_JOAO_SARGO_THANKS,"A proper sargo! Here, take my shrimp, it is what they like, and keep your knots tight.","İşte gerçek bir sargoz! Al, karidesimi de al, en sevdikleri budur; düğümlerini sıkı tut.","¡Un sargo de verdad! Toma mis gambas, es lo que les gusta, y aprieta bien los nudos."
+QUEST_TERESA_CARAPAU_TITLE,Carapaus for the grill,Izgaralık istavrit,Jureles para la brasa
+QUEST_TERESA_CARAPAU_ASK,"The grill at the tasca wants carapaus tonight, and mine came out too small. Catch me three of 16 cm or more in the harbour.","Meyhanenin ızgarası bu akşam istavrit istiyor, benimkiler çok küçük çıktı. Limandan bana 16 santim ve üstü üç tane tut.",La parrilla de la tasca quiere jureles esta noche y los míos han salido pequeños. Péscame tres de 16 cm o más en el puerto.
+QUEST_TERESA_CARAPAU_THANKS,"Lovely, they will go straight on the coals. Take this sabiki rig, it fills a bucket on a good night.","Harika, doğruca közün üstüne. Bu çapari takımını al, iyi bir gecede kovayı doldurur.","Estupendo, van directos a las brasas. Toma este aparejo de sabiki, llena un cubo en una buena noche."
