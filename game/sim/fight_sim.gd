@@ -273,13 +273,14 @@ func _step_landing(reel: float) -> void:
 		_finish(OUTCOME_LOST_AT_EDGE if _rng.randf() < risk * float(_k["LAND_BASE_SHARE"]) else OUTCOME_LANDED)
 
 
-## How far the fish is lifted at the end: up a bridge's side or a quay's
-## edge; on a beach, how far it is drawn up the sand out of the wash.
+## How far the fish is lifted at the end: up a bridge's side, a quay's edge
+## or the rocks (as high as a quay's); on a beach, how far it is drawn up the
+## sand out of the wash.
 static func lift_height(k: Dictionary, position: Dictionary) -> float:
 	match String(position.get("stage", "bridge")):
 		"beach":
 			return float(k["LIFT_HEIGHT_BEACH_M"])
-		"quay":
+		"quay", "rocks":
 			return float(k["LIFT_HEIGHT_QUAY_M"])
 		"boat":
 			return float(k["LIFT_HEIGHT_BOAT_M"])   # over the gunwale (R23)

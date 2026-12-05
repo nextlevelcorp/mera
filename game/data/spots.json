@@ -481,7 +481,7 @@
     },
     "current": 16,
     "landing_difficulty": 0.7,
-    "stage": "quay",
+    "stage": "rocks",
     "provenance": {
      "default": {
       "design_fill": true
@@ -526,7 +526,7 @@
     },
     "current": 9,
     "landing_difficulty": 0.6,
-    "stage": "quay",
+    "stage": "rocks",
     "provenance": {
      "default": {
       "design_fill": true
@@ -760,7 +760,7 @@
     },
     "current": 12,
     "landing_difficulty": 0.6,
-    "stage": "quay",
+    "stage": "rocks",
     "provenance": {
      "default": {
       "design_fill": true
@@ -805,7 +805,7 @@
     },
     "current": 5,
     "landing_difficulty": 0.5,
-    "stage": "quay",
+    "stage": "rocks",
     "provenance": {
      "default": {
       "design_fill": true
@@ -1323,7 +1323,7 @@
     },
     "current": 5,
     "landing_difficulty": 0.5,
-    "stage": "quay",
+    "stage": "rocks",
     "provenance": {
      "default": {
       "design_fill": true
@@ -1456,7 +1456,7 @@
     },
     "current": 5,
     "landing_difficulty": 0.7,
-    "stage": "quay",
+    "stage": "rocks",
     "provenance": {
      "default": {
       "design_fill": true
@@ -1500,7 +1500,7 @@
     },
     "current": 5,
     "landing_difficulty": 0.7,
-    "stage": "quay",
+    "stage": "rocks",
     "provenance": {
      "default": {
       "design_fill": true
@@ -2606,7 +2606,7 @@
     },
     "current": 5,
     "landing_difficulty": 0.6,
-    "stage": "quay",
+    "stage": "rocks",
     "provenance": {
      "default": {
       "design_fill": true
@@ -2650,7 +2650,7 @@
     },
     "current": 5,
     "landing_difficulty": 0.6,
-    "stage": "quay",
+    "stage": "rocks",
     "provenance": {
      "default": {
       "design_fill": true
@@ -2695,7 +2695,7 @@
     },
     "current": 5,
     "landing_difficulty": 0.5,
-    "stage": "quay",
+    "stage": "rocks",
     "provenance": {
      "default": {
       "design_fill": true
@@ -3171,7 +3171,7 @@
     },
     "current": 5,
     "landing_difficulty": 0.6,
-    "stage": "quay",
+    "stage": "rocks",
     "provenance": {
      "default": {
       "design_fill": true
@@ -3762,7 +3762,7 @@
     },
     "current": 5,
     "landing_difficulty": 0.7,
-    "stage": "quay",
+    "stage": "rocks",
     "provenance": {
      "default": {
       "design_fill": true
@@ -4082,7 +4082,7 @@
     },
     "current": 5,
     "landing_difficulty": 0.6,
-    "stage": "quay",
+    "stage": "rocks",
     "provenance": {
      "default": {
       "design_fill": true
@@ -4337,7 +4337,7 @@
     },
     "current": 5,
     "landing_difficulty": 0.7,
-    "stage": "quay",
+    "stage": "rocks",
     "provenance": {
      "default": {
       "design_fill": true

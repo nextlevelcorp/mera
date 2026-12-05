@@ -1,10 +1,11 @@
 class_name Stage3D
 extends Node3D
 ## The place the angler stands on, in 3D (roadmap R5): the base of every
-## standing-place scene (Bridge3D, Quay3D). It owns what they share: the
-## frame (the edge of the water runs along x at edge_z, square to the shore),
-## the lamps that glow as the daylight goes, the neighbouring anglers with
-## their rods, and the helpers that build shapes and materials in code.
+## standing-place scene (Bridge3D, Quay3D, Boat3D, Beach3D, Rocks3D). It
+## owns what they share: the frame (the edge of the water runs along x at
+## edge_z, square to the shore), the lamps that glow as the daylight goes,
+## the neighbouring anglers with their rods, and the helpers that build
+## shapes and materials in code.
 ## A subclass sets its numbers in _init, builds its surface in
 ## _build_surface() and calls build(). The spot's positions name their stage
 ## in data (position.stage); Stage3D.make(kind) creates it. Visual only.
@@ -12,7 +13,7 @@ extends Node3D
 ## Local frame: +X along the edge away from the angler, +Y up, +Z towards the
 ## water; the origin is on the deck at the edge.
 
-const KINDS: Array[String] = ["bridge", "quay", "boat", "beach"]
+const KINDS: Array[String] = ["bridge", "quay", "boat", "beach", "rocks"]
 ## CC0 PBR texture sets (diff, nor, rough as 512 px WebP) from Poly Haven,
 ## one folder each, with their source in source.txt and a row in
 ## docs/reference_docs.md. Fetched by scripts/fetch_polyhaven_textures.py.
@@ -59,6 +60,8 @@ static func make(stage_kind: String) -> Stage3D:
 			return Boat3D.new()
 		"beach":
 			return Beach3D.new()
+		"rocks":
+			return Rocks3D.new()
 	return null
 
 
@@ -85,6 +88,11 @@ func set_light(light: float) -> void:
 	for l: OmniLight3D in _lights:
 		l.light_energy = 5.0 * dark
 		l.visible = lights_enabled and dark > 0.02
+
+
+## The sea's chop (0 to 1), for a place whose look follows the waves (Rocks3D).
+func set_sea(_chop: float) -> void:
+	pass
 
 
 ## The anglers beside the player, from the world (FishingRequest.neighbours):

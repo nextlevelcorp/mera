@@ -31,6 +31,7 @@ ASSETS = {
     "rusty_metal_02": "quay bollards",
     "stone_wall_04": "quay wall below the waterline",
     "coast_sand_01": "beach sand",
+    "rock_face_03": "rocky shore boulders",
 }
 MAPS = {"diff": "diff", "nor_gl": "nor", "rough": "rough"}
 
