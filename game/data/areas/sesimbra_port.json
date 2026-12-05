@@ -1,0 +1,326 @@
+{
+ "id": "sesimbra_port",
+ "spot_id": "sesimbra_port",
+ "design_fill": true,
+ "note": "Layout is a design fill, not to scale: Sesimbra seen from the sea. At the left the rocks of the Ponta do Cavalo with the Cavalo light, then the fishing harbour with its breakwater, a quay and the boats moored between; the castle on its hill above the town; at the right the town beach, Praia do Ouro, the Fortress of Santiago on the sand, and Praia da Califórnia beyond it. Placed for recognition in their real order from west to east, not at their real distance (Wikidata Q10284070, Q10280187, Q10351944, Q99534496, Q5049828, Q99534461, Q10283914, Q99534449).",
+ "size_m": [
+  110.0,
+  76.0
+ ],
+ "px_per_m": 16.0,
+ "start_m": [
+  55.0,
+  19.0
+ ],
+ "rects": [
+  {
+   "kind": "building",
+   "rect": [
+    0.0,
+    0.0,
+    34.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "houses",
+   "seed": 11
+  },
+  {
+   "kind": "building",
+   "rect": [
+    34.0,
+    0.0,
+    30.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "hill_fort",
+   "seed": 5
+  },
+  {
+   "kind": "building",
+   "rect": [
+    64.0,
+    0.0,
+    46.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "houses",
+   "seed": 12
+  },
+  {
+   "kind": "road",
+   "rect": [
+    0.0,
+    6.0,
+    110.0,
+    6.0
+   ],
+   "blocked": true
+  },
+  {
+   "kind": "plaza",
+   "rect": [
+    0.0,
+    12.0,
+    110.0,
+    14.0
+   ],
+   "blocked": false
+  },
+  {
+   "kind": "water",
+   "rect": [
+    0.0,
+    26.0,
+    110.0,
+    50.0
+   ],
+   "blocked": true
+  },
+  {
+   "kind": "rocks",
+   "rect": [
+    4.0,
+    25.0,
+    12.0,
+    24.0
+   ],
+   "blocked": false,
+   "seed": 3
+  },
+  {
+   "kind": "building",
+   "rect": [
+    8.4,
+    46.0,
+    3.2,
+    1.0
+   ],
+   "blocked": true,
+   "look": "lighthouse"
+  },
+  {
+   "kind": "pier",
+   "rect": [
+    24.0,
+    25.0,
+    7.0,
+    37.0
+   ],
+   "blocked": false
+  },
+  {
+   "kind": "building",
+   "rect": [
+    33.0,
+    29.0,
+    12.0,
+    9.0
+   ],
+   "blocked": true,
+   "look": "moored_boats",
+   "seed": 4
+  },
+  {
+   "kind": "pier",
+   "rect": [
+    46.0,
+    25.0,
+    6.0,
+    13.0
+   ],
+   "blocked": false
+  },
+  {
+   "kind": "beach",
+   "rect": [
+    60.0,
+    25.0,
+    50.0,
+    8.0
+   ],
+   "blocked": false
+  },
+  {
+   "kind": "building",
+   "rect": [
+    76.0,
+    26.0,
+    14.0,
+    7.0
+   ],
+   "blocked": true,
+   "look": "sea_fort"
+  }
+ ],
+ "rails": [],
+ "lamps_m": [
+  [
+   20.0,
+   25.0
+  ],
+  [
+   38.0,
+   25.0
+  ],
+  [
+   56.0,
+   25.0
+  ],
+  [
+   72.0,
+   25.0
+  ],
+  [
+   94.0,
+   25.0
+  ],
+  [
+   108.0,
+   25.0
+  ]
+ ],
+ "markers": [
+  {
+   "position_id": "sesimbra_rocks",
+   "pos_m": [
+    4.7,
+    42.0
+   ],
+   "facing": "W"
+  },
+  {
+   "position_id": "sesimbra_breakwater",
+   "pos_m": [
+    24.7,
+    56.0
+   ],
+   "facing": "W"
+  },
+  {
+   "position_id": "sesimbra_harbour",
+   "pos_m": [
+    51.3,
+    34.0
+   ],
+   "facing": "E"
+  }
+ ],
+ "shops": [
+  {
+   "id": "fishmonger",
+   "pos_m": [
+    40.0,
+    18.0
+   ]
+  },
+  {
+   "id": "tackle",
+   "pos_m": [
+    70.0,
+    18.0
+   ]
+  }
+ ],
+ "traffic": {
+  "axis": "x",
+  "trams": false,
+  "car_lanes": [
+   [
+    7.6,
+    1.0
+   ],
+   [
+    10.4,
+    -1.0
+   ]
+  ]
+ },
+ "ferry_lanes": [
+  [
+   70.0,
+   -1.0
+  ]
+ ],
+ "signs": [
+  {
+   "pos_m": [
+    10.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_PONTA_CAVALO"
+  },
+  {
+   "pos_m": [
+    32.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_SESIMBRA_HARBOUR"
+  },
+  {
+   "pos_m": [
+    64.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_PRAIA_OURO"
+  },
+  {
+   "pos_m": [
+    83.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_SANTIAGO_FORT"
+  },
+  {
+   "pos_m": [
+    101.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_PRAIA_CALIFORNIA"
+  }
+ ],
+ "pigeons_m": [
+  58.0,
+  13.0,
+  10.0,
+  4.0
+ ],
+ "gulls_m": [
+  [
+   20.0,
+   45.0
+  ],
+  [
+   40.0,
+   40.0
+  ],
+  [
+   70.0,
+   52.0
+  ],
+  [
+   92.0,
+   60.0
+  ],
+  [
+   50.0,
+   66.0
+  ]
+ ],
+ "entries_m": [
+  [
+   1.5,
+   19.0
+  ],
+  [
+   108.5,
+   19.0
+  ]
+ ],
+ "lanes_y": [
+  19.0
+ ],
+ "look_ahead_m": 7.0
+}

@@ -224,6 +224,12 @@ Files in `.claude/skills/`; licences and copyright lines in `.claude/skills/THIR
 | The flag on the tower: nine equal stripes, five blue and four white, blue at the top and bottom, and a blue canton in the upper hoist corner with a white cross; the blue #014488 | Law 851/1978, Article 1, Clause 1, and the 2010 design guide for the national emblem (HEX #014488 for screens), both as quoted in Wikipedia's "Flag of Greece" (read 2026-12-05) | A national symbol, drawn from its description |
 | The layout (the port's sheds and cranes, the mole, the tower's platform, the jetty, distances), the drawings of the landmarks (the flag's canton drawn five stripes square), the people and their quests | Design fill | n/a |
 
+## Sesimbra (2026-12-05)
+| Value | Source | Licence |
+| --- | --- | --- |
+| The walkable area's landmarks and their order along the shore from west to east: the fort and light of Ponta do Cavalo, the fishing harbour, Praia do Ouro, the Fortress of Santiago, Praia da Califórnia, and the castle on the hill above the town | Wikidata Q10284070 (Forte de São Teodósio da Ponta do Cavalo, P625 38.43472 N, 9.11667 W), Q10280187 (Farol do Forte do Cavalo, 38.43456 N, 9.11647 W), Q10351944 (Porto de Sesimbra, 38.43623 N, 9.11487 W), Q99534496 (Clube Naval de Sesimbra, 38.43558 N, 9.11518 W), Q5049828 (Castelo de Sesimbra, 38.45278 N, 9.10667 W), Q99534461 (Praia do Ouro, 38.44289 N, 9.10757 W), Q10283914 (Forte de Santiago de Sesimbra, 38.44289 N, 9.10114 W) and Q99534449 (Praia da Califórnia, 38.44170 N, 9.09535 W), accessed 2026-12-05 | CC0 |
+| The layout (the rocky point, the breakwater, the quay, the moored boats, the beach, distances), the drawings of the landmarks, the people and their quests | Design fill | n/a |
+
 ## World clock (2026-12-05)
 | Value | Source | Licence |
 | --- | --- | --- |
