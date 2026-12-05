@@ -96,10 +96,13 @@ static func at(db: Dictionary, k: Dictionary, spot: Dictionary, utc_s: float) ->
 	return c
 
 
-## Seconds from utc_s until the slot next begins at the place, later today or
-## else tomorrow (a second into it, so it has begun): what the player waits
-## when they pick a time of day.
+## Seconds from utc_s until it is that slot at the place: none when it already
+## is (a wait panel opened a moment before, or conditions set by hand), else
+## until it next begins, later today or else tomorrow (a second into it, so it
+## has begun). What the player waits when they pick a time of day.
 static func until(db: Dictionary, k: Dictionary, spot: Dictionary, utc_s: float, slot: String) -> float:
+	if String(at(db, k, spot, utc_s)["slot"]) == slot:
+		return 0.0
 	var jur := Regulations.jurisdiction(db, String(spot.get("jurisdiction", "")))
 	for days in 3:
 		var t := _local(db, spot, utc_s + float(days) * DAY_S)

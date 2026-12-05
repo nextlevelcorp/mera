@@ -146,6 +146,8 @@ func follow_clock() -> void:
 	apply_conditions()
 	if new_slot:
 		show_toast(tr("CLOCK_NOW_%s" % String(_clock_now["slot"]).to_upper()), 3.0)
+		if _wait.visible:
+			open_wait()   # its keys were for the time of day that has just begun
 
 
 ## Waits at the water until the slot next begins here (PRD F3: the player
@@ -169,6 +171,7 @@ func wait_choices() -> Array:
 func stop_clock() -> void:
 	_clock_driven = false
 	_clock_now = {}
+	_clock_applied = {}   # so the next wait applies whatever time it brings
 	conditions.erase("minute")
 
 
@@ -251,6 +254,10 @@ func resume(result: Dictionary, earned: Array = []) -> void:
 	if _cam.is_inside_tree():
 		_cam.make_current()
 		_cam.reset_smoothing()
+	# Time went on while fishing (or the angler waited there): the world
+	# catches up now, so the clock's next tick does not cover the summary.
+	follow_clock()
+	_clock.text = clock_text()
 	var text := tr("TRIP_SUMMARY") % [int(result["casts"]), (result["catches"] as Array).size()]
 	for id: String in earned:
 		if id.begins_with("week:"):
@@ -675,6 +682,7 @@ func _build_hud() -> void:
 	bag.pressed.connect(func() -> void:
 		_shop.visible = false
 		_talk.visible = false
+		_wait.visible = false
 		_bag.open())
 	_hud.add_child(bag)
 	_prompt = Label.new()

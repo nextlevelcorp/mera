@@ -50,9 +50,12 @@ func open(choices: Array, now: String) -> void:
 	visible = true
 
 
-## What the player is told after waiting: "Night has fallen (5 h 12 min later)".
+## What the player is told after waiting: "Night has fallen (5 h 12 min later)",
+## or only "Night has fallen" when it already had.
 static func waited_text(slot: String, waited_s: float) -> String:
 	var now := TranslationServer.translate("CLOCK_NOW_%s" % slot.to_upper())
+	if waited_s < 60.0:
+		return now
 	return TranslationServer.translate("WAIT_LATER") % [now, int(waited_s / 3600.0), int(fmod(waited_s, 3600.0) / 60.0)]
 
 

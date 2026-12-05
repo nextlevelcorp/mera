@@ -189,12 +189,14 @@ func _build_hud() -> void:
 	# Ready controls on the left.
 	rig_button = _button(tr("FISH_RIG"), 24, func() -> void:
 		log_panel.visible = false
+		wait_panel.visible = false
 		rig_panel.visible = not rig_panel.visible)
 	_top_left(rig_button, 128.0)
 	_glass_key(rig_button, "rig")
 	add_child(rig_button)
 	log_button = _button(tr("FISH_LOG"), 24, func() -> void:
 		rig_panel.visible = false
+		wait_panel.visible = false
 		log_panel.visible = not log_panel.visible
 		scr._update_log())
 	_top_left(log_button, 232.0)
@@ -204,6 +206,7 @@ func _build_hud() -> void:
 	bait_button = _button(tr("FISH_BAIT"), 24, func() -> void:
 		rig_panel.visible = false
 		log_panel.visible = false
+		wait_panel.visible = false
 		scr.open_baiting())
 	_top_left(bait_button, 336.0)
 	_glass_key(bait_button, "hook")
@@ -330,6 +333,7 @@ func _build_settings() -> void:
 	settings_button = _button(tr("SET_BUTTON"), 20, func() -> void:
 		rig_panel.visible = false
 		log_panel.visible = false
+		wait_panel.visible = false
 		settings_panel.visible = not settings_panel.visible)
 	_glass_key(settings_button, "settings")
 	settings_button.anchor_left = 1.0
