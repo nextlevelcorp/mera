@@ -238,3 +238,141 @@ func test_the_almanac_reads_each_place_at_its_own_time() -> void:
 	assert_eq(screen.slot, "evening", "and it is evening there, before the 16:35 sunset")
 	screen.free()
 	_reset_clock()
+
+
+func _evening_at_galata() -> float:
+	var noon := _utc(2026, 12, 4, 9)   # 12:00 at Galata
+	return noon + WorldClock.until(Db.database(), Db.constants(), Db.record("spot", "galata_bridge"), noon, "evening")
+
+
+func test_waiting_for_the_time_of_day_it_is_takes_no_time() -> void:
+	var galata := Db.record("spot", "galata_bridge")
+	var noon := _utc(2026, 12, 4, 9)   # 12:00 at Galata: day
+	assert_eq(WorldClock.until(Db.database(), Db.constants(), galata, noon, "day"), 0.0, "it is day already")
+	assert_true(WorldClock.until(Db.database(), Db.constants(), galata, noon, "evening") > 0.0, "the evening is still to come")
+	assert_eq(WaitPanel.waited_text("day", 0.0), tr("CLOCK_NOW_DAY"), "and nothing is said of hours waited")
+
+
+func test_back_from_fishing_the_world_is_at_the_time_it_is() -> void:
+	_reset_clock()
+	Game.fixed_utc = _utc(2026, 12, 4, 9)   # 12:00 at Galata: day
+	var world := WorldScreen.new()
+	world.profile_path = ""
+	world.setup()
+	world.pause()
+	Game.waited_s += 7.0 * 3600.0   # the angler waited for the night at the rail
+	var result := Game.empty_result()
+	result["casts"] = 2
+	world.resume(result)
+	assert_eq(world.conditions["slot"], "night", "the world wakes up at night")
+	assert_true(world.clock_text().begins_with("19:00"), "at the time it is: %s" % world.clock_text())
+	assert_eq(world._clock.text, world.clock_text(), "on the clock key too")
+	var summary := world._toast.text
+	assert_true(summary.contains("2"), "with the trip in a toast: %s" % summary)
+	world.follow_clock()   # the clock's next tick
+	assert_eq(world._toast.text, summary, "which the clock does not cover a second later")
+	world.free()
+	_reset_clock()
+
+
+func test_a_request_from_a_moment_ago_follows_the_clock_now() -> void:
+	_reset_clock()
+	var evening := _evening_at_galata()
+	var asked := _at("galata_bridge", evening - 5.0)   # the world's conditions a moment before
+	assert_eq(asked["slot"], "day", "asked in the day")
+	Game.fixed_utc = evening
+	var path := "user://test_clock_request.json"
+	var screen: FishingScreen = load("res://scenes/fishing/fishing_screen.tscn").instantiate()
+	screen.request = Game.fishing_request("galata_bridge", "", "", asked)
+	screen.setup(path)
+	assert_eq(screen.conditions["slot"], "evening", "the visit starts in the evening it is now")
+	screen.free()
+	Profile.open("")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	_reset_clock()
+
+
+func test_waiting_takes_conditions_set_by_hand_back_to_the_clock() -> void:
+	_reset_clock()
+	Game.fixed_utc = _utc(2026, 12, 4, 9)   # 12:00 at Galata: day
+	var world := WorldScreen.new()
+	world.profile_path = ""
+	world.setup()
+	world.conditions["slot"] = "night"   # the debug menu's key
+	world.stop_clock()
+	world.apply_conditions()
+	world.wait_for("day")
+	assert_eq(world.conditions["slot"], "day", "back to the day it is")
+	assert_eq(Game.waited_s, 0.0, "without waiting for tomorrow's")
+	assert_eq(world._toast.text, tr("CLOCK_NOW_DAY"), "told in a word: %s" % world._toast.text)
+	assert_true(world.clock_text().begins_with("12:00"), "and the time shows again: %s" % world.clock_text())
+	world.free()
+	_reset_clock()
+
+
+func test_the_wait_panel_keeps_up_with_the_clock() -> void:
+	_reset_clock()
+	var evening := _evening_at_galata()
+	Game.fixed_utc = evening - 30.0   # half a minute before the evening
+	var world := WorldScreen.new()
+	world.profile_path = ""
+	world.setup()
+	world.open_wait()
+	assert_true(world._wait.choice_texts()[0].begins_with(tr("SLOT_EVENING")), "the evening comes first: %s" % str(world._wait.choice_texts()))
+	Game.fixed_utc = evening
+	world.follow_clock()
+	assert_true(world._wait.visible, "the panel stays open as the evening begins")
+	assert_eq(world._wait.choice_texts().size(), 3, "with three times of day")
+	for key: String in world._wait.choice_texts():
+		assert_true(not key.begins_with(tr("SLOT_EVENING")), "none of them the evening it now is: %s" % key)
+	world.free()
+	Game.fixed_utc = evening - 30.0
+	var screen: FishingScreen = load("res://scenes/fishing/fishing_screen.tscn").instantiate()
+	screen.request = Game.fishing_request("galata_bridge")
+	screen.setup("")
+	screen.save["log"] = {"istavrit": {"count": 1}}
+	screen._clock_driven = true   # as with a save; the test keeps the save in memory
+	screen.follow_clock()
+	screen._set_phase(FishingScreen.Phase.READY)
+	screen.open_wait()
+	Game.fixed_utc = evening
+	screen.follow_clock()
+	assert_eq(screen.conditions["slot"], "evening", "evening at the rail")
+	assert_true(screen._ui.wait_panel.visible, "the panel there stays open too")
+	for key: String in screen._ui.wait_panel.choice_texts():
+		assert_true(not key.begins_with(tr("SLOT_EVENING")), "and offers the times still to come: %s" % key)
+	screen.free()
+	_reset_clock()
+
+
+func test_the_wait_panel_gives_way_to_the_other_panels() -> void:
+	_reset_clock()
+	Game.fixed_utc = _utc(2026, 12, 4, 9)   # 12:00 at Galata: day
+	var world := WorldScreen.new()
+	world.profile_path = ""
+	world.setup()
+	world.open_wait()
+	for node: Node in world._hud.get_children():
+		if node is Button and (node as Button).text == tr("BAG_TITLE"):
+			(node as Button).pressed.emit()
+	assert_true(world._bag.visible and not world._wait.visible, "the bag takes its place")
+	world.free()
+	var screen: FishingScreen = load("res://scenes/fishing/fishing_screen.tscn").instantiate()
+	screen.request = Game.fishing_request("galata_bridge")
+	screen.setup("")
+	screen.save["log"] = {"istavrit": {"count": 1, "best_length_cm": 21.0, "best_weight_kg": 0.09, "first_seen": "2026-12-04"}}
+	screen._clock_driven = true
+	screen.follow_clock()
+	screen._set_phase(FishingScreen.Phase.READY)
+	for key: Button in [screen._ui.rig_button, screen._ui.log_button, screen._ui.settings_button, screen._ui.bait_button]:
+		screen.open_wait()
+		key.pressed.emit()
+		assert_true(not screen._ui.wait_panel.visible, "%s closes the wait panel" % key.text)
+		screen._ui.rig_panel.visible = false
+		screen._ui.log_panel.visible = false
+		screen._ui.settings_panel.visible = false
+	screen.open_wait()
+	screen.stop_clock()   # the debug menu
+	assert_true(not screen._ui.wait_button.visible and not screen._ui.wait_panel.visible, "the panel goes with its key")
+	screen.free()
+	_reset_clock()

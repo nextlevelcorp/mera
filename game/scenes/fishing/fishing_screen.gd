@@ -192,6 +192,8 @@ func setup(save_path: String = SaveFile.DEFAULT_PATH) -> void:
 		_clock_applied = WorldClock.at(_db, _k, want, Game.now_utc())
 	if not asked.is_empty():
 		conditions = asked
+		if _clock_driven:
+			conditions.merge(_clock_applied, true)   # the clock now, not when it was asked
 	elif save_enabled:
 		conditions = _clock_applied.duplicate()
 	rig = pick_rig(String(request.get("rig", "")), save, rig)
@@ -381,8 +383,6 @@ func _set_phase(p: int) -> void:
 	_ui.rig_button.visible = p == Phase.READY and not newcomer
 	_ui.log_button.visible = p in [Phase.READY, Phase.RESULT] and not newcomer
 	_ui.bait_button.visible = p == Phase.READY and not newcomer
-	if p != Phase.READY:
-		_ui.wait_panel.visible = false
 	_update_boat_button()
 	_ui.distance_label.visible = p in [Phase.WAIT, Phase.FIGHT]
 	_ui.depth_label.visible = p == Phase.WAIT
@@ -1493,6 +1493,8 @@ func follow_clock() -> void:
 		apply_conditions()
 		if new_slot:
 			_toast(tr("CLOCK_NOW_%s" % String(now["slot"]).to_upper()), 3.0)
+			if _ui.wait_panel.visible:
+				open_wait()   # its keys were for the time of day that has just begun
 	_update_texts()
 
 
@@ -1516,7 +1518,8 @@ func open_wait() -> void:
 
 
 ## The conditions stay as they are set (the debug menu): the clock no longer
-## moves them and its time is no longer shown. Waiting returns to it.
+## moves them, its time is no longer shown and the wait key is hidden for the
+## rest of the visit.
 func stop_clock() -> void:
 	_clock_driven = false
 	conditions.erase("minute")
@@ -1844,6 +1847,8 @@ func _update_boat_button() -> void:
 	# The wait key shares the right column, under the boat key (the left is
 	# the aim gauge's); ashore only, like the first trip's other keys.
 	_ui.wait_button.visible = phase == Phase.READY and not first_trip() and _clock_driven and not in_boat()
+	if not _ui.wait_button.visible:
+		_ui.wait_panel.visible = false   # the panel goes with its key
 	var top := 262.0 + (FishingHud.TOUCH_MIN + 12.0 if _ui.boat_button.visible else 0.0)
 	_ui.wait_button.offset_top = top
 	_ui.wait_button.offset_bottom = top + FishingHud.TOUCH_MIN
