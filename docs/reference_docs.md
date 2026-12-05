@@ -211,6 +211,12 @@ Files in `.claude/skills/`; licences and copyright lines in `.claude/skills/THIR
 | Positions (Moda bay, Kadıköy waterfront) | Wikidata Q133817648 (Moda Deniz Kulübü), Q125299505 (Kadıköy Sahili), for naming only | CC0 |
 
 
+## Almería (2026-12-05)
+| Value | Source | Licence |
+| --- | --- | --- |
+| The walkable area's landmarks and their order along the shore: the Alcazaba west of the port, the Puerta del Mar in the middle of the waterfront, the Cable Inglés to the east | Wikidata Q97265929 (Alcazaba de Almería, P625 36.84108 N, 2.47192 W), Q130281853 (Indalo de la Puerta del Mar, 36.83604 N, 2.46695 W), Q3199756 (Port of Almería, 36.83368 N, 2.4669 W) and Q8254482 (Cargadero de mineral El Alquife, alias Cable Inglés, 36.83215 N, 2.46337 W, inception 1902), accessed 2026-12-04 | CC0 |
+| The layout (the breakwater's shape and blocks, distances, the houses), the people and their quests | Design fill | n/a |
+
 ## World clock (2026-12-05)
 | Value | Source | Licence |
 | --- | --- | --- |

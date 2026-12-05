@@ -13,7 +13,7 @@ const KINDS := ["plaza", "walkway", "road", "water", "crossing", "building", "pi
 const OPENS := ["crossing"]
 const SHOPS := ["fishmonger", "tackle"]
 ## How a building is drawn (WorldPainter): a row of houses, or a landmark.
-const LOOKS := ["houses", "galata_tower", "mosque", "bazaar", "castle", "lighthouse"]
+const LOOKS := ["houses", "galata_tower", "mosque", "bazaar", "castle", "lighthouse", "hill_fort", "ore_loader", "armour_blocks"]
 const ROAD_AXES := ["x", "y"]
 
 var id := ""
@@ -38,6 +38,7 @@ var pigeons := Rect2()              ## where pigeons peck (zero: none)
 var gulls: Array[Vector2] = []      ## centres the gulls circle over
 var entries: Array[Vector2] = []    ## where anglers walk in; empty: the end plazas
 var lanes_y: Array[float] = []      ## open lines anglers walk along to get round blocked ground
+var bends: Array[Vector2] = []      ## where a breakwater turns: anglers bound beyond it go by it
 var top_open_y := 0.0               ## the top of the walkable ground: the camera looks above it
 var look_ahead_m := 4.0             ## how far above it the camera looks near the top
 
@@ -117,6 +118,8 @@ static func load_area(area_id: String, database: Dictionary) -> Dictionary:
 		area.entries.append(_v(e))
 	for y: Variant in d.get("lanes_y", [10.0, area.size_m.y - 10.0]):
 		area.lanes_y.append(float(y))
+	for b: Variant in d.get("bends_m", []):
+		area.bends.append(_v(b))
 	area.look_ahead_m = float(d.get("look_ahead_m", 4.0))
 	area.top_open_y = area.size_m.y
 	for r: Dictionary in area.rects:
@@ -125,6 +128,9 @@ static func load_area(area_id: String, database: Dictionary) -> Dictionary:
 	for e: Vector2 in area.entries:
 		if area.blocked_at(e, 0.35):
 			errors.append("area:%s: an entry stands on blocked ground" % area_id)
+	for b: Vector2 in area.bends:
+		if area.blocked_at(b, 0.35):
+			errors.append("area:%s: a bend stands on blocked ground" % area_id)
 	if area.size_m.x <= 0.0 or area.size_m.y <= 0.0 or area.px_per_m <= 0.0:
 		errors.append("area:%s: size and scale must be positive" % area_id)
 	if area.blocked_at(area.start_m, 0.35):
