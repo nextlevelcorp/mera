@@ -67,6 +67,7 @@ var gulls_mm: MultiMeshInstance3D
 var fish_world: Fish3D
 var fish_hand: Fish3D
 var _light := 1.0
+var _chop := 0.3
 
 
 func _init() -> void:
@@ -162,6 +163,9 @@ func set_conditions(slot: String, chop: float, visibility: float, light: float) 
 		m.set_shader_parameter("light", light)
 		m.set_shader_parameter("city_lights", CITY_LIGHTS[slot])
 	_sea.set_shader_parameter("chop", chop)
+	_chop = chop
+	if stage != null:
+		stage.set_sea(chop)
 	_sea.set_shader_parameter("visibility", visibility)
 	_sea.set_shader_parameter("water_deep", palette[2])
 	_sea.set_shader_parameter("water_shallow", palette[3])
@@ -188,6 +192,7 @@ func set_stage(kind: String) -> void:
 		_root.add_child(stage)
 		stage.lights_enabled = lamp_lights
 		stage.set_light(_light)
+		stage.set_sea(_chop)
 
 
 ## The place's own skyline (Horizon) for a position facing a compass

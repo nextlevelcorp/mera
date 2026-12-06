@@ -560,3 +560,6 @@ QUEST_JOAO_SARGO_THANKS,"A proper sargo! Here, take my shrimp, it is what they l
 QUEST_TERESA_CARAPAU_TITLE,Carapaus for the grill,Izgaralık istavrit,Jureles para la brasa
 QUEST_TERESA_CARAPAU_ASK,"The grill at the tasca wants carapaus tonight, and mine came out too small. Catch me three of 16 cm or more in the harbour.","Meyhanenin ızgarası bu akşam istavrit istiyor, benimkiler çok küçük çıktı. Limandan bana 16 santim ve üstü üç tane tut.",La parrilla de la tasca quiere jureles esta noche y los míos han salido pequeños. Péscame tres de 16 cm o más en el puerto.
 QUEST_TERESA_CARAPAU_THANKS,"Lovely, they will go straight on the coals. Take this sabiki rig, it fills a bucket on a good night.","Harika, doğruca közün üstüne. Bu çapari takımını al, iyi bir gecede kovayı doldurur.","Estupendo, van directos a las brasas. Toma este aparejo de sabiki, llena un cubo en una buena noche."
+DBG_STAGE_BOAT,boat,tekne,barca
+DBG_STAGE_BEACH,beach,kumsal,playa
+DBG_STAGE_ROCKS,rocks,kayalık,rocas

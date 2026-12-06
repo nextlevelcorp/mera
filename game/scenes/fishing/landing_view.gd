@@ -10,10 +10,12 @@ extends Control
 ## reads state the fishing screen sets each frame (no rules here) and lets
 ## every touch through to the controls above it. On a beach there is no wall:
 ## the view looks down the sand to the wash, and the fish is drawn up out of
-## it, sliding head first, the ruler giving the metres of sand.
+## it, sliding head first, the ruler giving the metres of sand. On the rocks
+## the view looks down over boulders to the sea washing at their foot.
 
 const FALL_S := 0.9   ## a lost fish falls back into the water
 const OVER_S := 0.7   ## a landed fish is swung over the rail
+const ROCK_ROWS := 6  ## rows of boulders down to the sea on the rocks
 
 ## Per-species look, side on: back, flank, belly, and a mark ("scutes",
 ## "stripes", "spot" or "").
@@ -34,8 +36,9 @@ var kicking := false
 var swing := 0.0           ## the pendulum angle of the fish on the line (rad)
 var length_cm := 20.0
 var species_id := "istavrit"
-var quay := false          ## a low edge: a quay, or a boat's gunwale
+var quay := false          ## a low edge: a quay, the rocks, or a boat's gunwale
 var beach := false
+var rocks := false
 var light := 1.0
 var tension_share := 0.0   ## line tension / line strength
 var _t := 0.0
@@ -50,13 +53,14 @@ func _init() -> void:
 	visible = false
 
 
-## edge: the position's stage ("bridge", "quay", "boat" or "beach").
+## edge: the position's stage ("bridge", "quay", "boat", "beach" or "rocks").
 func open(species: String, fish_cm: float, lift_height_m: float, edge: String) -> void:
 	species_id = species
 	length_cm = fish_cm
 	height_m = lift_height_m
 	quay = edge != "bridge"
 	beach = edge == "beach"
+	rocks = edge == "rocks"
 	_end = ""
 	_end_t = 0.0
 	visible = true
@@ -186,6 +190,9 @@ func _draw_water(s: Vector2, dusk: float) -> void:
 
 
 func _draw_wall(s: Vector2, dusk: float) -> void:
+	if rocks:
+		_draw_rock_face(s, dusk)
+		return
 	var top := rail_y()
 	var wall_c := Color(0.32, 0.34, 0.36) if not quay else Color(0.5, 0.47, 0.42)
 	wall_c = wall_c.darkened(0.6 * (1.0 - dusk))
@@ -211,6 +218,8 @@ func _draw_wall(s: Vector2, dusk: float) -> void:
 
 
 func _draw_rail(s: Vector2, dusk: float) -> void:
+	if rocks:
+		return   # nothing at the edge of the rocks
 	var steel := Color(0.16, 0.18, 0.2).lerp(Color(0.3, 0.33, 0.36), dusk)
 	var top := rail_y()
 	if quay:
@@ -221,6 +230,52 @@ func _draw_rail(s: Vector2, dusk: float) -> void:
 	for b in 17:
 		var x := float(b) * s.x / 16.0
 		draw_rect(Rect2(x - 4.0, top - 20.0, 8.0, 22.0), steel.darkened(0.2))
+
+
+## The rocks under the angler's feet, going down to the sea: rows of
+## boulders, paler above and dark and wet below, the same every frame (a
+## fixed seed), with weed and foam at the waterline rising and falling.
+func _draw_rock_face(s: Vector2, dusk: float) -> void:
+	var dry := Color(0.62, 0.58, 0.52).darkened(0.6 * (1.0 - dusk))
+	var wet := dry.darkened(0.55)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	# Shadow in the gaps between the stones, down to the water.
+	draw_rect(Rect2(0, 0, s.x, water_y() - s.y * 0.02), wet.darkened(0.5))
+	# Rows of boulders from the angler's feet down to the sea, the lower rows
+	# first, so the nearer stones above lie over them as on a slope seen from
+	# above. Seeded: the same stones every frame.
+	for i in ROCK_ROWS:
+		var row := ROCK_ROWS - 1 - i
+		var f := float(row) / float(ROCK_ROWS - 1)
+		var y := lerpf(-s.y * 0.04, water_y() - s.y * 0.05, f)
+		var x := -rng.randf() * s.x * 0.1
+		while x < s.x * 1.05:
+			var w := s.x * rng.randf_range(0.08, 0.24)
+			var r := Vector2(w * 0.55, s.y * rng.randf_range(0.06, 0.12))
+			var at := Vector2(x + w * 0.5, y + s.y * rng.randf_range(-0.025, 0.025))
+			var c := dry.lerp(wet, f).darkened(rng.randf_range(0.0, 0.18))
+			var pts := PackedVector2Array()
+			for k in 9:
+				var a := TAU * float(k) / 9.0
+				pts.append(at + Vector2(cos(a) * r.x, sin(a) * r.y) * rng.randf_range(0.75, 1.08))
+			draw_colored_polygon(pts, c.darkened(0.35))
+			# The lit upper face of the stone over its shadowed foot.
+			for k in pts.size():
+				pts[k] = pts[k].lerp(at + Vector2(-w * 0.05, -r.y * 0.25), 0.18)
+			draw_colored_polygon(pts, c)
+			x += w * rng.randf_range(0.75, 0.95)
+	# Weed at the waterline, and patches of foam that swell, thin and drift
+	# along the foot of the rocks.
+	var lap := sin(_t * 1.4) * s.y * 0.012
+	draw_rect(Rect2(0, water_y() - s.y * 0.03 + lap, s.x, s.y * 0.03), Color(0.18, 0.25, 0.15, 0.85).darkened(0.5 * (1.0 - dusk)))
+	for i in 18:
+		var at := Vector2(fposmod(float(i) * 83.3 + _t * (10.0 if i % 2 == 0 else -8.0), s.x * 1.1) - s.x * 0.05,
+				water_y() + lap + sin(_t * 1.7 + float(i)) * 4.0)
+		var puff := 0.5 + 0.5 * sin(_t * 0.9 + float(i) * 2.3)
+		for k in 3:
+			var o := Vector2(float(k - 1) * (9.0 + 4.0 * puff), float((i + k) % 3) * 3.0 - 3.0)
+			draw_circle(at + o, (4.0 + 5.0 * puff) * (1.0 - 0.25 * absf(float(k - 1))), Color(0.92, 0.96, 1.0, (0.35 + 0.35 * puff) * dusk + 0.1))
 
 
 ## An engraved ruler on the wall: metres above the water, and the fish's mark.

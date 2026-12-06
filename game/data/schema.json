@@ -430,7 +430,8 @@
       "bridge",
       "quay",
       "boat",
-      "beach"
+      "beach",
+      "rocks"
      ],
      "required": false
     },
