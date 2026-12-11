@@ -7,6 +7,7 @@ const FISHING_SCREEN := "res://scenes/fishing/fishing_screen.tscn"
 
 @onready var _title: Label = $Column/Title
 @onready var _note: Label = $Column/Note
+@onready var _promise: Label = $Column/Promise
 @onready var _version: Label = $Column/Version
 @onready var _prototype: Button = $Column/WaterPrototype
 @onready var _fishing: Button = $Column/Fishing
@@ -24,6 +25,9 @@ func _ready() -> void:
 		_on_pwa_update()
 	_title.text = tr("TITLE")
 	_note.text = tr("MAIN_TAGLINE")
+	# What realism players complain of elsewhere is the grind and the money
+	# (founder/demand_2026-12.md); Mera has neither, and says so (owner, 2026-12-11).
+	_promise.text = tr("MAIN_PROMISE")
 	# The engine's version is for the debug build; a player sees the game's.
 	_version.text = "v%s" % ProjectSettings.get_setting("application/config/version", "0.0.0")
 	if OS.has_feature("mera_debug"):
