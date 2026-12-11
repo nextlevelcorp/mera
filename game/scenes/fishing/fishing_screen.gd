@@ -107,6 +107,8 @@ var _rig := AnglerRig.new()
 var _aim := 0.0
 var _aim_base := 0.0
 var _aim_hint_shown := false
+var _reel_hint_shown := false
+var _reel_idle_s := 0.0
 var _press_x := 0.0
 var _cast_pose := 0.0
 var _dangle := Vector2.ZERO
@@ -617,6 +619,10 @@ func _step_wait(delta: float) -> void:
 		"reel": FightController.reel_from_pad(_ui.reel_pressed, _ui.reel_y, _ui.reel_pad.size.y)}
 	_strike_queued = false
 	_wait_state = _wait.advance(delta, input, SPEED_UP if _speed_on else 1.0)
+	_reel_idle_s = 0.0 if float(input["reel"]) > 0.0 else _reel_idle_s + delta
+	if not _reel_hint_shown and _toast_s <= 0.0 and needs_reel_hint(first_trip(), float(_wait_state["depth_m"]), float(_wait_state["water_depth_m"]), _reel_idle_s):
+		_reel_hint_shown = true
+		_toast(tr("FISH_FIRST_REEL_HINT"), 4.0)
 	for i in range(_last_event_count, _wait.events.size()):
 		_on_wait_event(_wait.events[i])
 	_last_event_count = _wait.events.size()
@@ -629,6 +635,17 @@ func _step_wait(delta: float) -> void:
 			_toast(tr("FISH_RETRIEVED"), 2.5)
 		_end_cast_live()
 		_set_phase(Phase.READY)
+
+
+## A newcomer who never turns the reel lets the lure sink to the bottom,
+## below where most fish feed (seen 2026-12-11: a sabiki at 17 m of 19 m for
+## three minutes without a take). On the first trip, once the lure is in the
+## lower REEL_HINT_DEPTH share of the water and the reel has been still for
+## REEL_HINT_IDLE_S, say to turn it.
+const REEL_HINT_DEPTH := 0.75
+const REEL_HINT_IDLE_S := 8.0
+static func needs_reel_hint(newcomer: bool, depth_m: float, water_depth_m: float, idle_s: float) -> bool:
+	return newcomer and water_depth_m > 0.0 and depth_m >= REEL_HINT_DEPTH * water_depth_m and idle_s >= REEL_HINT_IDLE_S
 
 
 ## How hard the lure is being worked: phone twitches, or taps on the water

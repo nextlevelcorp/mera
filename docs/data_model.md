@@ -193,6 +193,8 @@ S     = K.STRUCT_BASE + (1 - K.STRUCT_BASE) * n(pos.structure)
 presence = A * T * D * Theta * S                  # 0..1
 ```
 
+The season lives in `abundance_by_month`; the temperature range must not take away a fish a source places at a spot all year. Rule (2026-12-11, test): horse mackerel and picarel, which Zengin (2009) records at the Galata Bridge all year, keep Theta of at least 0.9 in every month of the bridge's water (minima 8 °C, design fill; the bridge's coldest monthly mean is 8.2 °C).
+
 ### 5.2 Stage 2: attraction (does the presentation reach it and appeal?)
 
 ```
