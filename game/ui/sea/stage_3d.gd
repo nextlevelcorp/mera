@@ -37,6 +37,8 @@ var stand_back := 0.34              ## how far behind the edge the neighbours st
 var lamp_first := 7.0
 var lamp_step := 20.0
 var lamp_height := 5.2
+var near_at := Vector3(-3.0, 4.2, -1.2)   ## the light near the angler: lights the hands, the rod and the near edge
+var look := ""                      ## a variant of the kind (Rocks3D: "armour"), set by make()
 
 var _people: Array[Node3D] = []
 var _jackets: Array[StandardMaterial3D] = []
@@ -49,8 +51,9 @@ var _steel: StandardMaterial3D
 var lights_enabled := true
 
 
-## The stage of a kind (KINDS), or null for "" or an unknown kind.
-static func make(stage_kind: String) -> Stage3D:
+## The stage of a kind (KINDS), or null for "" or an unknown kind. look
+## picks a variant where a kind has one (the rocks: "armour").
+static func make(stage_kind: String, stage_look: String = "") -> Stage3D:
 	match stage_kind:
 		"bridge":
 			return Bridge3D.new()
@@ -61,7 +64,7 @@ static func make(stage_kind: String) -> Stage3D:
 		"beach":
 			return Beach3D.new()
 		"rocks":
-			return Rocks3D.new()
+			return Rocks3D.new(stage_look == Rocks3D.ARMOUR)
 	return null
 
 
@@ -190,7 +193,7 @@ func _build_lamps(steel: StandardMaterial3D) -> void:
 	near.light_color = Color(1.0, 0.8, 0.52)
 	near.omni_range = 9.0
 	near.omni_attenuation = 1.2
-	near.position = Vector3(-3.0, 4.2, -1.2)
+	near.position = near_at
 	add_child(near)
 	_lights.append(near)
 

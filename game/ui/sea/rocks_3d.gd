@@ -9,6 +9,10 @@ extends Stage3D
 ## where the sea's waves meet them. When a bigger wave of a set breaks on the
 ## edge, spray bursts up (more often and higher in a rough sea). Generic: no
 ## real shore is modelled; the shapes, sizes and timings are design fills.
+## Rock armour (a position tagged as armour, an apron or rubble) is laid
+## from angular quarry blocks, tipped every way, instead of rounded boulders.
+## At night a lantern stands on the rocks beside the angler: there are no
+## lamps on a rocky shore, and anglers carry their own light.
 
 const EDGE_Z := 0.8
 const LENGTH := 95.0
@@ -18,6 +22,10 @@ const SPRAY_AT: Array[float] = [-3.5, 2.5, 7.5]   ## where along the edge spray 
 const TOP := 0.4             ## a boulder's flattened top, in its own size (boulder_mesh)
 const FOOT := 0.42           ## and its flattened foot
 const LANE := 2.5            ## no rock awash this close along the edge to the angler (m)
+const ARMOUR := "armour"     ## the look of rock armour (Stage3D.look)
+const ARMOUR_WORDS: Array[String] = ["armour", "apron", "rubble"]   ## in a position's structure_tags
+const ARMOUR_TINT := Color(0.62, 0.6, 0.56)
+const LANTERN_AT := Vector3(1.3, 0.0, -0.5)   ## on the shelf, at the angler's left hand
 
 var _rock_mat: Material
 var _spray: Array[CPUParticles3D] = []
@@ -27,8 +35,10 @@ var _next_burst := 2.0
 var _rng := RandomNumberGenerator.new()
 
 
-func _init() -> void:
+func _init(armour_look: bool = false) -> void:
 	kind = "rocks"
+	look = ARMOUR if armour_look else ""
+	near_at = LANTERN_AT + Vector3(0.0, 0.3, 0.0)
 	edge_z = EDGE_Z
 	ready_yaw = 0.75
 	length = LENGTH
@@ -37,17 +47,20 @@ func _init() -> void:
 	lamp_first = 1000.0   # no lamps on the rocks
 	_rng.seed = 7
 	build()
+	_build_lantern()
 
 
 func _build_surface() -> void:
 	_rock_mat = rock_material()
+	if look == ARMOUR and _rock_mat is ShaderMaterial:
+		(_rock_mat as ShaderMaterial).set_shader_parameter("tint", ARMOUR_TINT)   # weathered quarry stone, darker than sunlit boulders
 	# A bed of rock under the shelf that fills the gaps between its rocks.
 	_box(Vector3(LENGTH - START_X, 1.0, 14.0), Vector3((LENGTH + START_X) * 0.5, -0.56, -7.2), _rock_mat)
-	var placed := layout()
+	var placed := layout(look == ARMOUR)
 	for i in SHAPES:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = boulder_mesh(i + 1)
+		mm.mesh = block_mesh(i + 1) if look == ARMOUR else boulder_mesh(i + 1)
 		mm.instance_count = (placed[i] as Array).size()
 		for k in mm.instance_count:
 			mm.set_instance_transform(k, placed[i][k])
@@ -59,9 +72,22 @@ func _build_surface() -> void:
 		_spray.append(_make_spray(Vector3(sx, -0.3, 0.45)))
 
 
+## The look for a position's structure_tags: rock armour when a tag names
+## armour, an apron or rubble, else the natural rocks ("").
+static func look_for(tags: Array) -> String:
+	for tag: String in tags:
+		for word: String in ARMOUR_WORDS:
+			if tag.to_lower().contains(word):
+				return ARMOUR
+	return ""
+
+
 ## Where the boulders lie, the same every time: for each of the SHAPES
-## boulder shapes, the transforms of its copies.
-static func layout() -> Array:
+## boulder shapes, the transforms of its copies. Armour blocks are tipped
+## further than boulders, those on the shelf less than the rest.
+static func layout(armour: bool = false) -> Array:
+	var tip_shelf := 0.2 if armour else 0.12
+	var tip := 0.45 if armour else 0.12
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 11
 	var placed: Array = []
@@ -73,14 +99,14 @@ static func layout() -> Array:
 		for row in 2:
 			var size := Vector3(rng.randf_range(1.6, 3.0), rng.randf_range(0.5, 0.8), rng.randf_range(1.4, 2.4))
 			var at := Vector3(x + rng.randf_range(-0.4, 0.4), rng.randf_range(-0.05, 0.04) - size.y * TOP, -0.9 - row * 2.0 + rng.randf_range(-0.3, 0.3))
-			placed[rng.randi() % SHAPES].append(_rock_at(at, size, rng.randf() * TAU, rng))
+			placed[rng.randi() % SHAPES].append(_rock_at(at, size, rng.randf() * TAU, rng.randf_range(-tip_shelf, tip_shelf)))
 		x += rng.randf_range(1.6, 2.6)
 	# The broken edge: boulders straddling the line, their feet in the sea.
 	x = START_X
 	while x < LENGTH:
 		var size := Vector3(rng.randf_range(0.9, 1.9), rng.randf_range(0.6, 1.1), rng.randf_range(0.8, 1.4))
 		var at := Vector3(x, -0.62 + rng.randf_range(-0.2, 0.12), rng.randf_range(0.0, 0.55))
-		placed[rng.randi() % SHAPES].append(_rock_at(at, size, rng.randf() * TAU, rng))
+		placed[rng.randi() % SHAPES].append(_rock_at(at, size, rng.randf() * TAU, rng.randf_range(-tip, tip)))
 		x += rng.randf_range(0.7, 1.3)
 	# Rocks awash further out: the waves break over their tops. None in the
 	# angler's own lane, where the line goes out and the fish comes in.
@@ -88,7 +114,7 @@ static func layout() -> Array:
 	while x < LENGTH:
 		var size := Vector3(rng.randf_range(0.6, 1.4), rng.randf_range(0.4, 0.7), rng.randf_range(0.6, 1.2))
 		var at := Vector3(x, -0.6 - size.y * 0.35 + rng.randf_range(-0.08, 0.08), rng.randf_range(1.3, 3.2))
-		var rock := _rock_at(at, size, rng.randf() * TAU, rng)
+		var rock := _rock_at(at, size, rng.randf() * TAU, rng.randf_range(-tip, tip))
 		var shape := rng.randi() % SHAPES
 		if absf(x) > LANE:
 			placed[shape].append(rock)
@@ -97,9 +123,9 @@ static func layout() -> Array:
 
 
 ## A boulder of unit size centred on its middle, scaled to size, turned
-## about the vertical and tipped a little.
-static func _rock_at(at: Vector3, size: Vector3, turn: float, rng: RandomNumberGenerator) -> Transform3D:
-	var turned := Basis(Vector3.UP, turn) * Basis(Vector3.RIGHT, rng.randf_range(-0.12, 0.12))
+## about the vertical and tipped by tilt (radians).
+static func _rock_at(at: Vector3, size: Vector3, turn: float, tilt: float) -> Transform3D:
+	var turned := Basis(Vector3.UP, turn) * Basis(Vector3.RIGHT, tilt)
 	return Transform3D(turned * Basis.from_scale(size), at)
 
 
@@ -147,6 +173,48 @@ static func boulder_mesh(seed_value: int) -> ArrayMesh:
 		st.add_index(idx)
 	st.generate_normals()
 	return st.commit()
+
+
+## A quarry block of unit size, as boulder_mesh: a box cut into facets
+## whose corners are pushed about by seeded noise, with flat faces and hard
+## edges (about 50 triangles).
+static func block_mesh(seed_value: int) -> ArrayMesh:
+	var box := BoxMesh.new()
+	box.size = Vector3(0.9, TOP + FOOT, 0.9)
+	box.subdivide_width = 1
+	box.subdivide_height = 1
+	box.subdivide_depth = 1
+	var arrays := box.get_mesh_arrays()
+	var noise := FastNoiseLite.new()
+	noise.seed = seed_value
+	noise.frequency = 2.2
+	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for idx: int in arrays[Mesh.ARRAY_INDEX]:
+		var v := verts[idx] + Vector3(0.0, (TOP - FOOT) * 0.5, 0.0)
+		# The same corner gets the same push on every face, so the block stays closed.
+		v += Vector3(noise.get_noise_3dv(v), noise.get_noise_3dv(v + Vector3(7.0, 0.0, 0.0)), noise.get_noise_3dv(v + Vector3(0.0, 0.0, 7.0))) * 0.22
+		v.y = clampf(v.y, -FOOT, TOP)
+		st.add_vertex(v)
+	st.generate_normals()   # no shared vertices: one normal per face
+	return st.commit()
+
+
+## The lantern on the rocks beside the angler: dark at day, lit at night by
+## the stage's lamp glow, with the near light (near_at) in its glass.
+func _build_lantern() -> void:
+	var body := StandardMaterial3D.new()
+	body.albedo_color = Color(0.12, 0.13, 0.12)
+	body.roughness = 0.6
+	_box(Vector3(0.16, 0.04, 0.16), LANTERN_AT + Vector3(0.0, 0.02, 0.0), body)
+	_box(Vector3(0.16, 0.03, 0.16), LANTERN_AT + Vector3(0.0, 0.27, 0.0), body)
+	var glass := CylinderMesh.new()
+	glass.top_radius = 0.06
+	glass.bottom_radius = 0.06
+	glass.height = 0.21
+	glass.radial_segments = 10
+	_mesh(glass, _lamp_mat).position = LANTERN_AT + Vector3(0.0, 0.145, 0.0)
 
 
 ## Spray for one place on the edge: drops thrown up and towards the land

@@ -108,3 +108,51 @@ func test_a_fish_is_lifted_up_the_rocks_as_high_as_a_quay() -> void:
 	view.open("sargoz", 30.0, 1.5, "quay")
 	assert_true(not view.rocks, "and a quay is not rocks")
 	view.free()
+
+
+func test_rock_armour_is_laid_from_angular_blocks() -> void:
+	var armour: Array[String] = []
+	for spot: Dictionary in Db.database()["spot"]:
+		for p: Dictionary in spot["positions"]:
+			if String(p.get("stage", "")) == "rocks" and Rocks3D.look_for(p.get("structure_tags", [])) == Rocks3D.ARMOUR:
+				armour.append(String(p["id"]))
+	armour.sort()
+	assert_eq(armour, ["genova_scogliera", "sarayburnu_marmara", "sarayburnu_tip"] as Array[String], "the armour, the apron and the rubble")
+	assert_eq(Rocks3D.look_for(["rocks", "cliffs"]), "", "natural rock keeps its boulders")
+	var stage := Stage3D.make("rocks", Rocks3D.ARMOUR)
+	assert_eq(stage.look, Rocks3D.ARMOUR, "make() passes the look on")
+	assert_eq(Stage3D.make("rocks").look, "", "no look, natural rock")
+	var block := Rocks3D.block_mesh(1)
+	var tris := block.surface_get_array_len(0) / 3
+	assert_true(tris >= 40 and tris <= 60, "a block of flat facets (%d triangles)" % tris)
+	assert_true(block.surface_get_array_index_len(0) <= 0, "no shared corners: hard edges")
+	var box := block.get_aabb()
+	assert_true(box.position.y >= -Rocks3D.FOOT - 0.001 and box.end.y <= Rocks3D.TOP + 0.001, "fits the boulder's height")
+	var tipped := 0.0
+	for t: Transform3D in Rocks3D.layout(true)[0]:
+		tipped = maxf(tipped, t.basis.y.normalized().angle_to(Vector3.UP))
+	assert_true(tipped > 0.2, "armour blocks lie tipped every way (%.2f rad)" % tipped)
+	var water := WaterView.new()
+	water.set_stage("rocks", Rocks3D.ARMOUR)
+	var first := water.stage
+	water.set_stage("rocks", "")
+	assert_true(water.stage != first and water.stage.look == "", "a new look rebuilds the stage")
+	water.free()
+	stage.free()
+
+
+func test_a_lantern_lights_the_rocks_at_night() -> void:
+	var stage := Rocks3D.new()
+	var near: OmniLight3D = null
+	for child: Node in stage.get_children():
+		if child is OmniLight3D and child.position.distance_to(stage.near_at) < 0.01:
+			near = child
+	assert_true(near != null, "a light in the lantern")
+	if near != null:
+		assert_true(near.position.distance_to(Rocks3D.LANTERN_AT) < 0.5, "the light sits in the lantern on the rocks")
+		assert_true(absf(near.position.x) < 2.0, "beside the angler")
+		stage.set_light(0.1)
+		assert_true(near.light_energy > 3.0, "lit at night (%.1f)" % near.light_energy)
+		stage.set_light(1.0)
+		assert_true(near.light_energy < 0.1, "dark by day")
+	stage.free()
