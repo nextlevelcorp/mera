@@ -181,13 +181,13 @@ func set_conditions(slot: String, chop: float, visibility: float, light: float) 
 
 ## Puts the standing place of a kind (Stage3D.KINDS) in the scene; "" or an
 ## unknown kind leaves only the sea.
-func set_stage(kind: String) -> void:
-	if stage != null and stage.kind == kind:
+func set_stage(kind: String, look: String = "") -> void:
+	if stage != null and stage.kind == kind and stage.look == look:
 		return
 	if stage != null:
 		stage.queue_free()
 		stage = null
-	stage = Stage3D.make(kind)
+	stage = Stage3D.make(kind, look)
 	if stage != null:
 		_root.add_child(stage)
 		stage.lights_enabled = lamp_lights
