@@ -24,10 +24,10 @@ func _ready() -> void:
 		_on_pwa_update()
 	_title.text = tr("TITLE")
 	_note.text = tr("MAIN_TAGLINE")
-	_version.text = "v%s · Godot %s" % [
-		ProjectSettings.get_setting("application/config/version", "0.0.0"),
-		Engine.get_version_info().string,
-	]
+	# The engine's version is for the debug build; a player sees the game's.
+	_version.text = "v%s" % ProjectSettings.get_setting("application/config/version", "0.0.0")
+	if OS.has_feature("mera_debug"):
+		_version.text += " · Godot %s" % Engine.get_version_info().string
 	# A new player's way in is one tap to the rail (proof sprint, 2026-11-28):
 	# fishing at the Galata Bridge is the primary key, then the walk and the
 	# map; the water prototype is for the debug build only.

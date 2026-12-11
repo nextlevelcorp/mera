@@ -11,7 +11,7 @@
   "schooling": 12,
   "feeding_depth_min_m": 1,
   "feeding_depth_max_m": 15,
-  "temp_min_c": 12,
+  "temp_min_c": 8,
   "temp_max_c": 24,
   "activity_by_slot": {
    "dawn": 0.8,
@@ -65,6 +65,10 @@
     "regulation": {
      "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7 and Madde 15(4), amended by Tebliğ 2026/26 (Resmî Gazete 33372, 16.09.2026, Madde 5): https://resmigazete.gov.tr/eskiler/2026/09/20260916-5.pdf",
      "accessed": "2026-11-20"
+    },
+    "temp_min_c": {
+     "design_fill": true,
+     "note": "Lowered on 2026-12-11 from 12 (izmarit 10), which kept the fish away from the Galata Bridge from January to April: Zengin (2009), SÜMAE Yunus Araştırma Bülteni 9(3), https://dergipark.org.tr/en/download/article-file/204298, records it at the bridge all year, and the bridge's coldest monthly mean is 8.2 °C (MGM Marmara, February). A design fill set just under that."
     }
    }
   },
@@ -234,7 +238,7 @@
   "schooling": 15,
   "feeding_depth_min_m": 2,
   "feeding_depth_max_m": 40,
-  "temp_min_c": 10,
+  "temp_min_c": 8,
   "temp_max_c": 24,
   "activity_by_slot": {
    "dawn": 0.8,
@@ -291,6 +295,10 @@
     "regulation": {
      "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, Çizelge 7: not listed, so 'Diğer türler' (size limit 'Yok', quantity in the 5 kg day limit); unchanged by Tebliğ 2026/26: https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm",
      "accessed": "2026-11-20"
+    },
+    "temp_min_c": {
+     "design_fill": true,
+     "note": "Lowered on 2026-12-11 from 12 (izmarit 10), which kept the fish away from the Galata Bridge from January to April: Zengin (2009), SÜMAE Yunus Araştırma Bülteni 9(3), https://dergipark.org.tr/en/download/article-file/204298, records it at the bridge all year, and the bridge's coldest monthly mean is 8.2 °C (MGM Marmara, February). A design fill set just under that."
     }
    }
   },
