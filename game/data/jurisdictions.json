@@ -54,6 +54,90 @@
     "min_length_cm": 21,
     "status": "read",
     "note": "Çizelge 7: Sargos (Diplodus sargos), 21 cm"
+   },
+   {
+    "species_id": "uskumru",
+    "min_length_cm": 20,
+    "status": "read",
+    "note": "Çizelge 7: Uskumru (Scomber scombrus), 20 cm"
+   },
+   {
+    "species_id": "hamsi",
+    "no_minimum": true,
+    "status": "read",
+    "note": "Engraulis encrasicolus is not in Çizelge 7: 'Diğer türler', no size limit"
+   },
+   {
+    "species_id": "mezgit",
+    "min_length_cm": 13,
+    "status": "read",
+    "note": "Çizelge 7: Mezgit (Merlangius merlangus), 13 cm"
+   },
+   {
+    "species_id": "barbunya",
+    "min_length_cm": 12,
+    "status": "read",
+    "note": "Çizelge 7: Barbunya (Mullus barbatus), 12 cm"
+   },
+   {
+    "species_id": "isparoz",
+    "no_minimum": true,
+    "status": "read",
+    "note": "Diplodus annularis is not in Çizelge 7: 'Diğer türler', no size limit"
+   },
+   {
+    "species_id": "kefal",
+    "min_length_cm": 30,
+    "status": "read",
+    "note": "Çizelge 7: Kefal (Sarıkulak kefal, Chelon auratus), 30 cm"
+   },
+   {
+    "species_id": "zargana",
+    "no_minimum": true,
+    "status": "read",
+    "note": "Belone belone is not in Çizelge 7: 'Diğer türler', no size limit"
+   },
+   {
+    "species_id": "iskorpit",
+    "no_minimum": true,
+    "status": "read",
+    "note": "Scorpaena porcus (the Lipsöz row is S. scrofa) is not in Çizelge 7: 'Diğer türler', no size limit"
+   },
+   {
+    "species_id": "eskina",
+    "min_length_cm": 35,
+    "status": "read",
+    "note": "Çizelge 7: Eşkina (Sciaena umbra), 35 cm, 3 a day"
+   },
+   {
+    "species_id": "minekop",
+    "min_length_cm": 45,
+    "status": "read",
+    "note": "Çizelge 7: Minekop (Umbrina cirrosa), 45 cm"
+   },
+   {
+    "species_id": "istrongilos",
+    "no_minimum": true,
+    "status": "read",
+    "note": "Spicara maena is not in Çizelge 7: 'Diğer türler', no size limit"
+   },
+   {
+    "species_id": "mercan",
+    "min_length_cm": 15,
+    "status": "read",
+    "note": "Çizelge 7: Kırma (Kırmızı) mercan (Pagellus erythrinus), 15 cm"
+   },
+   {
+    "species_id": "hani",
+    "no_minimum": true,
+    "status": "read",
+    "note": "Serranus scriba is not in Çizelge 7: 'Diğer türler', no size limit"
+   },
+   {
+    "species_id": "kayabaligi",
+    "no_minimum": true,
+    "status": "read",
+    "note": "Neogobius melanostomus is not in Çizelge 7: 'Diğer türler', no size limit"
    }
   ],
   "provenance": {

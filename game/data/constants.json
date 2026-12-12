@@ -189,6 +189,7 @@
   "FEEL_BUZZ_MS_MIN": 12,
   "FEEL_BUZZ_MS_MAX": 35,
   "FEEL_LAND_SLOW": 0.35,
-  "FEEL_LAND_S": 0.7
+  "FEEL_LAND_S": 0.7,
+  "RARE_FROM": 15
  }
 }

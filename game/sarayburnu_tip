@@ -1,0 +1,62 @@
+{
+ "inventory": {
+  "items": [
+   {
+    "count": 6,
+    "id": "lrf_soft",
+    "meta": {
+
+    }
+   },
+   {
+    "count": 3,
+    "id": "spin_minnow",
+    "meta": {
+
+    }
+   },
+   {
+    "count": 3,
+    "id": "capari_rig",
+    "meta": {
+
+    }
+   },
+   {
+    "count": 10,
+    "id": "shrimp",
+    "meta": {
+
+    }
+   },
+   {
+    "count": 2,
+    "id": "egi_jig",
+    "meta": {
+
+    }
+   }
+  ]
+ },
+ "last_position": "",
+ "last_rig": "lrf",
+ "log": {
+
+ },
+ "money": 0,
+ "revision": 0,
+ "settings": {
+  "motion_flip": false,
+  "motion_sens": 1.0,
+  "volume": 0.8
+ },
+ "stats": {
+  "casts": 0,
+  "fish_landed": 0,
+  "fish_lost": 0,
+  "lures_lost": 0,
+  "play_s": 0
+ },
+ "version": 2,
+ "welcome_stock": true
+}

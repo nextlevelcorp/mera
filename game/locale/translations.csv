@@ -583,3 +583,19 @@ DBG_CHALLENGE_END,End challenge,Meydanı bitir,Fin del reto
 DAILY_KEY,"Today's water: %s, %s","Günün suyu: %s, %s","El agua de hoy: %s, %s"
 DAILY_DONE,Today's water is fished,Günün suyu bitti,"El agua de hoy, pescada"
 DAILY_SHARE_TEXT,Mera · today's water %s · %s: %s %d g. Same water for everyone: can you beat it?,Mera · günün suyu %s · %s: %s %d g. Herkese aynı su: geçebilir misin?,Mera · el agua de hoy %s · %s: %s %d g. La misma agua para todos: ¿me superas?
+SPECIES_MACKEREL,Atlantic mackerel,Uskumru,Caballa
+SPECIES_ANCHOVY,European anchovy,Hamsi,Boquerón
+SPECIES_WHITING,Whiting,Mezgit,Merlán
+SPECIES_RED_MULLET,Red mullet,Barbunya,Salmonete de fango
+SPECIES_ANNULAR_BREAM,Annular seabream,İsparoz,Raspallón
+SPECIES_GOLDEN_GREY_MULLET,Golden grey mullet,Sarıkulak kefal,Galupe
+SPECIES_GARFISH,Garfish,Zargana,Aguja
+SPECIES_BLACK_SCORPIONFISH,Black scorpionfish,İskorpit,Rascacio
+SPECIES_BROWN_MEAGRE,Brown meagre,Eşkina,Corvallo
+SPECIES_SHI_DRUM,Shi drum,Minekop,Verrugato
+SPECIES_BLOTCHED_PICAREL,Blotched picarel,İstrongilos,Chucla
+SPECIES_COMMON_PANDORA,Common pandora,Mercan,Breca
+LOG_RARE_UNKNOWN,★ ???: a rare fish lives here,★ ???: burada nadir bir balık yaşıyor,★ ???: aquí vive un pez raro
+FISH_RARE_CATCH,A rare fish: %s!,Nadir bir balık: %s!,¡Un pez raro: %s!
+SPECIES_PAINTED_COMBER,Painted comber,Yazılı hani,Serrano
+SPECIES_ROUND_GOBY,Round goby,Kömürcü kaya balığı,Gobio redondo

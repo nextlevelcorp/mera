@@ -110,6 +110,74 @@
      0.2,
      0.22
     ]
+   },
+   {
+    "species_id": "uskumru",
+    "abundance_by_month": [
+     0.075,
+     0.075,
+     0.05,
+     0.025,
+     0.01,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.01,
+     0.04,
+     0.075
+    ]
+   },
+   {
+    "species_id": "hamsi",
+    "abundance_by_month": [
+     0.25,
+     0.2,
+     0.1,
+     0.025,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.05,
+     0.2,
+     0.3
+    ]
+   },
+   {
+    "species_id": "mezgit",
+    "abundance_by_month": [
+     0.2,
+     0.2,
+     0.175,
+     0.125,
+     0.05,
+     0.025,
+     0.025,
+     0.025,
+     0.05,
+     0.1,
+     0.15,
+     0.2
+    ]
+   },
+   {
+    "species_id": "kefal",
+    "abundance_by_month": [
+     0.05,
+     0.05,
+     0.1,
+     0.15,
+     0.2,
+     0.2,
+     0.175,
+     0.15,
+     0.15,
+     0.125,
+     0.075,
+     0.05
+    ]
    }
   ],
   "positions": [
@@ -359,6 +427,10 @@
     "pressure": {
      "source": "Zengin, M. (2009) Galata Köprüsünün Oltacıları, SÜMAE Yunus Araştırma Bülteni 9(3): https://dergipark.org.tr/en/download/article-file/204298 (514 anglers counted in spring 2008, 406 in autumn)",
      "accessed": "2026-11-13"
+    },
+    "species": {
+     "source": "Horse mackerel, bluefish, bonito, picarel and squid: Zengin (2009) and design fills as before. Added 2026-12-12: GBIF occurrence search, box 40.95-41.12 N, 28.93-29.10 E (the Golden Horn's mouth, Sarayburnu and Moda): Scomber scombrus 1, Engraulis encrasicolus 3, Merlangius merlangus 1, Mullus barbatus 1, Diplodus annularis 5, Chelon auratus 3, Belone belone 1, Scorpaena porcus 5, Spicara maena 5, Sciaena umbra 1, Umbrina cirrosa 1, Pagellus erythrinus 1 records: https://api.gbif.org/v1/occurrence/search. These records place each fish in these waters, not at this spot; which of the three places gets which fish, and every monthly abundance, are design fills (the rare fish, brown meagre, shi drum and common pandora, are kept at 0.03-0.06). At the Galata Bridge only the winter and spring fish are added (mackerel, anchovy, whiting, golden grey mullet; Zengin 2009 also names mullet at the bridge in late spring), at half these shapes, so the horse mackerel stays the bridge's fish and the October evening wait stays in the PRD's 20-40 s band; the year-round fish (garfish, annular seabream, scorpionfish, blotched picarel) are at Sarayburnu and Moda.",
+     "accessed": "2026-12-12"
     }
    }
   }
@@ -439,6 +511,210 @@
      1.0,
      0.7,
      0.1
+    ]
+   },
+   {
+    "species_id": "uskumru",
+    "abundance_by_month": [
+     0.15,
+     0.15,
+     0.1,
+     0.05,
+     0.02,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.02,
+     0.08,
+     0.15
+    ]
+   },
+   {
+    "species_id": "mezgit",
+    "abundance_by_month": [
+     0.4,
+     0.4,
+     0.35,
+     0.25,
+     0.1,
+     0.05,
+     0.05,
+     0.05,
+     0.1,
+     0.2,
+     0.3,
+     0.4
+    ]
+   },
+   {
+    "species_id": "barbunya",
+    "abundance_by_month": [
+     0.1,
+     0.1,
+     0.1,
+     0.15,
+     0.2,
+     0.2,
+     0.2,
+     0.25,
+     0.3,
+     0.3,
+     0.2,
+     0.15
+    ]
+   },
+   {
+    "species_id": "iskorpit",
+    "abundance_by_month": [
+     0.25,
+     0.25,
+     0.25,
+     0.25,
+     0.25,
+     0.25,
+     0.25,
+     0.25,
+     0.25,
+     0.25,
+     0.25,
+     0.25
+    ]
+   },
+   {
+    "species_id": "zargana",
+    "abundance_by_month": [
+     0.05,
+     0.05,
+     0.15,
+     0.3,
+     0.35,
+     0.2,
+     0.1,
+     0.1,
+     0.25,
+     0.3,
+     0.15,
+     0.05
+    ]
+   },
+   {
+    "species_id": "istrongilos",
+    "abundance_by_month": [
+     0.2,
+     0.2,
+     0.2,
+     0.25,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.25,
+     0.2,
+     0.2
+    ]
+   },
+   {
+    "species_id": "eskina",
+    "abundance_by_month": [
+     0.05,
+     0.05,
+     0.05,
+     0.05,
+     0.05,
+     0.05,
+     0.05,
+     0.05,
+     0.05,
+     0.05,
+     0.05,
+     0.05
+    ]
+   },
+   {
+    "species_id": "minekop",
+    "abundance_by_month": [
+     0.03,
+     0.03,
+     0.03,
+     0.04,
+     0.05,
+     0.05,
+     0.05,
+     0.05,
+     0.05,
+     0.05,
+     0.04,
+     0.03
+    ]
+   },
+   {
+    "species_id": "mercan",
+    "abundance_by_month": [
+     0.04,
+     0.04,
+     0.04,
+     0.05,
+     0.06,
+     0.06,
+     0.06,
+     0.06,
+     0.06,
+     0.05,
+     0.04,
+     0.04
+    ]
+   },
+   {
+    "species_id": "hani",
+    "abundance_by_month": [
+     0.1,
+     0.1,
+     0.15,
+     0.2,
+     0.25,
+     0.3,
+     0.3,
+     0.3,
+     0.25,
+     0.2,
+     0.15,
+     0.1
+    ]
+   },
+   {
+    "species_id": "cipura",
+    "abundance_by_month": [
+     0.03,
+     0.03,
+     0.04,
+     0.06,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.06,
+     0.04,
+     0.03
+    ]
+   },
+   {
+    "species_id": "kayabaligi",
+    "abundance_by_month": [
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3
     ]
    }
   ],
@@ -596,8 +872,8 @@
      "accessed": "2026-11-13"
     },
     "species": {
-     "source": "Guide and news pages (yemek.com, ensonhaber.com) named horse mackerel, bluefish and bonito on the migration path at Sarayburnu (search-result summaries only, not read in full; see docs/spot_research.md). Monthly abundances are design fills shaped by Zengin (2009) seasons: https://dergipark.org.tr/en/download/article-file/204298",
-     "accessed": "2026-11-13"
+     "source": "Guide and news pages (yemek.com, ensonhaber.com) named horse mackerel, bluefish and bonito on the migration path at Sarayburnu (search-result summaries only, not read in full; see docs/spot_research.md). Monthly abundances are design fills shaped by Zengin (2009) seasons: https://dergipark.org.tr/en/download/article-file/204298 Added 2026-12-12: GBIF occurrence search, box 40.95-41.12 N, 28.93-29.10 E (the Golden Horn's mouth, Sarayburnu and Moda): Scomber scombrus 1, Engraulis encrasicolus 3, Merlangius merlangus 1, Mullus barbatus 1, Diplodus annularis 5, Chelon auratus 3, Belone belone 1, Scorpaena porcus 5, Spicara maena 5, Sciaena umbra 1, Umbrina cirrosa 1, Pagellus erythrinus 1 records: https://api.gbif.org/v1/occurrence/search. These records place each fish in these waters, not at this spot; which of the three places gets which fish, and every monthly abundance, are design fills (the rare fish, brown meagre, shi drum and common pandora, are kept at 0.03-0.06). Also Serranus scriba 2 and Sparus aurata 1 record in the same box; their abundances are design fills (the gilthead bream kept low, 0.03-0.08). And Neogobius melanostomus 1 record (its abundance, 0.3 all year, is a design fill).",
+     "accessed": "2026-12-12"
     }
    }
   }
@@ -696,6 +972,244 @@
      0.4,
      0.4
     ]
+   },
+   {
+    "species_id": "hamsi",
+    "abundance_by_month": [
+     0.5,
+     0.4,
+     0.2,
+     0.05,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.1,
+     0.4,
+     0.6
+    ]
+   },
+   {
+    "species_id": "mezgit",
+    "abundance_by_month": [
+     0.4,
+     0.4,
+     0.35,
+     0.25,
+     0.1,
+     0.05,
+     0.05,
+     0.05,
+     0.1,
+     0.2,
+     0.3,
+     0.4
+    ]
+   },
+   {
+    "species_id": "barbunya",
+    "abundance_by_month": [
+     0.1,
+     0.1,
+     0.1,
+     0.15,
+     0.2,
+     0.2,
+     0.2,
+     0.25,
+     0.3,
+     0.3,
+     0.2,
+     0.15
+    ]
+   },
+   {
+    "species_id": "isparoz",
+    "abundance_by_month": [
+     0.15,
+     0.15,
+     0.2,
+     0.3,
+     0.4,
+     0.4,
+     0.4,
+     0.4,
+     0.35,
+     0.3,
+     0.2,
+     0.15
+    ]
+   },
+   {
+    "species_id": "kefal",
+    "abundance_by_month": [
+     0.1,
+     0.1,
+     0.2,
+     0.3,
+     0.4,
+     0.4,
+     0.35,
+     0.3,
+     0.3,
+     0.25,
+     0.15,
+     0.1
+    ]
+   },
+   {
+    "species_id": "zargana",
+    "abundance_by_month": [
+     0.05,
+     0.05,
+     0.15,
+     0.3,
+     0.35,
+     0.2,
+     0.1,
+     0.1,
+     0.25,
+     0.3,
+     0.15,
+     0.05
+    ]
+   },
+   {
+    "species_id": "iskorpit",
+    "abundance_by_month": [
+     0.25,
+     0.25,
+     0.25,
+     0.25,
+     0.25,
+     0.25,
+     0.25,
+     0.25,
+     0.25,
+     0.25,
+     0.25,
+     0.25
+    ]
+   },
+   {
+    "species_id": "istrongilos",
+    "abundance_by_month": [
+     0.2,
+     0.2,
+     0.2,
+     0.25,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.25,
+     0.2,
+     0.2
+    ]
+   },
+   {
+    "species_id": "eskina",
+    "abundance_by_month": [
+     0.05,
+     0.05,
+     0.05,
+     0.05,
+     0.05,
+     0.05,
+     0.05,
+     0.05,
+     0.05,
+     0.05,
+     0.05,
+     0.05
+    ]
+   },
+   {
+    "species_id": "minekop",
+    "abundance_by_month": [
+     0.03,
+     0.03,
+     0.03,
+     0.04,
+     0.05,
+     0.05,
+     0.05,
+     0.05,
+     0.05,
+     0.05,
+     0.04,
+     0.03
+    ]
+   },
+   {
+    "species_id": "mercan",
+    "abundance_by_month": [
+     0.04,
+     0.04,
+     0.04,
+     0.05,
+     0.06,
+     0.06,
+     0.06,
+     0.06,
+     0.06,
+     0.05,
+     0.04,
+     0.04
+    ]
+   },
+   {
+    "species_id": "hani",
+    "abundance_by_month": [
+     0.1,
+     0.1,
+     0.15,
+     0.2,
+     0.25,
+     0.3,
+     0.3,
+     0.3,
+     0.25,
+     0.2,
+     0.15,
+     0.1
+    ]
+   },
+   {
+    "species_id": "cipura",
+    "abundance_by_month": [
+     0.03,
+     0.03,
+     0.04,
+     0.06,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.06,
+     0.04,
+     0.03
+    ]
+   },
+   {
+    "species_id": "kayabaligi",
+    "abundance_by_month": [
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3
+    ]
    }
   ],
   "provenance": {
@@ -716,8 +1230,8 @@
      "accessed": "2026-11-28"
     },
     "species": {
-     "source": "GBIF occurrence search, box 40.93-41.04 N, 28.96-29.10 E (Moda and the facing shores): Pomatomus saltatrix 11, Sarda sarda 7, Trachurus mediterraneus 1, Spicara smaris 1 records: https://api.gbif.org/v1/occurrence/search. Bluefish and bonito are sourced by these counts; horse mackerel and picarel at Moda are design fills (one record each). Monthly abundances are design fills, shaped as at Sarayburnu across the water.",
-     "accessed": "2026-11-28"
+     "source": "GBIF occurrence search, box 40.93-41.04 N, 28.96-29.10 E (Moda and the facing shores): Pomatomus saltatrix 11, Sarda sarda 7, Trachurus mediterraneus 1, Spicara smaris 1 records: https://api.gbif.org/v1/occurrence/search. Bluefish and bonito are sourced by these counts; horse mackerel and picarel at Moda are design fills (one record each). Monthly abundances are design fills, shaped as at Sarayburnu across the water. Added 2026-12-12: GBIF occurrence search, box 40.95-41.12 N, 28.93-29.10 E (the Golden Horn's mouth, Sarayburnu and Moda): Scomber scombrus 1, Engraulis encrasicolus 3, Merlangius merlangus 1, Mullus barbatus 1, Diplodus annularis 5, Chelon auratus 3, Belone belone 1, Scorpaena porcus 5, Spicara maena 5, Sciaena umbra 1, Umbrina cirrosa 1, Pagellus erythrinus 1 records: https://api.gbif.org/v1/occurrence/search. These records place each fish in these waters, not at this spot; which of the three places gets which fish, and every monthly abundance, are design fills (the rare fish, brown meagre, shi drum and common pandora, are kept at 0.03-0.06). Also Serranus scriba 2 and Sparus aurata 1 record in the same box; their abundances are design fills (the gilthead bream kept low, 0.03-0.08). And Neogobius melanostomus 1 record (its abundance, 0.3 all year, is a design fill).",
+     "accessed": "2026-12-12"
     }
    }
   },

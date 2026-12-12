@@ -74,3 +74,24 @@ func test_the_log_says_which_fish_of_the_season_are_missing() -> void:
 	assert_true(screen._ui.log_text.text.begins_with(tr("LOG_SEASON_GOAL") % [in_season - 1, in_season]), "one fewer after a horse mackerel")
 	assert_true(screen._ui.log_text.text.contains(tr("ALMANAC_LEVEL_GOOD")), "and each row says how likely it is now")
 	screen.free()
+
+
+func test_rare_fish_are_the_high_rarity_ones() -> void:
+	var k := Db.constants()
+	var rare: Array[String] = []
+	for sp: Dictionary in Db.database()["species"]:
+		if Almanac.is_rare(k, sp):
+			rare.append(String(sp["id"]))
+	rare.sort()
+	assert_eq(rare, ["eskina", "mercan", "minekop"], "brown meagre, common pandora and shi drum are the rare fish")
+
+
+func test_istanbul_has_twenty_species_and_every_fish_has_a_look() -> void:
+	var ids := {}
+	for spot: Dictionary in Db.database()["spot"]:
+		if spot["id"] in ["galata_bridge", "sarayburnu", "moda"]:
+			for e: Dictionary in spot["species"]:
+				ids[e["species_id"]] = true
+	assert_true(ids.size() >= 20, "at least 20 species across Istanbul's three shores (%d)" % ids.size())
+	for sp: Dictionary in Db.database()["species"]:
+		assert_true(LandingView.LOOKS.has(sp["id"]), "%s has its colours" % sp["id"])

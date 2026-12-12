@@ -861,6 +861,8 @@ func _finish_fight() -> void:
 		_result.merge(SaveGame.record_catch(save, sp["id"], _result["length_cm"], _result["weight_kg"], Time.get_date_string_from_system()))
 		_store()
 		_play("landed")
+		if Almanac.is_rare(_k, sp):
+			_toast(tr("FISH_RARE_CATCH") % tr(sp["name_key"]), 3.0)
 		# The catch: a firm buzz and a moment of slow motion.
 		Input.vibrate_handheld(90)
 		_land_slow_t = 0.0
@@ -1766,13 +1768,17 @@ func _update_log() -> void:
 	lines.append("")
 	for entry: Dictionary in spot()["species"]:
 		var id: String = entry["species_id"]
-		var species_name := tr(_species_by_id(id)["name_key"])
+		var sp: Dictionary = _species_by_id(id)
+		var rare := Almanac.is_rare(_k, sp)
+		var species_name := ("★ " if rare else "") + tr(sp["name_key"])
 		var hint := ""
 		if now.has(id):
 			hint = "  (" + tr("LOG_NOW") % [tr("ALMANAC_LEVEL_%s" % String(now[id]["level"]).to_upper()), tr("SLOT_%s" % String(now[id]["best_slot"]).to_upper())] + ")"
 		if save["log"].has(id):
 			var e: Dictionary = save["log"][id]
 			lines.append(tr("LOG_ROW") % [species_name, int(e["count"]), float(e["best_length_cm"]), float(e["best_weight_kg"]), e["first_seen"]] + hint)
+		elif rare:
+			lines.append(tr("LOG_RARE_UNKNOWN") + hint)   # a secret until it is caught
 		else:
 			lines.append(tr("LOG_EMPTY_ROW") % species_name + hint)
 	lines.append("")

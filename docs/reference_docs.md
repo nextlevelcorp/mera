@@ -247,3 +247,16 @@ Files in `.claude/skills/`; licences and copyright lines in `.claude/skills/THIR
 | --- | --- | --- |
 | Sharing a file to other apps, and checking first whether the browser can (`navigator.share`, `navigator.canShare` with `files`) | W3C Web Share API (https://www.w3.org/TR/web-share/); MDN "Navigator: share() method" and "Navigator: canShare() method" | Specification and documentation cited only; no text or code copied |
 | The share call may come a frame after the tap: transient user activation lasts 5 s in Chrome, and in WebKit since 2022 | WebKit bug 239832 (landed in r293635, 2022), which set WebKit's transient activation to 5 s to match Chrome; HTML Standard, "transient activation" | Cited only |
+
+## Twenty fish at Istanbul (2026-12-12)
+| Value | Source | Licence |
+| --- | --- | --- |
+| Scientific names of the 13 added fish | WoRMS AphiaIDs (127023, 126426, 126438, 126985, 127049, 1044127, 126375, 127247, 127010, 127012, 126828, 127060, 127043, 126916), accessed 2026-12-12 | CC BY 4.0 database; names cited |
+| Legal minimum sizes and the 3-a-day brown meagre limit; "Diğer türler: Yok" for the unlisted fish | Tebliğ 6/2 (2024/21), Resmî Gazete 32629, Çizelge 7 (the table is printed as images in https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm: `image024.gif` and `image025.wmz`), not changed by Tebliğ 2026/26 | Official gazette; values cited |
+| Presence in the Golden Horn's mouth, Sarayburnu and Moda waters | GBIF occurrence search, box 40.95-41.12 N, 28.93-29.10 E, accessed 2026-12-12: one to five records each (see `spots.json` provenance) | Counts only; the records carry their datasets' licences |
+| Mackerel TL 12.0-27.0 cm, W=0.0042 L^3.2782 (Sea of Marmara) | Bal & Türker (2019) NESciences 4(2): 133-140, https://dergipark.org.tr/en/download/article-file/717793 | Open-access article; values cited |
+| Whiting TL 10.0-41.2 cm, W=0.0044 L^3.1777 (Sea of Marmara) | Bal (2021) Marine Science and Technology Bulletin 10(1): 99-105, https://dergipark.org.tr/en/download/article-file/1418274 | Open-access article; values cited |
+| Anchovy, red mullet, annular seabream, golden grey mullet, garfish, black scorpionfish, brown meagre, blotched picarel, painted comber and round goby lengths and length-weight relations (Turkish Black Sea coast studies) | Samsun (2022) Turkish Journal of Maritime and Marine Sciences 8(2): 131-160, doi:10.52998/trjmms.1112696, Table 2 rows named in each record, https://dergipark.org.tr/en/download/article-file/2411618 | Open-access review; values cited |
+| Shi drum TL 4.8-94 cm, W=0.009 L^3.0541 | Aydın & Sözer (2020) Aquatic Sciences and Engineering 35(4): 100-104, https://dergipark.org.tr/en/download/article-file/1141057 | Open-access article; values cited |
+| Common pandora FL 5.1-22.0 cm, a=0.0301, b=2.691 (North Aegean) | Akalın, İlhan & Özaydın (2015) Croatian Journal of Fisheries 73: 73-76, https://hrcak.srce.hr/file/208317 | Open-access article; values cited |
+| Which place gets which fish, the monthly abundances, behaviour, depths, temperatures, rarity and colours | Design fill | n/a |

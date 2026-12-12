@@ -83,7 +83,7 @@ Types: `int20` = integer 1-20; `float01` = 0..1. Units are in the field name. "0
 | `length_min_cm`, `length_max_cm`, `length_record_cm` | float | 0.1 size draw | Catchable size range |
 | `lw_a`, `lw_b` | float | 0.1 fight | Length-weight relation: weight in g = `a x length_cm ^ b` |
 | `weight_record_kg` | float | log | Record weight |
-| `rarity` | int20 | log display | How rare it feels; not used in formulas |
+| `rarity` | int20 | log display | How rare it feels; at or above `RARE_FROM` the fish is rare (5.7.3); not used in formulas |
 | `regulation` | object, optional | log display | Minimum legal length, daily limit, closed season, with source and date |
 | `provenance` | object | validator | Section 2 |
 
@@ -312,6 +312,10 @@ A challenge is `CHALLENGE_CASTS` (10) casts at one spot, position and rig under 
 ### 5.7.2 Fight feel (2026-12-12, design fill)
 
 `FightFeel.step`: no pulse while `tension_ratio < FEEL_BUZZ_FROM` (0.75). Above it, `u = (ratio - FEEL_BUZZ_FROM) / (1 - FEEL_BUZZ_FROM)`; a pulse of `lerp(FEEL_BUZZ_MS_MIN, FEEL_BUZZ_MS_MAX, u)` ms (12 to 35) fires each time a countdown of `lerp(FEEL_BUZZ_GAP_SLOW_S, FEEL_BUZZ_GAP_FAST_S, u)` s (0.7 to 0.18) runs out, so the rate does not depend on the frame rate. `FightFeel.landing_scale(t)`: the game speed for `t` real seconds after a catch, `lerp(FEEL_LAND_SLOW, 1, (t / FEEL_LAND_S)^2)` (0.35 to 1 over 0.7 s), then 1.
+
+### 5.7.3 Rare fish (2026-12-12, design fill)
+
+`Almanac.is_rare(species)`: `rarity >= RARE_FROM` (15). Today the brown meagre (17), the common pandora (16) and the shi drum (19). The log hides a rare fish's name until it is caught; nothing else uses `rarity`.
 
 ### 5.8 Constants (`constants.json`, all design fills)
 

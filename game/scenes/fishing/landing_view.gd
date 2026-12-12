@@ -28,6 +28,20 @@ const LOOKS := {
 	"cipura": [Color(0.45, 0.52, 0.58), Color(0.78, 0.8, 0.82), Color(0.92, 0.92, 0.9), "gold_brow"],
 	"levrek": [Color(0.38, 0.45, 0.5), Color(0.78, 0.82, 0.85), Color(0.94, 0.95, 0.95), ""],
 	"sargoz": [Color(0.55, 0.58, 0.6), Color(0.82, 0.83, 0.84), Color(0.93, 0.93, 0.92), "bands"],
+	"uskumru": [Color(0.15, 0.4, 0.38), Color(0.7, 0.78, 0.76), Color(0.93, 0.93, 0.9), "stripes"],
+	"hamsi": [Color(0.2, 0.36, 0.48), Color(0.72, 0.78, 0.82), Color(0.94, 0.94, 0.94), ""],
+	"mezgit": [Color(0.48, 0.48, 0.42), Color(0.76, 0.76, 0.72), Color(0.94, 0.93, 0.9), ""],
+	"barbunya": [Color(0.78, 0.36, 0.32), Color(0.92, 0.62, 0.55), Color(0.96, 0.88, 0.84), ""],
+	"isparoz": [Color(0.6, 0.6, 0.5), Color(0.82, 0.82, 0.74), Color(0.94, 0.93, 0.88), "spot"],
+	"kefal": [Color(0.32, 0.38, 0.42), Color(0.7, 0.74, 0.76), Color(0.92, 0.92, 0.9), "stripes"],
+	"zargana": [Color(0.16, 0.38, 0.32), Color(0.62, 0.76, 0.72), Color(0.92, 0.94, 0.9), ""],
+	"iskorpit": [Color(0.4, 0.28, 0.22), Color(0.62, 0.46, 0.36), Color(0.8, 0.7, 0.6), "spot"],
+	"eskina": [Color(0.3, 0.26, 0.22), Color(0.52, 0.46, 0.38), Color(0.78, 0.74, 0.66), ""],
+	"minekop": [Color(0.48, 0.46, 0.38), Color(0.76, 0.72, 0.6), Color(0.92, 0.9, 0.84), "bands"],
+	"istrongilos": [Color(0.38, 0.42, 0.5), Color(0.68, 0.7, 0.76), Color(0.9, 0.9, 0.92), "spot"],
+	"mercan": [Color(0.82, 0.45, 0.45), Color(0.94, 0.7, 0.68), Color(0.97, 0.9, 0.88), ""],
+	"kayabaligi": [Color(0.3, 0.27, 0.2), Color(0.5, 0.46, 0.36), Color(0.74, 0.7, 0.6), "spot"],
+	"hani": [Color(0.55, 0.38, 0.26), Color(0.8, 0.62, 0.44), Color(0.92, 0.84, 0.7), "bands"],
 }
 
 var lift := 0.0            ## 0 at the water, 1 at the rail
