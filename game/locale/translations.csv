@@ -599,3 +599,6 @@ LOG_RARE_UNKNOWN,★ ???: a rare fish lives here,★ ???: burada nadir bir balı
 FISH_RARE_CATCH,A rare fish: %s!,Nadir bir balık: %s!,¡Un pez raro: %s!
 SPECIES_PAINTED_COMBER,Painted comber,Yazılı hani,Serrano
 SPECIES_ROUND_GOBY,Round goby,Kömürcü kaya balığı,Gobio redondo
+EVENT_RUN,"This week: %s running at %s · best at %s","Bu hafta: %s akını, %s · en iyi: %s","Esta semana: %s en %s · mejor: %s"
+EVENT_OPEN,"%s season is open: %s · best at %s","%s sezonu açıldı: %s · en iyi: %s","Se abre la temporada de %s: %s · mejor: %s"
+EVENT_CLOSED,%s is in its closed season: put it back,%s yasak dönemde: yakalarsan bırak,%s está en veda: devuélvelo al agua
