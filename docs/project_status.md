@@ -108,6 +108,7 @@ After the founder evaluation (`founder/board.md`, `founder/competitors.md`, `fou
 - Before the MVP: a native speaker reviews the Spanish text; hand-enter species data with citations.
 - At the release gate: developer accounts (cost), age rating, privacy and regional rules for the native app.
 - Check the schedule at week 4 (owner has about 3 hours a week).
+- Live multiplayer, step 2 (designed in `architecture.md` 7.1): the owner's Cloudflare account (free tier), a KVKK and GDPR notice, and a go-ahead for the second network exception. The code waits as a draft pull request until then.
 
 ## Done
 - Friendlier anglers and warmer light (2026-12-12): 415 tests pass with no script errors; debug web build played in Chromium at 1280x720 and 844x390 (tr). At the Galata rail at dawn and by day the nearest neighbour wears a navy jacket and a dark beanie with a cream bobble, the next ones brick red and teal; the larger heads read better at a distance. The day is a little warmer. No console errors. Cost: a bobble (8x4 sphere) or a brim (14-sided disc) per angler, about 60 to 70 triangles each. Not seen: the bucket hats from the rail (they stand further along), the frame rate on a phone.

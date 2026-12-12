@@ -126,6 +126,16 @@ Each is a pure class in `game/sim/`, a data file, a slice of the save and one sc
 | Catch log | `SaveGame.record_catch` | species | `log` | Implemented |
 One flow serves them all: fishing ends -> `FishingResult` -> `Profile.apply` -> each system's `apply(result)` in a fixed order (inventory, log, progress, quests) -> `Profile.changed` -> screens refresh.
 
+### 7.1 Multiplayer (owner, 2026-12-12: "links first, then live"; preset phrases only)
+**Step 1, link challenges: Implemented** (section 5 table, `Challenge`, `data_model.md` 5.7.1). No server.
+
+**Step 2, live mode: Designed; Blocked on the owner's server account and privacy text.** What it is: anglers at the same place and time of day see each other at the rail (in the world as sprites, in the fishing view as the neighbours), greet with preset phrases, see each other's landed fish announced, and share a day's table per place.
+- *Server*: one Cloudflare Worker with a Durable Object per place (`spot_id` + date), WebSocket, on the owner's account (free tier: 100,000 requests a day; to be confirmed on the owner's plan before the PR). No database beyond the Durable Object's day table, deleted after seven days.
+- *Identity*: none stored. A random session id made on the phone each visit, and a display name the player picks from a generated list (an adjective and a fish, "Patient Bluefish"), never typed, so no free text reaches anyone.
+- *Messages* (JSON, a version field, at most 1 per second per player, the server drops the rest): `join {place, slot}`, `stand {position_id}`, `say {phrase_id}` (from `phrases.json`: about twenty greetings and angling calls, translated in en, tr, es), `landed {species_id, length_cm, weight_kg}`, `leave`. The server checks every field against the game's ids and ranges, as `Challenge.decode` does, and relays; it never trusts a score it cannot check, so the day table is "landed in this session" and labelled as such.
+- *Client*: `LiveLink` (`game/ui/`) on the browser's WebSocket through `JavaScriptBridge`; the game works the same offline, and live play is off until the player turns it on in the settings, with one sentence on what is sent. Rules stay local: nothing from the network changes a catch.
+- *What it changes*: the MVP's "no network calls" rule (security.md) gets its second exception, and data now leaves the phone (a session id, a picked name, the place, the catches). Needs: the owner's go-ahead, the account, a KVKK and GDPR notice reviewed by the owner, and the security audit thread. The code waits as a draft pull request until then.
+
 ## 8. AI (Partial)
 - **Fish**: statistical, not agents: per species a Poisson interest rate from presence, attraction and commit (`data_model.md` 5), shoal follow-up, `ShoalField` patches; in the fight a state machine (run, rest, thrash, jump) with seeded durations. Implemented. Keep it: it is what makes outcomes explainable (pillar 2).
 - **Neighbours**: `NeighborAnglers` state machine paced by the local bite rate. Implemented.
