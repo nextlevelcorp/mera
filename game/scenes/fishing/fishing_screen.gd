@@ -139,6 +139,10 @@ var _swing := 0.0
 var _swing_v := 0.0
 var _drip_clock := 0.0
 var _result := {}
+## A link challenge being fished (Challenge), from the request; empty otherwise.
+var challenge := {}
+## The score the challenge's link came with, to beat ({score_g, best_mm}).
+var _rival := {}
 var _audio: Dictionary = {}
 var _sound: SoundDirector
 var _last_distance := -1.0
@@ -188,7 +192,13 @@ func setup(save_path: String = SaveFile.DEFAULT_PATH) -> void:
 	# Real place, real time: the slot from the sun there, the month and the
 	# wind. A request's conditions with a time are the clock's (the world's)
 	# and keep following it; without one they are fixed (tests, the debug menu).
+	challenge = request.get("challenge", {})
 	var asked: Dictionary = request.get("conditions", {})
+	if not challenge.is_empty():
+		challenge = challenge.duplicate()
+		if Challenge.has_rival(challenge):
+			_rival = {"score_g": challenge["score_g"], "best_mm": challenge["best_mm"]}
+		asked = Challenge.conditions_of(challenge)   # fixed: the same water for both anglers
 	if save_enabled and (asked.is_empty() or asked.has("minute")):
 		_clock_driven = true
 		_clock_applied = WorldClock.at(_db, _k, want, Game.now_utc())
@@ -265,10 +275,10 @@ func _step_shoals(delta: float) -> void:
 			if _rng.randf() < power:
 				var at: Vector2 = (s["pos"] as Vector2) + Vector2.from_angle(_rng.randf() * TAU) * float(s["radius"]) * sqrt(_rng.randf()) * 0.8
 				_fx.add_ring(at, 0.15, 0.5 + 0.5 * _rng.randf(), 0.5)
-	if phase == Phase.READY and not _aim_hint_shown and _time > 1.0 and _toast_s <= 0.0:   # never over an outcome
+	if phase == Phase.READY and not _aim_hint_shown and _time > 1.0 and _toast_s <= 0.0 and not challenge_over():   # never over an outcome
 		_aim_hint_shown = true
 		_toast(tr("FISH_AIM_HINT"), 4.0)
-	if phase == Phase.READY and not _shoal_hint_shown and _time > 6.0 and _toast_s <= 0.0:
+	if phase == Phase.READY and not _shoal_hint_shown and _time > 6.0 and _toast_s <= 0.0 and not challenge_over():
 		_shoal_hint_shown = true
 		_toast(tr("FISH_SHOAL_HINT"), 5.0)
 
@@ -382,7 +392,7 @@ func _set_phase(p: int) -> void:
 	# Before the first fish only cast and strike: the tackle, the bait and
 	# an empty log come in once one is landed (proof sprint, 2026-11-28).
 	var newcomer := first_trip()
-	_ui.rig_button.visible = p == Phase.READY and not newcomer
+	_ui.rig_button.visible = p == Phase.READY and not newcomer and challenge.is_empty()
 	_ui.log_button.visible = p in [Phase.READY, Phase.RESULT] and not newcomer
 	_ui.bait_button.visible = p == Phase.READY and not newcomer
 	_update_boat_button()
@@ -409,6 +419,55 @@ func _set_phase(p: int) -> void:
 		_gesture.calibrated = false
 	_rope = null
 	_update_texts()
+	if p == Phase.READY and challenge_over():
+		_show_challenge_end()
+
+
+# ------------------------------------------------------------------ challenge
+
+## Whether a challenge is being fished and its casts are all used.
+func challenge_over() -> bool:
+	return not challenge.is_empty() and Challenge.casts_left(int(_k["CHALLENGE_CASTS"]), int(_session.trip["casts"])) == 0
+
+
+## The challenge's end: my score, the rival's if the link had one, and the
+## key to send my own link on.
+func _show_challenge_end() -> void:
+	var mine := Challenge.score(_session.trip)
+	challenge.merge(mine, true)
+	_ui.main_button.visible = false
+	_ui.status_label.visible = false
+	_ui.bait_button.visible = false
+	_ui.toast_label.visible = false
+	_toast_s = 0.0
+	_ui.challenge_label.text = tr("CHALLENGE_DONE")
+	var lines: Array[String] = [tr("CHALLENGE_SCORE") % [mine["score_g"], mine["best_mm"] / 10.0, (_session.trip["catches"] as Array).size()]]
+	if _rival.has("score_g"):
+		lines.append(tr("CHALLENGE_RIVAL") % [_rival["score_g"], int(_rival["best_mm"]) / 10.0])
+		lines.append(tr("CHALLENGE_" + Challenge.verdict(mine, _rival).to_upper()))
+	_ui.challenge_detail.text = "\n".join(lines)
+	_ui.challenge_panel.visible = true
+
+
+## Debug menu: ends a challenge now (one made here if none was asked), so
+## its end and its link can be seen without ten casts.
+func debug_end_challenge() -> void:
+	if challenge.is_empty():
+		challenge = Challenge.make(spot()["id"], position_id, rig, conditions)
+		stop_clock()
+	_session.trip["casts"] = int(_k["CHALLENGE_CASTS"])
+	if phase == Phase.READY:
+		_show_challenge_end()
+	_update_texts()
+
+
+## Sends the challenge with my score: the phone's share sheet, else the
+## clipboard; the game itself sends nothing.
+func share_challenge() -> void:
+	var code := Challenge.encode(challenge, true)
+	var text := tr("CHALLENGE_SHARE_TEXT") % [tr(spot()["name_key"]), int(_k["CHALLENGE_CASTS"]), int(challenge["score_g"])]
+	var how := ChallengeLink.share(text, code)
+	_toast(tr("CHALLENGE_COPIED") if how == "copied" else (tr("CHALLENGE_LINK") % code if how == "none" else ""), 4.0)
 
 
 # ------------------------------------------------------------------ cast
@@ -470,7 +529,7 @@ func cycle_bait() -> void:
 
 
 func begin_charge() -> void:
-	if phase != Phase.READY:
+	if phase != Phase.READY or challenge_over():
 		return
 	if lure_stock() <= 0:
 		var key := "NO_LURES"
@@ -1714,6 +1773,9 @@ func _update_texts() -> void:
 	var pos: Dictionary = _ctx["position"]
 	var clock := "%02d:%02d · " % [int(conditions["hour"]), int(conditions["minute"])] if conditions.has("minute") else ""
 	_ui.status_label.text = tr(spot()["name_key"]) + " · " + clock + tr("FISH_STATUS") % [tr("SLOT_%s" % String(conditions["slot"]).to_upper()), conditions["wind_dir"], int(conditions["wind_ms"]), tr(pos["name_key"])]
+	if not challenge.is_empty():
+		# The casts left in place of the place's name: the line keeps its length.
+		_ui.status_label.text = tr("CHALLENGE_CASTS_LEFT") % Challenge.casts_left(int(_k["CHALLENGE_CASTS"]), int(_session.trip["casts"])) + " · " + tr("FISH_STATUS") % [tr("SLOT_%s" % String(conditions["slot"]).to_upper()), conditions["wind_dir"], int(conditions["wind_ms"]), tr(pos["name_key"])]
 	_ui.rig_cycle.text = "%s: %s" % [tr("FIGHT_TACKLE"), tr(_ctx["rod"]["name_key"])]
 	_ui.position_cycle.text = "%s: %s" % [tr("FISH_POSITION"), tr(pos["name_key"])]
 	var cast_check := CatchModel.cast(_k, _ctx["rod"], _ctx["lure"], _ctx["angler"], pos, conditions, 1.0)
@@ -1860,7 +1922,7 @@ func _update_boat_button() -> void:
 	_ui.anchor_button.text = tr("BOAT_ANCHOR_UP") if _session != null and _session.anchored else tr("BOAT_ANCHOR_DOWN")
 	var b := boat_position()
 	# Not on a first trip: one less key before the first fish (proof sprint).
-	_ui.boat_button.visible = phase == Phase.READY and not b.is_empty() and (not first_trip() or in_boat())
+	_ui.boat_button.visible = phase == Phase.READY and not b.is_empty() and (not first_trip() or in_boat()) and challenge.is_empty()
 	_ui.boat_button.text = tr("BOAT_BACK_KEY") if in_boat() else tr("BOAT_RENT_KEY") % int(b.get("rent_tl", 0))
 	# The wait key shares the right column, under the boat key (the left is
 	# the aim gauge's); ashore only, like the first trip's other keys.

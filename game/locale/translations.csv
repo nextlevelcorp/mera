@@ -565,3 +565,19 @@ DBG_STAGE_BEACH,beach,kumsal,playa
 DBG_STAGE_ROCKS,rocks,kayalık,rocas
 FISH_FIRST_REEL_HINT,"Lure near the bottom: hold the reel, turn a little","Yem dibe yaklaştı: makaraya basıp biraz sar","Señuelo cerca del fondo: mantén el carrete y recoge"
 MAIN_PROMISE,No ads · No energy · No paying to catch more,Reklam yok · Enerji yok · Parayla daha çok balık yok,Sin anuncios · Sin energía · Sin pagar para pescar más
+CHALLENGE_NEW,Challenge a friend,Arkadaşına meydan oku,Reta a un amigo
+CHALLENGE_ACCEPT,Accept the challenge: %s,Meydan okumayı kabul et: %s,Acepta el reto: %s
+CHALLENGE_BAD_LINK,This challenge link cannot be read. Ask for a new one.,Bu meydan okuma linki okunamadı. Yenisini iste.,No se puede leer este enlace de reto. Pide uno nuevo.
+CHALLENGE_CASTS_LEFT,Casts left: %d,Kalan atış: %d,Lances restantes: %d
+CHALLENGE_DONE,Challenge over,Meydan okuma bitti,Reto terminado
+CHALLENGE_SCORE,You: %d g landed · best %.1f cm · %d fish,Sen: %d g balık · en büyük %.1f cm · %d balık,Tú: %d g capturados · mayor %.1f cm · %d peces
+CHALLENGE_RIVAL,Your friend: %d g · best %.1f cm,Arkadaşın: %d g · en büyük %.1f cm,Tu amigo: %d g · mayor %.1f cm
+CHALLENGE_WIN,You won! Send the rematch.,Kazandın! Rövanşı gönder.,¡Has ganado! Envía la revancha.
+CHALLENGE_LOSE,Your friend won this time. Try the same water again.,Bu sefer arkadaşın kazandı. Aynı suda tekrar dene.,Esta vez ganó tu amigo. Prueba de nuevo en la misma agua.
+CHALLENGE_TIE,"A tie, to the gram.","Berabere, gramı gramına.","Empate, gramo a gramo."
+CHALLENGE_SHARE,Send the challenge,Meydan okumayı gönder,Enviar el reto
+CHALLENGE_LEAVE,Leave,Çık,Salir
+CHALLENGE_SHARE_TEXT,"Mera, %s: in %d casts I landed %d g. Same water, same fish: can you beat it?","Mera, %s: %d atışta %d g balık çıkardım. Aynı su, aynı balık: geçebilir misin?","Mera, %s: en %d lances saqué %d g. Misma agua, mismos peces: ¿me superas?"
+CHALLENGE_COPIED,Link copied: paste it to a friend.,Link kopyalandı: arkadaşına yapıştır.,Enlace copiado: pégalo a un amigo.
+CHALLENGE_LINK,Challenge code: %s,Meydan okuma kodu: %s,Código del reto: %s
+DBG_CHALLENGE_END,End challenge,Meydanı bitir,Fin del reto

@@ -123,6 +123,10 @@ func _ready() -> void:
 	_add(grid, "boat", func() -> void:
 		_screen.debug_boat()
 		_load_species())
+	# The link challenge's end without ten casts (2026-12-12).
+	_add(grid, "challenge", func() -> void:
+		_screen.debug_end_challenge()
+		_panel.visible = false)
 	_add(grid, "motion", func() -> void:
 		if _screen._motion:
 			_screen._motion.invert = not _screen._motion.invert
@@ -220,6 +224,7 @@ func _refresh() -> void:
 	_buttons["glow"].text = "%s: %s" % [tr("DBG_GLOW"), tr("DBG_ON") if _screen._water.glow else tr("DBG_OFF")]
 	_buttons["lamps"].text = "%s: %s" % [tr("DBG_LAMPS"), tr("DBG_ON") if _screen._water.lamp_lights else tr("DBG_OFF")]
 	_buttons["water"].text = "%s: %s" % [tr("DBG_WATER_DETAIL"), tr("DBG_ON") if _screen._water.detail else tr("DBG_OFF")]
+	_buttons["challenge"].text = tr("DBG_CHALLENGE_END")
 	var inverted: bool = _screen._motion != null and _screen._motion.invert
 	_buttons["motion"].text = "%s: %s" % [tr("DBG_MOTION"), tr("DBG_INVERTED") if inverted else tr("DBG_NORMAL")]
 	_info.text = _screen.debug_info()

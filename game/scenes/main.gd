@@ -4,6 +4,8 @@ extends Control
 
 const WATER_PROTOTYPE := "res://scenes/water_prototype/water_prototype.tscn"
 const FISHING_SCREEN := "res://scenes/fishing/fishing_screen.tscn"
+## Where a new link challenge is fished: the first place a newcomer fishes.
+const CHALLENGE_SPOT := "galata_bridge"
 
 @onready var _title: Label = $Column/Title
 @onready var _note: Label = $Column/Note
@@ -43,6 +45,24 @@ func _ready() -> void:
 	_fishing.pressed.connect(func() -> void: _open_fishing(Game.fishing_request()))
 	_walk.text = tr("MAIN_WALK")
 	_walk.pressed.connect(_open_world)
+	# Link challenges (owner, 2026-12-12: multiplayer starts with links). A
+	# link's challenge is the first key; else a key to start one to send.
+	var code := ChallengeLink.code_from_page()
+	if code != "":
+		Game.challenge = Challenge.decode(Db.database(), code)
+		if Game.challenge.is_empty():
+			_note.text = tr("CHALLENGE_BAD_LINK")
+	var challenge_key := Button.new()
+	challenge_key.custom_minimum_size = _walk.custom_minimum_size
+	if not Game.challenge.is_empty():
+		challenge_key.text = tr("CHALLENGE_ACCEPT") % tr(MapModel.spot(Db.database(), Game.challenge["spot_id"])["name_key"])
+		challenge_key.theme_type_variation = UiTheme.PRIMARY
+		_fishing.theme_type_variation = ""
+	else:
+		challenge_key.text = tr("CHALLENGE_NEW")
+	challenge_key.pressed.connect(_open_challenge)
+	$Column.add_child(challenge_key)
+	$Column.move_child(challenge_key, _fishing.get_index() + (0 if not Game.challenge.is_empty() else 1))
 	# The map (R17): a country, then a spot.
 	_map_button = Button.new()
 	_map_button.text = tr("MAIN_MAP")
@@ -56,6 +76,20 @@ func _ready() -> void:
 	almanac.custom_minimum_size = _walk.custom_minimum_size
 	almanac.pressed.connect(_open_almanac)
 	$Column.add_child(almanac)
+
+
+## Fishes the link's challenge, or a new one at the Galata Bridge now: the
+## first position, the sabiki and the conditions of this hour there.
+func _open_challenge() -> void:
+	var ch := Game.challenge
+	Game.challenge = {}
+	if ch.is_empty():
+		var db := Db.database()
+		var spot := MapModel.spot(db, CHALLENGE_SPOT)
+		ch = Challenge.make(spot["id"], spot["positions"][0]["id"], FishingScreen.FIRST_TRIP_RIG, WorldClock.at(db, Db.constants(), spot, Game.now_utc()))
+	var request := Game.fishing_request(ch["spot_id"], ch["position_id"], ch["rig"])
+	request["challenge"] = ch
+	_open_fishing(request)
 
 
 ## The map opens over the title; a spot with a walkable area opens the

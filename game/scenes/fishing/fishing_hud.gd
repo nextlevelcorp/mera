@@ -62,6 +62,11 @@ var vol_slider: HSlider
 var sens_slider: HSlider
 var flip_check: CheckButton
 var log_text: Label
+## The link challenge's end (Challenge): the score, the rival's and the share key.
+var challenge_panel: Control
+var challenge_label: Label
+var challenge_detail: Label
+var challenge_share: Button
 ## The drawn instruments over the fight and cast controls (Tide Instruments).
 var cast_dial: Instrument
 var reel_gauge: Instrument
@@ -79,6 +84,7 @@ func _init(screen: FishingScreen) -> void:
 	_build_log()
 	_build_why()
 	_build_settings()
+	_build_challenge()
 
 
 func _build_hud() -> void:
@@ -301,6 +307,22 @@ func _build_result() -> void:
 	again.custom_minimum_size = Vector2(0, 110)
 	again.theme_type_variation = UiTheme.PRIMARY
 	box.add_child(again)
+
+
+func _build_challenge() -> void:
+	var box := _panel(Vector2(620, 0))
+	challenge_panel = box.get_parent()
+	challenge_panel.visible = false
+	challenge_label = _plain_label("", 40)
+	box.add_child(challenge_label)
+	challenge_detail = _plain_label("", 22)
+	challenge_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(challenge_detail)
+	challenge_share = _button(tr("CHALLENGE_SHARE"), 28, scr.share_challenge)
+	challenge_share.custom_minimum_size = Vector2(0, 110)
+	challenge_share.theme_type_variation = UiTheme.PRIMARY
+	box.add_child(challenge_share)
+	box.add_child(_button(tr("CHALLENGE_LEAVE"), 24, func() -> void: scr.leave()))
 
 
 func _build_log() -> void:
