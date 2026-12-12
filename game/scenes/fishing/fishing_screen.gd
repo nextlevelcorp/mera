@@ -440,7 +440,7 @@ func _show_challenge_end() -> void:
 	_ui.bait_button.visible = false
 	_ui.toast_label.visible = false
 	_toast_s = 0.0
-	_ui.challenge_label.text = tr("CHALLENGE_DONE")
+	_ui.challenge_label.text = tr("DAILY_DONE") if challenge.has("daily") else tr("CHALLENGE_DONE")
 	var lines: Array[String] = [tr("CHALLENGE_SCORE") % [mine["score_g"], mine["best_mm"] / 10.0, (_session.trip["catches"] as Array).size()]]
 	if _rival.has("score_g"):
 		lines.append(tr("CHALLENGE_RIVAL") % [_rival["score_g"], int(_rival["best_mm"]) / 10.0])
@@ -466,6 +466,10 @@ func debug_end_challenge() -> void:
 func share_challenge() -> void:
 	var code := Challenge.encode(challenge, true)
 	var text := tr("CHALLENGE_SHARE_TEXT") % [tr(spot()["name_key"]), int(_k["CHALLENGE_CASTS"]), int(challenge["score_g"])]
+	if challenge.has("daily"):
+		# Like a daily puzzle's result: the date, the place, a fish for each one landed.
+		var n := (_session.trip["catches"] as Array).size()
+		text = tr("DAILY_SHARE_TEXT") % [String(challenge["daily"]), tr(spot()["name_key"]), "🐟".repeat(mini(n, 10)) if n > 0 else "—", int(challenge["score_g"])]
 	var how := ChallengeLink.share(text, code)
 	_toast(tr("CHALLENGE_COPIED") if how == "copied" else (tr("CHALLENGE_LINK") % code if how == "none" else ""), 4.0)
 

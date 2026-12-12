@@ -179,6 +179,9 @@
   "RISE_PER_M": 0.5,
   "DIVE_M_PER_S": 1.0,
   "LIFT_M_PER_S": 0.8,
-  "CHALLENGE_CASTS": 10
+  "CHALLENGE_CASTS": 10,
+  "DAILY_SPOTS": ["galata_bridge", "sarayburnu", "moda"],
+  "DAILY_RIG": "capari",
+  "DAILY_SLOT_HOURS": {"dawn": 7, "day": 13, "evening": 18, "night": 22}
  }
 }

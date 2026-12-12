@@ -115,6 +115,43 @@ static func verdict(mine: Dictionary, theirs: Dictionary) -> String:
 	return "tie"
 
 
+## The day's water (2026-12-12, "Günün suyu"): one challenge for everyone on
+## a calendar date, like a daily puzzle. The place, position and time of day
+## come from the date's seed among the Istanbul shore positions
+## (DAILY_SPOTS, never a boat); the month is the date's, the hour the time
+## of day's (DAILY_SLOT_HOURS) and the wind that date and hour's
+## (SessionConditions). The rig is the sabiki (DAILY_RIG): every listed place
+## has a fish that takes it all year. date: {year, month, day}.
+static func daily(db: Dictionary, k: Dictionary, date: Dictionary) -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(date["year"]) * 10000 + int(date["month"]) * 100 + int(date["day"])
+	var pool: Array = []
+	for spot_id: String in k["DAILY_SPOTS"]:
+		for s: Dictionary in db.get("spot", []):
+			if String(s["id"]) != spot_id:
+				continue
+			for pos: Dictionary in s["positions"]:
+				if not BoatDrift.is_boat(pos):
+					pool.append([spot_id, String(pos["id"])])
+	var pick: Array = pool[rng.randi_range(0, pool.size() - 1)]
+	var slot: String = SLOTS[rng.randi_range(0, SLOTS.size() - 1)]
+	var hour := int(k["DAILY_SLOT_HOURS"][slot])
+	var cond := SessionConditions.from_clock({"year": date["year"], "month": date["month"], "day": date["day"], "hour": hour}, slot)
+	cond["hour"] = hour
+	var ch := make(pick[0], pick[1], String(k["DAILY_RIG"]), cond)
+	ch["daily"] = "%04d-%02d-%02d" % [int(date["year"]), int(date["month"]), int(date["day"])]
+	return ch
+
+
+## Whether a challenge (from a link) is that date's water: then it is told
+## as the day's, and carries the date.
+static func same_water(a: Dictionary, b: Dictionary) -> bool:
+	for key: String in ["spot_id", "position_id", "rig", "month", "hour", "slot", "wind_dir", "wind_ms"]:
+		if a.get(key) != b.get(key):
+			return false
+	return true
+
+
 ## Casts left of a challenge of this many casts after so many.
 static func casts_left(limit: int, casts: int) -> int:
 	return maxi(limit - casts, 0)

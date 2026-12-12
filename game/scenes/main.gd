@@ -4,8 +4,6 @@ extends Control
 
 const WATER_PROTOTYPE := "res://scenes/water_prototype/water_prototype.tscn"
 const FISHING_SCREEN := "res://scenes/fishing/fishing_screen.tscn"
-## Where a new link challenge is fished: the first place a newcomer fishes.
-const CHALLENGE_SPOT := "galata_bridge"
 
 @onready var _title: Label = $Column/Title
 @onready var _note: Label = $Column/Note
@@ -54,6 +52,8 @@ func _ready() -> void:
 		Game.challenge = Challenge.decode(Db.database(), code)
 		if Game.challenge.is_empty():
 			_note.text = tr("CHALLENGE_BAD_LINK")
+		elif Challenge.same_water(Game.challenge, _today()):
+			Game.challenge["daily"] = _today()["daily"]   # a friend's link to today's water
 	var challenge_key := Button.new()
 	challenge_key.custom_minimum_size = _walk.custom_minimum_size
 	if not Game.challenge.is_empty():
@@ -61,7 +61,8 @@ func _ready() -> void:
 		challenge_key.theme_type_variation = UiTheme.PRIMARY
 		_fishing.theme_type_variation = ""
 	else:
-		challenge_key.text = tr("CHALLENGE_NEW")
+		var today := _today()
+		challenge_key.text = tr("DAILY_KEY") % [tr(MapModel.spot(Db.database(), today["spot_id"])["name_key"]), tr("SLOT_%s" % String(today["slot"]).to_upper())]
 	challenge_key.pressed.connect(_open_challenge)
 	$Column.add_child(challenge_key)
 	# The map (R17): a country, then a spot.
@@ -77,7 +78,7 @@ func _ready() -> void:
 	almanac.custom_minimum_size = _walk.custom_minimum_size
 	almanac.pressed.connect(_open_almanac)
 	$Column.add_child(almanac)
-	var keys: Array[Button] = [_prototype, _walk, _map_button, almanac, challenge_key]
+	var keys: Array[Button] = [challenge_key, _prototype, _walk, _map_button, almanac]
 	_lay_out(challenge_key if not Game.challenge.is_empty() else _fishing, keys)
 
 
@@ -147,15 +148,17 @@ func _lay_out(primary: Button, keys: Array[Button]) -> void:
 		col.add_child(last)
 
 
-## Fishes the link's challenge, or a new one at the Galata Bridge now: the
-## first position, the sabiki and the conditions of this hour there.
+## Today's water (Challenge.daily) by the phone's date.
+func _today() -> Dictionary:
+	return Challenge.daily(Db.database(), Db.constants(), Time.get_date_dict_from_system())
+
+
+## Fishes the link's challenge, or else today's water.
 func _open_challenge() -> void:
 	var ch := Game.challenge
 	Game.challenge = {}
 	if ch.is_empty():
-		var db := Db.database()
-		var spot := MapModel.spot(db, CHALLENGE_SPOT)
-		ch = Challenge.make(spot["id"], spot["positions"][0]["id"], FishingScreen.FIRST_TRIP_RIG, WorldClock.at(db, Db.constants(), spot, Game.now_utc()))
+		ch = _today()
 	var request := Game.fishing_request(ch["spot_id"], ch["position_id"], ch["rig"])
 	request["challenge"] = ch
 	_open_fishing(request)

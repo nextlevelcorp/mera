@@ -305,6 +305,8 @@ visible_m = K.VIS_BASE + K.VIS_RANGE * visibility                               
 
 ### 5.7.1 Link challenge (2026-12-12, design fill)
 
+Today's water (`Challenge.daily`): the date's seed `year x 10000 + month x 100 + day` picks one of the shore positions of `DAILY_SPOTS` (no boat) and one of the four slots; the hour is `DAILY_SLOT_HOURS[slot]`, the wind `SessionConditions.from_clock` at that date and hour, the rig `DAILY_RIG`. The same date gives the same water on every phone (by the phone's local date).
+
 A challenge is `CHALLENGE_CASTS` (10) casts at one spot, position and rig under fixed conditions (slot, month, hour, wind direction, wind speed in half metres a second; no minute, so the clock does not move them). The score is `score_g = round(sum of weight_kg x 1000)` over every fish landed in those casts, fish put back included, with `best_mm = round(max length_cm x 10)` as the tie-break: more grams wins, then the longer fish, else a tie. Fairness comes from the seeds: `FishingSession` seeds the wait and the fight from the cast count and the shoals from `month x 1000 + hour`, so two anglers who play a challenge meet the same fish on the same cast; only their casting, retrieve, strike and fight differ. The code (`Challenge.encode`) is `1.spot.position.rig.month.hour.slot.wind_dir.wind_half_ms`, plus `.score_g.best_mm` when it carries a score; `Challenge.decode` refuses an unknown version, place, rig, slot or direction, a boat position, and values out of range (month 1-12, hour 0-23, wind 0.5-12 m/s, score 0-10,000 kg).
 
 ### 5.8 Constants (`constants.json`, all design fills)
