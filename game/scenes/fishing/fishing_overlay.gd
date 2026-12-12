@@ -24,7 +24,8 @@ func _draw() -> void:
 			_draw_tackle(1.0)   # what hangs from the tip, by rig and bait (2026-11-21)
 			if scr.phase == FishingScreen.Phase.CHARGE:
 				_draw_aim_marker(size)
-			_draw_aim_gauge(size)   # where the cast will go, before and while charging
+			if not scr.challenge_over():
+				_draw_aim_gauge(size)   # where the cast will go, before and while charging
 		FishingScreen.Phase.FLIGHT:
 			_draw_line(false)
 			_draw_tackle(lerpf(1.0, 0.15, clampf(scr._flight_s / maxf(scr._flight_total_s, 0.01) * 3.0, 0.0, 1.0)))
