@@ -81,6 +81,12 @@ static func is_closed(dates: Array[int], day: int, month: int) -> bool:
 
 
 ## "good", "some", "few" or "out" (out of season) for a chance 0..1.
+## A rare fish (rarity at or above RARE_FROM): kept a secret in the log
+## until it is caught, and its catch is announced.
+static func is_rare(k: Dictionary, species: Dictionary) -> bool:
+	return int(species.get("rarity", 0)) >= int(k["RARE_FROM"])
+
+
 static func level(k: Dictionary, chance: float) -> String:
 	if chance >= float(k["ALMANAC_GOOD"]):
 		return "good"
