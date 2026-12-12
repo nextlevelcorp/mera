@@ -95,3 +95,35 @@ func test_both_anglers_fish_the_same_water() -> void:
 
 func test_a_link_carries_the_code() -> void:
 	assert_eq(ChallengeLink.url_for("1.a.b", "https://x.test/mera/"), "https://x.test/mera/?c=1.a.b", "the code in the address")
+
+
+## Today's water (2026-12-12): one challenge a date, the same for everyone.
+func test_todays_water_is_the_same_for_a_date_and_moves_between_dates() -> void:
+	var db := Db.database()
+	var k := Db.constants()
+	var a := Challenge.daily(db, k, {"year": 2026, "month": 12, "day": 12})
+	assert_eq(Challenge.daily(db, k, {"year": 2026, "month": 12, "day": 12}), a, "the same date, the same water")
+	assert_eq(a["daily"], "2026-12-12", "it carries its date")
+	assert_eq(a["rig"], "capari", "the sabiki")
+	assert_eq(a["month"], 12, "the date's month")
+	var back := Challenge.decode(db, Challenge.encode(a))
+	assert_true(Challenge.same_water(back, a), "a link to it is known as today's water")
+	var spots := {}
+	var slots := {}
+	for d in 60:
+		var t := Time.get_datetime_dict_from_unix_time(1767225600 + d * 86400)   # from 1 January 2027
+		var ch := Challenge.daily(db, k, t)
+		spots[ch["spot_id"]] = true
+		slots[ch["slot"]] = true
+		assert_true(ch["spot_id"] in k["DAILY_SPOTS"], "an Istanbul place")
+		assert_eq(ch["hour"], int(k["DAILY_SLOT_HOURS"][ch["slot"]]), "the time of day's hour")
+		assert_true(not Challenge.decode(db, Challenge.encode(ch)).is_empty(), "a valid code, never a boat")
+	assert_true(spots.size() >= 3, "it moves between places (%d)" % spots.size())
+	assert_eq(slots.size(), 4, "and between times of day")
+
+
+## Every place of today's water has a fish that takes the sabiki there.
+func test_every_place_of_todays_water_has_a_sabiki_fish() -> void:
+	for spot_id: String in Db.constants()["DAILY_SPOTS"]:
+		var ids: Array = (Db.record("spot", spot_id)["species"] as Array).map(func(e: Dictionary) -> String: return e["species_id"])
+		assert_true("istavrit" in ids, "%s has horse mackerel" % spot_id)

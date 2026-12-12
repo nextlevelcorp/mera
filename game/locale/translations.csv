@@ -565,7 +565,6 @@ DBG_STAGE_BEACH,beach,kumsal,playa
 DBG_STAGE_ROCKS,rocks,kayalık,rocas
 FISH_FIRST_REEL_HINT,"Lure near the bottom: hold the reel, turn a little","Yem dibe yaklaştı: makaraya basıp biraz sar","Señuelo cerca del fondo: mantén el carrete y recoge"
 MAIN_PROMISE,No ads · No energy · No paying to catch more,Reklam yok · Enerji yok · Parayla daha çok balık yok,Sin anuncios · Sin energía · Sin pagar para pescar más
-CHALLENGE_NEW,Challenge a friend,Arkadaşına meydan oku,Reta a un amigo
 CHALLENGE_ACCEPT,Accept the challenge: %s,Meydan okumayı kabul et: %s,Acepta el reto: %s
 CHALLENGE_BAD_LINK,This challenge link cannot be read. Ask for a new one.,Bu meydan okuma linki okunamadı. Yenisini iste.,No se puede leer este enlace de reto. Pide uno nuevo.
 CHALLENGE_CASTS_LEFT,Casts left: %d,Kalan atış: %d,Lances restantes: %d
@@ -581,3 +580,6 @@ CHALLENGE_SHARE_TEXT,"Mera, %s: in %d casts I landed %d g. Same water, same fish
 CHALLENGE_COPIED,Link copied: paste it to a friend.,Link kopyalandı: arkadaşına yapıştır.,Enlace copiado: pégalo a un amigo.
 CHALLENGE_LINK,Challenge code: %s,Meydan okuma kodu: %s,Código del reto: %s
 DBG_CHALLENGE_END,End challenge,Meydanı bitir,Fin del reto
+DAILY_KEY,"Today's water: %s, %s","Günün suyu: %s, %s","El agua de hoy: %s, %s"
+DAILY_DONE,Today's water is fished,Günün suyu bitti,"El agua de hoy, pescada"
+DAILY_SHARE_TEXT,Mera · today's water %s · %s: %s %d g. Same water for everyone: can you beat it?,Mera · günün suyu %s · %s: %s %d g. Herkese aynı su: geçebilir misin?,Mera · el agua de hoy %s · %s: %s %d g. La misma agua para todos: ¿me superas?
