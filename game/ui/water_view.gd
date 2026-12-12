@@ -29,12 +29,12 @@ const PALETTES := {
 ## colour, and how bright its disc and glitter are.
 const SUNS := {
 	"dawn": [Vector3(0.3, 0.12, -1.0), Color(1.0, 0.72, 0.5), 1.0],
-	"day": [Vector3(0.2, 0.75, -0.6), Color(1.0, 0.96, 0.88), 1.0],
+	"day": [Vector3(0.2, 0.75, -0.6), Color(1.0, 0.93, 0.8), 1.0],
 	"evening": [Vector3(-0.25, 0.10, -1.0), Color(1.0, 0.55, 0.3), 1.0],
 	"night": [Vector3(0.15, 0.45, -0.9), Color(0.35, 0.4, 0.55), 0.035],
 }
 ## Tonemap exposure per slot (design fill, tuned by eye on screenshots).
-const EXPOSURE := {"dawn": 1.0, "day": 0.95, "evening": 1.0, "night": 1.2}
+const EXPOSURE := {"dawn": 1.05, "day": 1.0, "evening": 1.05, "night": 1.2}
 
 ## Far-shore lights by time of slot (generic city lights, design fill).
 const CITY_LIGHTS := {"dawn": 0.3, "day": 0.0, "evening": 0.35, "night": 1.0}
