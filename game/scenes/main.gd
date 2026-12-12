@@ -15,6 +15,7 @@ const FISHING_SCREEN := "res://scenes/fishing/fishing_screen.tscn"
 var _map_button: Button
 var _scene: TitleScene
 var _almanac: Button
+var _event_key: Button   # this week on the water (CalendarEvents), when there is news
 
 
 func _ready() -> void:
@@ -79,6 +80,26 @@ func _ready() -> void:
 	almanac.custom_minimum_size = _walk.custom_minimum_size
 	almanac.pressed.connect(_open_almanac)
 	$Column.add_child(almanac)
+	# This week on the water (CalendarEvents): a season opening, a run, or a
+	# closed season, over Istanbul's shores; a run or an opening fishes there.
+	var events := CalendarEvents.current(Db.database(), Db.constants(), Db.constants()["DAILY_SPOTS"], Time.get_date_dict_from_system())
+	if not events.is_empty():
+		var e: Dictionary = events[0]
+		_event_key = Button.new()
+		_event_key.text = event_text(e)
+		_event_key.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		_event_key.add_theme_stylebox_override("normal", UiTheme.chip_box())
+		_event_key.add_theme_color_override("font_color", UiTheme.ROPE)
+		_event_key.add_theme_font_size_override("font_size", 20)
+		if String(e["kind"]) == "closed":
+			_event_key.disabled = true
+			_event_key.add_theme_stylebox_override("disabled", UiTheme.chip_box())
+			_event_key.add_theme_color_override("font_disabled_color", UiTheme.ROPE)
+		else:
+			_event_key.text += "  ›"   # it goes there
+			_event_key.pressed.connect(func() -> void: _open_fishing(Game.fishing_request(String(e["spot_id"]))))
+		$Column.add_child(_event_key)
+		$Column.move_child(_event_key, _promise.get_index() + 1)
 	var keys: Array[Button] = [challenge_key, _prototype, _walk, _map_button, almanac]
 	_almanac = almanac
 	_show_newcomer_keys()
@@ -149,6 +170,19 @@ func _lay_out(primary: Button, keys: Array[Button]) -> void:
 		var last: Button = grid.get_child(grid.get_child_count() - 1)
 		grid.remove_child(last)
 		col.add_child(last)
+
+
+## One line for a calendar event, in the player's language.
+static func event_text(e: Dictionary) -> String:
+	var fish := TranslationServer.translate(String(e["name_key"]))
+	var place := TranslationServer.translate(String(MapModel.spot(Db.database(), String(e["spot_id"]))["name_key"]))
+	var slot := TranslationServer.translate("SLOT_%s" % String(e["best_slot"]).to_upper())
+	match String(e["kind"]):
+		"open":
+			return TranslationServer.translate("EVENT_OPEN") % [fish, place, slot]
+		"closed":
+			return TranslationServer.translate("EVENT_CLOSED") % fish
+	return TranslationServer.translate("EVENT_RUN") % [fish, place, slot]
 
 
 ## Today's water (Challenge.daily) by the phone's date.

@@ -317,6 +317,10 @@ A challenge is `CHALLENGE_CASTS` (10) casts at one spot, position and rig under 
 
 `Almanac.is_rare(species)`: `rarity >= RARE_FROM` (15). Today the brown meagre (17), the common pandora (16) and the shi drum (19). The log hides a rare fish's name until it is caught; nothing else uses `rarity`.
 
+### 5.7.4 Calendar events (2026-12-12, design fill)
+
+`CalendarEvents.current(spots, date)` over the `DAILY_SPOTS`: "open" when a fish's closed season ended 1 to `EVENT_OPEN_DAYS` (14) days ago (score 3); "closed" while it is closed (0.5); "run" when this month's abundance at a place is at least `EVENT_RUN_MIN` (0.2) and at least `EVENT_RUN_RATIO` (1.6) times its yearly mean, and the fish is not closed (score `1 + now / mean + now`, so the fuller place wins). One event per fish and kind, the highest score first; the title shows the first.
+
 ### 5.8 Constants (`constants.json`, all design fills)
 
 | Constant | Value | Constant | Value | Constant | Value |
