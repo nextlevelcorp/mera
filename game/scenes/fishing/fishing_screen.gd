@@ -275,10 +275,11 @@ func _step_shoals(delta: float) -> void:
 			if _rng.randf() < power:
 				var at: Vector2 = (s["pos"] as Vector2) + Vector2.from_angle(_rng.randf() * TAU) * float(s["radius"]) * sqrt(_rng.randf()) * 0.8
 				_fx.add_ring(at, 0.15, 0.5 + 0.5 * _rng.randf(), 0.5)
-	if phase == Phase.READY and not _aim_hint_shown and _time > 1.0 and _toast_s <= 0.0 and not challenge_over():   # never over an outcome
+	# The first trip's hints only (2026-12-12): after the first fish the screen stays quiet.
+	if phase == Phase.READY and first_trip() and not _aim_hint_shown and _time > 1.0 and _toast_s <= 0.0 and not challenge_over():   # never over an outcome
 		_aim_hint_shown = true
 		_toast(tr("FISH_AIM_HINT"), 4.0)
-	if phase == Phase.READY and not _shoal_hint_shown and _time > 6.0 and _toast_s <= 0.0 and not challenge_over():
+	if phase == Phase.READY and first_trip() and not _shoal_hint_shown and _time > 6.0 and _toast_s <= 0.0 and not challenge_over():
 		_shoal_hint_shown = true
 		_toast(tr("FISH_SHOAL_HINT"), 5.0)
 
@@ -1772,14 +1773,16 @@ func _update_texts() -> void:
 			_ui.mon_label.text = tr("SET_MON_NONE")
 	if _ui.motion_chip and _motion:
 		var st := _motion.status()
-		_ui.motion_chip.visible = st != DeviceMotion.STATUS_NONE and phase != Phase.RESULT
+		_ui.motion_chip.visible = st == DeviceMotion.STATUS_TAP or st == DeviceMotion.STATUS_DENIED
+		_ui.mon_label.visible = not _ui.motion_chip.visible   # one line: the data, or how to turn it on
 		_ui.motion_chip.text = tr({DeviceMotion.STATUS_ON: "MOTION_ON", DeviceMotion.STATUS_TAP: "MOTION_TAP", DeviceMotion.STATUS_DENIED: "MOTION_DENIED"}.get(st, "MOTION_ON"))
 	var pos: Dictionary = _ctx["position"]
 	var clock := "%02d:%02d · " % [int(conditions["hour"]), int(conditions["minute"])] if conditions.has("minute") else ""
-	_ui.status_label.text = tr(spot()["name_key"]) + " · " + clock + tr("FISH_STATUS") % [tr("SLOT_%s" % String(conditions["slot"]).to_upper()), conditions["wind_dir"], int(conditions["wind_ms"]), tr(pos["name_key"])]
+	# Short (2026-12-12): the place, the time and the wind; the position is in the rig sheet.
+	_ui.status_label.text = tr(spot()["name_key"]) + " · " + clock + tr("FISH_STATUS") % [tr("SLOT_%s" % String(conditions["slot"]).to_upper()), conditions["wind_dir"], int(conditions["wind_ms"])]
 	if not challenge.is_empty():
 		# The casts left in place of the place's name: the line keeps its length.
-		_ui.status_label.text = tr("CHALLENGE_CASTS_LEFT") % Challenge.casts_left(int(_k["CHALLENGE_CASTS"]), int(_session.trip["casts"])) + " · " + tr("FISH_STATUS") % [tr("SLOT_%s" % String(conditions["slot"]).to_upper()), conditions["wind_dir"], int(conditions["wind_ms"]), tr(pos["name_key"])]
+		_ui.status_label.text = tr("CHALLENGE_CASTS_LEFT") % Challenge.casts_left(int(_k["CHALLENGE_CASTS"]), int(_session.trip["casts"])) + " · " + tr(spot()["name_key"]) + " · " + tr("FISH_STATUS") % [tr("SLOT_%s" % String(conditions["slot"]).to_upper()), conditions["wind_dir"], int(conditions["wind_ms"])]
 	_ui.rig_cycle.text = "%s: %s" % [tr("FIGHT_TACKLE"), tr(_ctx["rod"]["name_key"])]
 	_ui.position_cycle.text = "%s: %s" % [tr("FISH_POSITION"), tr(pos["name_key"])]
 	var cast_check := CatchModel.cast(_k, _ctx["rod"], _ctx["lure"], _ctx["angler"], pos, conditions, 1.0)

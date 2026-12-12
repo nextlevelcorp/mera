@@ -99,8 +99,9 @@ func _build_hud() -> void:
 	status_label.position = Vector2(192, 20)
 	status_label.size = Vector2(700, 30)
 
-	# Motion status: shown only where the browser can send motion. A tap on it
-	# (like any tap) lets iPhone Safari ask for permission.
+	# Motion status: in the settings sheet (2026-12-12: less on the screen),
+	# shown only where the browser can send motion and it is not on yet. A
+	# tap on it (like any tap) lets iPhone Safari ask for permission.
 	motion_chip = _button("", 16, func() -> void:
 		if scr._motion:
 			scr._motion.request_permission())
@@ -110,10 +111,9 @@ func _build_hud() -> void:
 	motion_chip.offset_right = -16.0
 	motion_chip.offset_top = 100.0
 	motion_chip.offset_bottom = 150.0
-	motion_chip.custom_minimum_size = Vector2(0, 54)
+	motion_chip.custom_minimum_size = Vector2(0, 40)
 	motion_chip.clip_text = true
 	motion_chip.visible = false
-	add_child(motion_chip)
 
 	tension_label = _label(24)
 	add_child(tension_label)
@@ -367,6 +367,7 @@ func _build_settings() -> void:
 	settings_button.custom_minimum_size = Vector2(0, 72)
 	add_child(settings_button)
 	var box := _panel(Vector2(640, 0))
+	box.add_theme_constant_override("separation", 8)   # the tallest sheet: it fits a 720 px screen
 	settings_panel = box.get_parent()
 	settings_panel.visible = false
 	box.add_child(_plain_label(tr("SET_TITLE"), 30))
@@ -380,6 +381,7 @@ func _build_settings() -> void:
 	mon_label = _plain_label("", 16)
 	mon_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(mon_label)
+	box.add_child(motion_chip)
 	mon_pull = ProgressBar.new()
 	mon_pull.max_value = 1.0
 	mon_pull.show_percentage = false

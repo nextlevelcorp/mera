@@ -68,7 +68,7 @@ FISH_CAST_AGAIN,Cast again,Tekrar at,Lanzar otra vez
 FISH_CATCH,%s · %.1f cm · %.2f kg,%s · %.1f cm · %.2f kg,%s · %.1f cm · %.2f kg
 FISH_FIRST,First of its kind in your log!,Defterine ilk kez girdi!,¡El primero en tu registro!
 FISH_RECORD,New record!,Yeni rekor!,¡Nuevo récord!
-FISH_STATUS,%s · wind %s %d m/s · %s,%s · rüzgâr %s %d m/s · %s,%s · viento %s %d m/s · %s
+FISH_STATUS,%s · %s %d m/s,%s · %s %d m/s,%s · %s %d m/s
 FISH_RIG_INFO,Lure: %s · longest cast about %.0f m,Yem: %s · en uzak atış yaklaşık %.0f m,Señuelo: %s · lance máximo unos %.0f m
 RIG_WARN_RANGE,Lure outside the rod's casting weight,"Yem, kamışın atış ağırlığının dışında",Señuelo fuera del peso de lance de la caña
 LOG_TITLE,Catch log,Av defteri,Registro de capturas
