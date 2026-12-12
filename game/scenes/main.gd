@@ -15,10 +15,12 @@ const CHALLENGE_SPOT := "galata_bridge"
 @onready var _fishing: Button = $Column/Fishing
 @onready var _walk: Button = $Column/Walk
 var _map_button: Button
+var _scene: TitleScene
 
 
 func _ready() -> void:
 	UiTheme.install()   # every screen shares the controls' look (R21)
+	UiFeel.install(get_tree())   # keys squash and pop, sheets ease in
 	# The web build is an installable app that plays offline (owner approval
 	# 2026-11-28). Its service worker keeps the last version; a new one is
 	# taken at the title, where nothing is lost by reloading.
@@ -62,7 +64,6 @@ func _ready() -> void:
 		challenge_key.text = tr("CHALLENGE_NEW")
 	challenge_key.pressed.connect(_open_challenge)
 	$Column.add_child(challenge_key)
-	$Column.move_child(challenge_key, _fishing.get_index() + (0 if not Game.challenge.is_empty() else 1))
 	# The map (R17): a country, then a spot.
 	_map_button = Button.new()
 	_map_button.text = tr("MAIN_MAP")
@@ -76,6 +77,74 @@ func _ready() -> void:
 	almanac.custom_minimum_size = _walk.custom_minimum_size
 	almanac.pressed.connect(_open_almanac)
 	$Column.add_child(almanac)
+	var keys: Array[Button] = [_prototype, _walk, _map_button, almanac, challenge_key]
+	_lay_out(challenge_key if not Game.challenge.is_empty() else _fishing, keys)
+
+
+## The title as a picture (owner, 2026-12-12: minimal, fun, professional):
+## the drawn evening at the Golden Horn behind, the name over the sky, and
+## the keys over the water, one primary key above a grid of the others.
+func _lay_out(primary: Button, keys: Array[Button]) -> void:
+	_scene = TitleScene.new()
+	add_child(_scene)
+	move_child(_scene, $Background.get_index() + 1)
+	var col: VBoxContainer = $Column
+	col.anchor_top = 0.0
+	col.anchor_bottom = 1.0
+	col.offset_left = -340.0
+	col.offset_right = 340.0
+	col.offset_top = 28.0
+	col.offset_bottom = -24.0
+	col.alignment = BoxContainer.ALIGNMENT_BEGIN
+	col.add_theme_constant_override("separation", 10)
+	_title.add_theme_font_size_override("font_size", 104)
+	for l: Label in [_title, _note]:
+		l.add_theme_color_override("font_outline_color", Color(UiTheme.SEA_DEEP, 0.55))
+		l.add_theme_constant_override("outline_size", 12 if l == _title else 6)
+	var chip := UiTheme.chip_box()
+	_promise.add_theme_stylebox_override("normal", chip)
+	_promise.add_theme_color_override("font_color", UiTheme.BRASS)
+	_promise.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	# The version goes to the corner, out of the way.
+	col.remove_child(_version)
+	add_child(_version)
+	_version.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_version.offset_left = -360.0
+	_version.offset_top = -34.0
+	_version.offset_right = -16.0
+	_version.offset_bottom = -8.0
+	_version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_version.modulate.a = 0.6
+	var spacer := Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	col.add_child(spacer)
+	if primary.get_parent() == col:
+		col.remove_child(primary)
+	col.add_child(primary)
+	primary.theme_type_variation = UiTheme.PRIMARY
+	primary.custom_minimum_size = Vector2(0, 92)
+	primary.add_theme_font_size_override("font_size", 30)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 12)
+	col.add_child(grid)
+	if primary != _fishing:
+		keys.insert(0, _fishing)
+		_fishing.theme_type_variation = &""
+	for k: Button in keys:
+		if k == primary or not k.visible:
+			continue
+		k.get_parent().remove_child(k)
+		grid.add_child(k)
+		k.custom_minimum_size = Vector2(0, 70)
+		k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		k.add_theme_font_size_override("font_size", 22)
+	# An odd key out spans the row: the grid's last cell stays empty instead.
+	if grid.get_child_count() % 2 == 1:
+		var last: Button = grid.get_child(grid.get_child_count() - 1)
+		grid.remove_child(last)
+		col.add_child(last)
 
 
 ## Fishes the link's challenge, or a new one at the Galata Bridge now: the
@@ -176,6 +245,8 @@ func _on_pwa_update() -> void:
 func _show_title(on: bool) -> void:
 	$Column.visible = on
 	$Background.visible = on
+	_scene.visible = on
+	_version.visible = on
 	if on and OS.has_feature("web"):
 		_on_pwa_update()
 

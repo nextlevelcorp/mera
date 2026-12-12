@@ -14,6 +14,8 @@ extends RefCounted
 ##   gull        a falling cry
 ##   step        a short low scuff of a shoe (step_stone is brighter)
 ##   traffic     a three-second rumble of distant traffic, looped
+## Interface (2026-12-12):
+##   tap         a soft rising pop, like a bubble, when a key is pressed
 
 const MIX_RATE := 22050
 
@@ -34,6 +36,8 @@ static func make(cue: String) -> AudioStreamWAV:
 			var a := _tone([523.25, 1046.5], 0.22, 0.45, 0.01, 0.20)
 			var b := _tone([659.25, 1318.5], 0.30, 0.45, 0.01, 0.28)
 			return _to_wav(_mix(a, _delay(b, 0.12)))
+		"tap":
+			return _to_wav(_mix(_chirp(0.06, 520.0, 900.0, 0.3), _tone([1400.0], 0.03, 0.08, 0.001, 0.025)))
 		"tram_bell":
 			var ding := _tone([1318.5, 2637.0, 3520.0], 0.5, 0.35, 0.002, 0.45)
 			return _to_wav(_mix(ding, _delay(ding, 0.28)))
