@@ -146,6 +146,8 @@ var _rival := {}
 var _audio: Dictionary = {}
 var _sound: SoundDirector
 var _last_distance := -1.0
+var _buzz_clock := 0.0     # countdown to the next tension pulse (FightFeel)
+var _land_slow_t := -1.0   # real seconds since the catch; < 0 when not slowed
 var _stats := FrameStats.new(60.0)
 
 var _was_jumping := false
@@ -776,6 +778,10 @@ func _on_wait_event(e: Dictionary) -> void:
 # ------------------------------------------------------------------ fight
 
 func _start_fight(hooked: Dictionary) -> void:
+	# The hook goes home: felt in the hand, seen in the rod.
+	Input.vibrate_handheld(45)
+	_rod.kick(7.0)
+	_buzz_clock = 0.0
 	_award({"type": "hooked", "timing": float(hooked["timing_quality"])})
 	_fight_ctx = _session.fight_context(hooked, forced_u)
 	_session.lose_live()   # the fish that took it has the bait
@@ -824,6 +830,11 @@ func _step_fight(delta: float) -> void:
 			_sound.set_reel(_line_rate, _hud["outcome"] == "")
 			_sound.set_tension(float(_hud["tension_ratio"]))
 	_last_distance = d
+	# The line near its limit is felt in the hand: faster, longer pulses.
+	var buzz := FightFeel.step(_buzz_clock, float(_hud["tension_ratio"]), delta, _k)
+	_buzz_clock = float(buzz["clock"])
+	if int(buzz["ms"]) > 0:
+		Input.vibrate_handheld(int(buzz["ms"]))
 	_fight_effects(delta)
 	if _hud["outcome"] != "":
 		_finish_fight()
@@ -850,6 +861,9 @@ func _finish_fight() -> void:
 		_result.merge(SaveGame.record_catch(save, sp["id"], _result["length_cm"], _result["weight_kg"], Time.get_date_string_from_system()))
 		_store()
 		_play("landed")
+		# The catch: a firm buzz and a moment of slow motion.
+		Input.vibrate_handheld(90)
+		_land_slow_t = 0.0
 		if _hud["in_landing"]:
 			# The player reeled it up the wall: swing it over the rail.
 			_lift_t = LIFT_RISE_S
@@ -1297,6 +1311,11 @@ func _step_rod_and_line(delta: float) -> void:
 # ------------------------------------------------------------------ frame
 
 func _process(delta: float) -> void:
+	if _land_slow_t >= 0.0:
+		_land_slow_t += delta / maxf(Engine.time_scale, 0.01)   # real time
+		Engine.time_scale = FightFeel.landing_scale(_land_slow_t, _k)
+		if Engine.time_scale >= 1.0:
+			_land_slow_t = -1.0
 	_time += delta
 	_session.add_time(delta)
 	_clock_check_s -= delta
@@ -1549,7 +1568,13 @@ func _store() -> void:
 
 ## Leaves the fishing view: whoever opened it gets the result; opened on its
 ## own (tests, the old entry), it goes back to the title scene.
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0   # never leave the whole game in slow motion
+
+
 func leave() -> void:
+	Engine.time_scale = 1.0
+	_land_slow_t = -1.0
 	if not _session.live.is_empty():
 		_session.release_live()   # a live bait still alive goes back into the bag
 		_store()
