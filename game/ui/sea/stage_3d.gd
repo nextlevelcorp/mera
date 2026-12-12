@@ -25,7 +25,8 @@ const DECK_Y := 0.6
 const ROD_DIR := Vector3(0.12, 0.42, 0.9)
 const ROD_LEN := 3.0
 const HANDS := Vector3(0.0, 1.12, 0.28)
-const JACKETS: Array[Color] = [Color(0.10, 0.14, 0.24), Color(0.30, 0.19, 0.13), Color(0.20, 0.24, 0.16), Color(0.26, 0.27, 0.30)]
+## Outdoor jackets in friendly colours (2026-12-12: "cuter"): navy, mustard, brick red, teal.
+const JACKETS: Array[Color] = [Color(0.12, 0.2, 0.36), Color(0.5, 0.34, 0.1), Color(0.46, 0.17, 0.13), Color(0.12, 0.32, 0.29)]
 
 ## Set by the subclass before build().
 var kind := ""
@@ -210,7 +211,7 @@ func _build_person(i: int) -> void:
 	var jacket := _material(JACKETS[i % JACKETS.size()], 0.0, 0.85, 3.0)
 	_jackets.append(jacket)
 	var trousers := _material(Color(0.09, 0.1, 0.13), 0.0, 0.9, 3.0)
-	var skin := _material(Color(0.62, 0.45, 0.36), 0.0, 0.6, 0.0)
+	var skin := _material(Color(0.78, 0.56, 0.44), 0.0, 0.6, 0.0)
 	var dark := _material(Color(0.07, 0.07, 0.08), 0.0, 0.7, 0.0)
 	for sgn: float in [-1.0, 1.0]:
 		_limb(person, Vector3(sgn * 0.1, 0.0, 0.0), Vector3(sgn * 0.11, 0.92, -0.02), 0.085, trousers)
@@ -222,27 +223,48 @@ func _build_person(i: int) -> void:
 		_limb(person, elbow, HANDS + Vector3(sgn * 0.05, 0.0, -0.02), 0.048, jacket)
 	_limb(person, Vector3(0.0, 0.9, -0.01), Vector3(0.0, 1.46, 0.04), 0.2, jacket).scale = Vector3(1.0, 1.0, 0.72)
 	var head := SphereMesh.new()
-	head.radius = 0.105
-	head.height = 0.23
+	head.radius = 0.125   # a little large for the body: friendlier (2026-12-12)
+	head.height = 0.26
 	head.radial_segments = 14
 	head.rings = 8
 	var head_mi := MeshInstance3D.new()
 	head_mi.mesh = head
 	head_mi.material_override = skin
-	head_mi.position = Vector3(0.0, 1.66, 0.05)
+	head_mi.position = Vector3(0.0, 1.68, 0.05)
 	person.add_child(head_mi)
-	# A cap or a beanie.
+	# A beanie with a bobble, or a bucket hat with a brim.
 	var cap := SphereMesh.new()
-	cap.radius = 0.112
-	cap.height = 0.14
+	cap.radius = 0.132
+	cap.height = 0.16
 	cap.is_hemisphere = true
 	cap.radial_segments = 14
 	cap.rings = 5
 	var cap_mi := MeshInstance3D.new()
 	cap_mi.mesh = cap
 	cap_mi.material_override = dark if i % 2 == 0 else jacket
-	cap_mi.position = Vector3(0.0, 1.69, 0.05)
+	cap_mi.position = Vector3(0.0, 1.72, 0.05)
 	person.add_child(cap_mi)
+	var extra := MeshInstance3D.new()
+	if i % 2 == 0:
+		var bobble := SphereMesh.new()
+		bobble.radius = 0.04
+		bobble.height = 0.08
+		bobble.radial_segments = 8
+		bobble.rings = 4
+		extra.mesh = bobble
+		extra.material_override = _material(Color(0.93, 0.88, 0.78), 0.0, 0.9, 0.0)
+		extra.position = Vector3(0.0, 1.87, 0.05)
+	else:
+		var brim := CylinderMesh.new()
+		brim.top_radius = 0.17
+		brim.bottom_radius = 0.19
+		brim.height = 0.018
+		brim.radial_segments = 14
+		brim.rings = 1
+		extra.mesh = brim
+		extra.material_override = jacket
+		extra.position = Vector3(0.0, 1.73, 0.05)
+	person.add_child(extra)
 	if i % 2 == 0:
 		# A bucket for the catch at the feet.
 		var bucket := CylinderMesh.new()
