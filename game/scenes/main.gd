@@ -14,6 +14,7 @@ const FISHING_SCREEN := "res://scenes/fishing/fishing_screen.tscn"
 @onready var _walk: Button = $Column/Walk
 var _map_button: Button
 var _scene: TitleScene
+var _almanac: Button
 
 
 func _ready() -> void:
@@ -79,6 +80,8 @@ func _ready() -> void:
 	almanac.pressed.connect(_open_almanac)
 	$Column.add_child(almanac)
 	var keys: Array[Button] = [challenge_key, _prototype, _walk, _map_button, almanac]
+	_almanac = almanac
+	_show_newcomer_keys()
 	_lay_out(challenge_key if not Game.challenge.is_empty() else _fishing, keys)
 
 
@@ -134,7 +137,7 @@ func _lay_out(primary: Button, keys: Array[Button]) -> void:
 		keys.insert(0, _fishing)
 		_fishing.theme_type_variation = &""
 	for k: Button in keys:
-		if k == primary or not k.visible:
+		if k == primary or (k == _prototype and not k.visible):
 			continue
 		k.get_parent().remove_child(k)
 		grid.add_child(k)
@@ -250,8 +253,20 @@ func _show_title(on: bool) -> void:
 	$Background.visible = on
 	_scene.visible = on
 	_version.visible = on
+	if on:
+		_show_newcomer_keys()
 	if on and OS.has_feature("web"):
 		_on_pwa_update()
+
+
+## Before the first fish the title offers fishing, today's water and the
+## walk; the map and the almanac come in once a fish is in the log
+## (2026-12-12: fewer choices for a newcomer). The save is only read here.
+func _show_newcomer_keys() -> void:
+	var save: Dictionary = Profile.save if Profile.persistent() else SaveFile.load_save()["save"]
+	var newcomer := (save.get("log", {}) as Dictionary).is_empty()
+	_map_button.visible = not newcomer
+	_almanac.visible = not newcomer
 
 
 ## The weekly tasks done this week (for announcing new ones after a trip).
