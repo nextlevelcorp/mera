@@ -245,17 +245,24 @@ func test_loop_casts_bites_fights_and_logs() -> void:
 		screen._process(1.0 / 60.0)
 	assert_true(hooked, "a strike in the window hooks a fish within 30 tries")
 	guard = 0
+	var slowest := 1.0
 	while (screen.phase == screen.Phase.FIGHT or screen.phase == screen.Phase.LIFT) and guard < 60000:
 		screen.set_fight_input(true, 0.0, false, 0.33)
 		screen._process(1.0 / 60.0)
+		slowest = minf(slowest, Engine.time_scale)
 		guard += 1
 	assert_eq(screen.phase, screen.Phase.RESULT, "the fight ends in the result screen")
 	assert_true(screen._result_panel.visible and screen._result_label.text != "", "result shown")
 	if screen._result["outcome"] == FightSim.OUTCOME_LANDED:
 		assert_true(screen.save["log"].has("istavrit"), "a landed fish goes into the log")
+		assert_true(slowest < 1.0, "the catch is shown in slow motion")
+	for i in 120:
+		screen._process(1.0 / 60.0)
+	assert_eq(Engine.time_scale, 1.0, "normal speed again after the catch")
 	screen._update_log()
 	assert_true(screen._log_text.text != "", "the log lists the species")
 	screen.free()
+	Engine.time_scale = 1.0
 
 
 func test_debug_menu_only_in_debug_builds() -> void:
