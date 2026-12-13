@@ -88,6 +88,17 @@ func test_the_nearest_marker_is_found_within_reach() -> void:
 	assert_true(east["pos"].x > west["pos"].x and east["facing"] == "E" and west["facing"] == "W", "the east marker is on the east walkway")
 
 
+func test_the_guide_points_at_the_closest_fishing_place_until_one_is_in_reach() -> void:
+	var a := _area()
+	var w := WorldWalk.new(a, Db.constants())
+	var target := w.guide_target()
+	assert_true(not target.is_empty(), "from the start the guide points somewhere")
+	for m: Dictionary in a.markers:
+		assert_true(w.pos.distance_to(target["pos"]) <= w.pos.distance_to(m["pos"]) + 0.001, "at the closest place (%s)" % m["position_id"])
+	w.teleport(target["pos"] + Vector2(0.0, 1.0))
+	assert_true(w.guide_target().is_empty(), "and goes away at a place")
+
+
 func test_the_world_screen_hands_a_request_to_fishing_and_takes_the_result_back() -> void:
 	var world := WorldScreen.new()
 	world.profile_path = ""

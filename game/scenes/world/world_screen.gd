@@ -17,7 +17,7 @@ const DEBUG_MENU := "res://debug/world_debug.gd"
 const STICK_RADIUS := 110.0
 ## The camera is close, as in Stardew Valley: three screen pixels per art
 ## pixel, about 27 m across at 1280 px.
-const CAMERA_ZOOM := 3.0
+const CAMERA_ZOOM := 2.0   ## 2026-12-13: wider, so the water is in view from the plazas
 ## Slot tint over the whole world: the same conditions that light the sea.
 const TINT := {
 	"dawn": Color(1.0, 0.86, 0.82), "day": Color(1.0, 1.0, 1.0),
@@ -38,6 +38,8 @@ var _pad: Control
 var _knob: Panel
 var _action: Button
 var _prompt: Label
+var _guide: Control      ## arrow to the closest fishing place
+var _guide_label: Label
 var _toast: Label
 var _toast_s := 0.0
 var _shop: ShopPanel
@@ -381,12 +383,31 @@ func _process(delta: float) -> void:
 		_prompt.text = tr(_position_name_key(m["position_id"]))
 		_action.text = tr("WORLD_FISH_HERE")
 	_wallet.text = "%s · %s" % [tr("MONEY_FMT") % Economy.money(Profile.save), tr("WORLD_BAG") % Inventory.fish_count(Profile.save)]
+	_update_guide()
 	_journal.text = journal_text()
 	_next_goal.text = next_goal_text(Profile.save)
 	_toast_s = maxf(_toast_s - delta, 0.0)
 	_toast.visible = _toast_s > 0.0
 	queue_redraw()
 	_boats.queue_redraw()
+
+
+## The guide arrow: at the edge of a ring round the player, towards the
+## closest fishing place, with its distance; hidden at a place or in a panel.
+func _update_guide() -> void:
+	var m := walk.guide_target()
+	var busy := _shop.visible or _talk.visible or _bag.visible or _wait.visible
+	_guide.visible = not m.is_empty() and not busy
+	_guide_label.visible = _guide.visible
+	if not _guide.visible or not is_inside_tree():
+		return
+	var to: Vector2 = (m["pos"] as Vector2) - walk.pos
+	var player_px := get_viewport().get_canvas_transform() * (walk.pos * area.px_per_m)   # the camera's limits included
+	var dir := to.normalized()
+	_guide.position = player_px + dir * 110.0
+	_guide.rotation = dir.angle()
+	_guide_label.text = tr("WORLD_GUIDE_M") % int(round(to.length()))
+	_guide_label.position = _guide.position + Vector2(-20, 26)
 
 
 ## Where the camera looks: at the player, and towards the landmarks at the
@@ -732,6 +753,25 @@ func _build_hud() -> void:
 	_toast.offset_bottom = 164.0
 	_toast.visible = false
 	_hud.add_child(_toast)
+	# The arrow to the closest fishing place.
+	_guide = Control.new()
+	_guide.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var arrow := Polygon2D.new()
+	arrow.polygon = PackedVector2Array([Vector2(26, 0), Vector2(-12, -18), Vector2(-4, 0), Vector2(-12, 18)])
+	arrow.color = UiTheme.BRASS
+	_guide.add_child(arrow)
+	var rim := Line2D.new()
+	rim.points = PackedVector2Array([Vector2(26, 0), Vector2(-12, -18), Vector2(-4, 0), Vector2(-12, 18), Vector2(26, 0)])
+	rim.width = 3.0
+	rim.default_color = Color(0.1, 0.14, 0.2, 0.9)
+	_guide.add_child(rim)
+	_guide_label = Label.new()
+	_guide_label.add_theme_font_size_override("font_size", 20)
+	_guide_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	_guide_label.add_theme_constant_override("outline_size", 5)
+	_guide_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud.add_child(_guide)
+	_hud.add_child(_guide_label)
 	# The stick pad under the left thumb.
 	_pad = Panel.new()
 	_pad.self_modulate = Color(1, 1, 1, 0.35)
