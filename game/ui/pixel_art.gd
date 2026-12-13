@@ -3,18 +3,11 @@ extends RefCounted
 ## Pixel art for the top-down world, made in code (owner, 2026-11-18: the 2D
 ## world should look like Stardew Valley; no pixel-art asset host is
 ## reachable, so nothing is downloaded). Ground tiles are 16 x 16 px (one
-## metre; the rock 32 x 32); people are 16 x 24 px sprites in four directions
-## with a three-frame walk, drawn part by part and outlined. Deterministic:
-## the same palette gives the same sprite. Cached.
+## metre; the rock 32 x 32). People are Kenney's Mini Characters rendered to
+## 26 x 26 px sprites in four directions with a three-frame walk (`figure`).
+## Cached.
 
 const OUTLINE := Color(0.16, 0.11, 0.13)
-const SKINS: Array[Color] = [Color(0.96, 0.78, 0.62), Color(0.86, 0.63, 0.47), Color(0.66, 0.45, 0.31), Color(0.47, 0.31, 0.22)]
-const HAIRS: Array[Color] = [Color(0.17, 0.12, 0.1), Color(0.35, 0.22, 0.12), Color(0.55, 0.38, 0.2), Color(0.75, 0.74, 0.72), Color(0.1, 0.1, 0.12)]
-const SHIRTS: Array[Color] = [
-	Color(0.85, 0.3, 0.25), Color(0.25, 0.45, 0.75), Color(0.95, 0.75, 0.3), Color(0.3, 0.6, 0.4),
-	Color(0.55, 0.35, 0.65), Color(0.9, 0.9, 0.88), Color(0.2, 0.25, 0.35), Color(0.8, 0.5, 0.2),
-]
-const TROUSERS: Array[Color] = [Color(0.2, 0.25, 0.38), Color(0.25, 0.22, 0.2), Color(0.4, 0.4, 0.42), Color(0.15, 0.15, 0.17), Color(0.5, 0.42, 0.3)]
 
 ## The rock tile is two metres across, so its boulders do not repeat every metre.
 const ROCK_TILE := 32
@@ -27,98 +20,29 @@ enum Dir { DOWN, LEFT, RIGHT, UP }
 static var _cache := {}
 
 
-## A palette from a seed: skin, hair, shirt, trousers and whether there is a cap.
-static func palette(seed_value: int) -> Dictionary:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = seed_value
-	return {
-		"skin": SKINS[rng.randi() % SKINS.size()], "hair": HAIRS[rng.randi() % HAIRS.size()],
-		"shirt": SHIRTS[rng.randi() % SHIRTS.size()], "trousers": TROUSERS[rng.randi() % TROUSERS.size()],
-		"cap": rng.randf() < 0.4, "key": seed_value,
-	}
+## The people of the street are Kenney's Mini Characters (CC0), rendered
+## to 26x26 frames by tools/sprites/render_people.gd (2026-12-13): the same
+## people as at the rail. A sheet is three frames across, four directions down.
+const FIGURE_DIR := "res://assets/characters/sprites/"
+const FIGURE_FRAME := Vector2i(26, 26)
+const FIGURES: Array[String] = [
+	"male-a", "male-b", "male-c", "male-d", "male-e", "male-f", "male-g",
+	"female-a", "female-b", "female-c", "female-d", "female-e", "female-f",
+]
 
 
-## The frames of a person: index Dir * 3 + frame (0 standing, 1 and 2 stepping).
-static func person(pal: Dictionary) -> Array[ImageTexture]:
-	var key := "person:%s" % str([pal["skin"], pal["hair"], pal["shirt"], pal["trousers"], pal["cap"]])
+## The frames of a figure: index Dir * 3 + frame (0 standing, 1 and 2 stepping).
+static func figure(name: String) -> Array[ImageTexture]:
+	var key := "figure:" + name
 	if _cache.has(key):
 		return _cache[key]
+	var sheet: Image = load(FIGURE_DIR + name + ".png")
 	var frames: Array[ImageTexture] = []
 	for dir in 4:
 		for frame in 3:
-			frames.append(ImageTexture.create_from_image(_person_image(pal, dir, frame)))
+			frames.append(ImageTexture.create_from_image(sheet.get_region(Rect2i(Vector2i(frame, dir) * FIGURE_FRAME, FIGURE_FRAME))))
 	_cache[key] = frames
 	return frames
-
-
-static func _person_image(pal: Dictionary, dir: int, frame: int) -> Image:
-	var img := Image.create(16, 24, false, Image.FORMAT_RGBA8)
-	img.fill(Color(0, 0, 0, 0))
-	var skin: Color = pal["skin"]
-	var hair: Color = pal["hair"]
-	var shirt: Color = pal["shirt"]
-	var legs: Color = pal["trousers"]
-	var shoe := Color(0.18, 0.14, 0.12)
-	var side := dir == Dir.LEFT or dir == Dir.RIGHT
-	var step := 0 if frame == 0 else (1 if frame == 1 else -1)
-	# Legs and shoes: one leg forward per step.
-	if side:
-		img.fill_rect(Rect2i(6 + step, 18, 2, 4), legs)
-		img.fill_rect(Rect2i(8 - step, 18, 2, 4), legs.darkened(0.15))
-		img.fill_rect(Rect2i(6 + step, 22, 3, 1), shoe)
-		img.fill_rect(Rect2i(8 - step, 22, 3, 1), shoe)
-	else:
-		img.fill_rect(Rect2i(5, 18, 3, 4 - maxi(step, 0)), legs)
-		img.fill_rect(Rect2i(8, 18, 3, 4 - maxi(-step, 0)), legs)
-		img.fill_rect(Rect2i(5, 22 - maxi(step, 0), 3, 1), shoe)
-		img.fill_rect(Rect2i(8, 22 - maxi(-step, 0), 3, 1), shoe)
-	# Body with a lighter front and a belt.
-	var bx := 5 if side else 4
-	var bw := 6 if side else 8
-	img.fill_rect(Rect2i(bx, 11, bw, 7), shirt)
-	img.fill_rect(Rect2i(bx + 1, 12, bw - 2, 1), shirt.lightened(0.18))
-	img.fill_rect(Rect2i(bx, 17, bw, 1), shirt.darkened(0.3))
-	# Arms swing opposite to the legs.
-	if side:
-		var ax := 7 - step
-		img.fill_rect(Rect2i(ax, 12, 2, 4), shirt.darkened(0.12))
-		img.fill_rect(Rect2i(ax, 16, 2, 1), skin)
-	else:
-		img.fill_rect(Rect2i(3, 12 + step, 1, 4), shirt.darkened(0.12))
-		img.fill_rect(Rect2i(12, 12 - step, 1, 4), shirt.darkened(0.12))
-		img.fill_rect(Rect2i(3, 16 + step, 1, 1), skin)
-		img.fill_rect(Rect2i(12, 16 - step, 1, 1), skin)
-	# Head: face, hair, eyes by direction, and maybe a cap.
-	img.fill_rect(Rect2i(4, 3, 8, 8), skin)
-	img.fill_rect(Rect2i(4, 2, 8, 3), hair)
-	match dir:
-		Dir.DOWN:
-			img.fill_rect(Rect2i(4, 5, 1, 2), hair)
-			img.fill_rect(Rect2i(11, 5, 1, 2), hair)
-			img.set_pixel(6, 7, OUTLINE)
-			img.set_pixel(9, 7, OUTLINE)
-			img.set_pixel(7, 9, skin.darkened(0.2))
-			img.set_pixel(8, 9, skin.darkened(0.2))
-		Dir.UP:
-			img.fill_rect(Rect2i(4, 3, 8, 7), hair)
-		Dir.LEFT:
-			img.fill_rect(Rect2i(8, 3, 4, 6), hair)
-			img.set_pixel(5, 7, OUTLINE)
-		Dir.RIGHT:
-			img.fill_rect(Rect2i(4, 3, 4, 6), hair)
-			img.set_pixel(10, 7, OUTLINE)
-	if pal["cap"]:
-		var cap := shirt.darkened(0.35)
-		img.fill_rect(Rect2i(4, 1, 8, 3), cap)
-		match dir:
-			Dir.DOWN:
-				img.fill_rect(Rect2i(4, 4, 8, 1), cap.darkened(0.2))
-			Dir.LEFT:
-				img.fill_rect(Rect2i(2, 3, 3, 1), cap.darkened(0.2))
-			Dir.RIGHT:
-				img.fill_rect(Rect2i(11, 3, 3, 1), cap.darkened(0.2))
-	_outline(img)
-	return img
 
 
 ## A dark outline round everything drawn, as pixel art has.

@@ -94,9 +94,8 @@ func setup() -> void:
 		var rec := n.duplicate()
 		var c: Array = n["jacket"]
 		rec["jacket_color"] = Color(c[0], c[1], c[2])
-		var pal := PixelArt.palette(hash(n["id"]))
-		pal["shirt"] = rec["jacket_color"].lightened(0.15)
-		rec["frames"] = PixelArt.person(pal)
+		# The figure they wear at the rail, from the same colour.
+		rec["frames"] = PixelArt.figure(Stage3D.figure_name(Stage3D.figure_for(rec["jacket_color"])))
 		_npcs.append(rec)
 	var q := Quests.load_quests(roster["all"], Db.database(), Db.shop())
 	if not q["ok"]:
@@ -539,7 +538,7 @@ const WATER_SHADER := preload("res://scenes/world/world_water.gdshader")
 ## Lamps and windows light up from dusk.
 const LIT_SLOTS := ["dawn", "evening", "night"]
 const GLOW := {"dawn": 0.35, "day": 0.0, "evening": 0.7, "night": 1.0}
-const PLAYER_PALETTE := 7
+const PLAYER_FIGURE := "female-c"   ## a beanie and a blue jumper
 const GULLS := 5
 ## Above the Karaköy roofs the camera may look this far, so the tower shows,
 ## and near the top it looks ahead by up to the area's look_ahead_m.
@@ -634,15 +633,7 @@ func _build_art() -> void:
 			sp.scale = Vector2(1.6, 1.6)
 			_lights.add_child(sp)
 			_glows.append(sp)
-	_player_frames = PixelArt.person(_player_palette())
-
-
-func _player_palette() -> Dictionary:
-	var pal := PixelArt.palette(PLAYER_PALETTE)
-	pal["shirt"] = Color(0.18, 0.32, 0.55)
-	pal["trousers"] = Color(0.3, 0.26, 0.22)
-	pal["cap"] = true
-	return pal
+	_player_frames = PixelArt.figure(PLAYER_FIGURE)
 
 
 func _apply_art_light() -> void:
@@ -657,7 +648,7 @@ func _apply_art_light() -> void:
 	if area:
 		_crowd = Crowd.passers_by(area, slot, hash(area.id + slot), Db.constants())
 		for w: Dictionary in _crowd:
-			w["frames"] = PixelArt.person(PixelArt.palette(int(w["palette"])))
+			w["frames"] = PixelArt.figure(PixelArt.FIGURES[absi(int(w["palette"])) % PixelArt.FIGURES.size()])
 
 
 func _draw_boats() -> void:
