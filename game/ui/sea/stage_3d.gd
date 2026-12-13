@@ -24,9 +24,21 @@ const NORMAL := Vector2(0.0, 1.0)           ## towards the water
 const DECK_Y := 0.6
 const ROD_DIR := Vector3(0.12, 0.42, 0.9)
 const ROD_LEN := 3.0
-const HANDS := Vector3(0.0, 1.12, 0.28)
-## Outdoor jackets in friendly colours (2026-12-12: "cuter"): navy, mustard, brick red, teal.
-const JACKETS: Array[Color] = [Color(0.12, 0.2, 0.36), Color(0.5, 0.34, 0.1), Color(0.46, 0.17, 0.13), Color(0.12, 0.32, 0.29)]
+## The neighbours are Kenney's Mini Characters (CC0, owner upload 2026-12-13):
+## six people, posed holding the rod with both hands.
+const FIGURES: Array[String] = [
+	"res://assets/characters/character-male-a.glb",
+	"res://assets/characters/character-female-b.glb",
+	"res://assets/characters/character-male-g.glb",
+	"res://assets/characters/character-female-d.glb",
+	"res://assets/characters/character-male-c.glb",
+	"res://assets/characters/character-male-e.glb",
+]
+const FIGURE_SCALE := 2.2          ## the models are 0.67 m tall; their heads are large
+const FIGURE_POSE := "holding-both"
+## Where the posed figure's hands hold the rod (measured on the model: shoulders
+## 0.29 m up, the arms held forward).
+const HANDS := Vector3(0.0, 0.27 * FIGURE_SCALE, 0.17 * FIGURE_SCALE)
 
 ## Set by the subclass before build().
 var kind := ""
@@ -42,7 +54,7 @@ var near_at := Vector3(-3.0, 4.2, -1.2)   ## the light near the angler: lights t
 var look := ""                      ## a variant of the kind (Rocks3D: "armour"), set by make()
 
 var _people: Array[Node3D] = []
-var _jackets: Array[StandardMaterial3D] = []
+var _figures: Array[int] = []   # which of FIGURES each neighbour wears
 var _rods: Array = []          # per person: [lower MeshInstance3D, upper MeshInstance3D]
 var _tips: Array[Vector3] = [] # local tip of each rod
 var _lamp_mat: StandardMaterial3D
@@ -100,12 +112,40 @@ func set_sea(_chop: float) -> void:
 
 
 ## The anglers beside the player, from the world (FishingRequest.neighbours):
-## as many figures as colours, in those jackets; the rest are hidden.
+## as many figures as colours; the rest are hidden. A colour names an angler
+## of the world, so the same angler is always the same figure.
 func set_people(colors: Array) -> void:
 	for i in _people.size():
 		_people[i].visible = i < colors.size()
 		if i < colors.size():
-			_jackets[i].albedo_color = (colors[i] as Color) * 1.5
+			_dress(i, figure_for(colors[i] as Color))
+
+
+## Which of FIGURES an angler of this colour wears.
+static func figure_for(color: Color) -> int:
+	return absi(hash(color.to_html(false))) % FIGURES.size()
+
+
+## Puts figure f on neighbour i, posed with a rod, its pose a little out of
+## step with the others.
+func _dress(i: int, f: int) -> void:
+	if _figures[i] == f:
+		return
+	_figures[i] = f
+	var person := _people[i]
+	var old := person.get_node_or_null("Figure")
+	if old:
+		person.remove_child(old)
+		old.queue_free()
+	var figure: Node3D = (load(FIGURES[f]) as PackedScene).instantiate()
+	figure.name = "Figure"
+	figure.scale = Vector3.ONE * FIGURE_SCALE
+	person.add_child(figure)
+	var anim := figure.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if anim and anim.has_animation(FIGURE_POSE):
+		anim.get_animation(FIGURE_POSE).loop_mode = Animation.LOOP_LINEAR
+		anim.play(FIGURE_POSE)
+		anim.seek(0.37 * i, true)
 
 
 func visible_people() -> int:
@@ -208,63 +248,9 @@ func _build_person(i: int) -> void:
 	var tall := rng.randf_range(0.94, 1.06)
 	person.scale = Vector3.ONE * tall
 	add_child(person)
-	var jacket := _material(JACKETS[i % JACKETS.size()], 0.0, 0.85, 3.0)
-	_jackets.append(jacket)
-	var trousers := _material(Color(0.09, 0.1, 0.13), 0.0, 0.9, 3.0)
-	var skin := _material(Color(0.78, 0.56, 0.44), 0.0, 0.6, 0.0)
-	var dark := _material(Color(0.07, 0.07, 0.08), 0.0, 0.7, 0.0)
-	for sgn: float in [-1.0, 1.0]:
-		_limb(person, Vector3(sgn * 0.1, 0.0, 0.0), Vector3(sgn * 0.11, 0.92, -0.02), 0.085, trousers)
-		_limb(person, Vector3(sgn * 0.1, 0.03, 0.06), Vector3(sgn * 0.1, 0.03, -0.1), 0.06, dark)   # shoes
-		# Arms: shoulder to elbow to the hands on the rod.
-		var shoulder := Vector3(sgn * 0.22, 1.42, 0.02)
-		var elbow := Vector3(sgn * 0.26, 1.18, 0.14)
-		_limb(person, shoulder, elbow, 0.058, jacket)
-		_limb(person, elbow, HANDS + Vector3(sgn * 0.05, 0.0, -0.02), 0.048, jacket)
-	_limb(person, Vector3(0.0, 0.9, -0.01), Vector3(0.0, 1.46, 0.04), 0.2, jacket).scale = Vector3(1.0, 1.0, 0.72)
-	var head := SphereMesh.new()
-	head.radius = 0.125   # a little large for the body: friendlier (2026-12-12)
-	head.height = 0.26
-	head.radial_segments = 14
-	head.rings = 8
-	var head_mi := MeshInstance3D.new()
-	head_mi.mesh = head
-	head_mi.material_override = skin
-	head_mi.position = Vector3(0.0, 1.68, 0.05)
-	person.add_child(head_mi)
-	# A beanie with a bobble, or a bucket hat with a brim.
-	var cap := SphereMesh.new()
-	cap.radius = 0.132
-	cap.height = 0.16
-	cap.is_hemisphere = true
-	cap.radial_segments = 14
-	cap.rings = 5
-	var cap_mi := MeshInstance3D.new()
-	cap_mi.mesh = cap
-	cap_mi.material_override = dark if i % 2 == 0 else jacket
-	cap_mi.position = Vector3(0.0, 1.72, 0.05)
-	person.add_child(cap_mi)
-	var extra := MeshInstance3D.new()
-	if i % 2 == 0:
-		var bobble := SphereMesh.new()
-		bobble.radius = 0.04
-		bobble.height = 0.08
-		bobble.radial_segments = 8
-		bobble.rings = 4
-		extra.mesh = bobble
-		extra.material_override = _material(Color(0.93, 0.88, 0.78), 0.0, 0.9, 0.0)
-		extra.position = Vector3(0.0, 1.87, 0.05)
-	else:
-		var brim := CylinderMesh.new()
-		brim.top_radius = 0.17
-		brim.bottom_radius = 0.19
-		brim.height = 0.018
-		brim.radial_segments = 14
-		brim.rings = 1
-		extra.mesh = brim
-		extra.material_override = jacket
-		extra.position = Vector3(0.0, 1.73, 0.05)
-	person.add_child(extra)
+	_people.append(person)
+	_figures.append(-1)
+	_dress(i, i % FIGURES.size())
 	if i % 2 == 0:
 		# A bucket for the catch at the feet.
 		var bucket := CylinderMesh.new()
@@ -292,24 +278,8 @@ func _build_person(i: int) -> void:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		person.add_child(mi)
 		parts.append(mi)
-	_people.append(person)
 	_rods.append(parts)
 	_tips.append(HANDS + ROD_DIR.normalized() * ROD_LEN)
-
-
-## A capsule between two points.
-func _limb(parent: Node3D, from: Vector3, to: Vector3, radius: float, mat: Material) -> MeshInstance3D:
-	var m := CapsuleMesh.new()
-	m.radius = radius
-	m.height = maxf(from.distance_to(to) + radius * 2.0, radius * 2.0)
-	m.radial_segments = 10
-	m.rings = 4
-	var mi := MeshInstance3D.new()
-	mi.mesh = m
-	mi.material_override = mat
-	parent.add_child(mi)
-	_stretch(mi, from, to, false)
-	return mi
 
 
 ## Puts a unit-height mesh (its Y axis) between two points; scale_len stretches it.
