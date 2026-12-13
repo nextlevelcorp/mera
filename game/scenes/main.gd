@@ -277,6 +277,10 @@ func _open_world(area_id: String = "galata_bridge") -> void:
 ## Fishing mode opens over whoever called; the result comes back (to the
 ## world when it called, else to the title).
 func _open_fishing(request: Dictionary, world: WorldScreen = null) -> void:
+	# A short curtain, so the walk and the water read as one trip rather than
+	# two games, and the load's hitch happens in the dark (2026-12-13).
+	var curtain := _curtain()
+	await get_tree().create_timer(0.3).timeout
 	var screen: FishingScreen = (load(FISHING_SCREEN) as PackedScene).instantiate()
 	screen.request = request
 	screen.finished.connect(func(result: Dictionary) -> void:
@@ -301,6 +305,12 @@ func _open_fishing(request: Dictionary, world: WorldScreen = null) -> void:
 		_show_title(false)
 	_music.play("water")
 	add_child(screen)
+	move_child(curtain, -1)
+	await get_tree().process_frame   # the first frames after a load are long: fade after them
+	await get_tree().process_frame
+	var t := create_tween()
+	t.tween_property(curtain, "modulate:a", 0.0, 0.5)
+	t.tween_callback(curtain.queue_free)
 
 
 ## A newer version of the web app is waiting: reload into it now when the
@@ -371,3 +381,17 @@ func _open_credits() -> void:
 	close.pressed.connect(panel.queue_free)
 	box.add_child(close)
 	add_child(panel)
+
+
+## A dark curtain over everything, fading in. (A place name on it drew in
+## the desktop build but not in the web build, 2026-12-13; the fishing view
+## names the place in its status line.)
+func _curtain() -> Control:
+	var c := ColorRect.new()
+	c.color = Color(0.06, 0.1, 0.14)
+	c.mouse_filter = Control.MOUSE_FILTER_STOP
+	c.modulate.a = 0.0
+	add_child(c)
+	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	create_tween().tween_property(c, "modulate:a", 1.0, 0.25)
+	return c

@@ -50,6 +50,21 @@ func nearest_marker() -> Dictionary:
 	return best
 
 
+## Where the guide arrow points (2026-12-13): the closest fishing marker,
+## or an empty dictionary when there is none or one is already within reach.
+func guide_target() -> Dictionary:
+	if not nearest_marker().is_empty():
+		return {}
+	var best := {}
+	var best_d := INF
+	for m: Dictionary in area.markers:
+		var d := pos.distance_to(m["pos"])
+		if d < best_d:
+			best_d = d
+			best = m
+	return best
+
+
 ## The shop within reach, or an empty dictionary.
 func nearest_shop() -> Dictionary:
 	var best := {}
