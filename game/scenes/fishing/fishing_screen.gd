@@ -382,6 +382,8 @@ func _base_context(species_id: String, overrides: Dictionary = {}) -> Dictionary
 func _set_phase(p: int) -> void:
 	phase = p
 	var fight := p == Phase.FIGHT
+	if is_inside_tree():
+		get_tree().call_group(Music.GROUP, "duck", fight)   # the score steps back while a fish is on
 	_ui.reel_pad.visible = fight or p == Phase.WAIT   # in the wait the left thumb sets the retrieve
 	_ui.drag_slider.visible = fight
 	_ui.pull_button.visible = fight
@@ -1578,6 +1580,7 @@ func _store() -> void:
 ## Leaves the fishing view: whoever opened it gets the result; opened on its
 ## own (tests, the old entry), it goes back to the title scene.
 func _exit_tree() -> void:
+	get_tree().call_group(Music.GROUP, "duck", false)
 	Engine.time_scale = 1.0   # never leave the whole game in slow motion
 
 
