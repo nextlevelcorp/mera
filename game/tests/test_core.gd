@@ -80,7 +80,8 @@ func test_a_version_1_save_migrates_with_its_log_and_settings() -> void:
 	var loaded := SaveGame.from_data(v1)
 	assert_eq(loaded["status"], SaveGame.STATUS_MIGRATED, "version 1 migrates")
 	var s: Dictionary = loaded["save"]
-	assert_eq(int(s["version"]), 2, "to version 2")
+	assert_eq(int(s["version"]), SaveGame.VERSION, "to the current version")
+	assert_eq((s["daily"] as Dictionary).size(), 0, "with no daily best")
 	assert_eq(int(s["log"]["istavrit"]["count"]), 4, "the log is kept")
 	assert_eq(s["last_rig"], "spin", "the rig is kept")
 	assert_near(float(SaveGame.settings_of(s)["volume"]), 0.3, "the settings are kept")
@@ -91,6 +92,33 @@ func test_a_version_1_save_migrates_with_its_log_and_settings() -> void:
 	var broken: Dictionary = s.duplicate(true)
 	broken["inventory"] = {"items": [{"id": 5}]}
 	assert_eq(SaveGame.from_data(broken)["status"], SaveGame.STATUS_RESET, "a broken bag resets the save")
+
+
+func test_a_version_2_save_keeps_its_bag_and_gains_a_daily_best() -> void:
+	var v2 := SaveGame.fresh()
+	v2.erase("daily")
+	v2["version"] = 2
+	v2["money"] = 120
+	var loaded := SaveGame.from_data(v2)
+	assert_eq(loaded["status"], SaveGame.STATUS_MIGRATED, "version 2 migrates")
+	assert_eq(int(loaded["save"]["money"]), 120, "the money is kept")
+	assert_eq(typeof(loaded["save"]["daily"]), TYPE_DICTIONARY, "an empty daily best is added")
+
+
+func test_the_daily_best_keeps_the_better_score_of_its_date_only() -> void:
+	var s := SaveGame.fresh()
+	assert_true(SaveGame.daily_best(s, "2026-12-13").is_empty(), "no best yet")
+	assert_true(not SaveGame.record_daily(s, "2026-12-13", {"score_g": 0, "best_mm": 0}), "an empty bag is no best")
+	assert_true(SaveGame.daily_best(s, "2026-12-13").is_empty(), "and is not kept")
+	assert_true(SaveGame.record_daily(s, "2026-12-13", {"score_g": 300, "best_mm": 210}), "the first score is a best")
+	assert_true(not SaveGame.record_daily(s, "2026-12-13", {"score_g": 250, "best_mm": 400}), "a lighter bag is not")
+	assert_true(not SaveGame.record_daily(s, "2026-12-13", {"score_g": 300, "best_mm": 210}), "nor is a tie")
+	assert_true(SaveGame.record_daily(s, "2026-12-13", {"score_g": 300, "best_mm": 230}), "the same weight with a longer fish is")
+	assert_eq(int(SaveGame.daily_best(s, "2026-12-13")["best_mm"]), 230, "and is kept")
+	assert_true(SaveGame.daily_best(s, "2026-12-14").is_empty(), "another day has no best")
+	assert_true(SaveGame.record_daily(s, "2026-12-14", {"score_g": 10, "best_mm": 90}), "a new day starts over")
+	assert_eq(int(SaveGame.daily_best(s, "2026-12-14")["score_g"]), 10, "with its own score")
+	assert_eq(SaveGame.from_data(s)["status"], SaveGame.STATUS_OK, "and the save stays valid")
 
 
 func test_a_migrated_file_is_backed_up_and_revisions_rise() -> void:

@@ -65,6 +65,9 @@ func _ready() -> void:
 	else:
 		var today := _today()
 		challenge_key.text = tr("DAILY_KEY") % [tr(MapModel.spot(Db.database(), today["spot_id"])["name_key"]), tr("SLOT_%s" % String(today["slot"]).to_upper())]
+		var best := SaveGame.daily_best(Profile.save, String(today["daily"]))
+		if not best.is_empty():
+			challenge_key.text += " · " + tr("DAILY_BEST_SHORT") % int(best["score_g"])
 	challenge_key.pressed.connect(_open_challenge)
 	$Column.add_child(challenge_key)
 	# The map (R17): a country, then a spot.
