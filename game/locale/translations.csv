@@ -618,3 +618,11 @@ UNLOCK_CARD,Opens next: %s (%s),Sırada açılacak: %s (%s),Se abre después: %s
 RANK_UP,New rank: %s!,Yeni rütbe: %s!,¡Nuevo rango: %s!
 RANK_UP_OPENS,Now open: %s,Artık açık: %s,Ya disponible: %s
 DBG_RANK_UP,Show a rank-up,Rütbe atlamayı göster,Mostrar subida de rango
+INTRO_1,"The Galata Bridge. Rods line the rail, and gulls hang over the Golden Horn.","Galata Köprüsü. Korkulukta oltalar dizili, Haliç'in üstünde martılar asılı.",El puente de Gálata. Las cañas llenan la barandilla y las gaviotas planean sobre el Cuerno de Oro.
+INTRO_2,"Hasan has fished this rail for forty years. ""Take my old çapari. Something always bites here.""","Hasan bu korkulukta kırk yıldır balık tutar. ""Al şu eski çapariyi. Burada hep bir şey vurur.""",Hasán lleva cuarenta años pescando en esta barandilla. «Toma mi viejo çapari. Aquí siempre pica algo.»
+INTRO_3,"Land your first fish and the whole shore opens up: the street, its anglers, new places.","İlk balığını tut, bütün kıyı açılsın: sokak, balıkçıları, yeni yerler.","Saca tu primer pez y se abre toda la orilla: la calle, sus pescadores, nuevos lugares."
+INTRO_NEXT,Next,Devam,Seguir
+INTRO_GO,To the rail,Korkuluğa,A la barandilla
+INTRO_SKIP,Skip,Geç,Saltar
+FISH_FIRST_EVER,Your first fish!,İlk balığın!,¡Tu primer pez!
+FISH_FIRST_EVER_HASAN,"Hasan: ""Told you! Now walk the street, everyone will want to see it.""","Hasan: ""Demedim mi! Şimdi sokağa çık, herkes görmek isteyecek.""","Hasán: «¡Te lo dije! Ahora sal a la calle, todos querrán verlo.»"

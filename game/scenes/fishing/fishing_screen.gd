@@ -122,6 +122,10 @@ var _shoals: ShoalField
 var _gulls: GullFlock
 var _boil_clock := 0.0
 var _shoal_hint_shown := false
+## A trip that began with an empty log; its first landed fish is the
+## game's first moment of joy, said louder than any later one (2026-12-13).
+var _began_newcomer := false
+var _first_fish_shown := false
 var _view_yaw := WaterView.BRIDGE_YAW
 ## Debug menu: a stage kind that replaces the position's own ("" = the position's).
 var stage_override := ""
@@ -182,6 +186,7 @@ func setup(save_path: String = SaveFile.DEFAULT_PATH) -> void:
 	_k = Db.constants()
 	Profile.open(save_path)
 	save = Profile.save
+	_began_newcomer = first_trip()
 	save_status = Profile.status
 	save_enabled = Profile.persistent()
 	_can_share = CardShare.can_share()
@@ -318,6 +323,10 @@ func apply_rig_look() -> void:
 
 
 ## Nothing is in the log yet: the angler has not landed a first fish.
+static func first_fish_moment(began_newcomer: bool, shown: bool, outcome: String) -> bool:
+	return began_newcomer and not shown and outcome == FightSim.OUTCOME_LANDED
+
+
 func first_trip() -> bool:
 	return (save.get("log", {}) as Dictionary).is_empty()
 
@@ -1728,6 +1737,13 @@ func _show_result() -> void:
 	var outcome: String = _result["outcome"]
 	_ui.result_label.text = tr("FIGHT_%s" % outcome.to_upper())
 	var lines: Array[String] = []
+	if first_fish_moment(_began_newcomer, _first_fish_shown, outcome):
+		_first_fish_shown = true
+		_ui.result_label.text = tr("FISH_FIRST_EVER")
+		lines.append(tr("FISH_FIRST_EVER_HASAN"))
+		_ui.result_label.pivot_offset = _ui.result_label.size / 2.0
+		_ui.result_label.scale = Vector2(0.6, 0.6)
+		create_tween().tween_property(_ui.result_label, "scale", Vector2.ONE, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	if outcome == FightSim.OUTCOME_LANDED:
 		lines.append(tr("FISH_CATCH") % [tr(_fight_ctx["species"]["name_key"]), _result["length_cm"], _result["weight_kg"]])
 		var extra: Array = _result.get("extra", [])

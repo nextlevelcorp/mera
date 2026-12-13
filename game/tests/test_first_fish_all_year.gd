@@ -58,3 +58,17 @@ func test_a_newcomer_whose_lure_lies_near_the_bottom_is_told_to_reel() -> void:
 	assert_true(not FishingScreen.needs_reel_hint(true, 6.0, 19.0, 60.0), "fishing mid-water")
 	assert_true(not FishingScreen.needs_reel_hint(true, 17.2, 19.0, 3.0), "the reel was turned a moment ago")
 	assert_true(not FishingScreen.needs_reel_hint(false, 17.2, 19.0, 60.0), "not after the first fish")
+
+
+func test_a_newcomer_sees_the_intro_once_and_only_before_the_first_fish() -> void:
+	var main_script := load("res://scenes/main.gd")
+	assert_true(main_script.needs_intro({"log": {}}, false), "an empty log, not yet seen")
+	assert_true(not main_script.needs_intro({"log": {}}, true), "already seen in this run")
+	assert_true(not main_script.needs_intro({"log": {"scad": {}}}, false), "a fish in the log")
+
+
+func test_the_first_fish_of_a_newcomer_trip_is_celebrated_once() -> void:
+	assert_true(FishingScreen.first_fish_moment(true, false, FightSim.OUTCOME_LANDED), "a newcomer lands a fish")
+	assert_true(not FishingScreen.first_fish_moment(true, true, FightSim.OUTCOME_LANDED), "the second fish of that trip")
+	assert_true(not FishingScreen.first_fish_moment(false, false, FightSim.OUTCOME_LANDED), "a trip that began with fish in the log")
+	assert_true(not FishingScreen.first_fish_moment(true, false, FightSim.OUTCOME_LINE_BREAK), "a broken line")

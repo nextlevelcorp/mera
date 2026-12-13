@@ -57,7 +57,7 @@ func _ready() -> void:
 	_prototype.visible = OS.has_feature("mera_debug")
 	_fishing.text = tr("FISH_OPEN")
 	_fishing.theme_type_variation = UiTheme.PRIMARY
-	_fishing.pressed.connect(func() -> void: _open_fishing(Game.fishing_request()))
+	_fishing.pressed.connect(_start_fishing)
 	_walk.text = tr("MAIN_WALK")
 	_walk.pressed.connect(_open_world)
 	# Link challenges (owner, 2026-12-12: multiplayer starts with links). A
@@ -351,6 +351,85 @@ func _weekly_done() -> Array[String]:
 		if Weekly.progress(t, Profile.save, Db.constants())["done"]:
 			out.append(String(t["id"]))
 	return out
+
+
+## A newcomer's first tap on the rail says where they are and why
+## (2026-12-13: the owner found the game had no start). Shown once per run
+## of the game, so a player who leaves before the first fish is not told twice.
+static var _intro_seen := false
+const INTRO: Array[String] = ["INTRO_1", "INTRO_2", "INTRO_3"]
+
+
+static func needs_intro(save: Dictionary, seen: bool) -> bool:
+	return not seen and (save.get("log", {}) as Dictionary).is_empty()
+
+
+func _start_fishing() -> void:
+	var save: Dictionary = Profile.save if Profile.persistent() else SaveFile.load_save()["save"]
+	if needs_intro(save, _intro_seen):
+		_intro_seen = true
+		_play_intro(func() -> void: _open_fishing(Game.fishing_request()))
+	else:
+		_open_fishing(Game.fishing_request())
+
+
+## Three short pages over a dark shade; Skip or the last page goes to the rail.
+func _play_intro(then: Callable) -> void:
+	var shade := ColorRect.new()
+	shade.color = Color(0.06, 0.1, 0.14, 0.92)
+	shade.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(shade)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(760, 0)
+	shade.add_child(panel)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 18)
+	panel.add_child(box)
+	var text := Label.new()
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	text.custom_minimum_size = Vector2(700, 120)
+	text.add_theme_font_size_override("font_size", 28)
+	box.add_child(text)
+	var dots := Label.new()
+	dots.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	dots.add_theme_color_override("font_color", UiTheme.ROPE)
+	box.add_child(dots)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 16)
+	box.add_child(row)
+	var skip := Button.new()
+	skip.text = tr("INTRO_SKIP")
+	skip.custom_minimum_size = Vector2(200, 64)
+	row.add_child(skip)
+	var next := Button.new()
+	next.theme_type_variation = UiTheme.PRIMARY
+	next.custom_minimum_size = Vector2(280, 64)
+	row.add_child(next)
+	var state := {"page": 0}   # a lambda keeps a copy of a plain local
+	var show_page := func() -> void:
+		var i: int = state["page"]
+		text.text = tr(INTRO[i])
+		dots.text = "%d / %d" % [i + 1, INTRO.size()]   # the font has no bullet glyphs
+		next.text = tr("INTRO_GO") if i == INTRO.size() - 1 else tr("INTRO_NEXT")
+		text.modulate.a = 0.0
+		create_tween().tween_property(text, "modulate:a", 1.0, 0.4)
+	var finish := func() -> void:
+		shade.queue_free()
+		then.call()
+	next.pressed.connect(func() -> void:
+		state["page"] = int(state["page"]) + 1
+		if int(state["page"]) >= INTRO.size():
+			finish.call()
+		else:
+			show_page.call())
+	skip.pressed.connect(finish)
+	show_page.call()
 
 
 ## Who made the music, sounds and textures (docs/reference_docs.md).
