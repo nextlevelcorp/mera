@@ -65,15 +65,15 @@ func test_trams_cars_and_ferries_keep_to_their_lanes() -> void:
 	assert_true(seen_tram, "a tram comes by within two minutes")
 
 
-func test_pixel_people_are_deterministic_sprites_in_four_directions() -> void:
-	var pal := PixelArt.palette(5)
-	assert_eq(str(pal), str(PixelArt.palette(5)), "the same seed gives the same look")
-	var frames := PixelArt.person(pal)
-	assert_eq(frames.size(), 12, "four directions of three frames")
-	assert_eq(frames[0].get_size(), Vector2(16, 24), "16 x 24 pixel sprites")
-	var img := frames[0].get_image()
-	assert_eq(img.get_pixel(0, 0).a, 0.0, "with a clear background")
-	var eye := img.get_pixel(6, 7)
-	assert_true(absf(eye.r - PixelArt.OUTLINE.r) + absf(eye.g - PixelArt.OUTLINE.g) + absf(eye.b - PixelArt.OUTLINE.b) < 0.02, "and eyes facing the camera")
-	assert_true(PixelArt.person(pal) == frames, "built once and cached")
+func test_pixel_people_are_kenney_figures_in_four_directions() -> void:
+	for name: String in PixelArt.FIGURES:
+		var frames := PixelArt.figure(name)
+		assert_eq(frames.size(), 12, "%s: four directions of three frames" % name)
+		assert_eq(frames[0].get_size(), Vector2(26, 26), "26 x 26 pixel sprites")
+		var img := frames[0].get_image()
+		assert_eq(img.get_pixel(0, 0).a, 0.0, "with a clear background")
+		assert_true(img.get_pixel(13, 12).a > 0.5, "and a person in the middle")
+		assert_true(PixelArt.figure(name) == frames, "built once and cached")
+	for f in Stage3D.FIGURES.size():
+		assert_true(Stage3D.figure_name(f) in PixelArt.FIGURES, "every rail figure walks the street too")
 	assert_eq(PixelArt.tile("cobble").get_size(), Vector2(16, 16), "ground tiles are one metre")

@@ -207,7 +207,8 @@ static func person(ci: CanvasItem, frames: Array[ImageTexture], foot_m: Vector2,
 	if moving:
 		frame = [1, 0, 2, 0][int(phase) % 4]
 	shadow(ci, foot_m, 0.75)
-	var at := (foot_m * PX).round() - Vector2(8, 23)
+	var size := frames[dir * 3 + frame].get_size()
+	var at := (foot_m * PX).round() - Vector2(floorf(size.x / 2.0), size.y - 1.0)
 	ci.draw_texture(frames[dir * 3 + frame], at)
 
 

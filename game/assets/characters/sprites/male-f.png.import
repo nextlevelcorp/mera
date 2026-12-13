@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://by2rqg204q3jl"
+path="res://.godot/imported/male-f.png-d2c7f12cf435f2f12d278c8b04cf2bb5.image"
+
+[deps]
+
+source_file="res://assets/characters/sprites/male-f.png"
+dest_files=["res://.godot/imported/male-f.png-d2c7f12cf435f2f12d278c8b04cf2bb5.image"]
+
+[params]
+

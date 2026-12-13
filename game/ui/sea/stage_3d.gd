@@ -121,6 +121,11 @@ func set_people(colors: Array) -> void:
 			_dress(i, figure_for(colors[i] as Color))
 
 
+## Figure f's name in the street's sprites (PixelArt.figure).
+static func figure_name(f: int) -> String:
+	return FIGURES[f].get_file().get_basename().trim_prefix("character-")
+
+
 ## Which of FIGURES an angler of this colour wears.
 static func figure_for(color: Color) -> int:
 	return absi(hash(color.to_html(false))) % FIGURES.size()
