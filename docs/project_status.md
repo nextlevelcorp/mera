@@ -108,6 +108,7 @@ After the founder evaluation (`founder/board.md`, `founder/competitors.md`, `fou
 - Before the MVP: a native speaker reviews the Spanish text; hand-enter species data with citations.
 - At the release gate: developer accounts (cost), age rating, privacy and regional rules for the native app.
 - Check the schedule at week 4 (owner has about 3 hours a week).
+- Supporter pack (designed in `architecture.md` 7.2): the owner decides whether to sell it, how (merchant of record on the web, store purchases later, or both), the price, the refund and privacy text, and approves the save change. Draft pull request until then.
 - Live multiplayer, step 2 (designed in `architecture.md` 7.1): the owner's Cloudflare account (free tier), a KVKK and GDPR notice, and a go-ahead for the second network exception. The code waits as a draft pull request until then.
 
 ## Done
