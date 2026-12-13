@@ -13,6 +13,16 @@ const FISHING_SCREEN := "res://scenes/fishing/fishing_screen.tscn"
 @onready var _fishing: Button = $Column/Fishing
 @onready var _walk: Button = $Column/Walk
 var _map_button: Button
+## Who made what the game uses: a localised line each, with the names of
+## works and people (not translated) filled in.
+const CREDITS := [
+	["CREDITS_MUSIC", "\"Apple Cider\" (Zane Little Music), \"Another August\" (The Cynic Project, cynicmusic.com)"],
+	["CREDITS_SOUNDS", "jasinski, Bashar3A, remaxim, Memoraphile, You're Perfect Studio, Thimras, angeloyazar, qubodup, BMacZero, AntumDeluge, Department64"],
+	["CREDITS_TEXTURES", "Poly Haven"],
+	["CREDITS_DATA", "WoRMS, GBIF"],
+]
+var _music: Music
+var _credits_key: Button
 var _scene: TitleScene
 var _almanac: Button
 var _event_key: Button   # this week on the water (CalendarEvents), when there is news
@@ -21,6 +31,9 @@ var _event_key: Button   # this week on the water (CalendarEvents), when there i
 func _ready() -> void:
 	UiTheme.install()   # every screen shares the controls' look (R21)
 	UiFeel.install(get_tree())   # keys squash and pop, sheets ease in
+	_music = Music.new()
+	add_child(_music)
+	_music.play("town")
 	# The web build is an installable app that plays offline (owner approval
 	# 2026-11-28). Its service worker keeps the last version; a new one is
 	# taken at the title, where nothing is lost by reloading.
@@ -143,6 +156,17 @@ func _lay_out(primary: Button, keys: Array[Button]) -> void:
 	_version.offset_bottom = -8.0
 	_version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_version.modulate.a = 0.6
+	# Thanks to the people whose music and sounds the game uses.
+	_credits_key = Button.new()
+	_credits_key.text = tr("CREDITS_KEY")
+	_credits_key.flat = true
+	_credits_key.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_credits_key.offset_left = -200.0
+	_credits_key.offset_top = 12.0
+	_credits_key.offset_right = -16.0
+	_credits_key.offset_bottom = 56.0
+	_credits_key.pressed.connect(_open_credits)
+	add_child(_credits_key)
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_child(spacer)
@@ -265,6 +289,7 @@ func _open_fishing(request: Dictionary, world: WorldScreen = null) -> void:
 		for id: String in _weekly_done():
 			if not week_before.has(id):
 				earned.append("week:" + id)
+		_music.play("town")
 		if world != null:
 			world.resume(result, earned)
 		else:
@@ -274,6 +299,7 @@ func _open_fishing(request: Dictionary, world: WorldScreen = null) -> void:
 		world.pause()
 	else:
 		_show_title(false)
+	_music.play("water")
 	add_child(screen)
 
 
@@ -290,7 +316,9 @@ func _show_title(on: bool) -> void:
 	$Background.visible = on
 	_scene.visible = on
 	_version.visible = on
+	_credits_key.visible = on
 	if on:
+		_music.play("town")
 		_show_newcomer_keys()
 	if on and OS.has_feature("web"):
 		_on_pwa_update()
@@ -313,3 +341,33 @@ func _weekly_done() -> Array[String]:
 		if Weekly.progress(t, Profile.save, Db.constants())["done"]:
 			out.append(String(t["id"]))
 	return out
+
+
+## Who made the music, sounds and textures (docs/reference_docs.md).
+func _open_credits() -> void:
+	var panel := PanelContainer.new()
+	panel.set_anchors_preset(Control.PRESET_CENTER)
+	panel.custom_minimum_size = Vector2(760, 0)
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 12)
+	panel.add_child(box)
+	var head := Label.new()
+	head.text = tr("CREDITS_TITLE")
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	head.add_theme_font_size_override("font_size", 34)
+	box.add_child(head)
+	var body := Label.new()
+	var lines: Array[String] = []
+	for c: Array in CREDITS:
+		lines.append(tr(c[0]) % c[1])
+	body.text = "\n\n".join(lines)
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.add_theme_font_size_override("font_size", 20)
+	box.add_child(body)
+	var close := Button.new()
+	close.text = tr("CREDITS_CLOSE")
+	close.pressed.connect(panel.queue_free)
+	box.add_child(close)
+	add_child(panel)

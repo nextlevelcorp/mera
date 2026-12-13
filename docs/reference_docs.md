@@ -159,6 +159,16 @@ Converted to mono 22.05 kHz Ogg Vorbis; cuts and loops made with ffmpeg and nump
 | `rod_creak.ogg` | https://opengameart.org/content/tree-creaking | AntumDeluge, cleaned from a recording by Department64 (original page not checked) | CC0 as stated on the page | first 2.5 s |
 | `line_zip.ogg` | https://opengameart.org/content/zipper | AntumDeluge (recording of a jacket zipper) | CC0 | mono |
 
+## Music in `game/audio/music/` (2026-12-13, owner approved CC0 and CC-BY assets that day)
+Converted from the source MP3 to stereo Ogg Vorbis (quality 1, about 75 kbit/s) with ffmpeg; nothing else changed. Both pieces are credited in the game's Credits panel.
+
+| File | Source page | Author | Licence | Use |
+| --- | --- | --- | --- | --- |
+| `apple_cider.ogg` | https://opengameart.org/content/apple-cider | Zane Little Music | CC0 (as shown on the page on 2026-12-13) | title and walkable world |
+| `another_august.ogg` | https://opengameart.org/content/another-august | The Cynic Project (cynicmusic.com) | CC0 (as shown on the page on 2026-12-13; the author asks for a credit, given) | fishing |
+
+Characters (2026-12-13): the cute character packs looked for (Kenney's on kenney.nl, Quaternius's on Google Drive) could not be fetched from the build environment (kenney.nl answers 403 to automated clients, Drive is not reachable); Quaternius's "Animated Human" on OpenGameArt (CC0) was tried and not used, as it is a barefoot mannequin. Nothing was committed.
+
 ## Spot and species research sources (2026-11-13, `spot_research.md`)
 No value from these is in `game/data/` yet.
 

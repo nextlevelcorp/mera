@@ -11,7 +11,8 @@ extends RefCounted
 const AMBIENCE := &"Ambience"
 const EFFECTS := &"Effects"
 const INTERFACE := &"Interface"
-const ALL: Array[StringName] = [AMBIENCE, EFFECTS, INTERFACE]
+const MUSIC := &"Music"   ## the score (Music, 2026-12-13)
+const ALL: Array[StringName] = [AMBIENCE, EFFECTS, INTERFACE, MUSIC]
 
 
 ## Adds the buses that are missing (none, with the layout file). Safe to call any number of times.

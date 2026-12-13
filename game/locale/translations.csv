@@ -605,3 +605,10 @@ EVENT_CLOSED,%s is in its closed season: put it back,%s yasak dönemde: yakalars
 DAILY_NEW_BEST,New best for today!,Bugünün yeni rekoru!,¡Nuevo récord de hoy!
 DAILY_BEST,Your best today: %d g,Bugünkü en iyin: %d g,Tu mejor marca de hoy: %d g
 DAILY_BEST_SHORT,best %d g,en iyi %d g,mejor %d g
+CREDITS_KEY,Credits,Katkılar,Créditos
+CREDITS_TITLE,Thank you,Teşekkürler,Gracias
+CREDITS_CLOSE,Close,Kapat,Cerrar
+CREDITS_MUSIC,"Music: %s. CC0, from OpenGameArt.","Müzik: %s. CC0, OpenGameArt'tan.","Música: %s. CC0, de OpenGameArt."
+CREDITS_SOUNDS,"Sounds: %s. CC0, from OpenGameArt.","Sesler: %s. CC0, OpenGameArt'tan.","Sonidos: %s. CC0, de OpenGameArt."
+CREDITS_TEXTURES,Textures: %s. CC0.,Dokular: %s. CC0.,Texturas: %s. CC0.
+CREDITS_DATA,Fish and places: %s and the studies named in each record.,Balık ve yer bilgisi: %s ve her kayıtta adı geçen çalışmalar.,Peces y lugares: %s y los estudios citados en cada registro.
