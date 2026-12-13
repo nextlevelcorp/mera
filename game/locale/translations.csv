@@ -602,3 +602,6 @@ SPECIES_ROUND_GOBY,Round goby,Kömürcü kaya balığı,Gobio redondo
 EVENT_RUN,"This week: %s running at %s · best at %s","Bu hafta: %s akını, %s · en iyi: %s","Esta semana: %s en %s · mejor: %s"
 EVENT_OPEN,"%s season is open: %s · best at %s","%s sezonu açıldı: %s · en iyi: %s","Se abre la temporada de %s: %s · mejor: %s"
 EVENT_CLOSED,%s is in its closed season: put it back,%s yasak dönemde: yakalarsan bırak,%s está en veda: devuélvelo al agua
+DAILY_NEW_BEST,New best for today!,Bugünün yeni rekoru!,¡Nuevo récord de hoy!
+DAILY_BEST,Your best today: %d g,Bugünkü en iyin: %d g,Tu mejor marca de hoy: %d g
+DAILY_BEST_SHORT,best %d g,en iyi %d g,mejor %d g

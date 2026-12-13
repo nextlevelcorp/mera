@@ -448,6 +448,13 @@ func _show_challenge_end() -> void:
 	if _rival.has("score_g"):
 		lines.append(tr("CHALLENGE_RIVAL") % [_rival["score_g"], int(_rival["best_mm"]) / 10.0])
 		lines.append(tr("CHALLENGE_" + Challenge.verdict(mine, _rival).to_upper()))
+	if challenge.has("daily") and save_enabled:
+		var date := String(challenge["daily"])
+		if SaveGame.record_daily(save, date, mine):
+			lines.append(tr("DAILY_NEW_BEST"))
+			_store()
+		elif not SaveGame.daily_best(save, date).is_empty():
+			lines.append(tr("DAILY_BEST") % int(SaveGame.daily_best(save, date)["score_g"]))
 	_ui.challenge_detail.text = "\n".join(lines)
 	_ui.challenge_panel.visible = true
 

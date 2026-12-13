@@ -558,6 +558,8 @@ The only home of the save format. Code: `game/sim/save_game.gd` (pure: defaults,
 ```
 `SaveGame.apply_result(save, result, date)` moves a `FishingResult` into it; `Inventory` holds the bag's rules. Version 1 files migrate (the bag empty, money 0, counters 0) and the old file is copied to `save.json.bak` first.
 
+**v3 (Implemented 2026-12-13, approved by the owner that day)**: v2 plus `daily: {date: "YYYY-MM-DD", score_g, best_mm}`, the best score of today's water (`Challenge.score`). `SaveGame.record_daily` keeps it for its date only (another date replaces it), counts a heavier bag, or the same weight with a longer fish, as a new best, and never an empty bag; `daily_best` reads it for a date. Version 2 files migrate with an empty `daily`.
+
 **Later slices (Designed; each arrives with its system as its own version and migration)**: `updated_at`; `inventory.capacity`; `equipped {rod, reel, line, leader, lure}` replacing `last_rig`; `angler {xp, skills {cast, strike, fight, knots}}` (R9); `quests {active [{id, progress}], done [id]}` (R11); `world {area_id, x, y, day, minute}` (R4).
 
 Rules: every id must exist in the static data (validated at load, unknown ids dropped with a notice, never a crash); migration is one function with a step per version, each with a test that feeds an old file. Not yet enforced: the check of ids against the static data (R8, when items come from `items.json`). Writers: only `Profile` (architecture 3). A cloud backend, if the owner ever approves one, is a second implementation of the same two calls (`load_save`, `store`) and resolves conflicts by the higher `revision`, merging `log` by best values; no account data is designed here.

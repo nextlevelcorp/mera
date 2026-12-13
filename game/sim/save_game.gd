@@ -3,11 +3,12 @@ extends RefCounted
 ## The player's save as plain data (PRD F9, F14; owner decision 15): the catch
 ## log (first-seen date, count, biggest length and weight per species), the
 ## last rig and the last standing position, and from version 2 the bag, money
-## and session counters (data_model.md 12).
+## and session counters, from version 3 the best score of today's water
+## (data_model.md 12).
 ## Pure functions: reading and writing the file is SaveFile's job, so the
 ## migration and record rules are unit-tested headless.
 
-const VERSION := 2
+const VERSION := 3
 
 const STATUS_NEW := "new"
 const STATUS_OK := "ok"
@@ -18,7 +19,7 @@ const STATUS_RESET := "reset"
 static func fresh() -> Dictionary:
 	return {
 		"version": VERSION, "revision": 0, "log": {}, "last_rig": "lrf", "last_position": "", "settings": default_settings(),
-		"inventory": {"items": []}, "money": 0, "stats": default_stats(),
+		"inventory": {"items": []}, "money": 0, "stats": default_stats(), "daily": {},
 	}
 
 
@@ -94,6 +95,8 @@ static func is_valid(d: Dictionary) -> bool:
 			return false
 	if typeof(d.get("money")) not in [TYPE_INT, TYPE_FLOAT] or typeof(d.get("stats")) != TYPE_DICTIONARY:
 		return false
+	if typeof(d.get("daily")) != TYPE_DICTIONARY:
+		return false
 	for id: Variant in d["log"]:
 		var e: Variant = d["log"][id]
 		if typeof(e) != TYPE_DICTIONARY:
@@ -148,6 +151,9 @@ static func _migrate(d: Dictionary, from_version: int) -> Dictionary:
 		out["stats"] = default_stats()
 	if not out.has("revision"):
 		out["revision"] = 0
+	# Version 2 to 3 (2026-12-13): the best score of today's water.
+	if typeof(out.get("daily")) != TYPE_DICTIONARY:
+		out["daily"] = {}
 	out["version"] = VERSION
 	return out
 
@@ -164,3 +170,24 @@ static func apply_result(save: Dictionary, result: Dictionary, date: String) -> 
 	stats["lures_lost"] = int(stats["lures_lost"]) + (result["lost"] as Array).size()
 	stats["fish_lost"] = int(stats["fish_lost"]) + (result["events"] as Array).size() - (result["catches"] as Array).size()
 	stats["play_s"] = int(stats["play_s"]) + int(float(result["time_s"]))
+
+
+## Keeps the best score of a day's water ({score_g, best_mm}, Challenge.score)
+## for that date only: another date replaces it. Returns whether it is a new
+## best (the first score of a date counts as one; an empty bag never does).
+static func record_daily(save: Dictionary, date: String, score: Dictionary) -> bool:
+	var d: Dictionary = save.get("daily", {})
+	if int(score["score_g"]) <= 0:
+		return false
+	if String(d.get("date", "")) == date and Challenge.verdict(score, d) != "win":
+		return false
+	save["daily"] = {"date": date, "score_g": int(score["score_g"]), "best_mm": int(score["best_mm"])}
+	return true
+
+
+## Today's best ({score_g, best_mm}) or {} when there is none for that date.
+static func daily_best(save: Dictionary, date: String) -> Dictionary:
+	var d: Variant = save.get("daily")
+	if typeof(d) != TYPE_DICTIONARY or String((d as Dictionary).get("date", "")) != date:
+		return {}
+	return d
