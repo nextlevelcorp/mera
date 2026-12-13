@@ -136,7 +136,7 @@ One flow serves them all: fishing ends -> `FishingResult` -> `Profile.apply` -> 
 - *Client*: `LiveLink` (`game/ui/`) on the browser's WebSocket through `JavaScriptBridge`; the game works the same offline, and live play is off until the player turns it on in the settings, with one sentence on what is sent. Rules stay local: nothing from the network changes a catch.
 - *What it changes*: the MVP's "no network calls" rule (security.md) gets its second exception, and data now leaves the phone (a session id, a picked name, the place, the catches). Needs: the owner's go-ahead, the account, a KVKK and GDPR notice reviewed by the owner, and the security audit thread. The code waits as a draft pull request until then.
 
-### 7.2 Supporter pack (2026-12-12, step 6 of six: Designed; Blocked on the owner's decisions)
+### 7.2 Supporter pack (2026-12-12, step 6 of six: Designed; Blocked on a merchant account)
 One payment, once, for looks only. It never changes a catch: no better tackle, no bait, no time, no hints (the title's promise "No paying to catch more" stays true, and a test will say so).
 
 - *What it holds*: float colours (four, drawn by the float and the rig), two hats for the angler's hands view and the world sprite, and three catch card frames (`CatchCard` draws a frame around the picture). Each is a record in a new `cosmetics.json` (id, name key, kind, colours; design fill), so the look is data, not code.
@@ -146,8 +146,8 @@ One payment, once, for looks only. It never changes a catch: no better tackle, n
   2. Store purchases when the native apps ship (Google Play Billing, App Store in-app purchase): needs the developer accounts (cost), a plugin for Godot (a new dependency) and the stores' review. The stores take 15-30%.
   3. Both, with the web code also accepted by the apps.
 - *Price*: the owner's call. A guess to argue with, not a finding: about the price of a coffee, one tier only.
-- *Recommendation*: option 1 now, so the web build can earn before the stores; option 2 when the native apps ship.
-- *Needs before code*: the owner's go-ahead on scope (money), the payment provider and its terms, the price, a refund line and the KVKK/GDPR text for the purchase, and the save change. The code waits as a draft pull request until then.
+- *Recommendation, accepted by the owner on 2026-12-13*: option 1 now, so the web build can earn before the stores; option 2 when the native apps ship.
+- *Needs before code*: the owner opens the merchant-of-record account and accepts its terms (Claude cannot), sets the price in it, and supplies the refund line and the KVKK/GDPR text for the purchase. The direction and the save change were approved on 2026-12-13.
 
 - **Fish**: statistical, not agents: per species a Poisson interest rate from presence, attraction and commit (`data_model.md` 5), shoal follow-up, `ShoalField` patches; in the fight a state machine (run, rest, thrash, jump) with seeded durations. Implemented. Keep it: it is what makes outcomes explainable (pillar 2).
 - **Neighbours**: `NeighborAnglers` state machine paced by the local bite rate. Implemented.
