@@ -60,3 +60,25 @@ func test_the_bag_lists_the_rank_and_every_badge() -> void:
 	var l := BagPanel.lines(save)
 	assert_eq((l["badges"] as Array).size(), Db.goals().size(), "one line per goal")
 	assert_true(String(l["rank"]).contains("0"), "and the rank with the count: %s" % l["rank"])
+
+
+func test_rank_progress_counts_towards_the_next_step() -> void:
+	var k := Db.constants()
+	var steps: Array = k["RANK_STEPS"]
+	var p0 := Mastery.rank_progress(0, k)
+	assert_eq(int(p0["rank"]), 0, "no badges: the first rank")
+	assert_eq(int(p0["need"]), int(steps[1]), "the next step's badge count is the target")
+	assert_near(float(p0["share"]), 0.0, "and none of the way there", 0.001)
+	var mid := Mastery.rank_progress(int(steps[1]) + 1, k)
+	assert_eq(int(mid["rank"]), 1, "past the first step: rank 1")
+	assert_near(float(mid["share"]), 1.0 / float(int(steps[2]) - int(steps[1])), "one badge into the next step", 0.001)
+	var top := Mastery.rank_progress(int(steps[steps.size() - 1]) + 5, k)
+	assert_near(float(top["share"]), 1.0, "the top rank is full", 0.001)
+
+
+func test_each_rank_names_what_it_opens() -> void:
+	var opened := Mastery.opened_at(Db.unlocks(), 1)
+	assert_true(opened.size() >= 1, "rank 1 opens something")
+	for u: Dictionary in opened:
+		assert_eq(int(u["rank"]), 1, "%s opens at rank 1" % u["id"])
+	assert_true(Mastery.opened_at(Db.unlocks(), 0).is_empty(), "nothing waits for rank 0")
