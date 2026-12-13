@@ -76,6 +76,12 @@ func test_the_fishing_view_shows_exactly_the_neighbours_it_was_given() -> void:
 	screen.setup("")
 	assert_eq(screen._neighbours.people.size(), 2, "two neighbours")
 	assert_eq(screen._water.stage.visible_people(), 2, "and two figures on the bridge")
+	var stage: Stage3D = screen._water.stage
+	for i in 2:
+		var figure := stage._people[i].get_node_or_null("Figure")
+		assert_true(figure != null, "neighbour %d wears a character model" % i)
+		var colour: Color = screen.request["neighbours"][i]["jacket"]
+		assert_eq(stage._figures[i], Stage3D.figure_for(colour), "the one their world colour names")
 	screen.free()
 	var alone: FishingScreen = load("res://scenes/fishing/fishing_screen.tscn").instantiate()
 	alone.request = Game.fishing_request("", "", "", {}, [])
@@ -86,3 +92,14 @@ func test_the_fishing_view_shows_exactly_the_neighbours_it_was_given() -> void:
 	direct.setup("")
 	assert_eq(direct._neighbours.people.size(), NeighborAnglers.COUNT, "opened from the title, the usual four")
 	direct.free()
+
+
+func test_a_world_angler_always_wears_the_same_figure() -> void:
+	var c := Color(0.5, 0.1, 0.1)
+	assert_eq(Stage3D.figure_for(c), Stage3D.figure_for(Color(0.5, 0.1, 0.1)), "the same colour, the same figure")
+	var seen := {}
+	for i in 40:
+		var f := Stage3D.figure_for(Color.from_hsv(i / 40.0, 0.6, 0.5))
+		assert_true(f >= 0 and f < Stage3D.FIGURES.size(), "a figure that exists")
+		seen[f] = true
+	assert_true(seen.size() >= 4, "different anglers look different (%d figures used)" % seen.size())

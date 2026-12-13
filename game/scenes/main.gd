@@ -19,6 +19,7 @@ const CREDITS := [
 	["CREDITS_MUSIC", "\"Apple Cider\" (Zane Little Music), \"Another August\" (The Cynic Project, cynicmusic.com)"],
 	["CREDITS_SOUNDS", "jasinski, Bashar3A, remaxim, Memoraphile, You're Perfect Studio, Thimras, angeloyazar, qubodup, BMacZero, AntumDeluge, Department64"],
 	["CREDITS_TEXTURES", "Poly Haven"],
+	["CREDITS_CHARACTERS", "Kenney (kenney.nl), Mini Characters"],
 	["CREDITS_DATA", "WoRMS, GBIF"],
 ]
 var _music: Music
