@@ -613,3 +613,8 @@ CREDITS_SOUNDS,"Sounds: %s. CC0, from OpenGameArt.","Sesler: %s. CC0, OpenGameAr
 CREDITS_TEXTURES,Textures: %s. CC0.,Dokular: %s. CC0.,Texturas: %s. CC0.
 CREDITS_DATA,Fish and places: %s and the studies named in each record.,Balık ve yer bilgisi: %s ve her kayıtta adı geçen çalışmalar.,Peces y lugares: %s y los estudios citados en cada registro.
 WORLD_GUIDE_M,%d m,%d m,%d m
+RANK_TO_NEXT,next rank %d/%d badges,sonraki rütbe %d/%d rozet,siguiente rango %d/%d insignias
+UNLOCK_CARD,Opens next: %s (%s),Sırada açılacak: %s (%s),Se abre después: %s (%s)
+RANK_UP,New rank: %s!,Yeni rütbe: %s!,¡Nuevo rango: %s!
+RANK_UP_OPENS,Now open: %s,Artık açık: %s,Ya disponible: %s
+DBG_RANK_UP,Show a rank-up,Rütbe atlamayı göster,Mostrar subida de rango

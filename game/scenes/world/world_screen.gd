@@ -47,6 +47,10 @@ var _talk: TalkPanel
 var _bag: BagPanel
 var _journal: Label
 var _next_goal: Label
+var _rank_label: Label
+var _rank_bar: ProgressBar
+var _goal_bar: ProgressBar
+var _unlock_label: Label
 var _quests: Array = []
 var _wallet: Label
 var _stick := Vector2.ZERO
@@ -269,6 +273,44 @@ func resume(result: Dictionary, earned: Array = []) -> void:
 		else:
 			text += "\n" + tr("BADGE_EARNED") % tr(_goal(id)["title_key"])
 	show_toast(text, 4.0 + 2.0 * earned.size())
+	var new_badges := 0
+	for id: String in earned:
+		new_badges += 0 if id.begins_with("week:") else 1
+	var now := Mastery.badges(Db.goals(), Profile.save, Db.constants()).size()
+	var r_now := Mastery.rank(now, Db.constants())
+	if new_badges > 0 and r_now > Mastery.rank(now - new_badges, Db.constants()):
+		_celebrate_rank(r_now)
+
+
+## A new rank: a banner in the middle with what it opens, for a few seconds.
+func _celebrate_rank(r: int) -> void:
+	var banner := PanelContainer.new()
+	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var col := VBoxContainer.new()
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	banner.add_child(col)
+	var head := Label.new()
+	head.text = tr("RANK_UP") % tr("RANK_%d" % r)
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	head.add_theme_font_size_override("font_size", 34)
+	head.add_theme_color_override("font_color", UiTheme.BRASS)
+	col.add_child(head)
+	for u: Dictionary in Mastery.opened_at(Db.unlocks(), r):
+		var line := Label.new()
+		line.text = tr("RANK_UP_OPENS") % tr(u["name_key"])
+		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		line.add_theme_font_size_override("font_size", 22)
+		col.add_child(line)
+	_hud.add_child(banner)
+	banner.reset_size()
+	banner.position = (get_viewport().get_visible_rect().size - banner.size) * 0.5 - Vector2(0, 80)
+	banner.pivot_offset = banner.size * 0.5
+	banner.scale = Vector2(0.6, 0.6)
+	var t := create_tween()
+	t.tween_property(banner, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_interval(3.5)
+	t.tween_property(banner, "modulate:a", 0.0, 0.6)
+	t.tween_callback(banner.queue_free)
 
 
 func _goal(id: String) -> Dictionary:
@@ -285,6 +327,53 @@ static func next_goal_text(save: Dictionary) -> String:
 		return TranslationServer.translate("GOAL_ALL_DONE")
 	var p := Mastery.progress(g, save, Db.constants())
 	return TranslationServer.translate("GOAL_NEXT") % [TranslationServer.translate(g["title_key"]), int(p["value"]), int(p["target"])]
+
+
+func _card_label(parent: Control, font_size: int, color: Color) -> Label:
+	var l := Label.new()
+	l.add_theme_font_size_override("font_size", font_size)
+	l.add_theme_color_override("font_color", color)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(l)
+	return l
+
+
+func _card_bar(parent: Control) -> ProgressBar:
+	var b := ProgressBar.new()
+	b.max_value = 1.0
+	b.step = 0.0
+	b.show_percentage = false
+	b.custom_minimum_size = Vector2(0, 8)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = UiTheme.BRASS
+	fill.set_corner_radius_all(4)
+	var back := StyleBoxFlat.new()
+	back.bg_color = Color(1, 1, 1, 0.15)
+	back.set_corner_radius_all(4)
+	b.add_theme_stylebox_override("fill", fill)
+	b.add_theme_stylebox_override("background", back)
+	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(b)
+	return b
+
+
+func _update_goal_card() -> void:
+	var k := Db.constants()
+	var rp := Mastery.rank_progress(Mastery.badges(Db.goals(), Profile.save, k).size(), k)
+	_rank_label.text = tr("RANK_%d" % int(rp["rank"]))
+	if float(rp["share"]) < 1.0:
+		_rank_label.text += " · " + tr("RANK_TO_NEXT") % [int(rp["have"]), int(rp["need"])]
+	_rank_bar.value = float(rp["share"])
+	_next_goal.text = next_goal_text(Profile.save)
+	var g := Mastery.next_goal(Db.goals(), Profile.save, k)
+	_goal_bar.visible = not g.is_empty()
+	if not g.is_empty():
+		_goal_bar.value = Mastery.share_of(g, Mastery.progress(g, Profile.save, k))
+	var u := Mastery.next_unlock(Db.unlocks(), Db.goals(), Profile.save, k)
+	_unlock_label.visible = not u.is_empty()
+	if not u.is_empty():
+		_unlock_label.text = tr("UNLOCK_CARD") % [tr(u["name_key"]), tr("RANK_%d" % int(u["rank"]))]
 
 
 func show_toast(text: String, seconds: float) -> void:
@@ -385,7 +474,7 @@ func _process(delta: float) -> void:
 	_wallet.text = "%s · %s" % [tr("MONEY_FMT") % Economy.money(Profile.save), tr("WORLD_BAG") % Inventory.fish_count(Profile.save)]
 	_update_guide()
 	_journal.text = journal_text()
-	_next_goal.text = next_goal_text(Profile.save)
+	_update_goal_card()
 	_toast_s = maxf(_toast_s - delta, 0.0)
 	_toast.visible = _toast_s > 0.0
 	queue_redraw()
@@ -830,17 +919,22 @@ func _build_hud() -> void:
 	_journal.offset_top = 92.0
 	_journal.offset_bottom = 120.0
 	_hud.add_child(_journal)
-	# The next mastery goal, under the Bag where the badges are (R22).
-	_next_goal = Label.new()
-	_next_goal.add_theme_font_size_override("font_size", 18)
-	_next_goal.add_theme_color_override("font_color", UiTheme.ROPE)
-	_next_goal.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	_next_goal.add_theme_constant_override("outline_size", 6)
-	_next_goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_next_goal.position = Vector2(16, 212)
-	_next_goal.size = Vector2(300, 60)
-	_next_goal.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hud.add_child(_next_goal)
+	# The goal card under the Bag (R22; 2026-12-13): the rank and how far to
+	# the next, the next goal and how far to it, and what opens next.
+	var card := PanelContainer.new()
+	card.position = Vector2(16, 212)
+	card.custom_minimum_size = Vector2(320, 0)
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.self_modulate = Color(1, 1, 1, 0.88)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 4)
+	card.add_child(col)
+	_rank_label = _card_label(col, 18, UiTheme.BRASS)
+	_rank_bar = _card_bar(col)
+	_next_goal = _card_label(col, 17, UiTheme.ROPE)
+	_goal_bar = _card_bar(col)
+	_unlock_label = _card_label(col, 15, Color(1, 1, 1, 0.75))
+	_hud.add_child(card)
 	_shop = ShopPanel.new()
 	_hud.add_child(_shop)
 	_talk = TalkPanel.new()

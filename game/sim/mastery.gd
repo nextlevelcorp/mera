@@ -117,6 +117,19 @@ static func rank(badge_count: int, k: Dictionary) -> int:
 	return r
 
 
+## How far the angler is towards the next rank (2026-12-13, for the goal
+## card): {rank, have, need, share}. need is the badge count of the next
+## rank, or have at the top rank (share 1).
+static func rank_progress(badge_count: int, k: Dictionary) -> Dictionary:
+	var steps: Array = k["RANK_STEPS"]
+	var r := rank(badge_count, k)
+	if r >= steps.size() - 1:
+		return {"rank": r, "have": badge_count, "need": badge_count, "share": 1.0}
+	var lo := int(steps[r])
+	var hi := int(steps[r + 1])
+	return {"rank": r, "have": badge_count, "need": hi, "share": clampf(float(badge_count - lo) / float(hi - lo), 0.0, 1.0)}
+
+
 ## The badges in after that were not in before (what to announce).
 static func earned(before: Array, after: Array) -> Array[String]:
 	var out: Array[String] = []
@@ -178,3 +191,12 @@ static func next_unlock(unlocks: Array, goals: Array, save: Dictionary, k: Dicti
 		if int(u["rank"]) > r and (best.is_empty() or int(u["rank"]) < int(best["rank"])):
 			best = u
 	return best
+
+
+## What a rank opens (the unlocks listed at exactly that rank).
+static func opened_at(unlocks: Array, r: int) -> Array:
+	var out: Array = []
+	for u: Dictionary in unlocks:
+		if int(u["rank"]) == r:
+			out.append(u)
+	return out
