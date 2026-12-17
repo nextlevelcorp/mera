@@ -13,7 +13,8 @@ After the founder evaluation (`founder/board.md`, `founder/competitors.md`, `fou
 | Controlled retrieve and lure depth, shoals and gulls, clock-based conditions | Implemented | `changelog.md` |
 | First-person 3D: sea, sky, bridge, neighbours, rod, reel, hands | Implemented; hands simple | `architecture.md` 5, 6 |
 | 3D fish, rings, gulls | Implemented (R6) | `architecture.md` 5 |
-| 3D line, 3D splash droplets, per-species fish look | Designed | `architecture.md` 5 |
+| Per-species fish look in 3D (colours, mark, body depth, tail, squid) | Implemented (2026-12-17) | `architecture.md` 5 |
+| 3D line, 3D splash droplets | Designed | `architecture.md` 5 |
 | Phone motion (strike, pull, jig), settings | Implemented; owner: "a bit better", not tuned | `changelog.md` |
 | Sound: CC0 beds and one-shots in fishing; world layers (sea, wind, traffic, tram bell, ferry horn, gulls, footsteps); mix buses | Implemented (R13); not yet heard on the phone | `architecture.md` 9 |
 | Save v2 (log, settings, bag, money field, counters), migration from v1 | Implemented | `data_model.md` 12 |

@@ -809,6 +809,9 @@ func _start_fight(hooked: Dictionary) -> void:
 	_controller = _session.start_fight(_fight_ctx)
 	_hud = _controller.hud()
 	_fish = FishBody.new(float(_fight_ctx["play"]["fish_length_cm"]) / 100.0, _fish_world())
+	if _water:
+		_water.fish_world.set_species(String(_fight_ctx["species"]["id"]))
+		_water.fish_hand.set_species(String(_fight_ctx["species"]["id"]))
 	_fx = SplashFx.new(_session.seed_counter)
 	_last_state = ""
 	_last_distance = -1.0
