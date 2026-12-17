@@ -81,6 +81,8 @@ func _init(ctx: Dictionary, k: Dictionary, species_records: Array, cast_m: float
 		drift_ms = 0.0 if bool(ctx.get("anchored", false)) else BoatDrift.drift_ms(k, float(ctx["conditions"].get("wind_ms", 0.0)))
 	if Presentation.is_float(ctx["lure"]):
 		depth_m = minf(float(ctx["lure"]["run_depth_max_m"]), CatchModel.depth_at(ctx["position"]["depth_profile"], cast_m) * 0.9)
+	elif Presentation.is_bottom(ctx["lure"]):
+		depth_m = water_depth() * FightSetup.BOTTOM_ON_BED
 	_species = []
 	for entry: Dictionary in ctx["spot"]["species"]:
 		for sp: Dictionary in species_records:
@@ -143,7 +145,7 @@ func step() -> void:
 		retrieve_ms = _reel * float(_ctx["reel"]["retrieve_m_per_s"])
 		lure_distance_m = maxf(lure_distance_m - retrieve_ms * DT, 0.0)
 		_update_depth()
-	elif not Presentation.is_float(_ctx["lure"]):
+	elif not Presentation.is_bait(_ctx["lure"]):
 		lure_distance_m = maxf(lure_distance_m - float(_k["WAIT_RETRIEVE_M_PER_S"]) * DT, 0.0)
 	if not boat and lure_distance_m <= float(_k["WAIT_END_M"]):
 		phase = PHASE_RETRIEVED
@@ -155,7 +157,9 @@ func step() -> void:
 
 	# Not every pull is a fish (owner, 2026-11-21): drifting weed or rubbish
 	# anywhere, the bottom when the lure is near it. It looks like a take.
-	var near_bottom := not Presentation.is_float(_ctx["lure"]) and depth_m >= water_depth() - float(_k["SNAG_NEAR_BOTTOM_M"])
+	# A bottom rig lying still does not snag; dragged in, its sinker can.
+	var still_on_bottom := Presentation.is_bottom(_ctx["lure"]) and not (controlled and _reel > 0.0)
+	var near_bottom := not Presentation.is_float(_ctx["lure"]) and not still_on_bottom and depth_m >= water_depth() - float(_k["SNAG_NEAR_BOTTOM_M"])
 	if _rng.randf() < float(_k["WEED_RATE_PER_S"]) * DT:
 		_open_foul("weed")
 		return
@@ -321,6 +325,11 @@ func _update_depth() -> void:
 	if Presentation.is_float(lure):
 		# Under a float the bait hangs at the set depth (or just off the bottom).
 		depth_m = float(lure["run_depth_max_m"])
+	elif Presentation.is_bottom(lure) and not boat:
+		# From the shore a bottom rig follows the bed as it is dragged in;
+		# from a boat it is a sinker like any other.
+		depth_m = water * FightSetup.BOTTOM_ON_BED
+		return
 	elif sink > 0.0:
 		# A sinker: falls while slack, rises as it is reeled in.
 		depth_m += (sink * (1.0 - _reel) - float(_k["RISE_PER_M"]) * retrieve_ms) * DT
@@ -337,6 +346,9 @@ func _refresh_rates() -> void:
 	_ctx["play"]["cast_m"] = lure_distance_m
 	if Presentation.is_float(_ctx["lure"]):
 		_ctx["play"]["lure_depth_m"] = minf(float(_ctx["lure"]["run_depth_max_m"]), water_depth() * 0.9)
+	elif Presentation.is_bottom(_ctx["lure"]):
+		_ctx["play"]["lure_depth_m"] = depth_m
+		_ctx["play"]["retrieve_speed"] = 1.0
 	elif controlled:
 		# What the player does is what the model sees (data_model 5.2, 5.3).
 		_ctx["play"]["lure_depth_m"] = depth_m

@@ -68,6 +68,23 @@
   }
  },
  {
+  "id": "bottom_rod",
+  "name_key": "TACKLE_ROD_BOTTOM",
+  "length_m": 3.9,
+  "power": 14,
+  "action": 7,
+  "cast_weight_min_g": 30,
+  "cast_weight_max_g": 120,
+  "sensitivity": 9,
+  "durability": 14,
+  "blank_colour": "#2f4a3a",
+  "provenance": {
+   "default": {
+    "design_fill": true
+   }
+  }
+ },
+ {
   "id": "egi_rod",
   "name_key": "TACKLE_ROD_EGI",
   "length_m": 2.4,

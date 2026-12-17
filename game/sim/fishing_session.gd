@@ -49,7 +49,7 @@ func _init(database: Dictionary, constants: Dictionary, rig_id: String, position
 ## The CatchModel context for a species on the current rig and position.
 func context(species_id: String, overrides: Dictionary = {}) -> Dictionary:
 	var o := overrides
-	if rig == "float":
+	if FightSetup.is_bait_rig(rig):
 		o = overrides.duplicate()
 		if float_depth_m > 0.0 and not o.has("float_depth_m"):
 			o["float_depth_m"] = float_depth_m
@@ -82,7 +82,7 @@ func cast(ctx: Dictionary, power: float) -> Dictionary:
 		c["cast_m"] = float(k["BOAT_DROP_M"])   # from a boat the lure goes straight down (R23)
 	# A natural bait that was badly put on may fly off the hook (R20).
 	c["bait_lost"] = false
-	if Presentation.is_float(ctx["lure"]) and _bait_out() and _rng.randf() < float(k["BAIT_FLYOFF"]) * (1.0 - rig_quality):
+	if Presentation.is_bait(ctx["lure"]) and _bait_out() and _rng.randf() < float(k["BAIT_FLYOFF"]) * (1.0 - rig_quality):
 		_lose_bait()
 		c["bait_lost"] = true
 	return c
@@ -91,7 +91,7 @@ func cast(ctx: Dictionary, power: float) -> Dictionary:
 ## True when the hook has to be baited (or the lure rigged) before a cast:
 ## the rig changed, or the natural bait is gone.
 func needs_baiting(ctx: Dictionary) -> bool:
-	if Presentation.is_float(ctx["lure"]):
+	if Presentation.is_bait(ctx["lure"]):
 		return not _bait_out()
 	return rigged != rig
 
@@ -99,7 +99,7 @@ func needs_baiting(ctx: Dictionary) -> bool:
 ## The baiting is done with this quality: a shrimp or a live fish goes on the
 ## hook (from the bag), or the lure is rigged. False when there is none to use.
 func bait_hook(ctx: Dictionary, quality: float) -> bool:
-	if Presentation.is_float(ctx["lure"]):
+	if Presentation.is_bait(ctx["lure"]):
 		var bait := _bait(ctx["lure"]["id"])
 		if bait.has("from_species"):
 			_hook_live(bait)
@@ -244,7 +244,7 @@ func lure_torn(ctx: Dictionary) -> bool:
 ## float rig loses its bait.
 func lose_to_snag(ctx: Dictionary) -> void:
 	(trip["lost"] as Array).append({"item_id": ctx["lure"]["id"], "reason": "snag"})
-	if Presentation.is_float(ctx["lure"]):
+	if Presentation.is_bait(ctx["lure"]):
 		_lose_bait()
 	else:
 		rigged = ""
@@ -261,7 +261,7 @@ func result() -> Dictionary:
 
 ## How many casts are left with the rig's bait or lure.
 func stock(ctx: Dictionary) -> int:
-	if Presentation.is_float(ctx["lure"]):
+	if Presentation.is_bait(ctx["lure"]):
 		var bait := _bait(ctx["lure"]["id"])
 		return Presentation.bait_stock(save, bait, db["species"]) + (1 if _bait_out() else 0)
 	return Inventory.count(save, ctx["lure"]["id"])
