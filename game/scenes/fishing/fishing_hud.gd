@@ -34,6 +34,7 @@ var wait_button: Button
 var wait_panel: WaitPanel
 var boat_button: Button
 var anchor_button: Button
+var drift_button: Button
 var status_label: Label
 var toast_label: Label
 var hint_label: Label
@@ -252,6 +253,19 @@ func _build_hud() -> void:
 	anchor_button.visible = false
 	add_child(boat_button)
 	add_child(anchor_button)
+	# A float's line given out to the current (FloatDrift): the wait's key in
+	# the boat key's place, top right; the left is the reel's.
+	drift_button = _button(tr("FISH_GIVE_LINE"), 22, func() -> void: scr.toggle_give_line())
+	drift_button.toggle_mode = true
+	drift_button.anchor_left = 1.0
+	drift_button.anchor_right = 1.0
+	drift_button.offset_left = -296.0
+	drift_button.offset_right = -16.0
+	drift_button.offset_top = 262.0
+	drift_button.offset_bottom = 262.0 + TOUCH_MIN
+	_glass_key(drift_button, "drift")
+	drift_button.visible = false
+	add_child(drift_button)
 
 
 func _build_rig_panel() -> void:

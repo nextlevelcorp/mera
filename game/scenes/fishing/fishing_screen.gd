@@ -136,6 +136,13 @@ var _gesture := MotionGesture.new()
 var _motion_state := {}
 var _tap_jig := 0.0
 var _speed_on := false
+## A float rig's line given out, so the current carries the float (FloatDrift).
+var _give_line := false
+var _drift_hint_shown := false
+## Where the hooked fish was along the edge when struck (a drifted float), and
+## how far out: the offset closes as the fish comes in.
+var _hook_drift_m := 0.0
+var _hook_distance_m := 0.0
 var _toast_s := 0.0
 var _lift_t := 0.0
 var _lift_from := Vector2.ZERO
@@ -322,6 +329,18 @@ func apply_rig_look() -> void:
 	_water.rig3d.set_look(Color.html(String(rod.get("blank_colour", "#121214"))), int(rod["power"]), int(_ctx["reel"]["size"]))
 
 
+## A damped spring (stiffness k, damping c) moved towards target over delta
+## seconds, in steps of at most 1/60 s: one long frame (a slow phone) would
+## otherwise throw a stiff spring into growing swings. Returns (x, v).
+static func spring_step(x: float, v: float, target: float, k: float, c: float, delta: float) -> Vector2:
+	var steps := maxi(ceili(delta * 60.0), 1)
+	var h := delta / float(steps)
+	for i in steps:
+		v += ((target - x) * k - v * c) * h
+		x += v * h
+	return Vector2(x, v)
+
+
 ## Nothing is in the log yet: the angler has not landed a first fish.
 static func first_fish_moment(began_newcomer: bool, shown: bool, outcome: String) -> bool:
 	return began_newcomer and not shown and outcome == FightSim.OUTCOME_LANDED
@@ -402,6 +421,7 @@ func _set_phase(p: int) -> void:
 	_ui.main_button.visible = p in [Phase.READY, Phase.CHARGE, Phase.WAIT]
 	_ui.main_button.text = tr("FISH_STRIKE") if p == Phase.WAIT else tr("FISH_CAST")
 	_ui.reel_in_button.visible = p == Phase.WAIT
+	_ui.drift_button.visible = p == Phase.WAIT and is_float() and not in_boat()
 	_ui.speed_button.visible = p == Phase.WAIT
 	# Before the first fish only cast and strike: the tackle, the bait and
 	# an empty log come in once one is landed (proof sprint, 2026-11-28).
@@ -646,6 +666,10 @@ func _land_lure() -> void:
 	_wait = _session.start_wait(_ctx, cast_m, _aim_x)
 	_wait_state = _wait.snapshot()
 	_last_event_count = 0
+	_give_line = false
+	if is_float() and not in_boat() and not _drift_hint_shown and not first_trip():
+		_drift_hint_shown = true
+		_toast(tr("FISH_DRIFT_HINT"), 4.0)
 	var world := Vector2(_lure_x(cast_m), NEAR_DRAW_M + cast_m)
 	_fx.splash(WaterView.project(world, 0.0, _overlay.size), world, 0.4)
 	_fx.add_ring(world, 0.6, 1.4, 0.6)
@@ -658,11 +682,23 @@ func _lure_x(distance_m: float) -> float:
 	return -0.3 + tan(_aim_x) * distance_m
 
 
+## Where the lure is on the water while waiting, a drifted float included.
+func _wait_lure_world() -> Vector2:
+	var dw := float(_wait_state.get("lure_distance_m", 0.0))
+	return Vector2(_lure_x(dw) + float(_wait_state.get("float_drift_m", 0.0)), NEAR_DRAW_M + dw)
+
+
 # ------------------------------------------------------------------ wait and bite
 
 func strike() -> void:
 	if phase == Phase.WAIT:
 		_strike_queued = true
+
+
+## The "Let line out" key: the current carries a float while it is on.
+func toggle_give_line() -> void:
+	if phase == Phase.WAIT and is_float():
+		_give_line = not _give_line
 
 
 func reel_in() -> void:
@@ -704,7 +740,7 @@ func force_foul(kind: String) -> void:
 
 
 func _step_wait(delta: float) -> void:
-	var input := {"strike": _strike_queued, "jig": jig_amount(),
+	var input := {"strike": _strike_queued, "jig": jig_amount(), "drift": _give_line,
 		"reel": FightController.reel_from_pad(_ui.reel_pressed, _ui.reel_y, _ui.reel_pad.size.y)}
 	_strike_queued = false
 	_wait_state = _wait.advance(delta, input, SPEED_UP if _speed_on else 1.0)
@@ -744,7 +780,7 @@ func jig_amount() -> float:
 
 
 func _on_wait_event(e: Dictionary) -> void:
-	var world := Vector2(_lure_x(float(e["lure_distance_m"])), NEAR_DRAW_M + float(e["lure_distance_m"]))
+	var world := Vector2(_lure_x(float(e["lure_distance_m"])) + float(e.get("float_drift_m", 0.0)), NEAR_DRAW_M + float(e["lure_distance_m"]))
 	match e["event"]:
 		"nibble":
 			_last_contact_s = _time
@@ -806,6 +842,8 @@ func _start_fight(hooked: Dictionary) -> void:
 	_rod.kick(7.0)
 	_buzz_clock = 0.0
 	_award({"type": "hooked", "timing": float(hooked["timing_quality"])})
+	_hook_drift_m = float(hooked.get("float_drift_m", 0.0))
+	_hook_distance_m = float(hooked.get("distance_m", 0.0))
 	_fight_ctx = _session.fight_context(hooked, forced_u)
 	_session.lose_live()   # the fish that took it has the bait
 	_bitten = false
@@ -1008,8 +1046,8 @@ func _update_scene_effects() -> void:
 			var at := _fish_world()
 			extra.append(Vector4(at.x, -at.y, 0.2 + 0.04 * sin(_time * 3.1), 0.25))
 	elif phase == Phase.WAIT and _has_line:
-		var dw := float(_wait_state.get("lure_distance_m", 0.0))
-		extra.append(Vector4(_lure_x(dw), -(NEAR_DRAW_M + dw), 0.2 + 0.04 * sin(_time * 3.1), 0.35))
+		var lw := _wait_lure_world()
+		extra.append(Vector4(lw.x, -lw.y, 0.2 + 0.04 * sin(_time * 3.1), 0.35))
 	_water.set_fish_shadow(shadow, shadow_radius, shadow_strength)
 	_water.set_rings(_fx.rings, extra)
 	if GullFlock.flies_at(String(conditions.get("slot", "day"))):
@@ -1114,6 +1152,7 @@ func _fight_effects(delta: float) -> void:
 func _fish_world() -> Vector2:
 	var d := float(_hud.get("distance_m", 0.0))
 	var side := float(_hud.get("side_m", 0.0)) + sin(_time * 0.7) * 0.04 * d
+	side += _hook_drift_m * clampf(d / maxf(_hook_distance_m, 0.1), 0.0, 1.0)   # struck on a drifted float
 	return Vector2(_lure_x(d) + side, NEAR_DRAW_M + d)
 
 
@@ -1200,8 +1239,7 @@ func _line_end(size: Vector2) -> Vector2:
 			var h := 4.0 * float(_cast["cast_m"]) * 0.25 * s * (1.0 - s) + 2.0 * (1.0 - s)
 			return WaterView.project(Vector2(_lure_x(d), NEAR_DRAW_M + d), h, size)
 		Phase.WAIT:
-			var dw := float(_wait_state.get("lure_distance_m", 0.0))
-			return WaterView.project(Vector2(_lure_x(dw), NEAR_DRAW_M + dw), 0.03 * sin(_time * 2.1), size)
+			return WaterView.project(_wait_lure_world(), 0.03 * sin(_time * 2.1), size)
 		Phase.FIGHT:
 			if _landing_now():
 				return _lift_points()[0]
@@ -1380,12 +1418,14 @@ func _process(delta: float) -> void:
 	var target := 0.0
 	if phase == Phase.WAIT and _wait_state.get("phase", "") == WaitSim.PHASE_TAKE:
 		target = 0.9
-	_tip_vel += ((target - _tip_kick) * 60.0 - _tip_vel * 9.0) * delta
-	_tip_kick += _tip_vel * delta
 	_tap_jig = maxf(_tap_jig - delta * 0.8, 0.0)
 	var under := 18.0 if phase == Phase.WAIT and _wait_state.get("phase", "") == WaitSim.PHASE_TAKE else 0.0
-	_float_vel += ((under - float_dip) * 80.0 - _float_vel * 10.0) * delta
-	float_dip += _float_vel * delta
+	var tip := spring_step(_tip_kick, _tip_vel, target, 60.0, 9.0, delta)
+	_tip_kick = tip.x
+	_tip_vel = tip.y
+	var bob := spring_step(float_dip, _float_vel, under, 80.0, 10.0, delta)
+	float_dip = bob.x
+	_float_vel = bob.y
 	_step_rod_and_line(delta)
 	# Getting ready the angler looks along the bridge; to cast and fish they
 	# turn to the water (owner, 2026-11-16).
@@ -1861,12 +1901,16 @@ func _update_texts() -> void:
 	if cast_check["lure_out_of_range"]:
 		_ui.rig_label.text += "\n" + tr("RIG_WARN_RANGE")
 	_ui.speed_button.button_pressed = _speed_on
+	_ui.drift_button.button_pressed = _give_line
+	_ui.drift_button.text = tr("FISH_GIVE_LINE_ON") if _give_line else tr("FISH_GIVE_LINE")   # says it is on, not only by its look
 	match phase:
 		Phase.WAIT:
 			_ui.distance_label.text = "%.1f m" % float(_wait_state.get("lure_distance_m", 0.0))
 			_ui.depth_label.text = tr("WAIT_HUD") % [float(_wait_state.get("depth_m", 0.0)), float(_wait_state.get("water_depth_m", 0.0)), float(_wait_state.get("retrieve_ms", 0.0))]
 			if _wait_state.get("boat", false):
 				_ui.depth_label.text += " · " + tr("BOAT_DRIFT_HUD") % [float(_wait_state.get("drift_ms", 0.0)), float(_wait_state.get("drift_m", 0.0))]
+			elif float(_wait_state.get("float_drift_ms", 0.0)) > 0.0 and (_give_line or float(_wait_state.get("float_drift_m", 0.0)) > 0.0):
+				_ui.depth_label.text += " · " + tr("FLOAT_DRIFT_HUD") % [float(_wait_state["float_drift_ms"]), float(_wait_state.get("float_drift_m", 0.0))]
 		Phase.FIGHT:
 			_ui.tension_label.text = "%.2f / %.2f kg" % [_hud["tension_kg"], _hud["line_strength_kg"]]
 			var landing: bool = _hud["in_landing"]
@@ -1890,7 +1934,7 @@ func debug_info() -> String:
 	if not _cast.is_empty():
 		lines.append("cast %.1f m of %.1f max (fit %.2f, headwind %.2f)" % [_cast["cast_m"], _cast["cast_max_m"], _cast["weight_fit"], _cast["headwind"]])
 	if _wait:
-		lines.append("median wait here %.0f s; shoal boost x%.2f (nearest shoal %.0f m from the lure)" % [_wait.median_wait_s(), _wait.shoal_boost(), _shoals.nearest_m(_wait.lure_x0 + _wait.lure_x_per_m * _wait.lure_distance_m, _wait.lure_distance_m)])
+		lines.append("median wait here %.0f s; shoal boost x%.2f (nearest shoal %.0f m from the lure)" % [_wait.median_wait_s(), _wait.shoal_boost(), _shoals.nearest_m(_wait.lure_x(), _wait.lure_distance_m)])
 		for e: Dictionary in _wait.events.slice(maxi(_wait.events.size() - 4, 0)):
 			lines.append("%.1fs %s %s" % [e["time_s"], e["event"], e.get("species_id", "")])
 		var last_take := {}
