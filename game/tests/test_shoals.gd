@@ -136,6 +136,11 @@ func test_every_stage_kind_builds_with_neighbours_over_its_edge() -> void:
 			assert_true(tip.x < -2.0, "%s: to the angler's left" % kind)
 			var lure := stage.lure_water(i, 12.0, 0.0)
 			assert_true(lure.y > stage.edge_z + 6.0, "%s: its lure is in the water" % kind)
+		if not stage.people_at.is_empty():
+			assert_true(stage.people_at[0] >= Stage3D.NEAREST_M, "%s: the nearest neighbour stands back from the camera (%.1f m)" % [kind, stage.people_at[0]])
+			for seed_value in 20:
+				var spots := NeighborAnglers.layout(seed_value, stage.people_at.size(), stage.people_at[0], stage.people_at[stage.people_at.size() - 1] + 2.0)
+				assert_true(float(spots[0]["x"]) >= Stage3D.NEAREST_M, "%s: and every session's layout keeps them there" % kind)
 		stage.set_light(0.0)
 		stage.set_light(1.0)
 		stage.free()

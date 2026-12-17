@@ -18,7 +18,7 @@ func _init() -> void:
 	edge_z = EDGE_Z
 	ready_yaw = 0.72
 	length = LENGTH
-	people_at = [2.8, 5.0, 8.0, 12.5]
+	people_at = [4.5, 6.4, 9.0, 12.5]
 	stand_back = 0.12
 	lamp_first = 9.0
 	lamp_step = 18.0

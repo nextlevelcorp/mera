@@ -16,7 +16,7 @@ func _init() -> void:
 	edge_z = RAIL_Z
 	ready_yaw = WaterView.BRIDGE_YAW
 	length = LENGTH
-	people_at = [3.4, 5.4, 8.2, 11.8]
+	people_at = [5.0, 6.8, 9.4, 12.4]
 	stand_back = 0.34
 	lamp_first = 7.0
 	lamp_step = 20.0
