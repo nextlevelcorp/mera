@@ -66,6 +66,13 @@ var retrieve_ms := 0.0
 var boat := false
 var drift_ms := 0.0
 var drift_m := 0.0
+## A float let go with the current from the shore (FloatDrift): its speed,
+## how far along the edge it has gone (to the angler's right), and whether it
+## moved this tick (line given out, not reeling, not at the end of the drift).
+var float_drift_ms := 0.0
+var float_drift_m := 0.0
+var drifting := false
+var _give_line := false
 
 
 ## ctx: a CatchModel context (species is replaced per species); species_records:
@@ -80,6 +87,8 @@ func _init(ctx: Dictionary, k: Dictionary, species_records: Array, cast_m: float
 	if boat:
 		drift_ms = 0.0 if bool(ctx.get("anchored", false)) else BoatDrift.drift_ms(k, float(ctx["conditions"].get("wind_ms", 0.0)))
 	if Presentation.is_float(ctx["lure"]):
+		if not boat:
+			float_drift_ms = FloatDrift.speed_ms(k, ctx["position"])
 		depth_m = minf(float(ctx["lure"]["run_depth_max_m"]), CatchModel.depth_at(ctx["position"]["depth_profile"], cast_m) * 0.9)
 	elif Presentation.is_bottom(ctx["lure"]):
 		depth_m = water_depth() * FightSetup.BOTTOM_ON_BED
@@ -103,6 +112,7 @@ func advance(frame_s: float, input: Dictionary, speed: float = 1.0) -> Dictionar
 	_jig = clampf(float(input.get("jig", 0.0)), 0.0, 1.0)
 	controlled = input.has("reel")
 	_reel = clampf(float(input.get("reel", 0.0)), 0.0, 1.0)
+	_give_line = bool(input.get("drift", false))
 	var scale := speed if phase == PHASE_FISHING else 1.0
 	_accum += minf(maxf(frame_s, 0.0), MAX_FRAME_S) * maxf(scale, 1.0)
 	if strike:
@@ -143,10 +153,16 @@ func step() -> void:
 				return
 	elif controlled:
 		retrieve_ms = _reel * float(_ctx["reel"]["retrieve_m_per_s"])
+		var before := lure_distance_m
 		lure_distance_m = maxf(lure_distance_m - retrieve_ms * DT, 0.0)
+		# Reeling draws a drifted float back along the line to the angler.
+		float_drift_m *= lure_distance_m / before if before > 0.0 else 0.0
 		_update_depth()
 	elif not Presentation.is_bait(_ctx["lure"]):
 		lure_distance_m = maxf(lure_distance_m - float(_k["WAIT_RETRIEVE_M_PER_S"]) * DT, 0.0)
+	drifting = float_drift_ms > 0.0 and _give_line and _reel <= 0.0 and float_drift_m < float(_k["FLOAT_DRIFT_MAX_M"])
+	if drifting:
+		float_drift_m = minf(float_drift_m + float_drift_ms * DT, float(_k["FLOAT_DRIFT_MAX_M"]))
 	if not boat and lure_distance_m <= float(_k["WAIT_END_M"]):
 		phase = PHASE_RETRIEVED
 		_log("retrieved", {})
@@ -177,6 +193,9 @@ func step() -> void:
 		# A drifting boat passes over more fish (R23, design fill).
 		if boat:
 			boost *= BoatDrift.ground_gain(_k, drift_ms)
+		# So does a float travelling with the current (FloatDrift).
+		if drifting:
+			boost *= FloatDrift.ground_gain(_k, float_drift_ms)
 		if _rng.randf() < float(r["rate_interest"]) * boost * DT:
 			if _rng.randf() < float(r["commit"]):
 				_open_take(id)
@@ -203,11 +222,18 @@ func snapshot() -> Dictionary:
 		"water_depth_m": water_depth(),
 		"take_progress": float(_take.get("elapsed_s", 0.0)) / window if window > 0.0 else 0.0,
 		"hooked": hooked, "fouled": fouled, "boat": boat, "drift_ms": drift_ms, "drift_m": drift_m,
+		"float_drift_ms": float_drift_ms, "float_drift_m": float_drift_m, "drifting": drifting,
 	}
 
 
+## Where the lure is sideways (m, right positive): on the cast's line, plus a
+## float's drift along the edge.
+func lure_x() -> float:
+	return lure_x0 + lure_x_per_m * lure_distance_m + float_drift_m
+
+
 func shoal_boost() -> float:
-	return shoals.boost_at(lure_x0 + lure_x_per_m * lure_distance_m, lure_distance_m) if shoals else 1.0
+	return shoals.boost_at(lure_x(), lure_distance_m) if shoals else 1.0
 
 
 ## Median wait for any take at the current lure distance, for the "why" view.
@@ -233,10 +259,13 @@ func _strike() -> void:
 	var id: String = _take["species_id"]
 	var sp := _species_by_id(id)
 	var hk := CatchModel.hook(_k, sp, _ctx["rod"], _ctx["line"], _ctx["lure"], timing)
+	# A drifted float's line sags in a belly: the strike reaches the hook less.
+	hk["hook"] = float(hk["hook"]) * FloatDrift.hook_factor(_k, float_drift_m)
 	var roll := _rng.randf()
 	if roll < float(hk["hook"]):
 		hooked = {"species_id": id, "u": _rng.randf(), "timing_quality": timing, "hook": hk["hook"], "distance_m": lure_distance_m,
-				"lure_depth_m": float(_ctx["play"]["lure_depth_m"]), "retrieve_speed": float(_ctx["play"]["retrieve_speed"])}
+				"lure_depth_m": float(_ctx["play"]["lure_depth_m"]), "retrieve_speed": float(_ctx["play"]["retrieve_speed"]),
+				"float_drift_m": float_drift_m}
 		_log("hooked", {"species_id": id, "timing_quality": timing, "stage_hook": hk, "roll": roll})
 		phase = PHASE_HOOKED
 		_take = {}
@@ -382,6 +411,6 @@ func _species_by_id(id: String) -> Dictionary:
 
 
 func _log(event: String, data: Dictionary) -> void:
-	var entry := {"time_s": time_s, "event": event, "lure_distance_m": lure_distance_m}
+	var entry := {"time_s": time_s, "event": event, "lure_distance_m": lure_distance_m, "float_drift_m": float_drift_m}
 	entry.merge(data)
 	events.append(entry)

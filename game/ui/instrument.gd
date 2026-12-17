@@ -185,6 +185,15 @@ func _draw_glyph(c: Vector2, r: float) -> void:
 			draw_arc(c + Vector2(0, s * 0.25), s * 0.5, 0.0, PI, 16, g, 3.0, true)
 			draw_line(c + Vector2(s * 0.5, s * 0.25), c + Vector2(s * 0.5, -s * 0.9), g, 3.0, true)
 			draw_line(c + Vector2(-s * 0.5, s * 0.25), c + Vector2(-s * 0.5, -s * 0.15), g, 3.0, true)
+		"drift":
+			# Two waves and the way the current goes.
+			for dy: float in [-0.35, 0.35]:
+				var pts := PackedVector2Array()
+				for j in 9:
+					var t := float(j) / 8.0
+					pts.append(c + Vector2(s * (-1.0 + 2.0 * t), s * dy + s * 0.22 * sin(t * TAU)))
+				draw_polyline(pts, g, 2.5, true)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(s * 0.75, -s * 0.95), c + Vector2(s * 1.1, -s * 0.7), c + Vector2(s * 0.75, -s * 0.45)]), g)
 		"clock":
 			draw_arc(c, s, 0.0, TAU, 32, g, 2.5, true)
 			draw_line(c, c + Vector2(0, -s * 0.7), g, 3.0, true)
