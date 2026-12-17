@@ -79,6 +79,68 @@ func test_a_vertical_spine_does_not_break_the_mesh() -> void:
 	fish.free()
 
 
+func _fish_box(id: String) -> AABB:
+	var fish := Fish3D.new()
+	fish.set_species(id)
+	var spine := PackedVector3Array()
+	for i in 10:
+		spine.append(Vector3(0.0, 1.0, -10.0 - 0.06 * i))
+	fish.show_along(spine, Vector3.UP, 0.5)
+	var box := (fish._mesh as ArrayMesh).get_aabb()
+	fish.free()
+	return box
+
+
+func test_each_species_has_its_own_3d_body() -> void:
+	for sp: Dictionary in Db.database()["species"]:
+		assert_true(Fish3D.SHAPES.has(sp["id"]), "%s has a 3D body" % sp["id"])
+	var bream := _fish_box("sargoz")
+	var garfish := _fish_box("zargana")
+	assert_true(bream.size.y > garfish.size.y * 1.8, "a white bream is deep, a garfish slender, fins included (%.2f against %.2f m)" % [bream.size.y, garfish.size.y])
+	var fish := Fish3D.new()
+	fish.set_species("sargoz")
+	var deep := fish.height(0.4)
+	fish.set_species("zargana")
+	assert_true(deep > fish.height(0.4) * 3.0, "and the bodies alone differ more (%.3f against %.3f)" % [deep, fish.height(0.4)])
+	fish.free()
+	assert_true(garfish.size.z > _fish_box("istavrit").size.z, "and the garfish's beak makes it longer")
+
+
+func test_a_species_colours_its_fish() -> void:
+	var fish := Fish3D.new()
+	fish.set_species("barbunya")
+	var red := fish.colour_at(0.5, 0.9, 0)
+	assert_true(red.r > red.b + 0.2, "a red mullet's back is red (%s)" % red)
+	fish.set_species("palamut")
+	var lo := 1.0
+	var hi := 0.0
+	for i in 20:
+		var v := fish.colour_at(0.2 + 0.03 * i, 0.6, 0).get_luminance()
+		lo = minf(lo, v)
+		hi = maxf(hi, v)
+	assert_true(hi - lo > 0.05, "a bonito's back is striped, not plain (%.3f to %.3f)" % [lo, hi])
+	fish.set_species("cipura")
+	assert_true(fish.colour_at(0.11, 0.8, 0).is_equal_approx(Fish3D.GOLD), "a gilthead bream has its gold brow")
+	fish.set_species("no_such_fish")
+	assert_eq(fish._shape, Fish3D.DEFAULT_SHAPE, "an unknown species takes the default body")
+	fish.free()
+
+
+func test_a_squid_has_fins_and_arms_not_a_tail() -> void:
+	var fish := Fish3D.new()
+	fish.set_species("kalamar")
+	assert_true(fish.is_squid(), "the squid is drawn as a squid")
+	assert_true(fish.height(0.1) < fish.height(0.5), "thin arms before the mantle")
+	assert_true(fish.height(0.99) < fish.height(0.5), "the mantle narrows to its tip")
+	var spine := PackedVector3Array()
+	for i in 10:
+		spine.append(Vector3(0.0, 1.0, -10.0 - 0.06 * i))
+	fish.show_along(spine, Vector3.UP, 0.5)
+	var box := (fish._mesh as ArrayMesh).get_aabb()
+	assert_true(box.size.x > 0.08, "its fins spread to the sides (%.2f m)" % box.size.x)
+	fish.free()
+
+
 func test_the_gull_flock_is_written_into_a_multimesh() -> void:
 	var field := ShoalField.new(Db.constants(), 5)
 	var flock := GullFlock.new(field.shoals.size())
@@ -128,6 +190,7 @@ func test_the_screen_feeds_the_scene_effects_through_a_fight() -> void:
 			saw_landing_fish = true
 	assert_true(saw_shadow, "a fish near the shore is a shadow in the water")
 	assert_true(saw_landing_fish, "and the landing shows the fish on the line")
+	assert_eq(screen._water.fish_hand.species_id, species_id, "in its own species' look")
 	screen.free()
 
 
