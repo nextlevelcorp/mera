@@ -40,12 +40,18 @@ const FIGURE_POSE := "holding-both"
 ## 0.29 m up, the arms held forward).
 const HANDS := Vector3(0.0, 0.27 * FIGURE_SCALE, 0.17 * FIGURE_SCALE)
 
+## No neighbour stands nearer than this along the edge: closer, the figure
+## fills the lower left of the view and its feet fall below the screen
+## (measured 2026-12-17 on the bridge at 1280x720: at 3.4 m the body ran from
+## y 300 to 853, at 5.0 m from 293 to 635).
+const NEAREST_M := 4.5
+
 ## Set by the subclass before build().
 var kind := ""
 var edge_z := 0.844                 ## how far out from the angler the edge is
 var ready_yaw := 0.9                ## the view's turn along the edge while getting ready
 var length := 100.0
-var people_at: Array[float] = [3.4, 5.4, 8.2, 11.8]
+var people_at: Array[float] = [5.0, 6.8, 9.4, 12.4]
 var stand_back := 0.34              ## how far behind the edge the neighbours stand
 var lamp_first := 7.0
 var lamp_step := 20.0
