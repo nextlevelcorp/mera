@@ -16,6 +16,8 @@ signal done(quality: float)
 signal cancelled
 
 const HOOK_OFFSET := Vector2(0, -0.05)   ## the point sits above the thumb so the thumb does not hide it
+const CARDS_WIDTH := 1220.0               ## the compartments share this width at most
+const GOOD_FOR_SHOWN := 3                 ## species named on a compartment; the rest are counted
 
 var stage := ""          ## "choose" or "rig"
 var kind := ""
@@ -73,7 +75,7 @@ func _init() -> void:
 
 
 ## Opens on the choosing step with these options (Baiting.options).
-func open_choose(list: Array[Dictionary], current_item: String) -> void:
+func open_choose(list: Array[Dictionary], current_rig: String, current_item: String) -> void:
 	options = list
 	stage = "choose"
 	visible = true
@@ -82,7 +84,7 @@ func open_choose(list: Array[Dictionary], current_item: String) -> void:
 	for c in _cards.get_children():
 		c.queue_free()
 	for o: Dictionary in options:
-		_cards.add_child(_card(o, String(o["item_id"]) == current_item))
+		_cards.add_child(_card(o, String(o["rig"]) == current_rig and String(o["item_id"]) == current_item))
 	_cards.visible = true
 	queue_redraw()
 
@@ -112,7 +114,8 @@ func _show_step() -> void:
 ## many are in the bag, what it suits, or the rank that opens it.
 func _card(o: Dictionary, current: bool) -> Button:
 	var b := Button.new()
-	b.custom_minimum_size = Vector2(180, 340)
+	# Narrower when there are many, so every compartment fits the 1280 px design width.
+	b.custom_minimum_size = Vector2(minf(180.0, (CARDS_WIDTH - 14.0 * float(options.size() - 1)) / float(maxi(options.size(), 1))), 350)
 	b.disabled = int(o["stock"]) <= 0 or o.has("locked")
 	b.focus_mode = Control.FOCUS_NONE
 	for state: String in ["normal", "hover", "pressed", "disabled", "focus"]:
@@ -130,19 +133,25 @@ func _card(o: Dictionary, current: bool) -> Button:
 	words.bbcode_enabled = true
 	words.fit_content = true
 	words.scroll_active = false
-	words.add_theme_font_size_override("normal_font_size", 17)
+	words.add_theme_font_size_override("normal_font_size", 15)
+	words.add_theme_font_size_override("bold_font_size", 19)
 	words.add_theme_color_override("default_color", UiTheme.ROPE)
 	var names: Array[String] = []
-	for key: String in Baiting.good_for(Db.database(), o):
+	var suited := Baiting.good_for(Db.database(), o)
+	for key: String in suited.slice(0, GOOD_FOR_SHOWN):
 		names.append(tr(key))
+	if suited.size() > GOOD_FOR_SHOWN:
+		names.append("+%d" % (suited.size() - GOOD_FOR_SHOWN))
 	var status := "[color=#e0b060]%s[/color]" % String(o["locked"]) if o.has("locked") else tr("BAIT_IN_BAG") % int(o["stock"])
 	var suits := "" if names.is_empty() else "\n[font_size=14][color=#9fb4bd]%s[/color][/font_size]" % (tr("BAIT_GOOD_FOR") % ", ".join(names))
-	words.text = "[center][b]%s[/b]\n%s%s[/center]" % [tr(o["name_key"]), status, suits]
-	words.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	words.offset_left = 12.0
-	words.offset_right = -12.0
-	words.offset_top = -210.0
-	words.offset_bottom = -12.0
+	var on_rig := "" if String(o.get("rig_key", "")) == "" else "\n[font_size=14][color=#e0b060]%s[/color][/font_size]" % tr(String(o["rig_key"]))
+	words.text = "[center][b]%s[/b]%s\n%s%s[/center]" % [tr(o["name_key"]), on_rig, status, suits]
+	# The words start under the art, so a taller compartment gives them room.
+	words.set_anchors_preset(Control.PRESET_FULL_RECT)
+	words.offset_left = 8.0
+	words.offset_right = -8.0
+	words.offset_top = 132.0
+	words.offset_bottom = -8.0
 	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(words)
 	b.pressed.connect(func() -> void: chosen.emit(o))

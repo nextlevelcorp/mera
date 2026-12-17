@@ -1,0 +1,14 @@
+[
+ {
+  "id": "bottom_rig",
+  "name_key": "TACKLE_BOTTOM_RIG",
+  "weight_g": 50,
+  "hook_gape_mm": 8,
+  "sink_rate_m_per_s": 1.5,
+  "provenance": {
+   "default": {
+    "design_fill": true
+   }
+  }
+ }
+]

@@ -239,6 +239,13 @@ TACKLE_REEL_FLOAT,Light spinning reel,Hafif makara,Carrete ligero
 TACKLE_LINE_FLOAT,Fine monofilament line,İnce monofilament misina,Sedal monofilamento fino
 TACKLE_LEADER_FLOAT,Fluorocarbon hook length,Florokarbon köstek,Bajo de fluorocarbono
 TACKLE_FLOAT_RIG,Float with shot and a single hook,Kurşunlu şamandıra ve tek iğne,Boya con plomos y un anzuelo
+TACKLE_ROD_BOTTOM,Bottom rod (3.9 m),Dip kamışı (3.9 m),Caña de fondo (3.9 m)
+TACKLE_REEL_BOTTOM,Large spinning reel,Büyük makara,Carrete grande
+TACKLE_LINE_BOTTOM,Strong monofilament line,Kalın monofilament misina,Sedal monofilamento grueso
+TACKLE_LEADER_BOTTOM,Monofilament hook length,Monofilament köstek,Bajo de monofilamento
+TACKLE_BOTTOM_RIG,Pear lead with a hook length,Armut kurşun ve köstekli iğne,Plomo de pera con bajo y anzuelo
+BAIT_ON_FLOAT,under a float,şamandırada,bajo boya
+BAIT_ON_BOTTOM,on the bottom,dipte,a fondo
 TACKLE_BAIT_SHRIMP,Shrimp (bait),Karides (yem),Gamba (cebo)
 RIG_FLOAT_DEPTH,Float depth: %.1f m,Şamandıra derinliği: %.1f m,Profundidad de la boya: %.1f m
 RIG_DEEPER,Deeper,Derine,Más hondo

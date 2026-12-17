@@ -7,9 +7,13 @@ extends RefCounted
 ## cannot see it well. This builds the lure-shaped record the catch model
 ## and WaitSim read, so every stage works on both. A live bait (a bait with
 ## from_species) is a fish from the bag: only one of legal size may be used,
-## and it swims (its action), so it suits the hunters. Pure.
+## and it swims (its action), so it suits the hunters. A bottom rig
+## (2026-12-17) lays the same baits on the bottom under a sinker
+## (sinkers.json): it lies still where the cast put it, as deep as the water
+## there, and casts far. Pure.
 
 const FLOAT := "float"
+const BOTTOM := "bottom"
 
 
 ## The record the catch model reads for bait under a float at depth_m.
@@ -27,12 +31,35 @@ static func float_lure(bait: Dictionary, float_rec: Dictionary, depth_m: float, 
 	}
 
 
+## The record the catch model reads for bait on the bottom under sinker.
+## Its depth is the water's where it lies, which WaitSim sets after the cast;
+## until then it reads as the deepest a bait may lie.
+static func bottom_lure(bait: Dictionary, sinker: Dictionary, vigor: float = 1.0) -> Dictionary:
+	var lure := float_lure(bait, {"id": sinker["id"], "weight_g": sinker["weight_g"], "hook_gape_mm": sinker["hook_gape_mm"], "depth_min_m": 0.0, "depth_max_m": 0.0}, 0.0, vigor)
+	lure.erase("float_id")
+	lure["presentation"] = BOTTOM
+	lure["sinker_id"] = sinker["id"]
+	lure["run_depth_max_m"] = float(bait.get("effective_depth_max_m", 30.0))
+	lure["sink_rate_m_per_s"] = float(sinker["sink_rate_m_per_s"])
+	return lure
+
+
 static func clamp_depth(float_rec: Dictionary, depth_m: float) -> float:
 	return clampf(depth_m, float(float_rec["depth_min_m"]), float(float_rec["depth_max_m"]))
 
 
 static func is_float(lure: Dictionary) -> bool:
 	return String(lure.get("presentation", "")) == FLOAT
+
+
+static func is_bottom(lure: Dictionary) -> bool:
+	return String(lure.get("presentation", "")) == BOTTOM
+
+
+## A natural bait, under a float or on the bottom: it is put on by hand,
+## used up, and never lost as a lure.
+static func is_bait(lure: Dictionary) -> bool:
+	return is_float(lure) or is_bottom(lure)
 
 
 ## The bag's fish a live bait may be made from: that species, at least its

@@ -70,6 +70,20 @@
   }
  },
  {
+  "id": "bottom_leader",
+  "name_key": "TACKLE_LEADER_BOTTOM",
+  "type": "mono",
+  "length_m": 0.6,
+  "breaking_strain_kg": 5,
+  "visibility": 7,
+  "abrasion_resistance": 10,
+  "provenance": {
+   "default": {
+    "design_fill": true
+   }
+  }
+ },
+ {
   "id": "egi_leader",
   "name_key": "TACKLE_LEADER_EGI",
   "type": "fluorocarbon",

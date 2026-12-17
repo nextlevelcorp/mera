@@ -62,10 +62,13 @@ func test_the_choice_lists_every_rig_with_its_stock() -> void:
 	Inventory.add(save, "lrf_soft", 2)
 	var opts := Baiting.options(Db.database(), save)
 	var by_item := {}
+	var shrimp_rigs: Array[String] = []
 	for o: Dictionary in opts:
 		by_item[o["item_id"]] = o
+		if o["item_id"] == "shrimp":
+			shrimp_rigs.append(String(o["rig"]))
 	assert_eq(int(by_item["shrimp"]["stock"]), 4, "shrimp from the bag")
-	assert_eq(by_item["shrimp"]["rig"], "float", "goes on the float rig")
+	assert_eq(shrimp_rigs, ["float", "bottom"] as Array[String], "goes under a float or on the bottom")
 	assert_eq(int(by_item["lrf_soft"]["stock"]), 2, "soft plastics")
 	assert_eq(by_item["lrf_soft"]["rig"], "lrf", "on the light rod")
 	assert_eq(int(by_item["live_istavrit"]["stock"]), 0, "no legal horse mackerel yet")

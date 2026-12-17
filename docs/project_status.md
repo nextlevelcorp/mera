@@ -29,6 +29,7 @@ After the founder evaluation (`founder/board.md`, `founder/competitors.md`, `fou
 | World clock: each place's legal time and sun, the slot from the sun, waiting for a time of day in the world and the fishing view | Implemented (2026-12-05) | `architecture.md` 4, `data_model.md` 3.5 |
 | More walkable areas (Almería, Thessaloniki, Sesimbra) | Implemented (2026-12-05) | `architecture.md` 4 |
 | Float fishing with bait (shrimp or live horse mackerel from the bag, depth setting, bait used per cast, float on the water) | Implemented (R12) | `architecture.md` 5 |
+| Bottom fishing (the same baits on the bottom under a pear lead, a 3.9 m rod, opens at the first rank) | Implemented (2026-12-17) | `data_model.md` 5.2 |
 | Native iOS and Android | Not started | `architecture.md` 9 |
 | CC0 PBR textures on the stages (eight sets: the six of R7, beach sand, shore rock) | Implemented (R7, 2026-11-17; rock 2026-12-05) | `reference_docs.md` |
 | Rocky shore stage in the fishing view (fourteen positions on a rock point or rock armour) | Implemented (2026-12-05) | `architecture.md` 5 |
@@ -75,7 +76,7 @@ After the founder evaluation (`founder/board.md`, `founder/competitors.md`, `fou
 | R9 | Progression: experience and skills **(done 2026-11-17; spot unlocks wait for a second spot)** | R3 | Skills change cast and strike numbers | Tests show the attribute path; the result names the experience | `sim/progress.gd` |
 | R10 | NPCs with schedules; world anglers become the 3D neighbours **(done 2026-11-17; talking comes with R11)** | R4 | People in the world | Seeded schedule tests; played | `sim/npc_roster.gd`, `data/npcs.json` |
 | R11 | Quests **(done 2026-11-18: deliveries from the bag; event-based conditions later)** | R8, R10 | Journal and rewards | Condition tests over recorded results | `sim/quests.gd`, `data/quests.json` |
-| R12 | Float and bait presentation **(done 2026-11-18: float rig with shrimp and live horse mackerel; bottom fishing later)** | R1, D2 | A second way to fish | Simulation tests; data sourced or labelled | `sim/`, `data/tackle/` |
+| R12 | Float and bait presentation **(done 2026-11-18: float rig with shrimp and live horse mackerel; bottom rig done 2026-12-17; the drifting float is still open)** | R1, D2 | A second way to fish | Simulation tests; data sourced or labelled | `sim/`, `data/tackle/` |
 | R13 | World audio layers and buses **(done 2026-11-18 in code; the owner listens on the phone)** | R4 | Ambience per area, beds continue across modes | Listened on the phone | `ui/audio/` |
 | R14 | Content: spots 2 and 3, species towards 15 **(2026-11-19: spot 2, Sarayburnu, is in with the three existing species and a debug spot switch, no world area yet; new species wait for a checked legal size, owner decision)** | R5 | Sourced records | Data tests pass; sources recorded | `data/`, `spot_research.md` |
 | R15 | Native export spike (Android first), then release gates **(part 1 done 2026-11-19: `release_checklist.md` and `android_spike.md`; part 2: the "Android Debug" preset exports a signed 29 MB arm64 debug APK (`scripts/android_setup.sh`), checked statically; it has never run on a device, see `android_spike.md`)** | R4 | An installable test build | Owner approval for each release step | `release_checklist.md` |

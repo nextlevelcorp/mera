@@ -15,12 +15,14 @@ const LINE := Color(1, 1, 1, 0.55)
 
 
 ## The look for the rig in hand: "soft_plastic", "minnow", "sabiki",
-## "float_shrimp", "float_live" or "bare" (needs baiting).
+## "float_shrimp", "float_live", "bottom_shrimp", "bottom_live" or "bare"
+## (needs baiting).
 static func look_of(lure: Dictionary, float_bait: String, baited: bool) -> String:
 	if not baited:
 		return "bare"
-	if Presentation.is_float(lure):
-		return "float_live" if float_bait.begins_with("live") else "float_shrimp"
+	if Presentation.is_bait(lure):
+		var rig := "float" if Presentation.is_float(lure) else "bottom"
+		return "%s_%s" % [rig, "live" if float_bait.begins_with("live") else "shrimp"]
 	var t := String(lure.get("type", ""))
 	if t == "squid_jig":
 		return "egi"
@@ -29,7 +31,7 @@ static func look_of(lure: Dictionary, float_bait: String, baited: bool) -> Strin
 
 ## How long it is, in centimetres from the line's end (to fit it in a box).
 static func extent_cm(look: String) -> float:
-	return {"soft_plastic": 5.6, "minnow": 7.0, "sabiki": 11.2, "shrimp": 3.4, "egi": 10.5, "live": 5.0, "float_shrimp": 12.0, "float_live": 13.0}.get(look, 3.0)
+	return {"soft_plastic": 5.6, "minnow": 7.0, "sabiki": 11.2, "shrimp": 3.4, "egi": 10.5, "live": 5.0, "float_shrimp": 12.0, "float_live": 13.0, "bottom_shrimp": 7.5, "bottom_live": 8.5}.get(look, 3.0)
 
 
 ## Draws it hanging from `top` (the line's end), k pixels per centimetre.
@@ -48,9 +50,9 @@ static func draw(c: CanvasItem, top: Vector2, look: String, k: float, sway: floa
 			_shrimp(c, _hook(c, top, down, k), down, k)
 		"live":
 			_live(c, _hook(c, top, down, k), down, k, t)
-		"float_shrimp", "float_live":
-			var hook_at := _float_rig(c, top, down, k)
-			if look == "float_live":
+		"float_shrimp", "float_live", "bottom_shrimp", "bottom_live":
+			var hook_at := _float_rig(c, top, down, k) if look.begins_with("float") else _bottom_rig(c, top, down, k)
+			if look.ends_with("live"):
 				_live(c, hook_at, down, k, t)
 			else:
 				_shrimp(c, hook_at, down, k)
@@ -160,6 +162,22 @@ static func _float_rig(c: CanvasItem, top: Vector2, down: Vector2, k: float) -> 
 	c.draw_circle(shot + down * 0.7 * k, 0.22 * k, LEAD)
 	var hook_top := shot + down * 1.8 * k
 	c.draw_line(shot, hook_top, LINE, 1.0, true)
+	return _hook(c, hook_top, down, k)
+
+
+## A bottom rig: a swivel, the main line down to a pear lead, and a hook
+## length off to the side from a loop above it; returns the hook's bend.
+static func _bottom_rig(c: CanvasItem, top: Vector2, down: Vector2, k: float) -> Vector2:
+	var side := Vector2(-down.y, down.x)
+	var swivel := top + down * 0.4 * k
+	c.draw_circle(swivel, maxf(0.22 * k, 1.2), Color(0.7, 0.7, 0.72))
+	var lead_top := swivel + down * 4.6 * k
+	c.draw_line(swivel, lead_top, LINE, 1.0, true)
+	var lead := PackedVector2Array([lead_top, lead_top + down * 0.7 * k + side * 0.55 * k, lead_top + down * 1.9 * k + side * 0.75 * k, lead_top + down * 2.5 * k, lead_top + down * 1.9 * k - side * 0.75 * k, lead_top + down * 0.7 * k - side * 0.55 * k])
+	c.draw_colored_polygon(lead, LEAD)
+	var loop := swivel + down * 1.5 * k
+	var hook_top := loop + side * 1.6 * k + down * 1.8 * k
+	c.draw_line(loop, hook_top, LINE, 1.0, true)
 	return _hook(c, hook_top, down, k)
 
 

@@ -526,6 +526,11 @@ func is_float() -> bool:
 	return not _ctx.is_empty() and Presentation.is_float(_ctx["lure"])
 
 
+## A natural bait on the hook: under a float or on the bottom.
+func is_bait() -> bool:
+	return not _ctx.is_empty() and Presentation.is_bait(_ctx["lure"])
+
+
 ## The float rig's depth, after the float's limits.
 func float_depth() -> float:
 	return float(_ctx["lure"]["run_depth_max_m"]) if is_float() else 0.0
@@ -543,9 +548,9 @@ func lure_stock() -> int:
 	return _session.stock(_ctx) if not _ctx.is_empty() else Inventory.count(save, lure_id())
 
 
-## The float rig's next bait in baits.json order (rig panel).
+## The bait rig's next bait in baits.json order (rig panel).
 func cycle_bait() -> void:
-	if not is_float():
+	if not is_bait():
 		return
 	var ids: Array = _db.get("bait", []).map(func(b: Dictionary) -> String: return b["id"])
 	_session.float_bait = ids[(ids.find(_session.float_bait) + 1) % ids.size()]
@@ -558,7 +563,7 @@ func begin_charge() -> void:
 		return
 	if lure_stock() <= 0:
 		var key := "NO_LURES"
-		if is_float():
+		if is_bait():
 			key = "NO_LIVE_BAIT" if String(_ctx["lure"]["id"]) != FightSetup.FLOAT_BAIT else "NO_BAIT"
 		_toast(tr(key), 3.5)
 		return
@@ -580,14 +585,14 @@ func open_baiting() -> void:
 		var u := Mastery.unlock_for(Db.unlocks(), "rig", o["rig"]) if not Db.is_open(save, "rig", o["rig"]) else Mastery.unlock_for(Db.unlocks(), "bait", o["item_id"])
 		if not u.is_empty() and not Db.is_open(save, String(u["kind"]), String(u["target"])):
 			o["locked"] = tr("UNLOCK_SHORT") % tr("RANK_%d" % int(u["rank"]))
-	_bait_screen.open_choose(options, _session.float_bait if is_float() else lure_id())
+	_bait_screen.open_choose(options, rig, _session.float_bait if is_bait() else lure_id())
 
 
 ## A bait or lure was picked: switch to its rig (and float bait), then the hook.
 func _on_bait_chosen(option: Dictionary) -> void:
 	if String(option["rig"]) != rig:
 		set_rig(String(option["rig"]), position_id)
-	if is_float() and String(option["float_bait"]) != _session.float_bait:
+	if is_bait() and String(option["float_bait"]) != _session.float_bait:
 		_session.float_bait = String(option["float_bait"])
 		_session.rig_changed()
 		apply_conditions()
@@ -784,7 +789,7 @@ func _on_wait_event(e: Dictionary) -> void:
 			_toast(tr("FOUL_SNAG_FREED"), 2.2)
 		"snag_break":
 			_session.lose_to_snag(_ctx)
-			if not Presentation.is_float(_ctx["lure"]) and Economy.lose_lure(save, _ctx["lure"]["id"]):
+			if not Presentation.is_bait(_ctx["lure"]) and Economy.lose_lure(save, _ctx["lure"]["id"]):
 				_store()
 			_play("line_break")
 			_toast(tr("FOUL_SNAG_BREAK"), 3.0)
@@ -874,7 +879,7 @@ func _finish_fight() -> void:
 	# A broken line or a bitten-through leader takes the lure with it, now, so
 	# closing the tab does not bring it back.
 	# A bait was used on the cast already; a lure goes with the line.
-	_result["lure_lost"] = outcome in [FightSim.OUTCOME_LINE_BREAK, FightSim.OUTCOME_LEADER_CUT] and not Presentation.is_float(_fight_ctx["lure"]) and Economy.lose_lure(save, _fight_ctx["lure"]["id"])
+	_result["lure_lost"] = outcome in [FightSim.OUTCOME_LINE_BREAK, FightSim.OUTCOME_LEADER_CUT] and not Presentation.is_bait(_fight_ctx["lure"]) and Economy.lose_lure(save, _fight_ctx["lure"]["id"])
 	if _result["lure_lost"]:
 		_store()
 	if outcome == FightSim.OUTCOME_LANDED:
@@ -1848,9 +1853,10 @@ func _update_texts() -> void:
 	var cast_check := CatchModel.cast(_k, _ctx["rod"], _ctx["lure"], _ctx["angler"], pos, conditions, 1.0)
 	_ui.rig_label.text = tr("FISH_RIG_INFO") % [tr(_ctx["lure"]["name_key"]), float(cast_check["cast_max_m"])] + "\n" + tr("RIG_STOCK") % lure_stock()
 	_ui.float_row.visible = is_float()
-	_ui.bait_cycle.visible = is_float()
+	_ui.bait_cycle.visible = is_bait()
 	if is_float():
 		_ui.float_label.text = tr("RIG_FLOAT_DEPTH") % float_depth()
+	if is_bait():
 		_ui.bait_cycle.text = "%s: %s" % [tr("RIG_BAIT"), tr(_ctx["lure"]["name_key"])]
 	if cast_check["lure_out_of_range"]:
 		_ui.rig_label.text += "\n" + tr("RIG_WARN_RANGE")

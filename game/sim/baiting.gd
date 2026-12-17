@@ -50,7 +50,7 @@ const STROKES := {
 
 ## The kind of baiting a lure-shaped record needs.
 static func kind_of(lure: Dictionary, bait_record: Dictionary = {}) -> String:
-	if Presentation.is_float(lure):
+	if Presentation.is_bait(lure):
 		return "live" if bait_record.has("from_species") else "shrimp"
 	var t := String(lure.get("type", ""))
 	if t == "sabiki":
@@ -67,20 +67,23 @@ static func strokes(kind: String) -> Array:
 
 
 ## What can go on the hook, for the choosing step: one entry per lure rig
-## and per float bait, with how many are in the bag. {rig, float_bait (the
-## float rig's bait id, else ""), item_id, name_key, kind, stock}.
+## and per bait on each bait rig (under a float, on the bottom), with how
+## many are in the bag. {rig, float_bait (a bait rig's bait id, else ""),
+## item_id, name_key, rig_key (a bait rig's "under a float" or "on the
+## bottom", else ""), kind, stock}.
 static func options(database: Dictionary, save: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for rig: String in FightSetup.TACKLES:
-		if rig == "float":
+		if FightSetup.is_bait_rig(rig):
 			for bait: Dictionary in database.get("bait", []):
 				out.append({"rig": rig, "float_bait": String(bait["id"]), "item_id": String(bait["id"]), "name_key": String(bait["name_key"]),
+					"rig_key": "BAIT_ON_%s" % rig.to_upper(),
 					"kind": "live" if bait.has("from_species") else "shrimp", "stock": Presentation.bait_stock(save, bait, database["species"])})
 		else:
 			var id := FightSetup.lure_id(rig)
 			for lure: Dictionary in database.get("lure", []):
 				if lure["id"] == id:
-					out.append({"rig": rig, "float_bait": "", "item_id": id, "name_key": String(lure["name_key"]), "kind": kind_of(lure), "stock": Inventory.count(save, id)})
+					out.append({"rig": rig, "float_bait": "", "item_id": id, "name_key": String(lure["name_key"]), "rig_key": "", "kind": kind_of(lure), "stock": Inventory.count(save, id)})
 	return out
 
 

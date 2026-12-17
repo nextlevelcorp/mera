@@ -3,10 +3,15 @@ extends RefCounted
 ## Builds the context of a fight (the same dictionary CatchModel and FightSim
 ## take) from a loaded database. Used by the fight screen with the demo data.
 
-const TACKLES := ["lrf", "spin", "capari", "float", "egi"]
+const TACKLES := ["lrf", "spin", "capari", "float", "bottom", "egi"]
 ## The float rig fishes this bait under this float (R12).
 const FLOAT_BAIT := "shrimp"
 const FLOAT_RIG := "float_rig"
+## The bottom rig lays the same baits on the bottom under this sinker.
+const BOTTOM_RIG := "bottom_rig"
+## A bait on the bottom lies at this share of the water's depth (the sinker
+## and the hook length keep it just off the bed).
+const BOTTOM_ON_BED := 0.97
 
 ## database: DataStore.load_all(...)["database"]; species_id, tackle (lrf or
 ## spin), position_id; u is a 0..1 draw for the fish size. play_overrides
@@ -26,7 +31,7 @@ static func build(database: Dictionary, species_id: String, tackle: String, posi
 		"rod": rod, "reel": reel,
 		"line": _by_id(database["line"], "%s_line" % tackle),
 		"leader": _by_id(database["leader"], "%s_leader" % tackle),
-		"lure": _by_id(database["lure"], lure_id(tackle)) if tackle != "float" else float_lure(database, play_overrides),
+		"lure": _lure(database, tackle, play_overrides),
 		"angler": database["angler"][0],
 		"conditions": conditions,
 		"play": {
@@ -42,12 +47,32 @@ static func build(database: Dictionary, species_id: String, tackle: String, posi
 		# The bait waits at the float's depth and barely moves.
 		ctx["play"]["lure_depth_m"] = ctx["lure"]["run_depth_max_m"]
 		ctx["play"]["retrieve_speed"] = 1.0
+	elif tackle == "bottom":
+		ctx["play"]["retrieve_speed"] = 1.0
 	(ctx["play"] as Dictionary).merge(play_overrides, true)
+	if tackle == "bottom" and not play_overrides.has("lure_depth_m"):
+		# The bait lies still on the bottom where the cast put it.
+		ctx["play"]["lure_depth_m"] = CatchModel.depth_at(position["depth_profile"], float(ctx["play"]["cast_m"])) * BOTTOM_ON_BED
 	ctx["play"].erase("float_depth_m")
 	ctx["play"].erase("float_bait")
 	ctx["play"].erase("float_vigor")
 	ctx["play"].erase("rig_quality")
 	return ctx
+
+
+static func _lure(database: Dictionary, tackle: String, play_overrides: Dictionary) -> Dictionary:
+	match tackle:
+		"float":
+			return float_lure(database, play_overrides)
+		"bottom":
+			var bait := _by_id(database.get("bait", []), String(play_overrides.get("float_bait", FLOAT_BAIT)))
+			return Presentation.bottom_lure(bait, _by_id(database.get("sinker", []), BOTTOM_RIG), float(play_overrides.get("float_vigor", 1.0)))
+	return _by_id(database["lure"], lure_id(tackle))
+
+
+## True for a rig that fishes a natural bait (the float and the bottom rig).
+static func is_bait_rig(tackle: String) -> bool:
+	return tackle == "float" or tackle == "bottom"
 
 
 ## The float rig's lure-shaped record; play_overrides may carry float_depth_m.
@@ -70,7 +95,7 @@ static func spot_of(database: Dictionary, position_id: String) -> Dictionary:
 
 ## Lure id of a rig (the demo has one lure per rig).
 static func lure_id(tackle: String) -> String:
-	return {"lrf": "lrf_soft", "spin": "spin_minnow", "capari": "capari_rig", "float": FLOAT_BAIT, "egi": "egi_jig"}.get(tackle, "lrf_soft")
+	return {"lrf": "lrf_soft", "spin": "spin_minnow", "capari": "capari_rig", "float": FLOAT_BAIT, "bottom": FLOAT_BAIT, "egi": "egi_jig"}.get(tackle, "lrf_soft")
 
 
 static func _by_id(records: Array, id: String) -> Dictionary:

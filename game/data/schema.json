@@ -884,6 +884,35 @@
    },
    "optional_file": true
   },
+  "sinker": {
+   "file": "tackle/sinkers.json",
+   "fields": {
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "name_key": {
+     "type": "string",
+     "pattern": "^[A-Z][A-Z0-9_]*$"
+    },
+    "weight_g": {
+     "type": "number",
+     "min": 5,
+     "max": 250
+    },
+    "hook_gape_mm": {
+     "type": "number",
+     "min": 1,
+     "max": 100
+    },
+    "sink_rate_m_per_s": {
+     "type": "number",
+     "min": 0.1,
+     "max": 5
+    }
+   },
+   "optional_file": true
+  },
   "jurisdiction": {
    "file": "jurisdictions.json",
    "optional_file": true,

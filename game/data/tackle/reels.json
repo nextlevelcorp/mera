@@ -56,6 +56,20 @@
   }
  },
  {
+  "id": "bottom_reel",
+  "name_key": "TACKLE_REEL_BOTTOM",
+  "size": 5000,
+  "drag_max_kg": 8,
+  "retrieve_m_per_s": 1.1,
+  "smoothness": 9,
+  "line_capacity_m": 250,
+  "provenance": {
+   "default": {
+    "design_fill": true
+   }
+  }
+ },
+ {
   "id": "egi_reel",
   "name_key": "TACKLE_REEL_EGI",
   "size": 2500,
