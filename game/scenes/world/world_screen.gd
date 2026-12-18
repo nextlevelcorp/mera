@@ -539,9 +539,23 @@ func act() -> void:
 		fish()
 
 
+## The trip takes the way's minutes off the game's clock (2026-12-18), so a
+## coach from dawn arrives by day.
 func take_way(way: Dictionary) -> void:
 	_audio.fade_out()
+	Game.waited_s += float(way.get("minutes", 0)) * 60.0
 	way_taken.emit(way["to"], way["arrive"])
+
+
+## A trip's length as read: "20 min", "3 h", "3 h 30 min"; empty for none.
+static func trip_text(minutes: int) -> String:
+	if minutes <= 0:
+		return ""
+	if minutes < 60:
+		return TranslationServer.translate("WORLD_TRIP_MIN") % minutes
+	if minutes % 60 == 0:
+		return TranslationServer.translate("WORLD_TRIP_H") % floori(minutes / 60.0)
+	return TranslationServer.translate("WORLD_TRIP_HM") % [floori(minutes / 60.0), minutes % 60]
 
 
 func _process(delta: float) -> void:
@@ -584,6 +598,9 @@ func _process(delta: float) -> void:
 		_action.text = tr("WORLD_TALK") % tr(person["name_key"])
 	elif not way.is_empty():
 		_prompt.text = tr("WORLD_WAY_%s" % String(way["kind"]).to_upper()) % tr(way["sign_key"])
+		var trip := trip_text(int(way["minutes"]))
+		if trip != "":
+			_prompt.text += " · " + trip
 		_action.text = tr("WORLD_GO_%s" % String(way["kind"]).to_upper())
 	elif m.is_empty():
 		_prompt.text = tr("WORLD_WALK_HINT")
@@ -903,7 +920,7 @@ func _draw_item(kind: String, data: Variant, lit: bool) -> void:
 		"sign":
 			WorldPainter.place_sign(self, data["pos"], tr(data["key"]))
 		"way":
-			WorldPainter.way_post(self, data[0]["pos"], data[0]["kind"] == "ferry", tr(data[0]["sign_key"]), data[1], _time)
+			WorldPainter.way_post(self, data[0]["pos"], data[0]["kind"], tr(data[0]["sign_key"]), data[1], _time)
 		"npc":
 			var st: Dictionary = _npc_state[data["id"]]
 			var arrived: bool = (st["pos"] as Vector2).distance_to(st["target"]) < 0.3

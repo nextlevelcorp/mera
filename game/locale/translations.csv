@@ -698,6 +698,14 @@ WORLD_WAY_WALK,Walk on to %s,%s yönüne yürü,Seguir a pie hacia %s,Seguir a p
 WORLD_WAY_FERRY,Ferry to %s,%s vapuru,Ferri a %s,Barco para %s
 WORLD_GO_WALK,Go,Yürü,Ir,Ir
 WORLD_GO_FERRY,Board,Vapura bin,Subir,Embarcar
+WORLD_WAY_COACH,Coach to %s,%s otobüsü,Autobús a %s,Autocarro para %s
+WORLD_GO_COACH,Get on,Otobüse bin,Subir,Entrar
+WORLD_TRIP_MIN,%d min,%d dk,%d min,%d min
+WORLD_TRIP_H,%d h,%d sa,%d h,%d h
+WORLD_TRIP_HM,%d h %d min,%d sa %d dk,%d h %d min,%d h %d min
+WORLD_ARRIVED,%s · %s on the way,%s · %s yolculuk,%s · %s de viaje,%s · %s de viagem
+WORLD_SIGN_LAGOS,Lagos,Lagos,Lagos,Lagos
+WORLD_SIGN_SESIMBRA,Sesimbra,Sesimbra,Sesimbra,Sesimbra
 NPC_YUSUF,Yusuf,Yusuf,Yusuf,Yusuf
 NPC_NECLA,Necla,Necla,Necla,Necla
 NPC_BEKIR,Bekir,Bekir,Bekir,Bekir

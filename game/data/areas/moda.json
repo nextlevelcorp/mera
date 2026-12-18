@@ -298,6 +298,6 @@
  ],
  "look_ahead_m": 7.0,
  "ways": [
-  {"id": "ferry_karakoy", "to": "galata_bridge", "arrive": "ferry_kadikoy", "pos_m": [14.0, 30.0], "kind": "ferry", "sign_key": "WORLD_SIGN_KARAKOY"}
+  {"id": "ferry_karakoy", "to": "galata_bridge", "arrive": "ferry_kadikoy", "pos_m": [14.0, 30.0], "kind": "ferry", "sign_key": "WORLD_SIGN_KARAKOY", "minutes": 20}
  ]
 }

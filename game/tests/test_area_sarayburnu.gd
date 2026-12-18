@@ -68,13 +68,14 @@ func test_every_way_leads_to_an_area_and_back() -> void:
 			assert_eq(String(back.get("to", "")), a.id, "%s/%s leads back to %s" % [w["to"], w["arrive"], a.id])
 			assert_eq(String(back.get("arrive", "")), String(w["id"]), "and comes out at the way it started from")
 			assert_eq(String(back.get("kind", "")), String(w["kind"]), "a ferry comes back by ferry, a walk on foot")
+			assert_eq(int(back.get("minutes", -1)), int(w["minutes"]), "%s/%s takes as long both ways" % [a.id, w["id"]])
 			var reach := float(Db.constants()["INTERACT_M"]) * 2.0
 			for m: Dictionary in a.markers:
 				assert_true((m["pos"] as Vector2).distance_to(w["pos"]) > reach, "%s/%s is clear of the fishing place %s" % [a.id, w["id"], m["position_id"]])
 			for sh: Dictionary in a.shops:
 				assert_true((sh["pos"] as Vector2).distance_to(w["pos"]) > reach, "%s/%s is clear of the %s" % [a.id, w["id"], sh["id"]])
 			assert_true(tr(w["sign_key"]) != w["sign_key"], "%s/%s names where it leads" % [a.id, w["id"]])
-	assert_true(count >= 4, "the Istanbul areas are joined (%d ways)" % count)
+	assert_true(count >= 6, "the Istanbul areas and Portugal's towns are joined (%d ways)" % count)
 
 
 func test_istanbul_is_walked_and_ferried() -> void:
@@ -93,8 +94,11 @@ func test_taking_a_way_opens_the_next_area_at_its_far_end() -> void:
 	assert_eq(String(galata.walk.nearest_way().get("id", "")), "to_sarayburnu", "the way is in reach")
 	var taken: Array = []
 	galata.way_taken.connect(func(to_area: String, arrive: String) -> void: taken.append([to_area, arrive]))
+	var waited := Game.waited_s
 	galata.act()
 	assert_eq(taken, [["sarayburnu", "to_eminonu"]], "the action button takes the way")
+	assert_eq(Game.waited_s - waited, 15.0 * 60.0, "the walk takes its 15 minutes off the clock")
+	Game.waited_s = waited
 	galata.free()
 	var there := _world("sarayburnu", "to_eminonu")
 	assert_true(there.walk.pos.distance_to(there.area.way("to_eminonu")["pos"]) < 0.01, "the player comes out at Sarayburnu's way back")
