@@ -26,6 +26,7 @@ var _music: Music
 var _credits_key: Button
 var _scene: TitleScene
 var _almanac: Button
+var _streak_chip: Label   # the days fished in a row, top left
 var _event_key: Button   # this week on the water (CalendarEvents), when there is news
 
 
@@ -157,6 +158,14 @@ func _lay_out(primary: Button, keys: Array[Button]) -> void:
 	_version.offset_bottom = -8.0
 	_version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_version.modulate.a = 0.6
+	# The days fished in a row (Streak), top left, once there is one.
+	_streak_chip = Label.new()
+	_streak_chip.add_theme_stylebox_override("normal", UiTheme.chip_box())
+	_streak_chip.add_theme_color_override("font_color", UiTheme.BRASS)
+	_streak_chip.add_theme_font_size_override("font_size", 20)
+	_streak_chip.position = Vector2(16, 16)
+	add_child(_streak_chip)
+	_update_streak_chip()
 	# Thanks to the people whose music and sounds the game uses.
 	_credits_key = Button.new()
 	_credits_key.text = tr("CREDITS_KEY")
@@ -303,7 +312,9 @@ func _open_fishing(request: Dictionary, world: WorldScreen = null) -> void:
 			world.resume(result, earned, up)
 		else:
 			_show_title(true)
-			_note.text = tr("TRIP_SUMMARY") % [int(result["casts"]), (result["catches"] as Array).size()] + "\n" + tr("BAG_SUMMARY") % Inventory.fish_count(Profile.save))
+			_note.text = tr("TRIP_SUMMARY") % [int(result["casts"]), (result["catches"] as Array).size()] + "\n" + tr("BAG_SUMMARY") % Inventory.fish_count(Profile.save)
+			if (up["day"] as Dictionary).get("new_day", false):
+				_note.text += "\n" + WorldScreen.day_text(up["day"]))
 	if world != null:
 		world.pause()
 	else:
@@ -327,6 +338,10 @@ func _on_pwa_update() -> void:
 
 ## The title's column and background are canvas items and would cover a 3D scene.
 func _show_title(on: bool) -> void:
+	if on:
+		_update_streak_chip()
+	if _streak_chip != null:
+		_streak_chip.visible = on and _streak_chip.text != ""
 	$Column.visible = on
 	$Background.visible = on
 	_scene.visible = on
@@ -363,6 +378,22 @@ func _weekly_done() -> Array[String]:
 ## of the game, so a player who leaves before the first fish is not told twice.
 static var _intro_seen := false
 const INTRO: Array[String] = ["INTRO_1", "INTRO_2", "INTRO_3"]
+
+
+func _update_streak_chip() -> void:
+	if _streak_chip == null:
+		return
+	var s := Streak.current(Profile.save, Time.get_date_string_from_system())
+	_streak_chip.text = title_streak_text(s) if int(s["streak"]) > 0 else ""
+	_streak_chip.visible = _streak_chip.text != ""
+
+
+## The title's streak chip: "3 days in a row", and while the last day fished
+## was yesterday, what fishing today makes of it.
+static func title_streak_text(s: Dictionary) -> String:
+	if s["at_risk"]:
+		return TranslationServer.translate("STREAK_TITLE_RISK") % [int(s["streak"]), int(s["streak"]) + 1]
+	return TranslationServer.translate("STREAK_TITLE") % int(s["streak"])
 
 
 static func needs_intro(save: Dictionary, seen: bool) -> bool:

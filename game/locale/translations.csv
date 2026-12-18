@@ -664,3 +664,10 @@ ALBUM_WHERE,Lives at %s,Yeri: %s,Vive en %s
 ALBUM_RARE_UNKNOWN,★ ???,★ ???,★ ???
 ALBUM_MEDAL_TOAST,%s medal: %s!,%s madalya: %s!,¡Medalla de %s: %s!
 FISH_ALBUM_MEDAL,Album: %s medal,Albüm: %s madalya,Álbum: medalla de %s
+XP_PART_DAYS,days %d,gün %d,días %d
+STREAK_DAY,Day %d in a row!,Üst üste %d. gün!,¡%d días seguidos!
+STREAK_FIRST,A day fished: %d in all,Balık tutulan gün: toplam %d,Día de pesca: %d en total
+STREAK_MILESTONE,%d days in a row pays %s,%d gün üst üste: %s kazandın,%d días seguidos: %s
+STREAK_CARD,%d days in a row · best %d · %d days fished,%d gün üst üste · en iyi %d · toplam %d gün,%d días seguidos · mejor %d · %d días de pesca
+STREAK_TITLE,%d days in a row,%d gün üst üste,%d días seguidos
+STREAK_TITLE_RISK,%d days in a row · fish today for %d,"%d gün üst üste · bugün tut, %d olsun",%d días seguidos · pesca hoy para llegar a %d
