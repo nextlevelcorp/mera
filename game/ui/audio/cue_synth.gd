@@ -36,6 +36,13 @@ static func make(cue: String) -> AudioStreamWAV:
 			var a := _tone([523.25, 1046.5], 0.22, 0.45, 0.01, 0.20)
 			var b := _tone([659.25, 1318.5], 0.30, 0.45, 0.01, 0.28)
 			return _to_wav(_mix(a, _delay(b, 0.12)))
+		"level_up":
+			# A rising arpeggio and a held chord: a short, bright fanfare.
+			var out := PackedFloat32Array()
+			var notes := [523.25, 659.25, 783.99]
+			for i in notes.size():
+				out = _mix(out, _delay(_tone([notes[i], notes[i] * 2.0], 0.16, 0.32, 0.005, 0.12), 0.09 * i))
+			return _to_wav(_mix(out, _delay(_tone([523.25, 659.25, 783.99, 1046.5], 0.7, 0.28, 0.01, 0.6), 0.27)))
 		"tap":
 			return _to_wav(_mix(_chirp(0.06, 520.0, 900.0, 0.3), _tone([1400.0], 0.03, 0.08, 0.001, 0.025)))
 		"tram_bell":

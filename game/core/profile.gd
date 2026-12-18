@@ -35,7 +35,36 @@ static func flush() -> void:
 		SaveFile.store(save, path)
 
 
-## A finished fishing session goes into the save and is written.
-static func apply(result: Dictionary) -> void:
+## The angler's level now (AnglerLevel).
+static func level() -> int:
+	return AnglerLevel.level_of(save, Db.goals(), Db.constants())
+
+
+## The angler's experience by part now (AnglerLevel.parts).
+static func level_parts() -> Dictionary:
+	return AnglerLevel.parts(save, Db.goals(), Db.constants())
+
+
+## Pays every level reached above from_level (money and gifts) into the save,
+## without writing it: the caller writes it with what raised the level, so a
+## reward is never paid twice or lost. Returns {from, to, money, items}.
+static func pay_levels(from_level: int) -> Dictionary:
+	var to := maxi(level(), from_level)
+	var r := AnglerLevel.rewards(Db.levels(), from_level, to)
+	AnglerLevel.give(save, r)
+	r["from"] = from_level
+	r["to"] = to
+	return r
+
+
+## A finished fishing session goes into the save and is written, with the
+## rewards of any level it reached. from_level and parts_before: the level
+## and experience when the trip began (the trip already saved some of its
+## experience on the way). Returns pay_levels' result plus "xp": what each
+## part gained over the trip.
+static func apply(result: Dictionary, from_level: int, parts_before: Dictionary) -> Dictionary:
 	SaveGame.apply_result(save, result, Time.get_date_string_from_system())
+	var up := pay_levels(from_level)
+	up["xp"] = AnglerLevel.gained(parts_before, level_parts())
 	flush()
+	return up

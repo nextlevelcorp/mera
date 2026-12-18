@@ -45,6 +45,7 @@ var _toast_s := 0.0
 var _shop: ShopPanel
 var _talk: TalkPanel
 var _bag: BagPanel
+var _fanfare: AudioStreamPlayer
 var _journal: Label
 var _next_goal: Label
 var _rank_label: Label
@@ -247,8 +248,10 @@ func pause() -> void:
 	_touching = false
 
 
-## Back from fishing: the result of the visit as a short toast.
-func resume(result: Dictionary, earned: Array = []) -> void:
+## Back from fishing: the result of the visit as a short toast, the
+## experience it brought, and a level-up banner when it raised the level.
+## up: Profile.apply's result ({from, to, money, items, xp}).
+func resume(result: Dictionary, earned: Array = [], up: Dictionary = {}) -> void:
 	visible = true
 	process_mode = Node.PROCESS_MODE_INHERIT
 	_canvas_tint.visible = true
@@ -271,45 +274,114 @@ func resume(result: Dictionary, earned: Array = []) -> void:
 					text += "\n" + tr("WEEK_DONE") % tr(t["title_key"])
 		else:
 			text += "\n" + tr("BADGE_EARNED") % tr(_goal(id)["title_key"])
+	var xp: Dictionary = up.get("xp", {})
+	if not xp.is_empty():
+		text += "\n" + xp_text(xp)
 	show_toast(text, 4.0 + 2.0 * earned.size())
-	var new_badges := 0
-	for id: String in earned:
-		new_badges += 0 if id.begins_with("week:") else 1
-	var now := Mastery.badges(Db.goals(), Profile.save, Db.constants()).size()
-	var r_now := Mastery.rank(now, Db.constants())
-	if new_badges > 0 and r_now > Mastery.rank(now - new_badges, Db.constants()):
-		_celebrate_rank(r_now)
+	if int(up.get("to", 0)) > int(up.get("from", 0)):
+		celebrate_level(up)
 
 
-## A new rank: a banner in the middle with what it opens, for a few seconds.
-func _celebrate_rank(r: int) -> void:
+## The experience a trip brought as one line: "+215 XP · fish 30 · ...".
+static func xp_text(xp: Dictionary) -> String:
+	var parts: Array[String] = []
+	for part: String in AnglerLevel.PARTS:
+		if xp.has(part):
+			parts.append(TranslationServer.translate("XP_PART_" + part.to_upper()) % int(xp[part]))
+	return TranslationServer.translate("TRIP_XP") % [AnglerLevel.total(xp), " · ".join(parts)]
+
+
+## Money and tackle as one line ("45 TL, 2 Sabiki rig").
+static func reward_text(reward: Dictionary) -> String:
+	var parts: Array[String] = []
+	if int(reward.get("money", 0)) > 0:
+		parts.append(TranslationServer.translate("MONEY_FMT") % int(reward["money"]))
+	var items: Dictionary = reward.get("items", {})
+	for id: String in items:
+		var record := Db.record("lure", id)
+		if record.is_empty():
+			record = Db.record("bait", id)
+		parts.append("%d %s" % [int(items[id]), TranslationServer.translate(record.get("name_key", id))])
+	return ", ".join(parts)
+
+
+## A new level: a banner in the middle with the level, a new title, what it
+## paid and what it opens, over a burst of confetti and a short fanfare.
+## up: {from, to, money, items} (Profile.pay_levels).
+func celebrate_level(up: Dictionary) -> void:
+	var from := int(up["from"])
+	var to := int(up["to"])
+	var levels := Db.levels()
 	var banner := PanelContainer.new()
 	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var col := VBoxContainer.new()
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_theme_constant_override("separation", 6)
 	banner.add_child(col)
-	var head := Label.new()
-	head.text = tr("RANK_UP") % tr("RANK_%d" % r)
-	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	head.add_theme_font_size_override("font_size", 34)
-	head.add_theme_color_override("font_color", UiTheme.BRASS)
-	col.add_child(head)
-	for u: Dictionary in Mastery.opened_at(Db.unlocks(), r):
-		var line := Label.new()
-		line.text = tr("RANK_UP_OPENS") % tr(u["name_key"])
-		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		line.add_theme_font_size_override("font_size", 22)
-		col.add_child(line)
+	var lines: Array = [[tr("LEVEL_UP_BANNER") % to, 44, UiTheme.BRASS]]
+	var title := AnglerLevel.title(levels, to)
+	if title > AnglerLevel.title(levels, from):
+		lines.append([tr("LEVEL_NEW_TITLE") % tr("RANK_%d" % title), 26, UiTheme.ROPE])
+	var paid := reward_text(up)
+	if paid != "":
+		lines.append([tr("LEVEL_REWARD") % paid, 22, Color.WHITE])
+	for u: Dictionary in Mastery.opened_between(Db.unlocks(), from, to):
+		lines.append([tr("RANK_UP_OPENS") % tr(u["name_key"]), 22, Color.WHITE])
+	for l: Array in lines:
+		var label := Label.new()
+		label.text = l[0]
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.add_theme_font_size_override("font_size", l[1])
+		label.add_theme_color_override("font_color", l[2])
+		col.add_child(label)
 	_hud.add_child(banner)
 	banner.reset_size()
-	banner.position = (get_viewport().get_visible_rect().size - banner.size) * 0.5 - Vector2(0, 80)
+	var view := get_viewport().get_visible_rect().size if is_inside_tree() else Vector2(1280, 720)
+	banner.position = (view - banner.size) * 0.5 - Vector2(0, 60)
 	banner.pivot_offset = banner.size * 0.5
 	banner.scale = Vector2(0.6, 0.6)
+	var confetti := _confetti()
+	confetti.position = view * Vector2(0.5, 0.42)
+	_hud.add_child(confetti)
+	_hud.move_child(banner, -1)
+	confetti.emitting = true
+	_fanfare.play()
 	var t := create_tween()
 	t.tween_property(banner, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	t.tween_interval(3.5)
+	t.tween_interval(4.0)
 	t.tween_property(banner, "modulate:a", 0.0, 0.6)
 	t.tween_callback(banner.queue_free)
+	t.tween_callback(confetti.queue_free)
+
+
+## A one-shot burst of paper bits in the theme's colours.
+func _confetti() -> CPUParticles2D:
+	var p := CPUParticles2D.new()
+	p.one_shot = true
+	p.emitting = false
+	p.amount = 90
+	p.lifetime = 2.6
+	p.explosiveness = 0.95
+	p.direction = Vector2.UP
+	p.spread = 70.0
+	p.initial_velocity_min = 260.0
+	p.initial_velocity_max = 520.0
+	p.gravity = Vector2(0, 420)
+	p.damping_min = 20.0
+	p.damping_max = 60.0
+	p.angular_velocity_min = -360.0
+	p.angular_velocity_max = 360.0
+	p.scale_amount_min = 5.0
+	p.scale_amount_max = 9.0
+	var ramp := Gradient.new()
+	ramp.offsets = PackedFloat32Array([0.0, 0.33, 0.66, 1.0])
+	ramp.colors = PackedColorArray([UiTheme.BRASS, UiTheme.ROPE, Color("4fb3a9"), Color("e86f51")])
+	p.color_initial_ramp = ramp
+	var fade := Gradient.new()
+	fade.offsets = PackedFloat32Array([0.0, 0.8, 1.0])
+	fade.colors = PackedColorArray([Color.WHITE, Color.WHITE, Color(1, 1, 1, 0)])
+	p.color_ramp = fade
+	return p
 
 
 func _goal(id: String) -> Dictionary:
@@ -359,11 +431,11 @@ func _card_bar(parent: Control) -> ProgressBar:
 
 func _update_goal_card() -> void:
 	var k := Db.constants()
-	var rp := Mastery.rank_progress(Mastery.badges(Db.goals(), Profile.save, k).size(), k)
-	_rank_label.text = tr("RANK_%d" % int(rp["rank"]))
-	if float(rp["share"]) < 1.0:
-		_rank_label.text += " · " + tr("RANK_TO_NEXT") % [int(rp["have"]), int(rp["need"])]
-	_rank_bar.value = float(rp["share"])
+	var lp := AnglerLevel.progress(k, AnglerLevel.total(Profile.level_parts()))
+	_rank_label.text = tr("LEVEL_CARD") % [int(lp["level"]), tr("RANK_%d" % AnglerLevel.title(Db.levels(), int(lp["level"])))]
+	if float(lp["share"]) < 1.0:
+		_rank_label.text += " · " + tr("LEVEL_XP") % [int(lp["have"]), int(lp["need"])]
+	_rank_bar.value = float(lp["share"])
 	_next_goal.text = next_goal_text(Profile.save)
 	var g := Mastery.next_goal(Db.goals(), Profile.save, k)
 	_goal_bar.visible = not g.is_empty()
@@ -372,7 +444,7 @@ func _update_goal_card() -> void:
 	var u := Mastery.next_unlock(Db.unlocks(), Db.goals(), Profile.save, k)
 	_unlock_label.visible = not u.is_empty()
 	if not u.is_empty():
-		_unlock_label.text = tr("UNLOCK_CARD") % [tr(u["name_key"]), tr("RANK_%d" % int(u["rank"]))]
+		_unlock_label.text = tr("UNLOCK_CARD") % [tr(u["name_key"]), int(u["level"])]
 
 
 func show_toast(text: String, seconds: float) -> void:
@@ -910,8 +982,9 @@ func _build_hud() -> void:
 	_journal.offset_top = 92.0
 	_journal.offset_bottom = 120.0
 	_hud.add_child(_journal)
-	# The goal card under the Bag (R22; 2026-12-13): the rank and how far to
-	# the next, the next goal and how far to it, and what opens next.
+	# The goal card under the Bag (R22; 2026-12-13): the level, its title and
+	# the experience to the next, the next goal and how far to it, and what
+	# opens next (by level since 2026-12-18).
 	var card := PanelContainer.new()
 	card.position = Vector2(16, 212)
 	card.custom_minimum_size = Vector2(320, 0)
@@ -930,10 +1003,18 @@ func _build_hud() -> void:
 	_hud.add_child(_shop)
 	_talk = TalkPanel.new()
 	_talk.quests = _quests
-	_talk.completed.connect(func(q: Dictionary) -> void: show_toast(tr("QUEST_DONE_TOAST") % tr(q["title_key"]), 4.0))
+	_talk.completed.connect(func(q: Dictionary, up: Dictionary) -> void:
+		show_toast(tr("QUEST_DONE_TOAST") % tr(q["title_key"]), 4.0)
+		if int(up["to"]) > int(up["from"]):
+			celebrate_level(up))
 	_hud.add_child(_talk)
 	_bag = BagPanel.new()
+	_bag.levelled.connect(celebrate_level)
 	_hud.add_child(_bag)
+	_fanfare = AudioStreamPlayer.new()
+	_fanfare.stream = CueSynth.make("level_up")
+	_fanfare.bus = AudioBuses.EFFECTS
+	add_child(_fanfare)
 	# The time at this place, top right: a tap offers to wait for another
 	# time of day (PRD F3).
 	_clock = _button(clock_text(), 22)

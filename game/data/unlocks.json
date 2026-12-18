@@ -1,12 +1,12 @@
 {
   "design_fill": true,
-  "note": "What opens with the angler's rank (roadmap R22, owner decision D8). Ranks come from badges (Mastery.rank, RANK_STEPS). Which rig or bait opens at which rank is a game-design fill. A rig or bait not listed is open from the start.",
+  "note": "What opens with the angler's level (roadmap R22, owner decision D8; by level since 2026-12-18, AnglerLevel). Which rig or bait opens at which level is a game-design fill. A rig or bait not listed is open from the start.",
   "unlocks": [
-    {"id": "rig_spin", "kind": "rig", "target": "spin", "rank": 1, "name_key": "TACKLE_ROD_SPIN"},
-    {"id": "rig_float", "kind": "rig", "target": "float", "rank": 1, "name_key": "TACKLE_ROD_FLOAT"},
-    {"id": "rig_egi", "kind": "rig", "target": "egi", "rank": 1, "name_key": "TACKLE_ROD_EGI"},
-    {"id": "rig_bottom", "kind": "rig", "target": "bottom", "rank": 1, "name_key": "TACKLE_ROD_BOTTOM"},
-    {"id": "bait_live", "kind": "bait", "target": "live_istavrit", "rank": 2, "name_key": "TACKLE_BAIT_LIVE_ISTAVRIT"},
-    {"id": "boat", "kind": "boat", "target": "boat", "rank": 3, "name_key": "UNLOCK_BOAT"}
+    {"id": "rig_spin", "kind": "rig", "target": "spin", "level": 2, "name_key": "TACKLE_ROD_SPIN"},
+    {"id": "rig_float", "kind": "rig", "target": "float", "level": 3, "name_key": "TACKLE_ROD_FLOAT"},
+    {"id": "rig_egi", "kind": "rig", "target": "egi", "level": 4, "name_key": "TACKLE_ROD_EGI"},
+    {"id": "rig_bottom", "kind": "rig", "target": "bottom", "level": 5, "name_key": "TACKLE_ROD_BOTTOM"},
+    {"id": "bait_live", "kind": "bait", "target": "live_istavrit", "level": 8, "name_key": "TACKLE_BAIT_LIVE_ISTAVRIT"},
+    {"id": "boat", "kind": "boat", "target": "boat", "level": 10, "name_key": "UNLOCK_BOAT"}
   ]
 }

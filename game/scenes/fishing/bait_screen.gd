@@ -111,7 +111,7 @@ func _show_step() -> void:
 
 
 ## One compartment of the tackle box: the bait drawn large, its name, how
-## many are in the bag, what it suits, or the rank that opens it.
+## many are in the bag, what it suits, or the level that opens it.
 func _card(o: Dictionary, current: bool) -> Button:
 	var b := Button.new()
 	# Narrower when there are many, so every compartment fits the 1280 px design width.

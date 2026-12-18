@@ -284,19 +284,23 @@ func _open_fishing(request: Dictionary, world: WorldScreen = null) -> void:
 	await get_tree().create_timer(0.3).timeout
 	var screen: FishingScreen = (load(FISHING_SCREEN) as PackedScene).instantiate()
 	screen.request = request
+	# The level and experience as the trip begins: the trip saves some of its
+	# experience on the way, and the level-up is paid when it ends.
+	var level_from := Profile.level()
+	var parts_from := Profile.level_parts()
 	screen.finished.connect(func(result: Dictionary) -> void:
 		screen.queue_free()
 		Weekly.refresh(Profile.save, Db.weekly(), Db.constants(), Time.get_date_string_from_system())
 		var before := Mastery.badges(Db.goals(), Profile.save, Db.constants())
 		var week_before := _weekly_done()
-		Profile.apply(result)
+		var up := Profile.apply(result, level_from, parts_from)
 		var earned := Mastery.earned(before, Mastery.badges(Db.goals(), Profile.save, Db.constants()))
 		for id: String in _weekly_done():
 			if not week_before.has(id):
 				earned.append("week:" + id)
 		_music.play("town")
 		if world != null:
-			world.resume(result, earned)
+			world.resume(result, earned, up)
 		else:
 			_show_title(true)
 			_note.text = tr("TRIP_SUMMARY") % [int(result["casts"]), (result["catches"] as Array).size()] + "\n" + tr("BAG_SUMMARY") % Inventory.fish_count(Profile.save))

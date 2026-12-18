@@ -92,9 +92,9 @@ func test_the_session_baits_it_and_a_snag_takes_the_bait_not_a_lure() -> void:
 	assert_eq(Baiting.kind_of(ctx["lure"]), "shrimp", "baited like a shrimp under a float")
 
 
-func test_it_opens_with_the_first_rank_and_has_its_names() -> void:
+func test_it_opens_at_level_5_and_has_its_names() -> void:
 	var u := Mastery.unlock_for(Db.unlocks(), "rig", "bottom")
-	assert_eq(int(u.get("rank", -1)), 1, "the bottom rig opens at the first rank")
+	assert_eq(int(u.get("level", -1)), 5, "the bottom rig opens at level 5")
 	for key: String in ["TACKLE_ROD_BOTTOM", "TACKLE_REEL_BOTTOM", "TACKLE_LINE_BOTTOM", "TACKLE_LEADER_BOTTOM", "TACKLE_BOTTOM_RIG", "BAIT_ON_BOTTOM", "BAIT_ON_FLOAT"]:
 		assert_true(TranslationServer.get_translation_object("tr").get_message(key) != "", "%s is translated" % key)
 	assert_eq(TerminalTackle.look_of(_ctx("bottom")["lure"], "shrimp", true), "bottom_shrimp", "a shrimp on the bottom rig")

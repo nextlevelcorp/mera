@@ -51,18 +51,18 @@ func test_drifting_passes_more_fish() -> void:
 	assert_true(BoatDrift.ground_gain(k, 0.3) > BoatDrift.ground_gain(k, 0.0), "a drifting boat covers more ground")
 
 
-func test_a_boat_is_rented_with_the_rank_and_money_and_never_where_a_visit_starts() -> void:
+func test_a_boat_is_rented_with_the_level_and_money_and_never_where_a_visit_starts() -> void:
 	var scr := FishingScreen.new()
 	scr.request = Game.fishing_request("galata_bridge", "", "capari", _cond(3.0))
 	scr.setup("")
 	assert_true(not scr.in_boat(), "a visit starts on the shore")
 	scr.toggle_boat()
-	assert_true(not scr.in_boat(), "a newcomer cannot rent one (it opens at the third rank)")
+	assert_true(not scr.in_boat(), "a newcomer cannot rent one (it opens at level 10)")
 	var ranked: Dictionary = Unlocks.new()._with_badges(11)
 	scr.save.merge(ranked, true)
 	scr.save["money"] = 500
 	scr.toggle_boat()
-	assert_true(scr.in_boat(), "with the rank, the boat is rented")
+	assert_true(scr.in_boat(), "with the level, the boat is rented")
 	assert_eq(Economy.money(scr.save), 500 - int(scr.boat_position()["rent_tl"]), "and paid for")
 	assert_eq(FightSim.lift_height(Db.constants(), scr._ctx["position"]), float(Db.constants()["LIFT_HEIGHT_BOAT_M"]), "a fish comes in over the gunwale")
 	scr.toggle_boat()
@@ -76,7 +76,7 @@ func test_the_debug_menu_boards_the_boat_for_free() -> void:
 	scr.setup("")
 	var money := Economy.money(scr.save)
 	scr.debug_boat()
-	assert_true(scr.in_boat(), "aboard without rank")
+	assert_true(scr.in_boat(), "aboard without the level")
 	assert_eq(Economy.money(scr.save), money, "and without rent")
 	scr.debug_boat()
 	assert_true(not scr.in_boat(), "and back")

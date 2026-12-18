@@ -8,6 +8,8 @@ extends PanelContainer
 
 signal closed
 signal changed
+## A claimed weekly task raised the level: Profile.pay_levels' result.
+signal levelled(up: Dictionary)
 
 var _money: Label
 var _skills: Label
@@ -82,11 +84,12 @@ static func lines(save: Dictionary) -> Dictionary:
 		var wp := Weekly.progress(t, save, k)
 		week.append({"id": t["id"], "text": TranslationServer.translate("GOAL_PROGRESS") % [TranslationServer.translate(t["title_key"]), mini(int(wp["value"]), int(wp["target"])), int(wp["target"])],
 			"claimable": wp["done"] and not wp["claimed"], "claimed": wp["claimed"]})
-	var rank := TranslationServer.translate("RANK_LINE") % [TranslationServer.translate("RANK_%d" % Mastery.rank(got.size(), k)), got.size(), goals.size()]
+	var n := AnglerLevel.level_of(save, goals, k)
+	var rank := TranslationServer.translate("RANK_LINE") % [n, TranslationServer.translate("RANK_%d" % AnglerLevel.title(Db.levels(), n)), got.size(), goals.size()]
 	var nu := Mastery.next_unlock(Db.unlocks(), goals, save, k)
 	var next_unlock := ""
 	if not nu.is_empty():
-		next_unlock = TranslationServer.translate("UNLOCK_NEXT") % [TranslationServer.translate(nu["name_key"]), TranslationServer.translate("RANK_%d" % int(nu["rank"])), got.size(), int((k["RANK_STEPS"] as Array)[int(nu["rank"])])]
+		next_unlock = TranslationServer.translate("UNLOCK_NEXT") % [TranslationServer.translate(nu["name_key"]), int(nu["level"])]
 	return {"money": TranslationServer.translate("MONEY_FMT") % Economy.money(save), "skills": " · ".join(skills),
 		"fish": fish, "fish_value": total, "tackle": tackle, "rank": rank, "badges": badges, "next_unlock": next_unlock,
 		"week_title": TranslationServer.translate("WEEK_TITLE") % String((save.get("weekly", {}) as Dictionary).get("week", "")), "week": week}
@@ -131,12 +134,16 @@ func refresh() -> void:
 			var claim := _button(tr("WEEK_CLAIM"), 20)
 			claim.theme_type_variation = UiTheme.PRIMARY
 			claim.pressed.connect(func() -> void:
+				var from := Profile.level()
 				for t: Dictionary in Db.weekly():
 					if t["id"] == id:
 						Weekly.claim(Profile.save, t, Db.constants())
+				var up := Profile.pay_levels(from)
 				Profile.flush()
 				changed.emit()
-				refresh())
+				refresh()
+				if int(up["to"]) > from:
+					levelled.emit(up))
 			line.add_child(claim)
 		_rows.add_child(line)
 	_rows.add_child(_label(22, tr("BAG_BADGES")))

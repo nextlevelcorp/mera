@@ -99,5 +99,7 @@ func test_fishing_awards_experience_on_the_screen() -> void:
 		assert_true(Progress.xp(screen.save, "knots") > 0, "a landed fish earns knot experience")
 		screen._show_result()
 		assert_true(screen._ui.result_detail.text.contains(tr("SKILL_CAST")), "the result names the experience gained")
+		assert_true(int(screen._result["level_xp"]) >= int(Db.constants()["LEVEL_XP_FISH"]), "and what the catch adds to the level: %d" % int(screen._result["level_xp"]))
+		assert_true(screen._ui.result_detail.text.contains(tr("FISH_LEVEL_XP") % int(screen._result["level_xp"])), "which the card shows")
 	assert_true(screen.skills_text().contains(tr("SKILL_STRIKE")), "the log lists the skills")
 	screen.free()

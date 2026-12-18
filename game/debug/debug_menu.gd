@@ -119,7 +119,7 @@ func _ready() -> void:
 	_add(grid, "shadows", func() -> void: _screen._water.set_shadows(not _screen._water.shadows))
 	_add(grid, "glow", func() -> void: _screen._water.set_glow(not _screen._water.glow))
 	_add(grid, "lamps", func() -> void: _screen._water.set_lamp_lights(not _screen._water.lamp_lights))
-	# The boat without rank or rent (owner, 2026-11-24: "I cannot test the boat").
+	# The boat without level or rent (owner, 2026-11-24: "I cannot test the boat").
 	_add(grid, "boat", func() -> void:
 		_screen.debug_boat()
 		_load_species())
