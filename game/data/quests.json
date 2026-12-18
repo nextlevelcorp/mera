@@ -341,6 +341,46 @@
      "cast": 8
     }
    }
+  },
+  {
+   "id": "duarte_robalo",
+   "giver": "duarte",
+   "title_key": "QUEST_DUARTE_ROBALO_TITLE",
+   "ask_key": "QUEST_DUARTE_ROBALO_ASK",
+   "thanks_key": "QUEST_DUARTE_ROBALO_THANKS",
+   "need": {
+    "species": "levrek",
+    "count": 1
+   },
+   "reward": {
+    "money": 90,
+    "items": {
+     "spin_minnow": 1
+    },
+    "xp": {
+     "strike": 10
+    }
+   }
+  },
+  {
+   "id": "ines_lula",
+   "giver": "ines",
+   "title_key": "QUEST_INES_LULA_TITLE",
+   "ask_key": "QUEST_INES_LULA_ASK",
+   "thanks_key": "QUEST_INES_LULA_THANKS",
+   "need": {
+    "species": "kalamar",
+    "count": 2
+   },
+   "reward": {
+    "money": 70,
+    "items": {
+     "egi_jig": 1
+    },
+    "xp": {
+     "cast": 8
+    }
+   }
   }
  ]
 }

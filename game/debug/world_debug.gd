@@ -46,7 +46,7 @@ func _ready() -> void:
 	_panel.add_child(box)
 	_slot = Button.new()
 	_slot.add_theme_font_size_override("font_size", 20)
-	_slot.custom_minimum_size = Vector2(360, 56)
+	_slot.custom_minimum_size = Vector2(360, 50)
 	_slot.pressed.connect(func() -> void:
 		var c: Dictionary = _world.conditions
 		c["slot"] = SLOTS[(SLOTS.find(c["slot"]) + 1) % SLOTS.size()]
@@ -57,7 +57,7 @@ func _ready() -> void:
 	var jump := Button.new()
 	jump.text = tr("DBG_NEXT_MARKER")
 	jump.add_theme_font_size_override("font_size", 20)
-	jump.custom_minimum_size = Vector2(360, 56)
+	jump.custom_minimum_size = Vector2(360, 50)
 	jump.pressed.connect(func() -> void:
 		var m: Dictionary = _world.area.markers[_marker_i % _world.area.markers.size()]
 		_marker_i += 1
@@ -68,7 +68,7 @@ func _ready() -> void:
 	var fish_at := Button.new()
 	fish_at.text = tr("DBG_FISH_AT")
 	fish_at.add_theme_font_size_override("font_size", 20)
-	fish_at.custom_minimum_size = Vector2(360, 56)
+	fish_at.custom_minimum_size = Vector2(360, 50)
 	fish_at.pressed.connect(func() -> void:
 		var picker := DebugMenu.spot_picker(func(id: String) -> void:
 			_panel.visible = false
@@ -76,11 +76,25 @@ func _ready() -> void:
 		add_child(picker)
 		picker.popup_centered())
 	box.add_child(fish_at)
+	# Any walkable place, straight to its street (2026-12-19); a spot with no
+	# street is ignored.
+	var walk_at := Button.new()
+	walk_at.text = tr("DBG_WALK_AT")
+	walk_at.add_theme_font_size_override("font_size", 20)
+	walk_at.custom_minimum_size = Vector2(360, 50)
+	walk_at.pressed.connect(func() -> void:
+		var picker := DebugMenu.spot_picker(func(id: String) -> void:
+			if FileAccess.file_exists("%s/%s.json" % [WorldArea.DIR, id]):
+				_panel.visible = false
+				_world.way_taken.emit(id, ""))
+		add_child(picker)
+		picker.popup_centered())
+	box.add_child(walk_at)
 	# Reach the shops and the people quickly, to check their panels.
 	var to_shop := Button.new()
 	to_shop.text = tr("DBG_NEXT_SHOP")
 	to_shop.add_theme_font_size_override("font_size", 20)
-	to_shop.custom_minimum_size = Vector2(360, 56)
+	to_shop.custom_minimum_size = Vector2(360, 50)
 	to_shop.pressed.connect(func() -> void:
 		var sh: Dictionary = _world.area.shops[_shop_i % _world.area.shops.size()]
 		_shop_i += 1
@@ -91,7 +105,7 @@ func _ready() -> void:
 	var to_way := Button.new()
 	to_way.text = tr("DBG_NEXT_WAY")
 	to_way.add_theme_font_size_override("font_size", 20)
-	to_way.custom_minimum_size = Vector2(360, 56)
+	to_way.custom_minimum_size = Vector2(360, 50)
 	to_way.disabled = _world.area.ways.is_empty()
 	to_way.pressed.connect(func() -> void:
 		var w: Dictionary = _world.area.ways[_way_i % _world.area.ways.size()]
@@ -102,7 +116,7 @@ func _ready() -> void:
 	var to_person := Button.new()
 	to_person.text = tr("DBG_NEXT_PERSON")
 	to_person.add_theme_font_size_override("font_size", 20)
-	to_person.custom_minimum_size = Vector2(360, 56)
+	to_person.custom_minimum_size = Vector2(360, 50)
 	to_person.pressed.connect(func() -> void:
 		var here: Array = []
 		for n: Dictionary in _world._npcs:
@@ -123,7 +137,7 @@ func _ready() -> void:
 		var give := Button.new()
 		give.text = tr(entry[0])
 		give.add_theme_font_size_override("font_size", 20)
-		give.custom_minimum_size = Vector2(360, 56)
+		give.custom_minimum_size = Vector2(360, 50)
 		var which: int = entry[1]
 		give.pressed.connect(func() -> void: _give(which))
 		box.add_child(give)
@@ -131,7 +145,7 @@ func _ready() -> void:
 	var rank_up := Button.new()
 	rank_up.text = tr("DBG_LEVEL_UP")
 	rank_up.add_theme_font_size_override("font_size", 20)
-	rank_up.custom_minimum_size = Vector2(360, 56)
+	rank_up.custom_minimum_size = Vector2(360, 50)
 	rank_up.pressed.connect(func() -> void:
 		_panel.visible = false
 		var n := Profile.level()

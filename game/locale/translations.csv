@@ -709,3 +709,17 @@ QUEST_NECLA_ISTAVRIT_TITLE,Horse mackerel for the grill,Izgaralık istavrit,Jure
 QUEST_NECLA_ISTAVRIT_ASK,The horse mackerel pass by the quay all day. Five of them and my neighbours eat tonight.,İstavrit bütün gün rıhtımın önünden geçer. Beş tane olursa bu akşam komşular da yer.,"Los jureles pasan por el muelle todo el día. Con cinco, esta noche comen también los vecinos.","Os carapaus passam pelo cais o dia todo. Com cinco, os vizinhos também jantam hoje."
 QUEST_NECLA_ISTAVRIT_THANKS,"Five, and lively ones! These soft baits are yours, they work on the light rod.","Beş tane, hem de canlı canlı! Bu silikonlar senin, hafif kamışta iyi çalışır.","¡Cinco, y bien vivos! Estos vinilos son tuyos, funcionan con la caña ligera.","Cinco, e bem vivos! Estes vinis são teus, funcionam na cana leve."
 DBG_NEXT_WAY,Next way on,Sonraki yol,Siguiente camino,Próximo caminho
+WORLD_SIGN_PRAIA_BATATA,Praia da Batata,Praia da Batata,Praia da Batata,Praia da Batata
+WORLD_SIGN_PONTA_BANDEIRA,Ponta da Bandeira,Ponta da Bandeira,Ponta da Bandeira,Ponta da Bandeira
+WORLD_SIGN_MEIA_PRAIA,Meia Praia,Meia Praia,Meia Praia,Meia Praia
+NPC_DUARTE,Duarte,Duarte,Duarte,Duarte
+NPC_INES,Inês,Inês,Inês,Inês
+NPC_GRACA,Graça,Graça,Graça,Graça
+NPC_NUNO,Nuno,Nuno,Nuno,Nuno
+QUEST_DUARTE_ROBALO_TITLE,A bass at the river mouth,Nehir ağzında levrek,Una lubina en la desembocadura,Um robalo na foz
+QUEST_DUARTE_ROBALO_ASK,At first light the sea bass come in with the tide between the moles. Bring me one of legal size and it goes on the grill tonight.,"Şafakta levrekler gelgitle iki mendireğin arasına girer. Bana yasal boyda bir tane getir, bu akşam ızgaraya gitsin.",Al amanecer las lubinas entran con la marea entre los espigones. Tráeme una de talla legal y esta noche va a la parrilla.,Ao nascer do dia os robalos entram com a maré entre os molhes. Traz-me um de tamanho legal e esta noite vai para a grelha.
+QUEST_DUARTE_ROBALO_THANKS,A real robalo! Take this minnow: cast it up the current along the mole.,İşte gerçek levrek! Al şu maketi: mendirek boyunca akıntıya doğru at.,¡Una lubina de verdad! Toma este pececillo: lánzalo corriente arriba junto al espigón.,Um robalo a sério! Leva esta amostra: lança-a contra a corrente ao longo do molhe.
+QUEST_INES_LULA_TITLE,Squid under the fort,Kalenin dibinde kalamar,Calamares bajo el fuerte,Lulas debaixo do forte
+QUEST_INES_LULA_ASK,"On a dark night the squid come to the lights by the fort. Two of them, and I make lulas grelhadas for the whole street.","Karanlık gecelerde kalamar kalenin yanındaki ışıklara gelir. İki tane getir, bütün sokağa ızgara kalamar yapayım.",En las noches oscuras los calamares vienen a las luces junto al fuerte. Tráeme dos y hago calamares a la plancha para toda la calle.,Nas noites escuras as lulas vêm às luzes junto ao forte. Traz-me duas e faço lulas grelhadas para a rua toda.
+QUEST_INES_LULA_THANKS,"Two fine squid! This squid jig is yours: let it sink, then jerk it twice.","İki güzel kalamar! Bu kalamar zokası senin: bırak batsın, sonra iki kez çek.","¡Dos buenos calamares! Esta jibionera es tuya: déjala caer y dale dos tirones.","Duas belas lulas! Esta toneira é tua: deixa-a afundar e dá-lhe dois puxões."
+DBG_WALK_AT,Walk at a place…,Bir yerde yürü…,Pasear en un lugar…,Passear num lugar…

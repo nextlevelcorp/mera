@@ -1,0 +1,427 @@
+{
+ "id": "lagos_pier",
+ "spot_id": "lagos_pier",
+ "design_fill": true,
+ "note": "Layout is a design fill, not to scale: Lagos's waterfront unrolled along one shore. Praia da Batata at the left, the Fort of Ponta da Bandeira on its rocks where the Bensafrim river meets the sea, the old town's waterfront in the middle, the two moles at the river's mouth, and Meia Praia beyond at the right. Sources: en.wikipedia.org/wiki/Fort_of_Ponta_da_Bandeira (at the point where the Bensafrim meets the Atlantic, close to the town walls, a square fort, 1680-1690), en.wikipedia.org/wiki/Lagos,_Portugal (the town at the mouth of the Bensafrim; Meia Praia; Praia da Batata between two small cliffs where the river meets the ocean), read 2026-12-19; the fort's position Wikidata Q10283735, P625 37.099017 N, 8.6683 W, CC0. The fort is drawn as the game's coastal fort, the moles, the order of the beaches and the distances are drawn for recognition.",
+ "size_m": [
+  110.0,
+  76.0
+ ],
+ "px_per_m": 16.0,
+ "start_m": [
+  46.0,
+  19.0
+ ],
+ "rects": [
+  {
+   "kind": "building",
+   "rect": [
+    0.0,
+    0.0,
+    38.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "houses",
+   "seed": 15
+  },
+  {
+   "kind": "building",
+   "rect": [
+    38.0,
+    0.0,
+    38.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "houses",
+   "seed": 16
+  },
+  {
+   "kind": "building",
+   "rect": [
+    76.0,
+    0.0,
+    34.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "houses",
+   "seed": 17
+  },
+  {
+   "kind": "road",
+   "rect": [
+    0.0,
+    6.0,
+    110.0,
+    6.0
+   ],
+   "blocked": true
+  },
+  {
+   "kind": "plaza",
+   "rect": [
+    0.0,
+    12.0,
+    110.0,
+    14.0
+   ],
+   "blocked": false
+  },
+  {
+   "kind": "water",
+   "rect": [
+    0.0,
+    26.0,
+    110.0,
+    50.0
+   ],
+   "blocked": true
+  },
+  {
+   "kind": "beach",
+   "rect": [
+    0.0,
+    25.0,
+    12.0,
+    8.0
+   ],
+   "blocked": false
+  },
+  {
+   "kind": "rocks",
+   "rect": [
+    14.0,
+    25.0,
+    18.0,
+    13.0
+   ],
+   "blocked": false,
+   "seed": 5
+  },
+  {
+   "kind": "building",
+   "rect": [
+    17.0,
+    26.0,
+    12.0,
+    6.5
+   ],
+   "blocked": true,
+   "look": "sea_fort"
+  },
+  {
+   "kind": "pier",
+   "rect": [
+    60.0,
+    25.0,
+    6.0,
+    34.0
+   ],
+   "blocked": false
+  },
+  {
+   "kind": "pier",
+   "rect": [
+    80.0,
+    25.0,
+    6.0,
+    28.0
+   ],
+   "blocked": false
+  },
+  {
+   "kind": "beach",
+   "rect": [
+    90.0,
+    25.0,
+    20.0,
+    9.0
+   ],
+   "blocked": false
+  }
+ ],
+ "rails": [],
+ "lamps_m": [
+  [
+   13.0,
+   25.0
+  ],
+  [
+   36.0,
+   25.0
+  ],
+  [
+   48.0,
+   25.0
+  ],
+  [
+   58.0,
+   25.0
+  ],
+  [
+   74.0,
+   25.0
+  ],
+  [
+   88.0,
+   25.0
+  ]
+ ],
+ "markers": [
+  {
+   "position_id": "lagos_bandeira",
+   "pos_m": [
+    14.7,
+    36.0
+   ],
+   "facing": "W"
+  },
+  {
+   "position_id": "lagos_west_mole",
+   "pos_m": [
+    65.3,
+    56.0
+   ],
+   "facing": "E"
+  },
+  {
+   "position_id": "lagos_east_mole",
+   "pos_m": [
+    85.3,
+    50.0
+   ],
+   "facing": "E"
+  }
+ ],
+ "shops": [
+  {
+   "id": "fishmonger",
+   "pos_m": [
+    40.0,
+    18.0
+   ]
+  },
+  {
+   "id": "tackle",
+   "pos_m": [
+    72.0,
+    18.0
+   ]
+  }
+ ],
+ "traffic": {
+  "axis": "x",
+  "trams": false,
+  "car_lanes": [
+   [
+    7.6,
+    1.0
+   ],
+   [
+    10.4,
+    -1.0
+   ]
+  ]
+ },
+ "ferry_lanes": [
+  [
+   66.0,
+   1.0
+  ]
+ ],
+ "signs": [
+  {
+   "pos_m": [
+    6.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_PRAIA_BATATA"
+  },
+  {
+   "pos_m": [
+    30.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_PONTA_BANDEIRA"
+  },
+  {
+   "pos_m": [
+    98.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_MEIA_PRAIA"
+  }
+ ],
+ "pigeons_m": [
+  48.0,
+  13.5,
+  10.0,
+  4.0
+ ],
+ "gulls_m": [
+  [
+   8.0,
+   40.0
+  ],
+  [
+   40.0,
+   50.0
+  ],
+  [
+   73.0,
+   45.0
+  ],
+  [
+   95.0,
+   55.0
+  ],
+  [
+   55.0,
+   68.0
+  ]
+ ],
+ "props": [
+  {
+   "kind": "planter",
+   "pos_m": [
+    4.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bike",
+   "pos_m": [
+    10.0,
+    13.6
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    22.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bin",
+   "pos_m": [
+    28.0,
+    13.3
+   ]
+  },
+  {
+   "kind": "tea_table",
+   "pos_m": [
+    34.0,
+    13.7
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    56.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "tea_table",
+   "pos_m": [
+    62.0,
+    13.7
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    84.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bike",
+   "pos_m": [
+    92.0,
+    13.6
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    104.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    38.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    44.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bin",
+   "pos_m": [
+    50.0,
+    25.5
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    54.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    70.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    76.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "crates",
+   "pos_m": [
+    64.0,
+    27.0
+   ]
+  },
+  {
+   "kind": "bollard",
+   "pos_m": [
+    61.0,
+    57.6
+   ]
+  }
+ ],
+ "entries_m": [
+  [
+   1.5,
+   19.0
+  ],
+  [
+   108.5,
+   19.0
+  ]
+ ],
+ "lanes_y": [
+  19.0
+ ],
+ "look_ahead_m": 8.0
+}
