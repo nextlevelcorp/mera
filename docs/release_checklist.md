@@ -38,7 +38,7 @@ Findings of the repository scan on 2026-11-19 (a separate thread audits before r
 | --- | --- | --- |
 | Developer accounts | **Owner** | Google Play: a one-time fee. Apple Developer Program: a yearly fee. Both cost money |
 | Age rating questionnaires | Open | Content: fishing, no violence beyond catching fish, no ads, no purchases, no network. Expect the lowest rating; answer at submission |
-| Privacy policy | Open | The truthful short version: the game collects nothing and sends nothing. Needs a public URL and the owner's legal contact |
+| Privacy policy | Draft | `docs/legal/privacy_notice.md` (English, GDPR Art. 13) and `docs/legal/kvkk_aydinlatma_metni.md` (KVKK Art. 10), 2026-12-19. Needs the controller's name and contact, a lawyer's review and a public URL |
 | Data-safety forms (Play) and privacy labels (App Store) | Open | Answer "no data collected" while the game has no network code; revisit if counters or accounts ever come back |
 | Attribution and licence notices | Partial | CC0 needs none; the engine's licence notice (MIT) must be in the credits screen, which does not exist yet. Third-party code in `.claude/skills/` is tooling, not shipped |
 | Legal reading of the Tebliğ 6/2 text (article 31 of Law 5846) | **Owner** | Same consultation as the OpenStreetMap question; the in-game "check the official text" line |

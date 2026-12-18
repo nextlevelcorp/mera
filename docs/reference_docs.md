@@ -258,6 +258,17 @@ Files in `.claude/skills/`; licences and copyright lines in `.claude/skills/THIR
 | Sharing a file to other apps, and checking first whether the browser can (`navigator.share`, `navigator.canShare` with `files`) | W3C Web Share API (https://www.w3.org/TR/web-share/); MDN "Navigator: share() method" and "Navigator: canShare() method" | Specification and documentation cited only; no text or code copied |
 | The share call may come a frame after the tap: transient user activation lasts 5 s in Chrome, and in WebKit since 2022 | WebKit bug 239832 (landed in r293635, 2022), which set WebKit's transient activation to 5 s to match Chrome; HTML Standard, "transient activation" | Cited only |
 
+## Legal drafts and the open items' vendors (2026-12-19, `docs/legal/`)
+| Value | Source | Licence |
+| --- | --- | --- |
+| The contents a KVKK information notice must give, the data subject's rights, the transfer-abroad regime (Art. 9 as amended by Law 7499, in force 1 June 2024; standard contracts notified within five business days) | Law 6698 Arts. 5, 9, 10, 11; Aydınlatma Tebliği (RG 10.03.2018, 30356); KVKK announcements https://www.kvkk.gov.tr/Icerik/8043/Standart-Sozlesme-Bildirim-Modulu-Hakkinda-Kamuoyu-Duyurusu and https://www.kvkk.gov.tr/Icerik/2053/Yurtdisina-Aktarim (search summaries, 2026-12-19) | Official texts; facts only |
+| No right of withdrawal for digital goods delivered at once (Turkey) | Mesafeli Sözleşmeler Yönetmeliği Art. 15(1)(ğ), RG 27.11.2014, 29188, https://www.resmigazete.gov.tr/eskiler/2014/11/20141127-6.htm (read 2026-12-19; archive copy, the 2022 amendment not checked) | Official text |
+| EU: digital content and the loss of the withdrawal right | Directive 2011/83/EU Art. 16(m) as amended by Directive (EU) 2019/2161; GDPR Arts. 3, 6, 8, 13, 15-21, 27 | Official texts |
+| GitHub Pages logs visitors' IP addresses for security | GitHub Docs, "What is GitHub Pages?", Data collection (search summary, 2026-12-19) | n/a |
+| Lemon Squeezy closed to new sellers 16 Nov 2026, stops 31 Mar 2027 | https://techstartups.com/2026/11/16/stripe-shuts-down-lemon-squeezy-just-two-years-after-acquisition-giving-businesses-until-march-2027-to-migrate, https://checkoutpage.com/blog/lemon-squeezy-shutting-down (secondary, quoting Lemon Squeezy's announcement) | n/a |
+| Paddle 5% + 50¢; Paddle's Türkiye customers; Stripe Managed Payments locations; Creem's Türkiye payouts | https://paddle.com/pricing, https://www.paddle.com/billing/turkey, https://www.paddle.com/resources/stripe-managed-payments, https://docs.stripe.com/payments/managed-payments/eligibility, https://docs.creem.io/faq/supported-countries (search summaries; the hosts are not reachable from the session) | n/a |
+| Cloudflare Workers Free and Durable Objects free limits; Cloudflare's DPA and SCCs | https://developers.cloudflare.com/durable-objects/platform/pricing/, https://www.cloudflare.com/cloudflare-customer-dpa/ (search summaries) | n/a |
+
 ## Portuguese names of the fish (2026-12-19)
 | Value | Source | Licence |
 | --- | --- | --- |
