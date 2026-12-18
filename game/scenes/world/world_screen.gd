@@ -678,6 +678,11 @@ func _build_art() -> void:
 		ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(ground)
 		_tiles[kind] = ground
+	# What lies on the ground, drawn once over the tiles (2026-12-18).
+	var details := Node2D.new()
+	details.z_index = -1
+	details.draw.connect(func() -> void: WorldPainter.ground_details(details, area, _crossings, NO_TILE))
+	add_child(details)
 	_canvas_tint = CanvasModulate.new()
 	add_child(_canvas_tint)
 	_lights = CanvasLayer.new()
@@ -776,6 +781,8 @@ func _draw() -> void:
 		items.append([cart.y, "cart", cart])
 	for sign: Dictionary in area.signs:
 		items.append([(sign["pos"] as Vector2).y, "sign", sign])
+	for i in area.props.size():
+		items.append([(area.props[i]["pos"] as Vector2).y, "prop", [area.props[i], i]])
 	for n: Dictionary in _npcs:
 		var st: Dictionary = _npc_state[n["id"]]
 		if st["present"]:
@@ -797,13 +804,15 @@ func _draw() -> void:
 
 func _draw_item(kind: String, data: Variant, lit: bool) -> void:
 	match kind:
+		"prop":
+			WorldPainter.prop(self, String(data[0]["kind"]), data[0]["pos"], int(data[1]))
 		"building":
 			var fp: Rect2 = data["rect"]
 			var sign_text := tr(data["sign_key"]) if data["sign_key"] != "" else ""
 			match String(data["look"]):
 				"galata_tower":
 					WorldPainter.galata_tower(self, Vector2(fp.position.x + 11.0, fp.position.y + 4.0))
-					WorldPainter.house_row(self, fp, int(data["seed"]), sign_text)
+					WorldPainter.house_row(self, fp, int(data["seed"]), sign_text, lit)
 				"mosque":
 					WorldPainter.mosque(self, fp)
 				"bazaar":
@@ -829,7 +838,7 @@ func _draw_item(kind: String, data: Variant, lit: bool) -> void:
 				"moored_boats":
 					WorldPainter.moored_boats(self, fp, int(data["seed"]))
 				_:
-					WorldPainter.house_row(self, fp, int(data["seed"]), sign_text)
+					WorldPainter.house_row(self, fp, int(data["seed"]), sign_text, lit)
 		"kiosk_back":
 			WorldPainter.kiosk_back(self, data["pos"], data["id"] == "fishmonger")
 		"kiosk_front":

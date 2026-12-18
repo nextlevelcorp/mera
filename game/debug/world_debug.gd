@@ -101,7 +101,7 @@ func _ready() -> void:
 		var at: Vector2 = here[_person_i % here.size()]
 		_person_i += 1
 		for off: Vector2 in [Vector2(0, 1.2), Vector2(0, -1.2), Vector2(1.2, 0), Vector2(-1.2, 0)]:
-			if not _world.area.blocked_at(at + off, float(Db.constants()["WALK_RADIUS_M"])):
+			if not _world.area.player_blocked_at(at + off, float(Db.constants()["WALK_RADIUS_M"])):
 				_world.walk.teleport(at + off)
 				break
 		_panel.visible = false)

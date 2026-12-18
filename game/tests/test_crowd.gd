@@ -76,4 +76,9 @@ func test_pixel_people_are_kenney_figures_in_four_directions() -> void:
 		assert_true(PixelArt.figure(name) == frames, "built once and cached")
 	for f in Stage3D.FIGURES.size():
 		assert_true(Stage3D.figure_name(f) in PixelArt.FIGURES, "every rail figure walks the street too")
-	assert_eq(PixelArt.tile("cobble").get_size(), Vector2(16, 16), "ground tiles are one metre")
+	assert_eq(PixelArt.tile("cobble").get_size(), Vector2(64, 64), "the setts repeat every four metres")
+	assert_eq(PixelArt.tile("paving").get_size(), Vector2(32, 32), "the slabs every two")
+	assert_eq(PixelArt.tile("crossing").get_size(), Vector2(16, 16), "a zebra stripe is one metre")
+	var cobble := PixelArt.tile("cobble").get_image()
+	for y in 64:
+		assert_true(cobble.get_pixel(0, y).a > 0.99 and cobble.get_pixel(63, y).a > 0.99, "the setts cover the tile edge to edge (row %d)" % y)

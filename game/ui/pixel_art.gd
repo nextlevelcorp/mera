@@ -65,8 +65,9 @@ static func _outline(img: Image) -> void:
 					break
 
 
-## A ground tile: one metre (16 x 16) of cobble, paving, asphalt, crossing
-## (zebra stripe) or sand, or two metres (32 x 32) of rock.
+## A ground tile: four metres (64 x 64) of cobble or asphalt, two metres
+## (32 x 32) of paving or rock, one metre (16 x 16) of crossing (zebra
+## stripe) or sand.
 static func tile(kind: String) -> ImageTexture:
 	var key := "tile:" + kind
 	if _cache.has(key):
@@ -76,32 +77,57 @@ static func tile(kind: String) -> ImageTexture:
 	rng.seed = hash(kind)
 	match kind:
 		"cobble":
-			img.fill(Color(0.45, 0.41, 0.38))
-			# Two rows of two stones, offset like a running bond, lit from the top left.
-			for row in 2:
-				for col in 3:
-					var x := col * 8 - (4 if row == 1 else 0)
-					var c := Color(0.66, 0.6, 0.53).lerp(Color(0.72, 0.65, 0.56), rng.randf())
-					for px in 7:
+			# Four metres of setts in a running bond (2026-12-18; one metre
+			# repeated too plainly): rows of stones of mixed widths and tones,
+			# lit from the top left, a few dark or mossy ones, wrapping round the
+			# tile so it joins without a seam.
+			img = Image.create(64, 64, false, Image.FORMAT_RGBA8)
+			img.fill(Color(0.4, 0.37, 0.34))
+			for row in 8:
+				var x0 := rng.randi_range(0, 7)
+				var x := x0
+				while x < x0 + 64:
+					var w := rng.randi_range(6, 10)
+					var c := Color(0.66, 0.6, 0.53).lerp(Color(0.74, 0.67, 0.58), rng.randf())
+					var roll := rng.randf()
+					if roll < 0.07:
+						c = c.darkened(0.18)
+					elif roll < 0.11:
+						c = c.lerp(Color(0.5, 0.56, 0.4), 0.35)
+					for px in w - 1:
 						for py in 7:
-							var ix := x + px
-							if ix >= 0 and ix < 16:
-								img.set_pixel(ix, row * 8 + py, c)
-					for px in 6:
-						if x + px >= 0 and x + px < 16:
-							img.set_pixel(x + px, row * 8, c.lightened(0.15))
-							img.set_pixel(x + px, row * 8 + 6, c.darkened(0.12))
+							img.set_pixel((x + px) % 64, row * 8 + py, c)
+						img.set_pixel((x + px) % 64, row * 8, c.lightened(0.14))
+						img.set_pixel((x + px) % 64, row * 8 + 6, c.darkened(0.12))
+					img.set_pixel(x % 64, row * 8 + 1 + rng.randi() % 5, c.lightened(0.08))
+					x += w
 		"paving":
-			img.fill(Color(0.74, 0.71, 0.66))
-			for i in 16:
-				img.set_pixel(i, 15, Color(0.6, 0.57, 0.53))
-				img.set_pixel(7, i, Color(0.6, 0.57, 0.53))
-			for i in 10:
-				img.set_pixel(rng.randi() % 16, rng.randi() % 16, Color(0.69, 0.66, 0.61))
+			# Two metres of square slabs, each a little different, with a
+			# speckle and here and there a crack.
+			img = Image.create(32, 32, false, Image.FORMAT_RGBA8)
+			img.fill(Color(0.6, 0.57, 0.53))
+			for sy in 2:
+				for sx in 2:
+					var c := Color(0.73, 0.7, 0.65).lerp(Color(0.78, 0.75, 0.7), rng.randf())
+					img.fill_rect(Rect2i(sx * 16, sy * 16, 15, 15), c)
+					for i in 8:
+						img.set_pixel(sx * 16 + rng.randi() % 15, sy * 16 + rng.randi() % 15, c.darkened(0.06))
+					for i in 15:
+						img.set_pixel(sx * 16 + i, sy * 16, c.lightened(0.08))
+			var cx := 18 + rng.randi() % 8
+			for i in 7:
+				img.set_pixel(cx + i % 3, 3 + i, Color(0.58, 0.55, 0.5))
 		"asphalt":
+			# Four metres: grain, a patch of newer tar and a hairline crack.
+			img = Image.create(64, 64, false, Image.FORMAT_RGBA8)
 			img.fill(Color(0.3, 0.3, 0.33))
-			for i in 28:
-				img.set_pixel(rng.randi() % 16, rng.randi() % 16, Color(0.36, 0.36, 0.39) if i % 2 == 0 else Color(0.26, 0.26, 0.28))
+			img.fill_rect(Rect2i(36, 10, 18, 12), Color(0.26, 0.26, 0.29))
+			for i in 420:
+				img.set_pixel(rng.randi() % 64, rng.randi() % 64, Color(0.36, 0.36, 0.39) if i % 2 == 0 else Color(0.26, 0.26, 0.28))
+			var cy := 40
+			for x in range(4, 30):
+				cy = clampi(cy + rng.randi_range(-1, 1), 34, 48)
+				img.set_pixel(x, cy, Color(0.22, 0.22, 0.24))
 		"crossing":
 			img.fill(Color(0.3, 0.3, 0.33))
 			img.fill_rect(Rect2i(0, 2, 16, 5), Color(0.9, 0.9, 0.86))

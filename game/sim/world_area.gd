@@ -18,6 +18,12 @@ const SHOPS := ["fishmonger", "tackle"]
 ## How a building is drawn (WorldPainter): a row of houses, or a landmark.
 const LOOKS := ["houses", "galata_tower", "mosque", "bazaar", "castle", "lighthouse", "hill_fort", "ore_loader", "armour_blocks", "white_tower", "arcades", "port_cranes", "sea_fort", "moored_boats"]
 const ROAD_AXES := ["x", "y"]
+## Street furniture (2026-12-18): what stands where, by kind, and the ground
+## it covers (width, depth in metres) from its foot point, the middle of its
+## front. It blocks the player's walk only: the people of the world keep to
+## their own lines, which the props are placed clear of.
+const PROPS := {"bench": Vector2(1.6, 0.45), "planter": Vector2(0.9, 0.6), "bin": Vector2(0.5, 0.4),
+	"crates": Vector2(1.2, 0.6), "bollard": Vector2(0.3, 0.3), "tea_table": Vector2(1.6, 0.7), "bike": Vector2(1.7, 0.35)}
 
 var id := ""
 var spot_id := ""
@@ -39,6 +45,7 @@ var carts: Array[Vector2] = []      ## street carts
 var signs: Array[Dictionary] = []   ## {pos, key}: place-name signs
 var pigeons := Rect2()              ## where pigeons peck (zero: none)
 var gulls: Array[Vector2] = []      ## centres the gulls circle over
+var props: Array[Dictionary] = []   ## {kind, pos (foot point), rect (the ground it covers)}
 var entries: Array[Vector2] = []    ## where anglers walk in; empty: the end plazas
 var lanes_y: Array[float] = []      ## open lines anglers walk along to get round blocked ground
 var bends: Array[Vector2] = []      ## where a breakwater turns: anglers bound beyond it go by it
@@ -117,6 +124,14 @@ static func load_area(area_id: String, database: Dictionary) -> Dictionary:
 		area.pigeons = Rect2(float(pr[0]), float(pr[1]), float(pr[2]), float(pr[3]))
 	for g: Variant in d.get("gulls_m", []):
 		area.gulls.append(_v(g))
+	for pr: Dictionary in d.get("props", []):
+		var kind := String(pr.get("kind", ""))
+		if not PROPS.has(kind):
+			errors.append("area:%s: unknown prop %s" % [area_id, kind])
+			continue
+		var at := _v(pr["pos_m"])
+		var size: Vector2 = PROPS[kind]
+		area.props.append({"kind": kind, "pos": at, "rect": Rect2(at.x - size.x * 0.5, at.y - size.y, size.x, size.y)})
 	for e: Variant in d.get("entries_m", []):
 		area.entries.append(_v(e))
 	for y: Variant in d.get("lanes_y", [10.0, area.size_m.y - 10.0]):
@@ -136,14 +151,17 @@ static func load_area(area_id: String, database: Dictionary) -> Dictionary:
 			errors.append("area:%s: a bend stands on blocked ground" % area_id)
 	if area.size_m.x <= 0.0 or area.size_m.y <= 0.0 or area.px_per_m <= 0.0:
 		errors.append("area:%s: size and scale must be positive" % area_id)
-	if area.blocked_at(area.start_m, 0.35):
+	if area.player_blocked_at(area.start_m, 0.35):
 		errors.append("area:%s: the start point is blocked" % area_id)
 	for sh: Dictionary in area.shops:
-		if area.blocked_at(sh["pos"], 0.35):
+		if area.player_blocked_at(sh["pos"], 0.35):
 			errors.append("area:%s: shop %s stands on blocked ground" % [area_id, sh["id"]])
 	for m: Dictionary in area.markers:
-		if area.blocked_at(m["pos"], 0.35):
+		if area.player_blocked_at(m["pos"], 0.35):
 			errors.append("area:%s: marker %s stands on blocked ground" % [area_id, m["position_id"]])
+	for pr: Dictionary in area.props:
+		if area.blocked_at(pr["pos"] - Vector2(0.0, 0.05), 0.0):
+			errors.append("area:%s: a %s stands on blocked ground" % [area_id, pr["kind"]])
 	return {"ok": errors.is_empty(), "errors": errors, "area": area}
 
 
@@ -166,6 +184,14 @@ func blocked_at(p: Vector2, radius: float) -> bool:
 		if r["blocked"] and (r["rect"] as Rect2).grow(radius).has_point(p):
 			return true
 	return false
+
+
+## blocked_at, and the street furniture too: what the player's walk keeps out of.
+func player_blocked_at(p: Vector2, radius: float) -> bool:
+	for pr: Dictionary in props:
+		if (pr["rect"] as Rect2).grow(radius).has_point(p):
+			return true
+	return blocked_at(p, radius)
 
 
 static func _v(a: Variant) -> Vector2:

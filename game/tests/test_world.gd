@@ -28,6 +28,26 @@ func test_the_area_links_to_the_spot_and_is_consistent() -> void:
 	assert_true(not a.blocked_at(Vector2(30.0, 10.0), 0.35), "the plazas at the ends are open, so the road can be crossed there")
 
 
+func test_street_furniture_stops_the_player_but_not_the_people() -> void:
+	var a := _area()
+	assert_true(a.props.size() >= 10, "the bridge's plazas are furnished (%d props)" % a.props.size())
+	var bench: Dictionary = a.props.filter(func(p: Dictionary) -> bool: return p["kind"] == "bench" and (p["pos"] as Vector2).y > 50.0)[0]
+	var on := (bench["rect"] as Rect2).get_center()
+	assert_true(a.player_blocked_at(on, 0.35), "the player walks round a bench")
+	assert_true(not a.blocked_at(on, 0.2), "the people of the world keep their lines through it")
+	for pr: Dictionary in a.props:
+		assert_true(WorldArea.PROPS.has(pr["kind"]), "%s is a known kind" % pr["kind"])
+		for m: Dictionary in a.markers:
+			assert_true(not (pr["rect"] as Rect2).grow(1.0).has_point(m["pos"]), "a %s stays a metre clear of %s" % [pr["kind"], m["position_id"]])
+		for y: float in a.lanes_y:
+			assert_true(absf((pr["rect"] as Rect2).get_center().y - y) > 1.5, "a %s stays off the anglers' lane at y %.0f" % [pr["kind"], y])
+	var walk := WorldWalk.new(a, Db.constants())
+	walk.teleport(on + Vector2(0.0, 1.5))
+	for i in 60:
+		walk.step(1.0 / 30.0, Vector2(0.0, -1.0))
+	assert_true(not (bench["rect"] as Rect2).has_point(walk.pos), "walking up into the bench stops at it")
+
+
 func test_a_broken_area_is_reported() -> void:
 	var db := Db.database()
 	assert_true(not WorldArea.load_area("nowhere", db)["ok"], "a missing file is an error")

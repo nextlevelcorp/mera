@@ -31,10 +31,10 @@ func step(dt: float, stick: Vector2) -> void:
 	var move := v * _speed * clampf(dt, 0.0, 0.1)
 	# Each axis on its own, so a wall slides instead of stopping.
 	var tx := pos + Vector2(move.x, 0.0)
-	if not area.blocked_at(tx, _radius):
+	if not area.player_blocked_at(tx, _radius):
 		pos = tx
 	var ty := pos + Vector2(0.0, move.y)
-	if not area.blocked_at(ty, _radius):
+	if not area.player_blocked_at(ty, _radius):
 		pos = ty
 
 
