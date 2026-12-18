@@ -1,5 +1,5 @@
 extends "res://tests/test_base.gd"
-## Roadmap R22 part 1: goals, badges, rank and the next goal (owner decision D8).
+## Roadmap R22 part 1: goals, badges and the next goal (owner decision D8).
 
 
 func _k() -> Dictionary:
@@ -22,7 +22,7 @@ func test_a_new_angler_has_no_badges_and_a_first_goal() -> void:
 	var save := SaveGame.fresh()
 	assert_eq(Mastery.badges(Db.goals(), save, _k()).size(), 0, "no badges at the start")
 	assert_eq(Mastery.next_goal(Db.goals(), save, _k())["id"], "first_fish", "the first goal is the first fish")
-	assert_eq(Mastery.rank(0, _k()), 0, "a newcomer")
+	assert_eq(AnglerLevel.level_of(save, Db.goals(), _k()), 1, "a newcomer is level 1")
 
 
 func test_badges_come_from_what_the_save_already_keeps() -> void:
@@ -41,7 +41,6 @@ func test_badges_come_from_what_the_save_already_keeps() -> void:
 	save["angler_xp"] = {"cast": Progress.xp_for_level(_k(), 2)}
 	got = Mastery.badges(Db.goals(), save, _k())
 	assert_true(got.has("first_quest") and got.has("cast_2"), "quests and skills count too")
-	assert_eq(Mastery.rank(got.size(), _k()), 1, "%d badges make a bridge regular" % got.size())
 
 
 func test_the_next_goal_is_the_nearest_to_done() -> void:
@@ -55,30 +54,16 @@ func test_the_next_goal_is_the_nearest_to_done() -> void:
 	assert_true(WorldScreen.next_goal_text(save).contains("9/10"), "the world shows it: %s" % WorldScreen.next_goal_text(save))
 
 
-func test_the_bag_lists_the_rank_and_every_badge() -> void:
+func test_the_bag_lists_the_level_and_every_badge() -> void:
 	var save := SaveGame.fresh()
 	var l := BagPanel.lines(save)
 	assert_eq((l["badges"] as Array).size(), Db.goals().size(), "one line per goal")
-	assert_true(String(l["rank"]).contains("0"), "and the rank with the count: %s" % l["rank"])
+	assert_true(String(l["rank"]).contains(tr("RANK_0")) and String(l["rank"]).contains("1"), "and the level, its title and the count: %s" % l["rank"])
 
 
-func test_rank_progress_counts_towards_the_next_step() -> void:
-	var k := Db.constants()
-	var steps: Array = k["RANK_STEPS"]
-	var p0 := Mastery.rank_progress(0, k)
-	assert_eq(int(p0["rank"]), 0, "no badges: the first rank")
-	assert_eq(int(p0["need"]), int(steps[1]), "the next step's badge count is the target")
-	assert_near(float(p0["share"]), 0.0, "and none of the way there", 0.001)
-	var mid := Mastery.rank_progress(int(steps[1]) + 1, k)
-	assert_eq(int(mid["rank"]), 1, "past the first step: rank 1")
-	assert_near(float(mid["share"]), 1.0 / float(int(steps[2]) - int(steps[1])), "one badge into the next step", 0.001)
-	var top := Mastery.rank_progress(int(steps[steps.size() - 1]) + 5, k)
-	assert_near(float(top["share"]), 1.0, "the top rank is full", 0.001)
-
-
-func test_each_rank_names_what_it_opens() -> void:
-	var opened := Mastery.opened_at(Db.unlocks(), 1)
-	assert_true(opened.size() >= 1, "rank 1 opens something")
+func test_a_span_of_levels_names_what_it_opens() -> void:
+	var opened := Mastery.opened_between(Db.unlocks(), 1, 3)
+	assert_eq(opened.size(), 2, "levels 2 and 3 open the spinning and float rods")
 	for u: Dictionary in opened:
-		assert_eq(int(u["rank"]), 1, "%s opens at rank 1" % u["id"])
-	assert_true(Mastery.opened_at(Db.unlocks(), 0).is_empty(), "nothing waits for rank 0")
+		assert_true(int(u["level"]) in [2, 3], "%s opens at level 2 or 3" % u["id"])
+	assert_true(Mastery.opened_between(Db.unlocks(), 3, 3).is_empty(), "an empty span opens nothing")

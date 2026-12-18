@@ -353,7 +353,7 @@ func first_trip() -> bool:
 ## The rig to fish: the request's when it names one (tests and the debug
 ## menu); on the first trip (nothing in the log, the fresh save's rig) the
 ## sabiki, the bridge's own rig for horse mackerel and the quickest first fish
-## (proof sprint, 2026-11-28); else the saved one if the angler's rank opens
+## (proof sprint, 2026-11-28); else the saved one if the angler's level opens
 ## it (R22), else the light rod.
 static func pick_rig(requested: String, save: Dictionary, fallback: String) -> String:
 	if requested in FightSetup.TACKLES:
@@ -366,7 +366,7 @@ static func pick_rig(requested: String, save: Dictionary, fallback: String) -> S
 	return fallback
 
 
-## The rig panel's next rig that the angler's rank opens (R22); a locked
+## The rig panel's next rig that the angler's level opens (R22); a locked
 ## one is skipped and named in a toast.
 func next_open_rig() -> void:
 	var t := FightSetup.TACKLES
@@ -384,7 +384,7 @@ func lock_text(kind: String, target: String) -> String:
 	var u := Mastery.unlock_for(Db.unlocks(), kind, target)
 	if u.is_empty():
 		return ""
-	return tr("UNLOCK_AT") % [tr(u["name_key"]), tr("RANK_%d" % int(u["rank"]))]
+	return tr("UNLOCK_AT") % [tr(u["name_key"]), int(u["level"])]
 
 
 func set_rig(new_rig: String, new_position: String) -> void:
@@ -604,7 +604,7 @@ func open_baiting() -> void:
 	for o: Dictionary in options:
 		var u := Mastery.unlock_for(Db.unlocks(), "rig", o["rig"]) if not Db.is_open(save, "rig", o["rig"]) else Mastery.unlock_for(Db.unlocks(), "bait", o["item_id"])
 		if not u.is_empty() and not Db.is_open(save, String(u["kind"]), String(u["target"])):
-			o["locked"] = tr("UNLOCK_SHORT") % tr("RANK_%d" % int(u["rank"]))
+			o["locked"] = tr("UNLOCK_SHORT") % int(u["level"])
 	_bait_screen.open_choose(options, rig, _session.float_bait if is_bait() else lure_id())
 
 
@@ -910,6 +910,9 @@ func _finish_fight() -> void:
 	var outcome: String = _hud["outcome"]
 	var sp: Dictionary = _fight_ctx["species"]
 	_result = {"outcome": outcome, "species_id": sp["id"], "length_cm": float(_fight_ctx["play"]["fish_length_cm"]), "weight_kg": _controller.sim.weight_kg}
+	# What the catch adds to the angler's level (AnglerLevel): the fish count
+	# itself only enters the save when the trip ends, so it is added here.
+	var parts_before := AnglerLevel.parts(save, Db.goals(), _k)
 	var extra := _session.record_outcome(outcome, _fight_ctx, _controller.sim.weight_kg)
 	_result["extra"] = extra
 	for x: Dictionary in extra:
@@ -923,6 +926,7 @@ func _finish_fight() -> void:
 	if outcome == FightSim.OUTCOME_LANDED:
 		_award({"type": "landed", "peak_ratio": _controller.max_tension_kg / maxf(_controller.sim.b_eff, 0.001)})
 		_result.merge(SaveGame.record_catch(save, sp["id"], _result["length_cm"], _result["weight_kg"], Time.get_date_string_from_system()))
+		_result["level_xp"] = AnglerLevel.total(AnglerLevel.gained(parts_before, AnglerLevel.parts(save, Db.goals(), _k))) + int(_k["LEVEL_XP_FISH"]) * (1 + extra.size())
 		_store()
 		_play("landed")
 		if Almanac.is_rare(_k, sp):
@@ -1816,6 +1820,8 @@ func _show_result() -> void:
 		xp_parts.append("%s +%d" % [tr("SKILL_%s" % skill.to_upper()), int(_xp["gained"][skill])])
 	if not xp_parts.is_empty():
 		lines.append(tr("XP_GAINED") % " · ".join(xp_parts))
+	if int(_result.get("level_xp", 0)) > 0:
+		lines.append(tr("FISH_LEVEL_XP") % int(_result["level_xp"]))
 	if _result.get("lure_lost", false):
 		lines.append(tr("LURE_LOST") % lure_stock())
 	# The fight's numbers and the data note are in the why view (proof
@@ -1988,7 +1994,7 @@ func in_boat() -> bool:
 	return not _ctx.is_empty() and BoatDrift.is_boat(_ctx["position"])
 
 
-## Debug menu: into the spot's boat or back, with no rank or rent.
+## Debug menu: into the spot's boat or back, with no level or rent.
 func debug_boat() -> void:
 	if in_boat():
 		toggle_boat()
@@ -1996,7 +2002,7 @@ func debug_boat() -> void:
 		set_rig(rig, boat_position()["id"])
 
 
-## Rents the spot's boat (it opens with the rank, D7, and costs its rent) or,
+## Rents the spot's boat (it opens with the level, D7, and costs its rent) or,
 ## in the boat, goes back to the shore.
 func toggle_boat() -> void:
 	if in_boat():

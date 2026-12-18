@@ -1,11 +1,12 @@
 class_name Mastery
 extends RefCounted
 ## The mastery progression (roadmap R22, owner decision D8): goals that become
-## badges, a rank from the badges, and the next goal to show. Everything is
+## badges, the next goal to show, and what the angler's level (AnglerLevel)
+## opens. Everything is
 ## read from what the save already keeps (the catch log with counts and best
 ## lengths, the counters, the skills' experience, the quests done), so this
 ## adds no save data. No timers, no energy, nothing lost. Pure; the goals are
-## design fills in game/data/goals.json, the rank steps in constants.json.
+## design fills in game/data/goals.json, the unlocks in game/data/unlocks.json.
 
 const FILE := "res://data/goals.json"
 const KINDS: Array[String] = ["fish_landed", "species_caught", "species_count", "record_length", "skill_level", "quests_done", "casts"]
@@ -107,29 +108,6 @@ static func share_of(goal: Dictionary, p: Dictionary) -> float:
 	return clampf(v / t, 0.0, 1.0)
 
 
-## The rank (0..) from the number of badges: the highest step reached.
-static func rank(badge_count: int, k: Dictionary) -> int:
-	var r := 0
-	var steps: Array = k["RANK_STEPS"]
-	for i in steps.size():
-		if badge_count >= int(steps[i]):
-			r = i
-	return r
-
-
-## How far the angler is towards the next rank (2026-12-13, for the goal
-## card): {rank, have, need, share}. need is the badge count of the next
-## rank, or have at the top rank (share 1).
-static func rank_progress(badge_count: int, k: Dictionary) -> Dictionary:
-	var steps: Array = k["RANK_STEPS"]
-	var r := rank(badge_count, k)
-	if r >= steps.size() - 1:
-		return {"rank": r, "have": badge_count, "need": badge_count, "share": 1.0}
-	var lo := int(steps[r])
-	var hi := int(steps[r + 1])
-	return {"rank": r, "have": badge_count, "need": hi, "share": clampf(float(badge_count - lo) / float(hi - lo), 0.0, 1.0)}
-
-
 ## The badges in after that were not in before (what to announce).
 static func earned(before: Array, after: Array) -> Array[String]:
 	var out: Array[String] = []
@@ -145,7 +123,7 @@ const UNLOCKS_FILE := "res://data/unlocks.json"
 const UNLOCK_KINDS: Array[String] = ["rig", "bait", "boat"]
 
 
-## Reads and checks what opens with rank. Returns {"ok", "errors", "unlocks"}.
+## Reads and checks what opens with the angler's level. Returns {"ok", "errors", "unlocks"}.
 static func load_unlocks(k: Dictionary) -> Dictionary:
 	var f := FileAccess.open(UNLOCKS_FILE, FileAccess.READ)
 	if f == null:
@@ -159,14 +137,9 @@ static func load_unlocks(k: Dictionary) -> Dictionary:
 	for u: Dictionary in d.get("unlocks", []):
 		if not String(u.get("kind", "")) in UNLOCK_KINDS:
 			errors.append("%s: unknown kind %s" % [u.get("id"), u.get("kind")])
-		if typeof(u.get("rank")) not in [TYPE_INT, TYPE_FLOAT] or int(u["rank"]) < 0 or int(u["rank"]) >= (k["RANK_STEPS"] as Array).size():
-			errors.append("%s: rank must be one of the rank steps" % u.get("id"))
+		if typeof(u.get("level")) not in [TYPE_INT, TYPE_FLOAT] or int(u["level"]) < 2 or int(u["level"]) > int(k["LEVEL_MAX"]):
+			errors.append("%s: level must be 2..LEVEL_MAX" % u.get("id"))
 	return {"ok": errors.is_empty(), "errors": errors, "unlocks": d.get("unlocks", [])}
-
-
-## The angler's rank now.
-static func rank_of(goals: Array, save: Dictionary, k: Dictionary) -> int:
-	return rank(badges(goals, save, k).size(), k)
 
 
 ## The unlock entry for a rig, bait or the boat, or empty when it is open from the start.
@@ -177,26 +150,26 @@ static func unlock_for(unlocks: Array, kind: String, target: String) -> Dictiona
 	return {}
 
 
-## True when the angler's rank opens this rig, bait or the boat.
+## True when the angler's level opens this rig, bait or the boat.
 static func is_open(unlocks: Array, goals: Array, save: Dictionary, k: Dictionary, kind: String, target: String) -> bool:
 	var u := unlock_for(unlocks, kind, target)
-	return u.is_empty() or rank_of(goals, save, k) >= int(u["rank"])
+	return u.is_empty() or AnglerLevel.level_of(save, goals, k) >= int(u["level"])
 
 
-## The next thing to open (the lowest rank not reached), or empty.
+## The next thing to open (the lowest level not reached), or empty.
 static func next_unlock(unlocks: Array, goals: Array, save: Dictionary, k: Dictionary) -> Dictionary:
-	var r := rank_of(goals, save, k)
+	var n := AnglerLevel.level_of(save, goals, k)
 	var best := {}
 	for u: Dictionary in unlocks:
-		if int(u["rank"]) > r and (best.is_empty() or int(u["rank"]) < int(best["rank"])):
+		if int(u["level"]) > n and (best.is_empty() or int(u["level"]) < int(best["level"])):
 			best = u
 	return best
 
 
-## What a rank opens (the unlocks listed at exactly that rank).
-static func opened_at(unlocks: Array, r: int) -> Array:
+## What levels from+1..to open (the unlocks listed in that range).
+static func opened_between(unlocks: Array, from: int, to: int) -> Array:
 	var out: Array = []
 	for u: Dictionary in unlocks:
-		if int(u["rank"]) == r:
+		if int(u["level"]) > from and int(u["level"]) <= to:
 			out.append(u)
 	return out

@@ -1,0 +1,25 @@
+{
+  "design_fill": true,
+  "note": "What each angler level pays and which title it carries (AnglerLevel, data_model.md 'Angler level'). Every level pays money_base + money_per_level x level; a level listed in gifts also hands over tackle. titles[i] is the level at which the title RANK_<i> starts. All values are game-design fills.",
+  "money_base": 20,
+  "money_per_level": 5,
+  "titles": [1, 5, 10, 18, 28, 40],
+  "gifts": [
+    {"level": 2, "items": {"shrimp": 10}},
+    {"level": 3, "items": {"lrf_soft": 3}},
+    {"level": 4, "items": {"spin_minnow": 2}},
+    {"level": 5, "items": {"capari_rig": 2}},
+    {"level": 6, "items": {"egi_jig": 1}},
+    {"level": 8, "items": {"shrimp": 20, "spin_minnow": 2}},
+    {"level": 10, "items": {"egi_jig": 2, "lrf_soft": 4}},
+    {"level": 12, "items": {"capari_rig": 3}},
+    {"level": 15, "items": {"spin_minnow": 4}},
+    {"level": 20, "items": {"egi_jig": 3}},
+    {"level": 25, "items": {"shrimp": 40, "capari_rig": 4}},
+    {"level": 30, "items": {"egi_jig": 4, "spin_minnow": 4}},
+    {"level": 35, "items": {"lrf_soft": 10}},
+    {"level": 40, "items": {"egi_jig": 5, "capari_rig": 5}},
+    {"level": 45, "items": {"spin_minnow": 6, "shrimp": 50}},
+    {"level": 50, "items": {"egi_jig": 8, "lrf_soft": 10, "spin_minnow": 8}}
+  ]
+}

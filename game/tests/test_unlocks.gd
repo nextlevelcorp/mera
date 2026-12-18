@@ -1,5 +1,5 @@
 extends "res://tests/test_base.gd"
-## Roadmap R22: rigs, baits and the boat open with the angler's rank (owner decision D8).
+## Roadmap R22: rigs, baits and the boat open with the angler's level (owner decision D8; by level since 2026-12-18).
 
 
 func _k() -> Dictionary:
@@ -26,16 +26,16 @@ func test_the_unlocks_load_and_start_closed_for_a_newcomer() -> void:
 	assert_true(Db.is_open(save, "rig", "lrf") and Db.is_open(save, "rig", "capari"), "the light rod and the sabiki are open from the start")
 	assert_true(not Db.is_open(save, "rig", "float") and not Db.is_open(save, "rig", "spin"), "the float and spinning rods are not")
 	assert_true(not Db.is_open(save, "bait", "live_istavrit"), "nor live bait")
-	assert_eq(Mastery.next_unlock(Db.unlocks(), Db.goals(), save, _k())["rank"], 1, "the next opens at rank 1")
+	assert_eq(int(Mastery.next_unlock(Db.unlocks(), Db.goals(), save, _k())["level"]), 2, "the next opens at level 2")
 
 
-func test_rank_opens_them() -> void:
+func test_the_level_opens_them() -> void:
 	var regular := _with_badges(3)
-	assert_eq(Mastery.rank_of(Db.goals(), regular, _k()), 1, "three badges: a bridge regular")
+	assert_true(AnglerLevel.level_of(regular, Db.goals(), _k()) >= 3, "three badges' worth: level %d" % AnglerLevel.level_of(regular, Db.goals(), _k()))
 	assert_true(Db.is_open(regular, "rig", "float") and Db.is_open(regular, "rig", "spin"), "which opens the float and spinning rods")
-	assert_true(not Db.is_open(regular, "bait", "live_istavrit"), "live bait waits for rank 2")
+	assert_true(not Db.is_open(regular, "bait", "live_istavrit"), "live bait waits for level 8")
 	var shore := _with_badges(7)
-	assert_true(Db.is_open(shore, "bait", "live_istavrit"), "seven badges open live bait")
+	assert_true(Db.is_open(shore, "bait", "live_istavrit"), "seven badges' worth opens live bait (level %d)" % AnglerLevel.level_of(shore, Db.goals(), _k()))
 
 
 func test_the_rig_panel_skips_a_locked_rig_and_says_why() -> void:
@@ -44,7 +44,7 @@ func test_the_rig_panel_skips_a_locked_rig_and_says_why() -> void:
 	scr.setup("")
 	scr.next_open_rig()
 	assert_eq(scr.rig, "capari", "from the light rod the next open rig is the sabiki (spin is locked)")
-	assert_true(scr._ui.toast_label.text.contains(tr("RANK_1")), "and the toast names the rank: %s" % scr._ui.toast_label.text)
+	assert_true(scr._ui.toast_label.text.contains("2"), "and the toast names the level: %s" % scr._ui.toast_label.text)
 	scr.free()
 
 

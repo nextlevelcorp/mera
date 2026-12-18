@@ -114,14 +114,18 @@ func _ready() -> void:
 		var which: int = entry[1]
 		give.pressed.connect(func() -> void: _give(which))
 		box.add_child(give)
-	# The rank-up banner, without earning the badges (2026-12-13).
+	# The level-up banner, without earning the experience (2026-12-13, by level 2026-12-18).
 	var rank_up := Button.new()
-	rank_up.text = tr("DBG_RANK_UP")
+	rank_up.text = tr("DBG_LEVEL_UP")
 	rank_up.add_theme_font_size_override("font_size", 20)
 	rank_up.custom_minimum_size = Vector2(360, 64)
 	rank_up.pressed.connect(func() -> void:
 		_panel.visible = false
-		_world._celebrate_rank(1))
+		var n := Profile.level()
+		var up := AnglerLevel.rewards(Db.levels(), n, n + 1)
+		up["from"] = n
+		up["to"] = n + 1
+		_world.celebrate_level(up))
 	box.add_child(rank_up)
 	_refresh()
 

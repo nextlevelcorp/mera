@@ -306,11 +306,13 @@ GOAL_DONE,%s · done,%s · tamam,%s · hecho
 GOAL_PROGRESS,%s · %d/%d,%s · %d/%d,%s · %d/%d
 BADGE_EARNED,Badge earned: %s,Rozet kazandın: %s,Insignia ganada: %s
 BAG_BADGES,Badges,Rozetler,Insignias
-RANK_LINE,%s · %d of %d badges,%s · %d/%d rozet,%s · %d de %d insignias
+RANK_LINE,Level %d · %s · %d of %d badges,Seviye %d · %s · %d/%d rozet,Nivel %d · %s · %d de %d insignias
 RANK_0,Newcomer,Acemi,Novato
 RANK_1,Bridge regular,Köprü müdavimi,Habitual del puente
 RANK_2,Shore angler,Kıyı balıkçısı,Pescador de orilla
 RANK_3,Master of the bridge,Köprünün ustası,Maestro del puente
+RANK_4,Old hand of the strait,Boğazın kurdu,Lobo de mar del estrecho
+RANK_5,Legend of the shore,Kıyının efsanesi,Leyenda de la orilla
 FISH_AIM_DIST,≈ %d m,≈ %d m,≈ %d m
 FISH_AIM_STRAIGHT,Aim: straight out,Nişan: tam karşı,Puntería: al frente
 FISH_AIM_LEFT,Aim: %d° left,Nişan: %d° sol,Puntería: %d° izquierda
@@ -334,10 +336,10 @@ JUR_ES_AN,"Spain, Andalusia","İspanya, Endülüs","España, Andalucía"
 JUR_IT,Italy,İtalya,Italia
 JUR_PT,Portugal,Portekiz,Portugal
 JUR_GR,Greece,Yunanistan,Grecia
-UNLOCK_AT,%s opens at %s,"%s, %s rütbesinde açılır",%s se abre en %s
-UNLOCK_NEXT,Next to open: %s at %s (%d/%d badges),"Sıradaki açılım: %s, %s rütbesinde (%d/%d rozet)",Lo siguiente: %s en %s (%d/%d insignias)
+UNLOCK_AT,%s opens at level %d,"%s, %d. seviyede açılır",%s se abre en el nivel %d
+UNLOCK_NEXT,Next to open: %s at level %d,"Sıradaki açılım: %s, %d. seviyede",Lo siguiente: %s en el nivel %d
 UNLOCK_BOAT,A boat,Tekne,Una barca
-UNLOCK_SHORT,Opens at %s,%s rütbesinde,Se abre en %s
+UNLOCK_SHORT,Opens at level %d,%d. seviyede açılır,Se abre en el nivel %d
 LURE_TORN,It tore the soft plastic's tail off: put a new one on,Balık silikonun kuyruğunu koparıp kaçtı: yenisini tak,Arrancó la cola del vinilo: pon uno nuevo
 FOUL_WEED,Not a fish: a clump of weed came up,Balık değil: bir tutam yosun geldi,No era un pez: salió un manojo de algas
 FOUL_SNAG_FREED,Snagged on the bottom; it came free,Dibe takıldı; kurtuldu,Enganchado en el fondo; se soltó
@@ -625,11 +627,9 @@ CREDITS_TEXTURES,Textures: %s. CC0.,Dokular: %s. CC0.,Texturas: %s. CC0.
 CREDITS_CHARACTERS,Characters: %s. CC0.,Karakterler: %s. CC0.,Personajes: %s. CC0.
 CREDITS_DATA,Fish and places: %s and the studies named in each record.,Balık ve yer bilgisi: %s ve her kayıtta adı geçen çalışmalar.,Peces y lugares: %s y los estudios citados en cada registro.
 WORLD_GUIDE_M,%d m,%d m,%d m
-RANK_TO_NEXT,next rank %d/%d badges,sonraki rütbe %d/%d rozet,siguiente rango %d/%d insignias
-UNLOCK_CARD,Opens next: %s (%s),Sırada açılacak: %s (%s),Se abre después: %s (%s)
-RANK_UP,New rank: %s!,Yeni rütbe: %s!,¡Nuevo rango: %s!
+UNLOCK_CARD,Opens next: %s (level %d),Sırada açılacak: %s (seviye %d),Se abre después: %s (nivel %d)
 RANK_UP_OPENS,Now open: %s,Artık açık: %s,Ya disponible: %s
-DBG_RANK_UP,Show a rank-up,Rütbe atlamayı göster,Mostrar subida de rango
+DBG_LEVEL_UP,Show a level-up,Seviye atlamayı göster,Mostrar subida de nivel
 INTRO_1,"The Galata Bridge. Rods line the rail, and gulls hang over the Golden Horn.","Galata Köprüsü. Korkulukta oltalar dizili, Haliç'in üstünde martılar asılı.",El puente de Gálata. Las cañas llenan la barandilla y las gaviotas planean sobre el Cuerno de Oro.
 INTRO_2,"Hasan has fished this rail for forty years. ""Take my old çapari. Something always bites here.""","Hasan bu korkulukta kırk yıldır balık tutar. ""Al şu eski çapariyi. Burada hep bir şey vurur.""",Hasán lleva cuarenta años pescando en esta barandilla. «Toma mi viejo çapari. Aquí siempre pica algo.»
 INTRO_3,"Land your first fish and the whole shore opens up: the street, its anglers, new places.","İlk balığını tut, bütün kıyı açılsın: sokak, balıkçıları, yeni yerler.","Saca tu primer pez y se abre toda la orilla: la calle, sus pescadores, nuevos lugares."
@@ -638,3 +638,16 @@ INTRO_GO,To the rail,Korkuluğa,A la barandilla
 INTRO_SKIP,Skip,Geç,Saltar
 FISH_FIRST_EVER,Your first fish!,İlk balığın!,¡Tu primer pez!
 FISH_FIRST_EVER_HASAN,"Hasan: ""Told you! Now walk the street, everyone will want to see it.""","Hasan: ""Demedim mi! Şimdi sokağa çık, herkes görmek isteyecek.""","Hasán: «¡Te lo dije! Ahora sal a la calle, todos querrán verlo.»"
+LEVEL_CARD,Level %d · %s,Seviye %d · %s,Nivel %d · %s
+LEVEL_XP,%d/%d XP,%d/%d XP,%d/%d XP
+LEVEL_UP_BANNER,Level %d!,Seviye %d!,¡Nivel %d!
+LEVEL_NEW_TITLE,New title: %s,Yeni unvan: %s,Nuevo título: %s
+LEVEL_REWARD,Reward: %s,Ödül: %s,Premio: %s
+TRIP_XP,+%d XP · %s,+%d XP · %s,+%d XP · %s
+XP_PART_FISH,fish %d,balık %d,peces %d
+XP_PART_SPECIES,new species %d,yeni tür %d,especies nuevas %d
+XP_PART_RECORDS,records %d,rekor %d,récords %d
+XP_PART_BADGES,badges %d,rozet %d,insignias %d
+XP_PART_QUESTS,quests %d,görev %d,encargos %d
+XP_PART_SKILLS,skills %d,beceri %d,habilidades %d
+FISH_LEVEL_XP,+%d XP towards your level,Seviyene +%d XP,+%d XP para tu nivel

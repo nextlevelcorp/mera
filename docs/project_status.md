@@ -20,6 +20,7 @@ After the founder evaluation (`founder/board.md`, `founder/competitors.md`, `fou
 | Save v2 (log, settings, bag, money field, counters), migration from v1 | Implemented | `data_model.md` 12 |
 | Economy: fish prices, selling, releasing undersize fish, the tackle shop, lure stock | Implemented (R8) | `data_model.md` 14 |
 | Progression: three skills with levels that raise the model's angler attributes | Implemented (R9) | `data_model.md` 15 |
+| Angler level: 50 levels from all play (fish, species, records, badges, quests, skills), money and tackle per level, six titles, rigs, live bait and the boat opening by level, a level-up banner | Implemented (2026-12-18) | `data_model.md` 18 |
 | Quests: fifteen delivery quests from fourteen people in six areas, talk panel, journal line, rewards | Implemented (R11) | `data_model.md` 17 |
 | Bag screen (fish, tackle, money, skills; release undersize fish) | Implemented (R16) | `architecture.md` 7 |
 | Event-based quests, crafting, spot unlocks | Designed | `architecture.md` 7, `data_model.md` 12 |
@@ -29,7 +30,7 @@ After the founder evaluation (`founder/board.md`, `founder/competitors.md`, `fou
 | World clock: each place's legal time and sun, the slot from the sun, waiting for a time of day in the world and the fishing view | Implemented (2026-12-05) | `architecture.md` 4, `data_model.md` 3.5 |
 | More walkable areas (Almería, Thessaloniki, Sesimbra) | Implemented (2026-12-05) | `architecture.md` 4 |
 | Float fishing with bait (shrimp or live horse mackerel from the bag, depth setting, bait used per cast, float on the water) | Implemented (R12) | `architecture.md` 5 |
-| Bottom fishing (the same baits on the bottom under a pear lead, a 3.9 m rod, opens at the first rank) | Implemented (2026-12-17) | `data_model.md` 5.2 |
+| Bottom fishing (the same baits on the bottom under a pear lead, a 3.9 m rod, opens at level 5) | Implemented (2026-12-17) | `data_model.md` 5.2 |
 | Native iOS and Android | Not started | `architecture.md` 9 |
 | CC0 PBR textures on the stages (eight sets: the six of R7, beach sand, shore rock) | Implemented (R7, 2026-11-17; rock 2026-12-05) | `reference_docs.md` |
 | Rocky shore stage in the fishing view (fourteen positions on a rock point or rock armour) | Implemented (2026-12-05) | `architecture.md` 5 |
@@ -86,7 +87,7 @@ After the founder evaluation (`founder/board.md`, `founder/competitors.md`, `fou
 | R19 | Cast left and right (aim), readable before release **(done 2026-11-19)** | R12 | The thumb swipe aims; the marker shows where | Aim tests; played | `scenes/fishing/` |
 | R20 | Baiting minigame (D9) **(done 2026-11-19)**: a short hand-skill screen when the bait or rig changes or the bait is spent, per bait type | R12 | Good baiting holds longer and looks more natural | Pure scoring tests; played | `sim/`, `scenes/fishing/` |
 | R21 | Buttons and interface redesign (one theme for every screen) **(done 2026-11-19)** | R16 | A designed, consistent HUD | Screenshots at 1280x720 and 844x390 | `ui/theme/` |
-| R22 | Mastery progression (D8) **(done 2026-11-20: goals, badges, rank, next goal, weekly tasks, unlocks of rigs and live bait by rank; spot unlocks wait for the map, R17)**: species collection and records, goals and badges per spot, unlocks by level (spots, tackle, boat), a "next goal" line, fixed weekly tasks with no penalty for missing them | R9, R17 | A reason to come back without timers | Rule tests; played | `sim/progress.gd`, `data/goals.json` |
+| R22 | Mastery progression (D8) **(done 2026-11-20: goals, badges, rank, next goal, weekly tasks, unlocks of rigs and live bait by rank; spot unlocks wait for the map, R17; 2026-12-18: the rank became a 50-level angler level with rewards and titles)**: species collection and records, goals and badges per spot, unlocks by level (spots, tackle, boat), a "next goal" line, fixed weekly tasks with no penalty for missing them | R9, R17 | A reason to come back without timers | Rule tests; played | `sim/progress.gd`, `data/goals.json` |
 | R23 | Boat fishing at higher levels (D7) **(Implemented 2026-11-28: drift fishing from a rented boat at one spot per country, and anchoring; the debug menu boards it for free)** | R22 | Rent a boat at some spots, fish deeper water | Simulation tests; played | `sim/`, `ui/sea/` |
 
 ## Owner decisions (2026-11-11)

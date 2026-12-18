@@ -6,7 +6,8 @@ extends PanelContainer
 ## Reads and changes the save through Profile.
 
 signal closed
-signal completed(quest: Dictionary)
+## up: the levels the quest raised and what they paid (Profile.pay_levels).
+signal completed(quest: Dictionary, up: Dictionary)
 
 var npc := {}
 var quest := {}
@@ -116,8 +117,10 @@ func _on_act() -> void:
 		return
 	if Quests.is_active(save, quest["id"]):
 		var species := Db.record("species", quest["need"]["species"])
+		var from := Profile.level()
 		var done := Quests.complete(save, quest, species, Db.constants())
 		if done["ok"]:
+			var up := Profile.pay_levels(from)
 			Profile.flush()
 			var finished := quest
 			_refresh()
@@ -125,7 +128,7 @@ func _on_act() -> void:
 			_text.text = tr(finished["thanks_key"])
 			_info.text = tr("QUEST_REWARD") % reward_text(finished)
 			_act.visible = false
-			completed.emit(finished)
+			completed.emit(finished, up)
 	else:
 		Quests.accept(save, quest)
 		Profile.flush()
