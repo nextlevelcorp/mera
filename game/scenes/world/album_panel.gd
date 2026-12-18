@@ -137,5 +137,13 @@ class AlbumCard extends Control:
 			draw_arc(m, 15.0, 0.0, TAU, 24, Color(1, 1, 1, 0.25), 2.0, true)
 		var font := get_theme_default_font()
 		var cream := UiTheme.ROPE
-		draw_string(font, Vector2(14, 152), String(card["name"]), HORIZONTAL_ALIGNMENT_LEFT, AlbumPanel.CARD.x - 28, 20, cream if card["caught"] else Color(cream, 0.6))
-		draw_string(font, Vector2(14, 176), String(card["detail"]), HORIZONTAL_ALIGNMENT_LEFT, AlbumPanel.CARD.x - 28, 15, UiTheme.BRASS if card["caught"] else Color(cream, 0.55))
+		var w := AlbumPanel.CARD.x - 28
+		draw_string(font, Vector2(14, 152), String(card["name"]), HORIZONTAL_ALIGNMENT_LEFT, w, fit_size(font, String(card["name"]), w, 20, 14), cream if card["caught"] else Color(cream, 0.6))
+		draw_string(font, Vector2(14, 176), String(card["detail"]), HORIZONTAL_ALIGNMENT_LEFT, w, fit_size(font, String(card["detail"]), w, 15, 11), UiTheme.BRASS if card["caught"] else Color(cream, 0.55))
+
+	## The largest font size, down to the smallest, at which the text fits the
+	## width: a long name ("Carapau-do-Mediterrâneo") shrinks instead of being cut.
+	static func fit_size(font: Font, text: String, width: float, size: int, smallest: int) -> int:
+		while size > smallest and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > width:
+			size -= 1
+		return size

@@ -98,7 +98,7 @@ static func reward_text(q: Dictionary) -> String:
 	var r: Dictionary = q.get("reward", {})
 	var parts: Array[String] = []
 	if int(r.get("money", 0)) > 0:
-		parts.append(TranslationServer.translate("MONEY_FMT") % int(r["money"]))
+		parts.append(Plural.text("MONEY_FMT", int(r["money"])))
 	var items: Dictionary = r.get("items", {})
 	for id: String in items:
 		var record := Db.record("lure", id)

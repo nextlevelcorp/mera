@@ -79,3 +79,17 @@ func test_every_species_has_a_home_and_a_card() -> void:
 	var first: Dictionary = AlbumPanel.cards(save)[0]
 	assert_true(first["caught"] and first["medal"] == "bronze", "the horse mackerel is in")
 	assert_true(String(first["detail"]).begins_with(TranslationServer.translate("ALBUM_BEST") % 12.0), "its best: %s" % first["detail"])
+
+
+func test_every_species_name_fits_its_card_in_every_language() -> void:
+	var view := AlbumPanel.AlbumCard.new()
+	var font := view.get_theme_default_font()
+	var w := AlbumPanel.CARD.x - 28
+	for locale: String in ["en", "tr", "es", "pt"]:
+		TranslationServer.set_locale(locale)
+		for sp: Dictionary in Db.database()["species"]:
+			var shown := "★ " + TranslationServer.translate(sp["name_key"])
+			var size := AlbumPanel.AlbumCard.fit_size(font, shown, w, 20, 14)
+			assert_true(font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x <= w, "%s fits its card in %s" % [shown, locale])
+	TranslationServer.set_locale("en")
+	view.free()

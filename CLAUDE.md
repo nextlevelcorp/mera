@@ -64,7 +64,7 @@ ENGINEERING RULES
 - Still never without my approval: force-push, rewrite published history, change CI or export settings, or merge an update that adds a dependency, spends money, changes scope or pillars, touches player data or is a release step. Open those as a draft pull request and wait.
 - Simulation logic is deterministic and separated from rendering, so it can be unit-tested headless.
 - Game data lives in data files with a schema and a source field, never hard-coded in scene scripts.
-- Every user-facing string goes through the localisation table (en, tr, es). English is the source language.
+- Every user-facing string goes through the localisation table (en, tr, es, pt). English is the source language.
 - Web export is single-threaded and must hold a stable frame rate on a mid-range phone. Measure before and after any visual feature.
 - No secrets in the repository or in the exported game. Anything shipped to the browser is public.
 

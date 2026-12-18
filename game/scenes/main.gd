@@ -323,7 +323,7 @@ func _open_fishing(request: Dictionary, world: WorldScreen = null) -> void:
 			world.resume(result, earned, up)
 		else:
 			_show_title(true)
-			_note.text = tr("TRIP_SUMMARY") % [int(result["casts"]), (result["catches"] as Array).size()] + "\n" + tr("BAG_SUMMARY") % Inventory.fish_count(Profile.save)
+			_note.text = tr("TRIP_SUMMARY") % [int(result["casts"]), (result["catches"] as Array).size()] + "\n" + Plural.text("BAG_SUMMARY", Inventory.fish_count(Profile.save))
 			if (up["day"] as Dictionary).get("new_day", false):
 				_note.text += "\n" + WorldScreen.day_text(up["day"]))
 	if world != null:
@@ -403,8 +403,8 @@ func _update_streak_chip() -> void:
 ## was yesterday, what fishing today makes of it.
 static func title_streak_text(s: Dictionary) -> String:
 	if s["at_risk"]:
-		return TranslationServer.translate("STREAK_TITLE_RISK") % [int(s["streak"]), int(s["streak"]) + 1]
-	return TranslationServer.translate("STREAK_TITLE") % int(s["streak"])
+		return TranslationServer.translate(Plural.key("STREAK_TITLE_RISK", int(s["streak"]))) % [int(s["streak"]), int(s["streak"]) + 1]
+	return Plural.text("STREAK_TITLE", int(s["streak"]))
 
 
 static func needs_intro(save: Dictionary, seen: bool) -> bool:

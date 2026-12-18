@@ -129,7 +129,7 @@ Scope: one real spot with 3-4 standing positions, lure spinning/LRF only, 3 spec
 - Given a value with no source, then the in-game log shows it as a design fill.
 
 **F13. Localisation (P0).**
-- Given every user-facing string, then it exists in en, tr and es (test fails on a missing key); Spanish carries a "not reviewed by a native speaker" flag until reviewed.
+- Given every user-facing string, then it exists in en, tr, es and pt (test fails on a missing key); Spanish carries a "not reviewed by a native speaker" flag until reviewed.
 
 **F14. Local save (P0).** Versioned save on the phone.
 - Given the player closes and reopens, then log, records, last rig and last position are restored.
@@ -277,7 +277,7 @@ The slice builds the first confirmed spot; the rest of the 3-5 MVP spots follow 
 13. **Schedule.** Target 8 weeks from phase 1 approval to a playable 0.1 slice with the first 10 testers. Owner's hours per week not stated: open.
 14. **Species.** 3 species in the slice: one common and easy, one medium, one rare "chase" species. Selection rule: owner's observation plus a published source; any value without a source is labelled design fill. Species data licence (FishBase terms and similar) is not yet researched and must be closed before species data is committed.
 15. **Local save.** Versioned local save of: catch log (first-seen date, biggest length and weight per species), records, last rig and standing position. No XP, money or unlocks in the slice.
-16. **Languages.** en, tr and es all ship; es is marked "not reviewed by a native speaker" until someone reviews it; the slice test is played in tr and en. The localisation test and the CLAUDE.md rule stay unchanged.
+16. **Languages.** en, tr and es all ship (pt added by the owner on 2026-12-19, for the Sesimbra home; like es, not reviewed by a native speaker); es is marked "not reviewed by a native speaker" until someone reviews it; the slice test is played in tr and en. The localisation test and the CLAUDE.md rule stay unchanged.
 17. **Funnel targets.** No numeric targets yet. The first 100 visitors only set the baseline; targets are written into the PRD afterwards. The pass gate stays the tester threshold (decision 8).
 18. **First spot criteria.** The owner can visit it regularly and rod fishing is allowed there (owner confirms current rules); it has 3-4 distinct standing positions; simple, well-known depth and structure (pier, breakwater, harbour wall). Not required: being famous among Istanbul rod anglers. Spot not chosen yet.
 19. **Conditions.** At arrival the player picks a time slot (dawn, day, evening, night). Wind direction and strength and water clarity come from a date-based seed (no server; same for everyone that day). The simulation stays deterministic.

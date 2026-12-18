@@ -44,7 +44,7 @@ func test_why_has_five_lines_with_matching_arguments() -> void:
 func test_every_why_string_formats_in_every_language() -> void:
 	var ctx := _ctx("lufer", "spin")
 	var resolved := CatchModel.resolve(ctx, _k)
-	for locale: String in ["en", "tr", "es"]:
+	for locale: String in ["en", "tr", "es", "pt"]:
 		TranslationServer.set_locale(locale)
 		for outcome: String in [FightSim.OUTCOME_LANDED, FightSim.OUTCOME_LINE_BREAK, FightSim.OUTCOME_LEADER_CUT, FightSim.OUTCOME_HOOK_PULLED, FightSim.OUTCOME_LOST_AT_EDGE]:
 			for l: Dictionary in WhyReport.lines(resolved, ctx, "X", "Y", outcome, _stats()):
@@ -169,7 +169,7 @@ func test_why_panel_explains_a_lost_fish() -> void:
 
 
 func test_motion_monitor_text_formats_in_every_language() -> void:
-	for locale: String in ["en", "tr", "es"]:
+	for locale: String in ["en", "tr", "es", "pt"]:
 		TranslationServer.set_locale(locale)
 		var problem := _format_problem(TranslationServer.translate("SET_MON_TEXT"), [12.0, 0.4, 35.0, 10.0])
 		assert_eq(problem, "", "SET_MON_TEXT in %s: %s" % [locale, problem])
@@ -177,7 +177,7 @@ func test_motion_monitor_text_formats_in_every_language() -> void:
 
 
 func test_wait_hud_text_formats_in_every_language() -> void:
-	for locale: String in ["en", "tr", "es"]:
+	for locale: String in ["en", "tr", "es", "pt"]:
 		TranslationServer.set_locale(locale)
 		var problem := _format_problem(TranslationServer.translate("WAIT_HUD"), [3.2, 8.0, 0.6])
 		assert_eq(problem, "", "WAIT_HUD in %s: %s" % [locale, problem])
@@ -191,7 +191,7 @@ func test_a_thrown_hook_on_a_jump_has_its_own_reason() -> void:
 	stats["thrown_on_jump"] = true
 	var last: Dictionary = WhyReport.lines(resolved, ctx, "X", "Y", FightSim.OUTCOME_HOOK_PULLED, stats)[4]
 	assert_eq(last["key"], "WHY_OUT_JUMP", "the reason names the jump")
-	for locale: String in ["en", "tr", "es"]:
+	for locale: String in ["en", "tr", "es", "pt"]:
 		TranslationServer.set_locale(locale)
 		for key: String in ["WHY_OUT_JUMP", "FIGHT_STEER_HINT", "FIGHT_JUMP_HINT", "LAND_REEL", "LAND_WAIT"]:
 			assert_true(TranslationServer.translate(key) != key, "%s has a %s translation" % [key, locale])

@@ -59,7 +59,7 @@ func _refresh() -> void:
 	for c in _rows.get_children():
 		c.queue_free()
 	var save := Profile.save
-	_money.text = tr("MONEY_FMT") % Economy.money(save)
+	_money.text = Plural.text("MONEY_FMT", Economy.money(save))
 	if kind == "fishmonger":
 		_title.text = tr("SHOP_FISHMONGER")
 		_fill_fishmonger(save)
@@ -90,7 +90,7 @@ func _fill_fishmonger(save: Dictionary) -> void:
 			line.add_child(release)
 		else:
 			sellable += 1
-			var sell := _button("%s · %s" % [tr("SHOP_SELL"), tr("MONEY_FMT") % int(row["value"])], 20)
+			var sell := _button("%s · %s" % [tr("SHOP_SELL"), Plural.text("MONEY_FMT", int(row["value"]))], 20)
 			sell.pressed.connect(func() -> void:
 				Economy.sell(Profile.save, Db.shop(), Db.database()["species"], index)
 				_after())
@@ -100,7 +100,7 @@ func _fill_fishmonger(save: Dictionary) -> void:
 		var all := _button(tr("SHOP_SELL_ALL"), 24)
 		all.pressed.connect(func() -> void:
 			var r := Economy.sell_all(Profile.save, Db.shop(), Db.database()["species"])
-			_after(tr("SHOP_SOLD") % [int(r["count"]), int(r["money"])]))
+			_after(tr(Plural.key("SHOP_SOLD", int(r["count"]))) % [int(r["count"]), Plural.text("MONEY_FMT", int(r["money"]))]))
 		_rows.add_child(all)
 
 
@@ -114,7 +114,7 @@ func _fill_tackle(save: Dictionary) -> void:
 		var info := _label(20, "%s · %s" % [tr(record["name_key"]), tr("SHOP_OWNED") % Inventory.count(save, id)])
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		line.add_child(info)
-		var buy := _button("%s · %s" % [tr("SHOP_BUY"), tr("MONEY_FMT") % int(lure["price"])], 20)
+		var buy := _button("%s · %s" % [tr("SHOP_BUY"), Plural.text("MONEY_FMT", int(lure["price"]))], 20)
 		buy.disabled = Economy.money(save) < int(lure["price"])
 		buy.pressed.connect(func() -> void:
 			if not Economy.buy(Profile.save, Db.shop(), id):

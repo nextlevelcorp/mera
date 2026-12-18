@@ -258,6 +258,13 @@ Files in `.claude/skills/`; licences and copyright lines in `.claude/skills/THIR
 | Sharing a file to other apps, and checking first whether the browser can (`navigator.share`, `navigator.canShare` with `files`) | W3C Web Share API (https://www.w3.org/TR/web-share/); MDN "Navigator: share() method" and "Navigator: canShare() method" | Specification and documentation cited only; no text or code copied |
 | The share call may come a frame after the tap: transient user activation lasts 5 s in Chrome, and in WebKit since 2022 | WebKit bug 239832 (landed in r293635, 2022), which set WebKit's transient activation to 5 s to match Chrome; HTML Standard, "transient activation" | Cited only |
 
+## Portuguese names of the fish (2026-12-19)
+| Value | Source | Licence |
+| --- | --- | --- |
+| The Portuguese common names of 19 of the 22 species (Carapau-do-Mediterrâneo, Anchova, Sarrajão, Trombeiro for the picarel, Lula-vulgar, Dourada, Robalo, Sargo, Sarda, Biqueirão, Badejo, Salmonete-da-vaza, Sargo-alcorraz, Tainha-garrento, Peixe-agulha, Rascasso for the black scorpionfish, Calafate-de-riscas, Bica, Serrano for the painted comber) | DGRM, "Lista das Denominações Comerciais Autorizadas em Portugal" (Portaria n.º 587/2006, Anexo I, update of 10 November 2026), https://dgrm.pt/documents/20143/56136/Lista+das+Denomina%C3%A7%C3%B5es+Comerciais+Autorizadas+em+Portugal+9JUL2026.pdf/f1336985-bd72-e1f0-34d1-aad177f0d684 (from https://dgrm.pt/pesca-mi-denominacoes-comerciais), accessed 2026-12-19. Trombeiro, Rascasso and Serrano are the list's names for the genus (Spicara, Scorpaena, Serranus) | Official Portuguese public list; names (facts) only, no text reused |
+| Trombeiro-malhado (blotched picarel, *Spicara maena*), Corvina-preta (brown meagre, *Sciaena umbra*), Caboz-redondo (round goby, *Neogobius melanostomus*): not in the DGRM list | Design fill | n/a |
+| The rest of the Portuguese text (European Portuguese, pt-PT) | Translated for this project; not reviewed by a native speaker | project's own |
+
 ## Twenty fish at Istanbul (2026-12-12)
 | Value | Source | Licence |
 | --- | --- | --- |
