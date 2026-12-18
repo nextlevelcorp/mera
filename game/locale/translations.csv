@@ -174,7 +174,7 @@ DBG_LAMPS,Lamp lights,Lamba ışıkları,Luces de farolas
 NO_LURES,No lures for this rig: buy more at the tackle shop,Bu takım için yem kalmadı: olta dükkânından al,No te quedan señuelos para este equipo: compra más en la tienda
 LURE_LOST,The lure is gone. %d left.,Yem gitti. %d kaldı.,Se perdió el señuelo. Quedan %d.
 RIG_STOCK,In your bag: %d,Çantanda: %d,En tu bolsa: %d
-MONEY_FMT,%d TL,%d TL,%d TL
+MONEY_FMT,%d coins,%d jeton,%d monedas
 SHOP_FISHMONGER,Fishmonger,Balıkçı,Pescadería
 SHOP_TACKLE,Tackle shop,Olta dükkânı,Tienda de pesca
 SHOP_SELL_ALL,Sell all,Hepsini sat,Vender todo
@@ -184,7 +184,7 @@ SHOP_BUY,Buy,Al,Comprar
 SHOP_OWNED,owned: %d,sende: %d,tienes: %d
 SHOP_UNDERSIZE,under the legal size: release it,yasal boyun altında: suya bırak,bajo la talla legal: devuélvelo
 SHOP_NO_FISH,No fish in the bag,Çantada balık yok,No hay peces en la bolsa
-SHOP_SOLD,Sold %d fish for %d TL,%d balık %d TL'ye satıldı,Vendidos %d peces por %d TL
+SHOP_SOLD,Sold %d fish for %d coins,%d balık %d jetona satıldı,Vendidos %d peces por %d monedas
 SHOP_POOR,Not enough money,Yeterli para yok,No hay dinero suficiente
 WORLD_OPEN_SHOP,Go in,İçeri gir,Entrar
 WORLD_BAG,%d fish in the bag,Çantada %d balık,%d peces en la bolsa
@@ -432,17 +432,17 @@ POS_BOAT_ALMERIA,A boat off Almería,Almería açığında tekne,Una barca frent
 POS_BOAT_TRIESTE,A boat in the Gulf of Trieste,Trieste Körfezi'nde tekne,Una barca en el golfo de Trieste
 POS_BOAT_SESIMBRA,A boat off Sesimbra,Sesimbra açığında tekne,Una barca frente a Sesimbra
 POS_BOAT_KAVALA,A boat off Kavala,Kavala açığında tekne,Una barca frente a Kavala
-BOAT_RENT_KEY,Boat (%d TL),Tekne (%d TL),Barca (%d TL)
+BOAT_RENT_KEY,Boat (%d coins),Tekne (%d jeton),Barca (%d monedas)
 BOAT_BACK_KEY,Back to shore,Kıyıya dön,Volver a tierra
-BOAT_RENTED,Boat rented for %d TL: drop the lure straight down,Tekne %d TL'ye kiralandı: yemi dikine bırak,Barca alquilada por %d TL: deja caer el señuelo en vertical
+BOAT_RENTED,Boat rented for %d coins: drop the lure straight down,Tekne %d jetona kiralandı: yemi dikine bırak,Barca alquilada por %d monedas: deja caer el señuelo en vertical
 BOAT_BACK,Back on the shore,Kıyıya dönüldü,De vuelta en tierra
-BOAT_NO_MONEY,A boat costs %d TL,Tekne %d TL,Una barca cuesta %d TL
+BOAT_NO_MONEY,A boat costs %d coins,Tekne %d jeton,Una barca cuesta %d monedas
 BOAT_DRIFT_HUD,"drift %.2f m/s, %.0f m out","sürüklenme %.2f m/sn, %.0f m açıkta","deriva %.2f m/s, %.0f m mar adentro"
 FLOAT_DRIFT_HUD,"current %.2f m/s, float %.0f m along","akıntı %.2f m/sn, şamandıra %.0f m sürüklendi","corriente %.2f m/s, boya %.0f m a la deriva"
 FISH_GIVE_LINE,Let line out,Misina ver,Soltar línea
 FISH_GIVE_LINE_ON,Stop the line,Misinayı durdur,Parar la línea
 FISH_DRIFT_HINT,"Let line out: the current carries the float to new water, but a long drift hooks worse","Misina ver: akıntı şamandırayı yeni suya taşır, ama uzun sürüklenmede kanca zor tutar","Suelta línea: la corriente lleva la boya a agua nueva, pero a mucha deriva se clava peor"
-MAP_BOAT,A boat for rent (%d TL),Kiralık tekne (%d TL),Barca de alquiler (%d TL)
+MAP_BOAT,A boat for rent (%d coins),Kiralık tekne (%d jeton),Barca de alquiler (%d monedas)
 DBG_BOAT_ON,Boat: board (free),Tekne: bin (ücretsiz),Barca: subir (gratis)
 DBG_BOAT_OFF,Boat: back to shore,Tekne: kıyıya dön,Barca: volver a tierra
 DBG_BOAT_NONE,Boat: none here,Tekne: burada yok,Barca: aquí no hay

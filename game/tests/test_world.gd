@@ -257,7 +257,7 @@ func test_the_action_button_opens_a_shop_before_it_fishes() -> void:
 	world._process(0.016)
 	world.act()
 	assert_eq(fish_requests.size(), 1, "at a fishing marker the same button fishes")
-	assert_true(world._wallet.text.contains("TL"), "the wallet shows money")
+	assert_true(world._wallet.text.contains(TranslationServer.translate("MONEY_FMT").replace("%d", "").strip_edges()), "the wallet shows money")
 	world.free()
 
 
