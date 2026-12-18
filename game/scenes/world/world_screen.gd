@@ -45,6 +45,7 @@ var _toast_s := 0.0
 var _shop: ShopPanel
 var _talk: TalkPanel
 var _bag: BagPanel
+var _album: AlbumPanel
 var _fanfare: AudioStreamPlayer
 var _journal: Label
 var _next_goal: Label
@@ -195,6 +196,7 @@ func open_wait() -> void:
 	_shop.visible = false
 	_talk.visible = false
 	_bag.visible = false
+	_album.visible = false
 	_wait.open(wait_choices(), clock_text())
 
 
@@ -530,7 +532,7 @@ func _process(delta: float) -> void:
 	var m := walk.nearest_marker()
 	var shop := walk.nearest_shop()
 	var person := talk_target()
-	_action.visible = (not m.is_empty() or not shop.is_empty() or not person.is_empty()) and not _shop.visible and not _talk.visible and not _bag.visible and not _wait.visible
+	_action.visible = (not m.is_empty() or not shop.is_empty() or not person.is_empty()) and not _shop.visible and not _talk.visible and not _bag.visible and not _album.visible and not _wait.visible
 	if not shop.is_empty():
 		_prompt.text = tr("SHOP_%s" % String(shop["id"]).to_upper())
 		_action.text = tr("WORLD_OPEN_SHOP")
@@ -556,7 +558,7 @@ func _process(delta: float) -> void:
 ## closest fishing place, with its distance; hidden at a place or in a panel.
 func _update_guide() -> void:
 	var m := walk.guide_target()
-	var busy := _shop.visible or _talk.visible or _bag.visible or _wait.visible
+	var busy := _shop.visible or _talk.visible or _bag.visible or _album.visible or _wait.visible
 	_guide.visible = not m.is_empty() and not busy
 	_guide_label.visible = _guide.visible
 	if not _guide.visible or not is_inside_tree():
@@ -588,7 +590,7 @@ func journal_text() -> String:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_accept") and not _shop.visible and not _talk.visible and not _bag.visible and not _wait.visible and _action.visible:
+	if event.is_action_pressed("ui_accept") and not _shop.visible and not _talk.visible and not _bag.visible and not _album.visible and not _wait.visible and _action.visible:
 		act()
 
 
@@ -889,8 +891,19 @@ func _build_hud() -> void:
 		_shop.visible = false
 		_talk.visible = false
 		_wait.visible = false
+		_album.visible = false
 		_bag.open())
 	_hud.add_child(bag)
+	var album := _button(tr("ALBUM_TITLE"), 22)
+	album.custom_minimum_size = Vector2(148, 80)
+	album.position = Vector2(188, 124)
+	album.pressed.connect(func() -> void:
+		_shop.visible = false
+		_talk.visible = false
+		_wait.visible = false
+		_bag.visible = false
+		_album.open())
+	_hud.add_child(album)
 	_prompt = Label.new()
 	_prompt.add_theme_font_size_override("font_size", 24)
 	_prompt.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
@@ -1020,6 +1033,8 @@ func _build_hud() -> void:
 	_bag = BagPanel.new()
 	_bag.levelled.connect(celebrate_level)
 	_hud.add_child(_bag)
+	_album = AlbumPanel.new()
+	_hud.add_child(_album)
 	_fanfare = AudioStreamPlayer.new()
 	_fanfare.stream = CueSynth.make("level_up")
 	_fanfare.bus = AudioBuses.EFFECTS

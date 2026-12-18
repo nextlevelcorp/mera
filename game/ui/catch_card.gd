@@ -64,27 +64,40 @@ func _draw() -> void:
 	draw_string(font, Vector2(80, 1050), ADDRESS, HORIZONTAL_ALIGNMENT_LEFT, SIZE.x - 160, 26, Color(cream, 0.7))
 
 
-## The fish side on, head to the right: body, tail, fins, eye and its mark.
 func _draw_fish(c: Vector2, length_px: float) -> void:
-	var look: Array = LandingView.LOOKS.get(String(info["species_id"]), LandingView.LOOKS["istavrit"])
+	draw_fish(self, String(info["species_id"]), c, length_px)
+
+
+## The fish side on, head to the right: body, tail, fins, eye and its mark,
+## drawn on any canvas item from its _draw (the album uses it too). With a
+## shadow colour the whole fish is that colour, without its mark: a species
+## not caught yet.
+static func draw_fish(ci: CanvasItem, species_id: String, c: Vector2, length_px: float, shadow := Color(0, 0, 0, 0)) -> void:
+	var look: Array = LandingView.LOOKS.get(species_id, LandingView.LOOKS["istavrit"])
 	var back: Color = look[0]
 	var flank: Color = look[1]
 	var belly: Color = look[2]
 	var mark := String(look[3])
+	var w := length_px / 760.0   # line widths were set for the card's 760 px fish
+	if shadow.a > 0.0:
+		back = shadow
+		flank = shadow
+		belly = shadow
+		mark = "squid" if mark == "squid" else ""
 	var h := length_px * 0.2
 	var head := c + Vector2(length_px * 0.5, 0)
 	var tail := c - Vector2(length_px * 0.36, 0)
 	if mark == "squid":
 		# A squid: the mantle with its fins to the right, the arms trailing.
-		draw_colored_polygon(PackedVector2Array([head, c + Vector2(length_px * 0.25, -h * 0.9), c + Vector2(length_px * 0.25, h * 0.9)]), back.darkened(0.05))
-		draw_colored_polygon(PackedVector2Array([c + Vector2(length_px * 0.42, 0), c + Vector2(-length_px * 0.1, -h * 0.45), c + Vector2(-length_px * 0.2, 0), c + Vector2(-length_px * 0.1, h * 0.45)]), back)
+		ci.draw_colored_polygon(PackedVector2Array([head, c + Vector2(length_px * 0.25, -h * 0.9), c + Vector2(length_px * 0.25, h * 0.9)]), back.darkened(0.05))
+		ci.draw_colored_polygon(PackedVector2Array([c + Vector2(length_px * 0.42, 0), c + Vector2(-length_px * 0.1, -h * 0.45), c + Vector2(-length_px * 0.2, 0), c + Vector2(-length_px * 0.1, h * 0.45)]), back)
 		for a in 8:
 			var y := (float(a) - 3.5) * h * 0.09
-			draw_line(c + Vector2(-length_px * 0.2, y), c + Vector2(-length_px * 0.5, y * 2.2), back.darkened(0.15), 8.0, true)
-		draw_circle(c + Vector2(-length_px * 0.16, -h * 0.12), h * 0.07, Color(0.05, 0.05, 0.05))
+			ci.draw_line(c + Vector2(-length_px * 0.2, y), c + Vector2(-length_px * 0.5, y * 2.2), back.darkened(0.15), 8.0 * w, true)
+		ci.draw_circle(c + Vector2(-length_px * 0.16, -h * 0.12), h * 0.07, Color(0.05, 0.05, 0.05))
 		return
 	# Tail fin, then the body in three bands, back to belly.
-	draw_colored_polygon(PackedVector2Array([tail, tail + Vector2(-h * 0.9, -h * 0.75), tail + Vector2(-h * 0.55, 0), tail + Vector2(-h * 0.9, h * 0.75)]), back.darkened(0.1))
+	ci.draw_colored_polygon(PackedVector2Array([tail, tail + Vector2(-h * 0.9, -h * 0.75), tail + Vector2(-h * 0.55, 0), tail + Vector2(-h * 0.9, h * 0.75)]), back.darkened(0.1))
 	var pts := PackedVector2Array()
 	for i in 25:
 		var t := float(i) / 24.0
@@ -92,7 +105,7 @@ func _draw_fish(c: Vector2, length_px: float) -> void:
 	for i in 25:
 		var t := 1.0 - float(i) / 24.0
 		pts.append(c + Vector2(lerpf(-length_px * 0.36, length_px * 0.5, t), h * 0.5 * sin(PI * pow(t, 0.8))))
-	draw_colored_polygon(pts, flank)
+	ci.draw_colored_polygon(pts, flank)
 	var top_band := PackedVector2Array()
 	for i in 25:
 		var t := float(i) / 24.0
@@ -100,26 +113,28 @@ func _draw_fish(c: Vector2, length_px: float) -> void:
 	for i in 25:
 		var t := 1.0 - float(i) / 24.0
 		top_band.append(c + Vector2(lerpf(-length_px * 0.36, length_px * 0.5, t), -h * 0.12 * sin(PI * pow(t, 0.8))))
-	draw_colored_polygon(top_band, back)
-	draw_colored_polygon(PackedVector2Array([c + Vector2(-length_px * 0.1, h * 0.2), c + Vector2(length_px * 0.35, h * 0.12), c + Vector2(length_px * 0.3, h * 0.34), c + Vector2(-length_px * 0.05, h * 0.42)]), Color(belly, 0.7))
+	ci.draw_colored_polygon(top_band, back)
+	ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-length_px * 0.1, h * 0.2), c + Vector2(length_px * 0.35, h * 0.12), c + Vector2(length_px * 0.3, h * 0.34), c + Vector2(-length_px * 0.05, h * 0.42)]), Color(belly, 0.7))
 	# Dorsal fin and the gill line.
-	draw_colored_polygon(PackedVector2Array([c + Vector2(-length_px * 0.05, -h * 0.47), c + Vector2(length_px * 0.15, -h * 0.75), c + Vector2(length_px * 0.22, -h * 0.45)]), back.darkened(0.15))
-	draw_arc(head - Vector2(length_px * 0.15, 0), h * 0.35, -PI * 0.4, PI * 0.4, 12, back.darkened(0.25), 4.0, true)
+	ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-length_px * 0.05, -h * 0.47), c + Vector2(length_px * 0.15, -h * 0.75), c + Vector2(length_px * 0.22, -h * 0.45)]), back.darkened(0.15))
+	ci.draw_arc(head - Vector2(length_px * 0.15, 0), h * 0.35, -PI * 0.4, PI * 0.4, 12, back.darkened(0.25), 4.0 * w, true)
 	match mark:
 		"scutes":
-			draw_line(c + Vector2(-length_px * 0.33, 0), c + Vector2(length_px * 0.3, -h * 0.05), flank.darkened(0.35), 6.0, true)
+			ci.draw_line(c + Vector2(-length_px * 0.33, 0), c + Vector2(length_px * 0.3, -h * 0.05), flank.darkened(0.35), 6.0 * w, true)
 		"stripes":
 			for i in 5:
 				var x := -length_px * 0.2 + float(i) * length_px * 0.1
-				draw_line(c + Vector2(x, -h * 0.4), c + Vector2(x + length_px * 0.08, -h * 0.12), back.darkened(0.3), 6.0, true)
+				ci.draw_line(c + Vector2(x, -h * 0.4), c + Vector2(x + length_px * 0.08, -h * 0.12), back.darkened(0.3), 6.0 * w, true)
 		"spot":
-			draw_circle(c + Vector2(length_px * 0.05, -h * 0.05), h * 0.1, back.darkened(0.4))
+			ci.draw_circle(c + Vector2(length_px * 0.05, -h * 0.05), h * 0.1, back.darkened(0.4))
 		"gold_brow":
-			draw_line(head - Vector2(length_px * 0.2, h * 0.25), head - Vector2(length_px * 0.1, h * 0.28), Color(0.9, 0.75, 0.3), 8.0, true)
+			ci.draw_line(head - Vector2(length_px * 0.2, h * 0.25), head - Vector2(length_px * 0.1, h * 0.28), Color(0.9, 0.75, 0.3), 8.0 * w, true)
 		"bands":
 			for i in 4:
 				var x := -length_px * 0.2 + float(i) * length_px * 0.13
-				draw_line(c + Vector2(x, -h * 0.45), c + Vector2(x, h * 0.4), back.darkened(0.3), 10.0, true)
-			draw_circle(c + Vector2(-length_px * 0.32, 0), h * 0.09, Color(0.1, 0.1, 0.1))
-	draw_circle(head - Vector2(length_px * 0.1, h * 0.06), h * 0.08, Color(0.95, 0.9, 0.7))
-	draw_circle(head - Vector2(length_px * 0.1, h * 0.06), h * 0.045, Color(0.05, 0.05, 0.05))
+				ci.draw_line(c + Vector2(x, -h * 0.45), c + Vector2(x, h * 0.4), back.darkened(0.3), 10.0 * w, true)
+			ci.draw_circle(c + Vector2(-length_px * 0.32, 0), h * 0.09, Color(0.1, 0.1, 0.1))
+	if shadow.a > 0.0:
+		return
+	ci.draw_circle(head - Vector2(length_px * 0.1, h * 0.06), h * 0.08, Color(0.95, 0.9, 0.7))
+	ci.draw_circle(head - Vector2(length_px * 0.1, h * 0.06), h * 0.045, Color(0.05, 0.05, 0.05))

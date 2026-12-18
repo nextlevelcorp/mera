@@ -913,6 +913,7 @@ func _finish_fight() -> void:
 	# What the catch adds to the angler's level (AnglerLevel): the fish count
 	# itself only enters the save when the trip ends, so it is added here.
 	var parts_before := AnglerLevel.parts(save, Db.goals(), _k)
+	var best_before := float((save["log"] as Dictionary).get(sp["id"], {}).get("best_length_cm", 0.0))
 	var extra := _session.record_outcome(outcome, _fight_ctx, _controller.sim.weight_kg)
 	_result["extra"] = extra
 	for x: Dictionary in extra:
@@ -926,11 +927,14 @@ func _finish_fight() -> void:
 	if outcome == FightSim.OUTCOME_LANDED:
 		_award({"type": "landed", "peak_ratio": _controller.max_tension_kg / maxf(_controller.sim.b_eff, 0.001)})
 		_result.merge(SaveGame.record_catch(save, sp["id"], _result["length_cm"], _result["weight_kg"], Time.get_date_string_from_system()))
+		_result["medal"] = Album.raised(sp, best_before, float(save["log"][sp["id"]]["best_length_cm"]), _k)
 		_result["level_xp"] = AnglerLevel.total(AnglerLevel.gained(parts_before, AnglerLevel.parts(save, Db.goals(), _k))) + int(_k["LEVEL_XP_FISH"]) * (1 + extra.size())
 		_store()
 		_play("landed")
 		if Almanac.is_rare(_k, sp):
 			_toast(tr("FISH_RARE_CATCH") % tr(sp["name_key"]), 3.0)
+		elif String(_result["medal"]) in ["silver", "gold"]:
+			_toast(tr("ALBUM_MEDAL_TOAST") % [tr("ALBUM_MEDAL_%s" % String(_result["medal"]).to_upper()), tr(sp["name_key"])], 3.0)
 		# The catch: a firm buzz and a moment of slow motion.
 		Input.vibrate_handheld(90)
 		_land_slow_t = 0.0
@@ -1822,6 +1826,8 @@ func _show_result() -> void:
 		lines.append(tr("XP_GAINED") % " · ".join(xp_parts))
 	if int(_result.get("level_xp", 0)) > 0:
 		lines.append(tr("FISH_LEVEL_XP") % int(_result["level_xp"]))
+	if String(_result.get("medal", "")) != "":
+		lines.append(tr("FISH_ALBUM_MEDAL") % tr("ALBUM_MEDAL_%s" % String(_result["medal"]).to_upper()))
 	if _result.get("lure_lost", false):
 		lines.append(tr("LURE_LOST") % lure_stock())
 	# The fight's numbers and the data note are in the why view (proof
