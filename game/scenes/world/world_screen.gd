@@ -276,12 +276,33 @@ func resume(result: Dictionary, earned: Array = [], up: Dictionary = {}) -> void
 					text += "\n" + tr("WEEK_DONE") % tr(t["title_key"])
 		else:
 			text += "\n" + tr("BADGE_EARNED") % tr(_goal(id)["title_key"])
+	var day: Dictionary = up.get("day", {})
+	if day.get("new_day", false):
+		text += "\n" + day_text(day)
 	var xp: Dictionary = up.get("xp", {})
 	if not xp.is_empty():
 		text += "\n" + xp_text(xp)
 	show_toast(text, 4.0 + 2.0 * earned.size())
 	if int(up.get("to", 0)) > int(up.get("from", 0)):
 		celebrate_level(up)
+
+
+## A new day fished as one line: "Day 5 in a row!", or the days in all when
+## the streak starts again, and a milestone's reward (Streak).
+static func day_text(day: Dictionary) -> String:
+	var text := TranslationServer.translate("STREAK_DAY") % int(day["streak"]) if int(day["streak"]) > 1 else TranslationServer.translate("STREAK_FIRST") % int(day["total"])
+	if int(day.get("milestone", 0)) > 0:
+		text += " " + TranslationServer.translate("STREAK_MILESTONE") % [int(day["milestone"]), reward_text(Streak.reward(int(day["milestone"]), Db.constants()))]
+	return text
+
+
+## The streak on the goal card: "3 days in a row · best 5 · 12 days fished",
+## or "" before the first day fished.
+static func streak_text(save: Dictionary, date: String) -> String:
+	var s := Streak.current(save, date)
+	if int(s["total"]) == 0:
+		return ""
+	return TranslationServer.translate("STREAK_CARD") % [int(s["streak"]), int(s["best"]), int(s["total"])]
 
 
 ## The experience a trip brought as one line: "+215 XP · fish 30 · ...".
@@ -444,9 +465,14 @@ func _update_goal_card() -> void:
 	if not g.is_empty():
 		_goal_bar.value = Mastery.share_of(g, Mastery.progress(g, Profile.save, k))
 	var u := Mastery.next_unlock(Db.unlocks(), Db.goals(), Profile.save, k)
-	_unlock_label.visible = not u.is_empty()
+	var lines: Array[String] = []
 	if not u.is_empty():
-		_unlock_label.text = tr("UNLOCK_CARD") % [tr(u["name_key"]), int(u["level"])]
+		lines.append(tr("UNLOCK_CARD") % [tr(u["name_key"]), int(u["level"])])
+	var streak := streak_text(Profile.save, Time.get_date_string_from_system())
+	if streak != "":
+		lines.append(streak)
+	_unlock_label.visible = not lines.is_empty()
+	_unlock_label.text = "\n".join(lines)
 
 
 func show_toast(text: String, seconds: float) -> void:

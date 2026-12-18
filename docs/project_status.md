@@ -21,6 +21,7 @@ After the founder evaluation (`founder/board.md`, `founder/competitors.md`, `fou
 | Economy: fish prices, selling, releasing undersize fish, the tackle shop, lure stock | Implemented (R8) | `data_model.md` 14 |
 | Progression: three skills with levels that raise the model's angler attributes | Implemented (R9) | `data_model.md` 15 |
 | Angler level: 50 levels from all play (fish, species, records, badges, quests, skills), money and tackle per level, six titles, rigs, live bait and the boat opening by level, a level-up banner | Implemented (2026-12-18) | `data_model.md` 18 |
+| Days fished: a streak of days in a row, its best and the days in all (save v4), milestone rewards at 3, 7, 14, 30, 60 and 100 days, 25 XP a day fished, shown on the title, the goal card and the trip summary | Implemented (2026-12-19) | `data_model.md` 12 |
 | Album: one card per species with a bronze, silver or gold medal by the best length, the next medal's length, where an uncaught fish lives, completion percent, a medal line on a landed fish | Implemented (2026-12-18) | `data_model.md` 18 |
 | Quests: fifteen delivery quests from fourteen people in six areas, talk panel, journal line, rewards | Implemented (R11) | `data_model.md` 17 |
 | Bag screen (fish, tackle, money, skills; release undersize fish) | Implemented (R16) | `architecture.md` 7 |

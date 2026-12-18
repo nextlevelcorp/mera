@@ -4,11 +4,11 @@ extends RefCounted
 ## log (first-seen date, count, biggest length and weight per species), the
 ## last rig and the last standing position, and from version 2 the bag, money
 ## and session counters, from version 3 the best score of today's water
-## (data_model.md 12).
+## and from version 4 the days fished (Streak; data_model.md 12).
 ## Pure functions: reading and writing the file is SaveFile's job, so the
 ## migration and record rules are unit-tested headless.
 
-const VERSION := 3
+const VERSION := 4
 
 const STATUS_NEW := "new"
 const STATUS_OK := "ok"
@@ -20,6 +20,7 @@ static func fresh() -> Dictionary:
 	return {
 		"version": VERSION, "revision": 0, "log": {}, "last_rig": "lrf", "last_position": "", "settings": default_settings(),
 		"inventory": {"items": []}, "money": 0, "stats": default_stats(), "daily": {},
+		"days": {"last": "", "streak": 0, "best": 0, "total": 0},
 	}
 
 
@@ -95,7 +96,7 @@ static func is_valid(d: Dictionary) -> bool:
 			return false
 	if typeof(d.get("money")) not in [TYPE_INT, TYPE_FLOAT] or typeof(d.get("stats")) != TYPE_DICTIONARY:
 		return false
-	if typeof(d.get("daily")) != TYPE_DICTIONARY:
+	if typeof(d.get("daily")) != TYPE_DICTIONARY or typeof(d.get("days")) != TYPE_DICTIONARY:
 		return false
 	for id: Variant in d["log"]:
 		var e: Variant = d["log"][id]
@@ -154,6 +155,9 @@ static func _migrate(d: Dictionary, from_version: int) -> Dictionary:
 	# Version 2 to 3 (2026-12-13): the best score of today's water.
 	if typeof(out.get("daily")) != TYPE_DICTIONARY:
 		out["daily"] = {}
+	# Version 3 to 4 (2026-12-19): the days fished, starting from none.
+	if typeof(out.get("days")) != TYPE_DICTIONARY:
+		out["days"] = {"last": "", "streak": 0, "best": 0, "total": 0}
 	out["version"] = VERSION
 	return out
 

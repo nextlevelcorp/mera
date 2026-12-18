@@ -10,10 +10,11 @@ extends RefCounted
 
 const LEVELS_FILE := "res://data/levels.json"
 ## The parts of the experience, in the order the trip summary lists them.
-const PARTS: Array[String] = ["fish", "species", "records", "badges", "quests", "skills"]
+const PARTS: Array[String] = ["fish", "species", "records", "badges", "quests", "skills", "days"]
 
 
-## The experience by part: {fish, species, records, badges, quests, skills}.
+## The experience by part: {fish, species, records, badges, quests, skills,
+## days}; days are the days fished (Streak), since 2026-12-19.
 static func parts(save: Dictionary, goals: Array, k: Dictionary) -> Dictionary:
 	var log: Dictionary = save.get("log", {})
 	var skills := 0
@@ -30,6 +31,7 @@ static func parts(save: Dictionary, goals: Array, k: Dictionary) -> Dictionary:
 		"badges": Mastery.badges(goals, save, k).size() * int(k["LEVEL_XP_BADGE"]),
 		"quests": done.size() * int(k["LEVEL_XP_QUEST"]),
 		"skills": int(roundf(float(skills) * float(k["LEVEL_XP_SKILL"]))),
+		"days": int(Streak.of(save)["total"]) * int(k["LEVEL_XP_DAY"]),
 	}
 
 
