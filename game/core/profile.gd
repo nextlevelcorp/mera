@@ -35,6 +35,12 @@ static func flush() -> void:
 		SaveFile.store(save, path)
 
 
+## The shore the title starts from (Homes), kept in the settings.
+static func set_home(home_id: String) -> void:
+	SaveGame.set_setting(save, "home", home_id)
+	flush()
+
+
 ## The angler's level now (AnglerLevel).
 static func level() -> int:
 	return AnglerLevel.level_of(save, Db.goals(), Db.constants())

@@ -117,22 +117,22 @@ static func verdict(mine: Dictionary, theirs: Dictionary) -> String:
 
 ## The day's water (2026-12-12, "Günün suyu"): one challenge for everyone on
 ## a calendar date, like a daily puzzle. The place, position and time of day
-## come from the date's seed among the Istanbul shore positions
-## (DAILY_SPOTS, never a boat); the month is the date's, the hour the time
+## come from the date's seed: one of the home shores (DAILY_SPOTS: Istanbul's
+## and Sesimbra's), then one of its positions (never a boat); the month is the date's, the hour the time
 ## of day's (DAILY_SLOT_HOURS) and the wind that date and hour's
 ## (SessionConditions). The rig is the sabiki (DAILY_RIG): every listed place
 ## has a fish that takes it all year. date: {year, month, day}.
 static func daily(db: Dictionary, k: Dictionary, date: Dictionary) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(date["year"]) * 10000 + int(date["month"]) * 100 + int(date["day"])
+	# A shore first, then a place on it, so each home's waters get their
+	# days whatever their number of positions (Homes).
+	var spots: Array = k["DAILY_SPOTS"]
+	var spot_id := String(spots[rng.randi_range(0, spots.size() - 1)])
 	var pool: Array = []
-	for spot_id: String in k["DAILY_SPOTS"]:
-		for s: Dictionary in db.get("spot", []):
-			if String(s["id"]) != spot_id:
-				continue
-			for pos: Dictionary in s["positions"]:
-				if not BoatDrift.is_boat(pos):
-					pool.append([spot_id, String(pos["id"])])
+	for pos: Dictionary in MapModel.spot(db, spot_id)["positions"]:
+		if not BoatDrift.is_boat(pos):
+			pool.append([spot_id, String(pos["id"])])
 	var pick: Array = pool[rng.randi_range(0, pool.size() - 1)]
 	var slot: String = SLOTS[rng.randi_range(0, SLOTS.size() - 1)]
 	var hour := int(k["DAILY_SLOT_HOURS"][slot])
