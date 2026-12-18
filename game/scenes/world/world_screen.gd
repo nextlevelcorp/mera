@@ -670,7 +670,7 @@ func _position_name_key(position_id: String) -> String:
 const TILES := {"plaza": "cobble", "walkway": "paving", "road": "asphalt", "building": "asphalt", "pier": "paving", "beach": "sand", "rocks": "rock"}
 ## Looks with no ground tile of their own: they stand in the sea (the water
 ## shows round them) or on the sand (the beach shows round them).
-const NO_TILE := ["ore_loader", "armour_blocks", "moored_boats", "sea_fort"]
+const NO_TILE := ["ore_loader", "armour_blocks", "moored_boats", "sea_fort", "striped_lighthouse"]
 const WATER_SHADER := preload("res://scenes/world/world_water.gdshader")
 ## Lamps and windows light up from dusk.
 const LIT_SLOTS := ["dawn", "evening", "night"]
@@ -891,6 +891,10 @@ func _draw_item(kind: String, data: Variant, lit: bool) -> void:
 					WorldPainter.palace(self, fp, int(data["seed"]))
 				"lighthouse":
 					WorldPainter.lighthouse(self, fp, lit)
+				"striped_lighthouse":
+					WorldPainter.lighthouse(self, fp, lit, true)
+				"citadel":
+					WorldPainter.citadel(self, fp, sign_text)
 				"hill_fort":
 					WorldPainter.hill_fort(self, fp, int(data["seed"]))
 				"ore_loader":

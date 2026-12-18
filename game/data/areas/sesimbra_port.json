@@ -335,6 +335,18 @@
    "kind": "coach",
    "sign_key": "WORLD_SIGN_LAGOS",
    "minutes": 180
+  },
+  {
+   "id": "coach_cascais",
+   "to": "cascais_bay",
+   "arrive": "coach_sesimbra",
+   "pos_m": [
+    98.0,
+    15.5
+   ],
+   "kind": "coach",
+   "sign_key": "WORLD_SIGN_CASCAIS",
+   "minutes": 90
   }
  ]
 }

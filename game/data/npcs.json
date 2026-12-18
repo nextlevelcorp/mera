@@ -729,6 +729,88 @@
     0.3
    ],
    "shop": "tackle"
+  },
+  {
+   "id": "tiago",
+   "name_key": "NPC_TIAGO",
+   "role": "angler",
+   "area": "cascais_bay",
+   "jacket": [
+    0.3,
+    0.22,
+    0.42
+   ],
+   "schedule": {
+    "dawn": {
+     "activity": "fish",
+     "position_id": "cascais_marina",
+     "offset_m": -3.0
+    },
+    "day": {
+     "activity": "away"
+    },
+    "evening": {
+     "activity": "fish",
+     "position_id": "cascais_rocks",
+     "offset_m": -3.0
+    },
+    "night": {
+     "activity": "away"
+    }
+   }
+  },
+  {
+   "id": "beatriz",
+   "name_key": "NPC_BEATRIZ",
+   "role": "angler",
+   "area": "cascais_bay",
+   "jacket": [
+    0.16,
+    0.46,
+    0.5
+   ],
+   "schedule": {
+    "dawn": {
+     "activity": "away"
+    },
+    "day": {
+     "activity": "fish",
+     "position_id": "cascais_pier",
+     "offset_m": -3.0
+    },
+    "evening": {
+     "activity": "away"
+    },
+    "night": {
+     "activity": "fish",
+     "position_id": "cascais_marina",
+     "offset_m": -3.0
+    }
+   }
+  },
+  {
+   "id": "lurdes",
+   "name_key": "NPC_LURDES",
+   "role": "vendor",
+   "area": "cascais_bay",
+   "jacket": [
+    0.92,
+    0.9,
+    0.86
+   ],
+   "shop": "fishmonger"
+  },
+  {
+   "id": "paulo",
+   "name_key": "NPC_PAULO",
+   "role": "vendor",
+   "area": "cascais_bay",
+   "jacket": [
+    0.5,
+    0.3,
+    0.2
+   ],
+   "shop": "tackle"
   }
  ]
 }

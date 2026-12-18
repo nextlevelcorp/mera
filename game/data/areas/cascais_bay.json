@@ -1,0 +1,469 @@
+{
+ "id": "cascais_bay",
+ "spot_id": "cascais_bay",
+ "design_fill": true,
+ "note": "Layout is a design fill, not to scale: Cascais's bay unrolled along one shore. The rocks below the Santa Marta lighthouse at the left, the marina's breakwater with its berths, the citadel behind the coast road, Praia da Ribeira in the middle, the fishing pier and Praia da Rainha at the right. Sources: en.wikipedia.org/wiki/Santa_Marta_Lighthouse (a square masonry tower covered with white tiles with blue horizontal stripes and a red lantern, 20 m, south of the centre, a light for the bay and the new marina, on the grounds of the Santa Marta Fort), en.wikipedia.org/wiki/Citadel_of_Cascais (fortifications of basalt built between the 15th and 17th centuries with three bastions, a backdrop for the marina, its first tower at the southwest of the bay; a hotel and an arts centre inside), en.wikipedia.org/wiki/Cascais (Praia da Ribeira de Cascais and Praia da Rainha, a beach in the centre; a marina of 650 berths opened in 1999), read 2026-12-18. The order along the shore, the fishing pier, the people, the shops and the coach stops are placed for recognition, not survey. The coaches to Sesimbra and Lagos are game travel, not a timetable.",
+ "size_m": [
+  110.0,
+  76.0
+ ],
+ "px_per_m": 16.0,
+ "start_m": [
+  52.0,
+  19.0
+ ],
+ "rects": [
+  {
+   "kind": "building",
+   "rect": [
+    0.0,
+    0.0,
+    28.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "houses",
+   "seed": 18
+  },
+  {
+   "kind": "building",
+   "rect": [
+    28.0,
+    0.0,
+    34.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "citadel",
+   "sign_key": "WORLD_SIGN_CIDADELA"
+  },
+  {
+   "kind": "building",
+   "rect": [
+    62.0,
+    0.0,
+    48.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "houses",
+   "seed": 19
+  },
+  {
+   "kind": "road",
+   "rect": [
+    0.0,
+    6.0,
+    110.0,
+    6.0
+   ],
+   "blocked": true
+  },
+  {
+   "kind": "plaza",
+   "rect": [
+    0.0,
+    12.0,
+    110.0,
+    14.0
+   ],
+   "blocked": false
+  },
+  {
+   "kind": "water",
+   "rect": [
+    0.0,
+    26.0,
+    110.0,
+    50.0
+   ],
+   "blocked": true
+  },
+  {
+   "kind": "rocks",
+   "rect": [
+    16.0,
+    25.0,
+    14.0,
+    22.0
+   ],
+   "blocked": false,
+   "seed": 6
+  },
+  {
+   "kind": "building",
+   "rect": [
+    22.0,
+    41.0,
+    3.2,
+    1.0
+   ],
+   "blocked": true,
+   "look": "striped_lighthouse"
+  },
+  {
+   "kind": "pier",
+   "rect": [
+    34.0,
+    25.0,
+    6.0,
+    34.0
+   ],
+   "blocked": false
+  },
+  {
+   "kind": "building",
+   "rect": [
+    41.0,
+    29.0,
+    10.0,
+    9.0
+   ],
+   "blocked": true,
+   "look": "moored_boats",
+   "seed": 6
+  },
+  {
+   "kind": "beach",
+   "rect": [
+    52.0,
+    25.0,
+    24.0,
+    8.0
+   ],
+   "blocked": false
+  },
+  {
+   "kind": "pier",
+   "rect": [
+    80.0,
+    25.0,
+    6.0,
+    22.0
+   ],
+   "blocked": false
+  },
+  {
+   "kind": "beach",
+   "rect": [
+    92.0,
+    25.0,
+    18.0,
+    8.0
+   ],
+   "blocked": false
+  }
+ ],
+ "rails": [],
+ "lamps_m": [
+  [
+   12.0,
+   25.0
+  ],
+  [
+   32.0,
+   25.0
+  ],
+  [
+   42.0,
+   25.0
+  ],
+  [
+   50.0,
+   25.0
+  ],
+  [
+   66.0,
+   25.0
+  ],
+  [
+   78.0,
+   25.0
+  ],
+  [
+   88.0,
+   25.0
+  ]
+ ],
+ "markers": [
+  {
+   "position_id": "cascais_rocks",
+   "pos_m": [
+    16.7,
+    40.0
+   ],
+   "facing": "W"
+  },
+  {
+   "position_id": "cascais_marina",
+   "pos_m": [
+    34.7,
+    54.0
+   ],
+   "facing": "W"
+  },
+  {
+   "position_id": "cascais_pier",
+   "pos_m": [
+    85.3,
+    43.0
+   ],
+   "facing": "E"
+  }
+ ],
+ "shops": [
+  {
+   "id": "fishmonger",
+   "pos_m": [
+    44.0,
+    18.0
+   ]
+  },
+  {
+   "id": "tackle",
+   "pos_m": [
+    70.0,
+    18.0
+   ]
+  }
+ ],
+ "traffic": {
+  "axis": "x",
+  "trams": false,
+  "car_lanes": [
+   [
+    7.6,
+    1.0
+   ],
+   [
+    10.4,
+    -1.0
+   ]
+  ]
+ },
+ "ferry_lanes": [
+  [
+   64.0,
+   1.0
+  ]
+ ],
+ "signs": [
+  {
+   "pos_m": [
+    23.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_SANTA_MARTA"
+  },
+  {
+   "pos_m": [
+    46.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_CASCAIS_MARINA"
+  },
+  {
+   "pos_m": [
+    64.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_PRAIA_RIBEIRA"
+  },
+  {
+   "pos_m": [
+    101.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_PRAIA_RAINHA"
+  }
+ ],
+ "pigeons_m": [
+  52.0,
+  13.5,
+  10.0,
+  4.0
+ ],
+ "gulls_m": [
+  [
+   8.0,
+   52.0
+  ],
+  [
+   46.0,
+   48.0
+  ],
+  [
+   66.0,
+   42.0
+  ],
+  [
+   96.0,
+   50.0
+  ],
+  [
+   55.0,
+   66.0
+  ]
+ ],
+ "props": [
+  {
+   "kind": "planter",
+   "pos_m": [
+    4.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bin",
+   "pos_m": [
+    12.0,
+    13.3
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    20.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bike",
+   "pos_m": [
+    30.0,
+    13.6
+   ]
+  },
+  {
+   "kind": "tea_table",
+   "pos_m": [
+    52.0,
+    13.7
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    60.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "tea_table",
+   "pos_m": [
+    64.0,
+    13.7
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    78.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bike",
+   "pos_m": [
+    84.0,
+    13.6
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    106.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    32.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    8.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    44.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bin",
+   "pos_m": [
+    49.0,
+    25.5
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    78.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    89.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bollard",
+   "pos_m": [
+    39.0,
+    58.0
+   ]
+  }
+ ],
+ "entries_m": [
+  [
+   1.5,
+   19.0
+  ],
+  [
+   108.5,
+   19.0
+  ]
+ ],
+ "lanes_y": [
+  19.0
+ ],
+ "look_ahead_m": 10.0,
+ "ways": [
+  {
+   "id": "coach_sesimbra",
+   "to": "sesimbra_port",
+   "arrive": "coach_cascais",
+   "pos_m": [
+    90.0,
+    15.5
+   ],
+   "kind": "coach",
+   "sign_key": "WORLD_SIGN_SESIMBRA",
+   "minutes": 90
+  },
+  {
+   "id": "coach_lagos",
+   "to": "lagos_pier",
+   "arrive": "coach_cascais",
+   "pos_m": [
+    98.0,
+    15.5
+   ],
+   "kind": "coach",
+   "sign_key": "WORLD_SIGN_LAGOS",
+   "minutes": 210
+  }
+ ]
+}
