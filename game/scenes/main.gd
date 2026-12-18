@@ -306,7 +306,11 @@ func _take_way(from: WorldScreen, to_area: String, arrive: String) -> void:
 	from.queue_free()
 	var world := _open_world(to_area, arrive)
 	move_child(curtain, -1)
-	world.show_toast(tr(Db.record("spot", world.area.spot_id)["name_key"]), 2.5)
+	var toast := tr(Db.record("spot", world.area.spot_id)["name_key"])
+	var trip := WorldScreen.trip_text(int(world.area.way(arrive).get("minutes", 0)))
+	if trip != "":
+		toast = tr("WORLD_ARRIVED") % [toast, trip]
+	world.show_toast(toast, 2.5)
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var t := create_tween()

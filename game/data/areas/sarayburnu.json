@@ -423,7 +423,8 @@
     17.0
    ],
    "kind": "walk",
-   "sign_key": "WORLD_SIGN_EMINONU"
+   "sign_key": "WORLD_SIGN_EMINONU",
+   "minutes": 15
   }
  ]
 }

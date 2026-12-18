@@ -1006,7 +1006,7 @@ static func place_sign(ci: CanvasItem, base_m: Vector2, text: String) -> void:
 ## ground like a fishing place, and over it a wooden finger-post for a walk
 ## or a white ferry-stop board with a small ferry for the ferry, naming
 ## the place it leads to.
-static func way_post(ci: CanvasItem, base_m: Vector2, ferry: bool, text: String, active: bool, t: float) -> void:
+static func way_post(ci: CanvasItem, base_m: Vector2, kind: String, text: String, active: bool, t: float) -> void:
 	var ring := Color(1.0, 0.85, 0.3, 1.0 if active else 0.6)
 	for i in 12:
 		var a := TAU * i / 12.0 + (t * 0.8 if active else 0.0)
@@ -1014,7 +1014,20 @@ static func way_post(ci: CanvasItem, base_m: Vector2, ferry: bool, text: String,
 	shadow(ci, base_m, 1.0)
 	var font := ThemeDB.fallback_font
 	var w := maxf(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 9 * TEXT_SCALE).x / TEXT_SCALE / PX + 0.7, 2.6)
-	if ferry:
+	if kind == "coach":
+		# A coach stop: a tall grey pole, a white plate with a green band, the
+		# little coach on it (green body, a row of windows, two wheels).
+		var green := Color(0.1, 0.42, 0.3)
+		box(ci, base_m.x - 0.08, base_m.y - 2.8, 0.16, 2.8, Color(0.4, 0.42, 0.45))
+		block(ci, base_m.x - w * 0.5, base_m.y - 4.7, w, 2.0, Color(0.96, 0.96, 0.93))
+		box(ci, base_m.x - w * 0.5 + 0.06, base_m.y - 4.64, w - 0.12, 0.25, green)
+		box(ci, base_m.x - 0.8, base_m.y - 4.2, 1.6, 0.55, green)
+		for k in 4:
+			box(ci, base_m.x - 0.66 + k * 0.36, base_m.y - 4.12, 0.24, 0.18, Color(0.82, 0.9, 0.95))
+		box(ci, base_m.x - 0.55, base_m.y - 3.7, 0.22, 0.14, INK)
+		box(ci, base_m.x + 0.33, base_m.y - 3.7, 0.22, 0.14, INK)
+		label(ci, base_m + Vector2(0, -3.1), text, 9, green)
+	elif kind == "ferry":
 		box(ci, base_m.x - 0.08, base_m.y - 2.6, 0.16, 2.6, Color(0.4, 0.42, 0.45))
 		block(ci, base_m.x - w * 0.5, base_m.y - 4.4, w, 1.9, Color(0.96, 0.96, 0.93))
 		box(ci, base_m.x - w * 0.5 + 0.06, base_m.y - 4.34, w - 0.12, 0.25, Color(0.1, 0.3, 0.62))

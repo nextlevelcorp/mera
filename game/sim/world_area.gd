@@ -18,9 +18,10 @@ const SHOPS := ["fishmonger", "tackle"]
 ## How a building is drawn (WorldPainter): a row of houses, or a landmark.
 const LOOKS := ["houses", "galata_tower", "mosque", "bazaar", "castle", "lighthouse", "hill_fort", "ore_loader", "armour_blocks", "white_tower", "arcades", "port_cranes", "sea_fort", "moored_boats", "palace"]
 const ROAD_AXES := ["x", "y"]
-## How a way leads to another area (2026-12-19): on foot along the shore, or
-## on the city ferry across the water.
-const WAY_KINDS := ["walk", "ferry"]
+## How a way leads to another area (2026-12-19): on foot along the shore, on
+## the city ferry across the water, or by coach to another town of the country
+## (2026-12-18).
+const WAY_KINDS := ["walk", "ferry", "coach"]
 ## Street furniture (2026-12-18): what stands where, by kind, and the ground
 ## it covers (width, depth in metres) from its foot point, the middle of its
 ## front. It blocks the player's walk only: the people of the world keep to
@@ -147,8 +148,11 @@ static func load_area(area_id: String, database: Dictionary) -> Dictionary:
 		var to := String(w.get("to", ""))
 		if not FileAccess.file_exists("%s/%s.json" % [DIR, to]):
 			errors.append("area:%s: way %s leads to unknown area %s" % [area_id, str(w.get("id")), to])
+		var minutes := int(w.get("minutes", 0))
+		if minutes < 0:
+			errors.append("area:%s: way %s takes negative time" % [area_id, str(w.get("id"))])
 		area.ways.append({"id": String(w.get("id", "")), "to": to, "arrive": String(w.get("arrive", "")),
-			"pos": _v(w["pos_m"]), "kind": kind, "sign_key": String(w.get("sign_key", ""))})
+			"pos": _v(w["pos_m"]), "kind": kind, "sign_key": String(w.get("sign_key", "")), "minutes": maxi(minutes, 0)})
 	for y: Variant in d.get("lanes_y", [10.0, area.size_m.y - 10.0]):
 		area.lanes_y.append(float(y))
 	for b: Variant in d.get("bends_m", []):

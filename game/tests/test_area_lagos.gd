@@ -55,3 +55,16 @@ func test_fishing_from_the_fort_rocks() -> void:
 	world.walk.teleport(world.area.markers[0]["pos"] + Vector2(0.5, 0.0))
 	assert_eq(String(world.fishing_request().get("position_id", "")), "lagos_bandeira", "fishing below the fort")
 	world.free()
+
+
+func test_the_coach_joins_lagos_and_sesimbra_and_takes_hours() -> void:
+	var lagos := _area()
+	var coach := lagos.way("coach_sesimbra")
+	assert_eq(String(coach.get("kind", "")), "coach", "Lagos has a coach stop for Sesimbra")
+	assert_eq(String(coach.get("to", "")), "sesimbra_port", "it goes to Sesimbra")
+	assert_true(int(coach["minutes"]) >= 60, "a coach between towns takes hours, not minutes (%d)" % int(coach["minutes"]))
+	assert_true(lagos.player_blocked_at(coach["pos"], 0.35) == false, "the stop stands on open ground")
+	assert_eq(WorldScreen.trip_text(180), tr("WORLD_TRIP_H") % 3, "three hours read as hours")
+	assert_eq(WorldScreen.trip_text(210), tr("WORLD_TRIP_HM") % [3, 30], "and the minutes over")
+	assert_eq(WorldScreen.trip_text(20), tr("WORLD_TRIP_MIN") % 20, "twenty minutes read as minutes")
+	assert_eq(WorldScreen.trip_text(0), "", "no time, nothing said")
