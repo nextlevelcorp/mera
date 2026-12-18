@@ -381,6 +381,46 @@
      "cast": 8
     }
    }
+  },
+  {
+   "id": "tiago_dourada",
+   "giver": "tiago",
+   "title_key": "QUEST_TIAGO_DOURADA_TITLE",
+   "ask_key": "QUEST_TIAGO_DOURADA_ASK",
+   "thanks_key": "QUEST_TIAGO_DOURADA_THANKS",
+   "need": {
+    "species": "cipura",
+    "count": 1
+   },
+   "reward": {
+    "money": 80,
+    "items": {
+     "shrimp": 10
+    },
+    "xp": {
+     "strike": 8
+    }
+   }
+  },
+  {
+   "id": "beatriz_carapau",
+   "giver": "beatriz",
+   "title_key": "QUEST_BEATRIZ_CARAPAU_TITLE",
+   "ask_key": "QUEST_BEATRIZ_CARAPAU_ASK",
+   "thanks_key": "QUEST_BEATRIZ_CARAPAU_THANKS",
+   "need": {
+    "species": "istavrit",
+    "count": 4
+   },
+   "reward": {
+    "money": 50,
+    "items": {
+     "lrf_soft": 4
+    },
+    "xp": {
+     "cast": 8
+    }
+   }
   }
  ]
 }

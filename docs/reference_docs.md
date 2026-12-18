@@ -255,6 +255,12 @@ Files in `.claude/skills/`; licences and copyright lines in `.claude/skills/THIR
 | The fort's position | Wikidata Q10283735, P625 37.099017 N, 8.6683 W, accessed 2026-12-19 | CC0 |
 | The layout (the beaches' order and sizes, the moles, distances), the fort drawn as the game's coastal fort, the people and their quests | Design fill | n/a |
 
+## Cascais (2026-12-18)
+| Value | Source | Licence |
+| --- | --- | --- |
+| The walkable area's landmarks: the Santa Marta lighthouse, a square masonry tower covered with white tiles with blue horizontal stripes and a red lantern, 20 m, south of the centre, a light for the bay and the marina, on the grounds of the Santa Marta Fort; the citadel, basalt fortifications of the 15th to 17th centuries with three bastions, a backdrop for the marina, its first tower at the southwest of the bay, a hotel and an arts centre inside; Praia da Ribeira de Cascais and Praia da Rainha, a beach in the centre; a marina of 650 berths opened in 1999 | Wikipedia (English): en.wikipedia.org/wiki/Santa_Marta_Lighthouse, /wiki/Citadel_of_Cascais, /wiki/Cascais, read 2026-12-18 | CC BY-SA 4.0 (facts only, no text copied) |
+| The layout (the order along the shore, sizes, the fishing pier), the citadel and the lighthouse drawn for recognition, the people and their quests, the coach stops and trip times | Design fill | n/a |
+
 ## World clock (2026-12-05)
 | Value | Source | Licence |
 | --- | --- | --- |

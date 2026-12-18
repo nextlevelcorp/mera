@@ -731,3 +731,19 @@ QUEST_INES_LULA_TITLE,Squid under the fort,Kalenin dibinde kalamar,Calamares baj
 QUEST_INES_LULA_ASK,"On a dark night the squid come to the lights by the fort. Two of them, and I make lulas grelhadas for the whole street.","Karanlık gecelerde kalamar kalenin yanındaki ışıklara gelir. İki tane getir, bütün sokağa ızgara kalamar yapayım.",En las noches oscuras los calamares vienen a las luces junto al fuerte. Tráeme dos y hago calamares a la plancha para toda la calle.,Nas noites escuras as lulas vêm às luzes junto ao forte. Traz-me duas e faço lulas grelhadas para a rua toda.
 QUEST_INES_LULA_THANKS,"Two fine squid! This squid jig is yours: let it sink, then jerk it twice.","İki güzel kalamar! Bu kalamar zokası senin: bırak batsın, sonra iki kez çek.","¡Dos buenos calamares! Esta jibionera es tuya: déjala caer y dale dos tirones.","Duas belas lulas! Esta toneira é tua: deixa-a afundar e dá-lhe dois puxões."
 DBG_WALK_AT,Walk at a place…,Bir yerde yürü…,Pasear en un lugar…,Passear num lugar…
+NPC_TIAGO,Tiago,Tiago,Tiago,Tiago
+NPC_BEATRIZ,Beatriz,Beatriz,Beatriz,Beatriz
+NPC_LURDES,Lurdes,Lurdes,Lurdes,Lurdes
+NPC_PAULO,Paulo,Paulo,Paulo,Paulo
+QUEST_TIAGO_DOURADA_TITLE,A gilthead by the marina,Marina dibinde çipura,Una dorada junto al puerto deportivo,Uma dourada junto à marina
+QUEST_TIAGO_DOURADA_ASK,Gilthead bream feed on the mussels of the breakwater's rocks. Bring me one of legal size and my wife will bake it in salt.,"Çipuralar mendirek taşlarındaki midyelerle beslenir. Bana yasal boyda bir tane getir, karım tuzda pişirsin.",Las doradas comen los mejillones de las rocas del espigón. Tráeme una de talla legal y mi mujer la hará a la sal.,As douradas comem os mexilhões das pedras do molhe. Traz-me uma de tamanho legal e a minha mulher fá-la no sal.
+QUEST_TIAGO_DOURADA_THANKS,"The gold band on its brow, a real gilthead! Take these shrimp: a small hook, close to the rocks.","Alnında altın şerit, gerçek bir çipura! Al şu karidesleri: küçük iğneye tak, taşlara yakın at.","¡Con la banda dorada en la frente, una dorada de verdad! Toma estas gambas: anzuelo pequeño, cerca de las rocas.","Com a risca dourada na testa, uma dourada a sério! Leva estes camarões: anzol pequeno, junto às pedras."
+QUEST_BEATRIZ_CARAPAU_TITLE,Horse mackerel for the grill,Izgaralık istavrit,Jureles para la parrilla,Carapaus para a grelha
+QUEST_BEATRIZ_CARAPAU_ASK,"Four horse mackerel from the pier, and supper is grilled carapau with boiled potatoes.","İskeleden dört istavrit getir, akşam yemeği haşlanmış patatesle ızgara istavrit olsun.",Cuatro jureles del muelle y la cena será jurel a la parrilla con patatas cocidas.,Quatro carapaus do pontão e o jantar são carapaus grelhados com batata cozida.
+QUEST_BEATRIZ_CARAPAU_THANKS,"Four, and fat ones! These soft baits are yours: small and slow, they fool the horse mackerel too.","Dört tane, hem de semiz! Bu silikonlar senin: küçük ve yavaş çekersen istavriti de kandırır.","¡Cuatro, y bien gordos! Estos vinilos son tuyos: pequeños y lentos, también engañan al jurel.","Quatro, e bem gordos! Estes vinis são teus: pequenos e devagar, também enganam o carapau."
+WORLD_SIGN_SANTA_MARTA,Santa Marta Lighthouse,Santa Marta Feneri,Faro de Santa Marta,Farol de Santa Marta
+WORLD_SIGN_CASCAIS_MARINA,Marina,Marina,Puerto deportivo,Marina
+WORLD_SIGN_CIDADELA,Citadel,Hisar,Ciudadela,Cidadela
+WORLD_SIGN_PRAIA_RIBEIRA,Praia da Ribeira,Praia da Ribeira,Praia da Ribeira,Praia da Ribeira
+WORLD_SIGN_PRAIA_RAINHA,Praia da Rainha,Praia da Rainha,Praia da Rainha,Praia da Rainha
+WORLD_SIGN_CASCAIS,Cascais,Cascais,Cascais,Cascais

@@ -686,16 +686,59 @@ static func palace(ci: CanvasItem, footprint: Rect2, seed_value: int) -> void:
 
 ## A small lighthouse on a rock point (Moda's İnciburnu): a white tower
 ## with a red band, the lantern room on top, lit after dusk.
-static func lighthouse(ci: CanvasItem, footprint: Rect2, lit: bool) -> void:
+## striped (2026-12-18): Cascais's Santa Marta light, a square tower of white
+## tiles with blue horizontal stripes and a red lantern.
+static func lighthouse(ci: CanvasItem, footprint: Rect2, lit: bool, striped: bool = false) -> void:
 	var base := Vector2(footprint.get_center().x, footprint.end.y)
 	shadow(ci, base, 3.0)
 	block(ci, base.x - 1.6, base.y - 1.0, 3.2, 1.0, Color(0.55, 0.55, 0.55))
 	block(ci, base.x - 0.9, base.y - 6.0, 1.8, 5.0, Color(0.94, 0.94, 0.92))
 	box(ci, base.x + 0.4, base.y - 5.9, 0.4, 4.8, Color(0.8, 0.8, 0.8))
-	box(ci, base.x - 0.9, base.y - 4.0, 1.8, 0.6, Color(0.75, 0.2, 0.18))
+	if striped:
+		for k in 4:
+			box(ci, base.x - 0.85, base.y - 5.6 + k * 1.15, 1.7, 0.45, Color(0.16, 0.32, 0.66))
+	else:
+		box(ci, base.x - 0.9, base.y - 4.0, 1.8, 0.6, Color(0.75, 0.2, 0.18))
 	block(ci, base.x - 1.2, base.y - 6.4, 2.4, 0.4, INK)
 	block(ci, base.x - 0.7, base.y - 7.4, 1.4, 1.0, Color(1.0, 0.9, 0.5) if lit else GLASS)
 	block(ci, base.x - 0.9, base.y - 7.9, 1.8, 0.5, Color(0.75, 0.2, 0.18))
+
+
+## Cascais's citadel behind the coast road (2026-12-18): a low wall of dark
+## basalt with three bastions, a domed sentry box on each, and the pale
+## palace with its red roof standing up behind; the name on the wall. Placed
+## for recognition, not survey.
+static func citadel(ci: CanvasItem, footprint: Rect2, text: String) -> void:
+	var front := footprint.end.y
+	var basalt := Color(0.36, 0.34, 0.33)
+	var x0 := footprint.position.x
+	var w := footprint.size.x
+	# The palace behind the wall: pale walls, a row of windows, a red roof.
+	var px := x0 + w * 0.3
+	var pw := w * 0.4
+	block(ci, px, front - 6.2, pw, 3.0, Color(0.93, 0.88, 0.76))
+	block(ci, px - 0.3, front - 6.8, pw + 0.6, 0.7, Color(0.72, 0.33, 0.22))
+	for k in int(pw / 1.6):
+		box(ci, px + 0.6 + k * 1.6, front - 5.6, 0.5, 0.7, GLASS)
+	box(ci, px + pw * 0.5 - 0.05, front - 8.0, 0.1, 1.2, INK)
+	box(ci, px + pw * 0.5 + 0.05, front - 8.0, 0.8, 0.5, Color(0.2, 0.45, 0.25))
+	# The wall, its coping and its courses.
+	block(ci, x0, front - 3.4, w, 3.4, basalt)
+	box(ci, x0 + 0.1, front - 3.3, w - 0.2, 0.25, basalt.lightened(0.18))
+	for k in 3:
+		box(ci, x0 + 0.2, front - 2.4 + k * 0.75, w - 0.4, 0.06, basalt.darkened(0.2))
+	# Three bastions: a point towards the viewer, lit on the left face.
+	for bx: float in [x0 + 2.6, x0 + w * 0.5, x0 + w - 2.6]:
+		block(ci, bx - 2.2, front - 3.9, 4.4, 3.9, basalt)
+		box(ci, bx - 2.1, front - 3.8, 2.1, 3.7, basalt.lightened(0.1))
+		box(ci, bx, front - 3.8, 2.1, 3.7, basalt.darkened(0.1))
+		box(ci, bx - 2.1, front - 3.8, 4.2, 0.25, basalt.lightened(0.22))
+		# The sentry box on the point: a little round turret with a dome.
+		block(ci, bx - 0.4, front - 4.8, 0.8, 0.9, STONE)
+		block(ci, bx - 0.5, front - 5.2, 1.0, 0.4, STONE.lightened(0.08))
+		box(ci, bx - 0.08, front - 4.5, 0.16, 0.35, INK)
+	if text != "":
+		label(ci, Vector2(x0 + w * 0.75, front - 1.6), text, 9, Color(0.95, 0.92, 0.84))
 
 
 ## A fortress along the ridge of a hill above a town (Almería's Alcazaba):
