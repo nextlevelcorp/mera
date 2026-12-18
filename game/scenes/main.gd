@@ -28,6 +28,10 @@ var _scene: TitleScene
 var _almanac: Button
 var _streak_chip: Label   # the days fished in a row, top left
 var _event_key: Button   # this week on the water (CalendarEvents), when there is news
+var _home_key: Button   # the shore the title starts from (Homes), to change it
+## The save the title reads and writes (the screens open the same one); ""
+## keeps it in memory (tests).
+var profile_path := SaveFile.DEFAULT_PATH
 
 
 func _ready() -> void:
@@ -36,6 +40,10 @@ func _ready() -> void:
 	_music = Music.new()
 	add_child(_music)
 	_music.play("town")
+	# The save, read here so the title shows its streak, best and home before
+	# a screen has opened it.
+	if Db.ok():
+		Profile.open(profile_path)
 	# The web build is an installable app that plays offline (owner approval
 	# 2026-11-28). Its service worker keeps the last version; a new one is
 	# taken at the title, where nothing is lost by reloading.
@@ -57,11 +65,9 @@ func _ready() -> void:
 	_prototype.text = tr("PROTO_OPEN")
 	_prototype.pressed.connect(func() -> void: get_tree().change_scene_to_file.call_deferred(WATER_PROTOTYPE))
 	_prototype.visible = OS.has_feature("mera_debug")
-	_fishing.text = tr("FISH_OPEN")
 	_fishing.theme_type_variation = UiTheme.PRIMARY
 	_fishing.pressed.connect(_start_fishing)
-	_walk.text = tr("MAIN_WALK")
-	_walk.pressed.connect(_open_world)
+	_walk.pressed.connect(_start_walk)
 	# Link challenges (owner, 2026-12-12: multiplayer starts with links). A
 	# link's challenge is the first key; else a key to start one to send.
 	var code := ChallengeLink.code_from_page()
@@ -98,30 +104,22 @@ func _ready() -> void:
 	almanac.custom_minimum_size = _walk.custom_minimum_size
 	almanac.pressed.connect(_open_almanac)
 	$Column.add_child(almanac)
-	# This week on the water (CalendarEvents): a season opening, a run, or a
-	# closed season, over Istanbul's shores; a run or an opening fishes there.
-	var events := CalendarEvents.current(Db.database(), Db.constants(), Db.constants()["DAILY_SPOTS"], Time.get_date_dict_from_system())
-	if not events.is_empty():
-		var e: Dictionary = events[0]
-		_event_key = Button.new()
-		_event_key.text = event_text(e)
-		_event_key.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		_event_key.add_theme_stylebox_override("normal", UiTheme.chip_box())
-		_event_key.add_theme_color_override("font_color", UiTheme.ROPE)
-		_event_key.add_theme_font_size_override("font_size", 20)
-		if String(e["kind"]) == "closed":
-			_event_key.disabled = true
-			_event_key.add_theme_stylebox_override("disabled", UiTheme.chip_box())
-			_event_key.add_theme_color_override("font_disabled_color", UiTheme.ROPE)
-		else:
-			_event_key.text += "  ›"   # it goes there
-			_event_key.pressed.connect(func() -> void: _open_fishing(Game.fishing_request(String(e["spot_id"]))))
-		$Column.add_child(_event_key)
-		$Column.move_child(_event_key, _promise.get_index() + 1)
+	# This week on the water (CalendarEvents), over the home's waters.
+	_event_key = Button.new()
+	_event_key.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_event_key.add_theme_stylebox_override("normal", UiTheme.chip_box())
+	_event_key.add_theme_stylebox_override("disabled", UiTheme.chip_box())
+	_event_key.add_theme_color_override("font_color", UiTheme.ROPE)
+	_event_key.add_theme_color_override("font_disabled_color", UiTheme.ROPE)
+	_event_key.add_theme_font_size_override("font_size", 20)
+	_event_key.pressed.connect(func() -> void: _open_fishing(Game.fishing_request(String(_event_key.get_meta("spot_id", "")))))
+	$Column.add_child(_event_key)
+	$Column.move_child(_event_key, _promise.get_index() + 1)
 	var keys: Array[Button] = [challenge_key, _prototype, _walk, _map_button, almanac]
 	_almanac = almanac
 	_show_newcomer_keys()
 	_lay_out(challenge_key if not Game.challenge.is_empty() else _fishing, keys)
+	_apply_home()
 
 
 ## The title as a picture (owner, 2026-12-12: minimal, fun, professional):
@@ -163,9 +161,22 @@ func _lay_out(primary: Button, keys: Array[Button]) -> void:
 	_streak_chip.add_theme_stylebox_override("normal", UiTheme.chip_box())
 	_streak_chip.add_theme_color_override("font_color", UiTheme.BRASS)
 	_streak_chip.add_theme_font_size_override("font_size", 20)
-	_streak_chip.position = Vector2(16, 16)
-	add_child(_streak_chip)
+	var corner := VBoxContainer.new()
+	corner.position = Vector2(16, 16)
+	corner.add_theme_constant_override("separation", 6)
+	add_child(corner)
+	_streak_chip.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	corner.add_child(_streak_chip)
 	_update_streak_chip()
+	# The home shore, to change it (Homes).
+	_home_key = Button.new()
+	_home_key.flat = true
+	_home_key.add_theme_font_size_override("font_size", 18)
+	_home_key.add_theme_color_override("font_color", UiTheme.ROPE)
+	_home_key.pressed.connect(func() -> void: _pick_home(func(home_id: String) -> void:
+		Profile.set_home(home_id)
+		_apply_home(), "HOME_PICK_CHANGE", String(_home()["id"])))
+	corner.add_child(_home_key)
 	# Thanks to the people whose music and sounds the game uses.
 	_credits_key = Button.new()
 	_credits_key.text = tr("CREDITS_KEY")
@@ -345,6 +356,7 @@ func _show_title(on: bool) -> void:
 	$Column.visible = on
 	$Background.visible = on
 	_scene.visible = on
+	_home_key.visible = on and not Homes.needs_choice(Profile.save, Db.constants())
 	_version.visible = on
 	_credits_key.visible = on
 	if on:
@@ -356,10 +368,9 @@ func _show_title(on: bool) -> void:
 
 ## Before the first fish the title offers fishing, today's water and the
 ## walk; the map and the almanac come in once a fish is in the log
-## (2026-12-12: fewer choices for a newcomer). The save is only read here.
+## (2026-12-12: fewer choices for a newcomer).
 func _show_newcomer_keys() -> void:
-	var save: Dictionary = Profile.save if Profile.persistent() else SaveFile.load_save()["save"]
-	var newcomer := (save.get("log", {}) as Dictionary).is_empty()
+	var newcomer := (Profile.save.get("log", {}) as Dictionary).is_empty()
 	_map_button.visible = not newcomer
 	_almanac.visible = not newcomer
 
@@ -374,10 +385,10 @@ func _weekly_done() -> Array[String]:
 
 
 ## A newcomer's first tap on the rail says where they are and why
-## (2026-12-13: the owner found the game had no start). Shown once per run
-## of the game, so a player who leaves before the first fish is not told twice.
+## (2026-12-13: the owner found the game had no start), in the words of the
+## home they chose (Homes). Shown once per run of the game, so a player who
+## leaves before the first fish is not told twice.
 static var _intro_seen := false
-const INTRO: Array[String] = ["INTRO_1", "INTRO_2", "INTRO_3"]
 
 
 func _update_streak_chip() -> void:
@@ -401,16 +412,148 @@ static func needs_intro(save: Dictionary, seen: bool) -> bool:
 
 
 func _start_fishing() -> void:
-	var save: Dictionary = Profile.save if Profile.persistent() else SaveFile.load_save()["save"]
-	if needs_intro(save, _intro_seen):
-		_intro_seen = true
-		_play_intro(func() -> void: _open_fishing(Game.fishing_request()))
-	else:
-		_open_fishing(Game.fishing_request())
+	_with_home(func(home: Dictionary) -> void:
+		var go := func() -> void: _open_fishing(Game.fishing_request(String(home["spot_id"])))
+		if needs_intro(Profile.save, _intro_seen):
+			_intro_seen = true
+			_play_intro(home["intro"], go)
+		else:
+			go.call())
 
 
-## Three short pages over a dark shade; Skip or the last page goes to the rail.
-func _play_intro(then: Callable) -> void:
+func _start_walk() -> void:
+	_with_home(func(home: Dictionary) -> void: _open_world(String(home["area_id"])))
+
+
+## A newcomer chooses a first shore before anything else (Homes); everyone
+## else goes on from the one they have.
+func _with_home(then: Callable) -> void:
+	var k := Db.constants()
+	if not Homes.needs_choice(Profile.save, k):
+		then.call(Homes.chosen(Profile.save, k))
+		return
+	_pick_home(func(home_id: String) -> void:
+		Profile.set_home(home_id)
+		_apply_home()
+		then.call(Homes.of(k, home_id)))
+
+
+## The chosen home, or before a choice the one the phone's language suggests.
+func _home() -> Dictionary:
+	var k := Db.constants()
+	if Homes.needs_choice(Profile.save, k):
+		return Homes.of(k, Homes.suggested(k, OS.get_locale_language()))
+	return Homes.chosen(Profile.save, k)
+
+
+## The title as the home shore shows it (Homes): the primary key, the walk,
+## the skyline, this week's news there and the corner key to change it.
+## Before a choice: neutral keys over the suggested home's skyline.
+func _apply_home() -> void:
+	var k := Db.constants()
+	var choosing := Homes.needs_choice(Profile.save, k)
+	var home := _home()
+	_fishing.text = tr("FISH_START") if choosing else tr(String(home["fish_key"]))
+	_walk.text = tr("MAIN_WALK_START") if choosing else tr(String(home["walk_key"]))
+	_scene.look = String(home["look"])
+	_home_key.text = tr("HOME_KEY") % tr(String(home["name_key"]))
+	_home_key.visible = $Column.visible and not choosing
+	var events := CalendarEvents.current(Db.database(), k, home["events"], Time.get_date_dict_from_system())
+	_event_key.visible = not events.is_empty()
+	if events.is_empty():
+		return
+	var e: Dictionary = events[0]
+	_event_key.text = event_text(e)
+	_event_key.disabled = String(e["kind"]) == "closed"
+	if not _event_key.disabled:
+		_event_key.text += "  ›"   # it goes there
+	_event_key.set_meta("spot_id", String(e["spot_id"]))
+
+
+## The first shore: a card per home with its skyline, the one the phone's
+## language suggests (or, when changing, the current one) first and
+## primary, and a line on what opens later.
+func _pick_home(then: Callable, title_key := "HOME_PICK_TITLE", first := "") -> void:
+	var k := Db.constants()
+	if first == "":
+		first = Homes.suggested(k, OS.get_locale_language())
+	var shade := ColorRect.new()
+	shade.color = Color(0.06, 0.1, 0.14, 0.92)
+	shade.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(shade)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var panel := PanelContainer.new()
+	shade.add_child(panel)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 16)
+	panel.add_child(box)
+	var head := Label.new()
+	head.text = tr(title_key)
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	head.add_theme_font_size_override("font_size", 34)
+	box.add_child(head)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	box.add_child(row)
+	var homes := Homes.all(k).duplicate()
+	homes.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return String(a["id"]) == first and String(b["id"]) != first)
+	for h: Dictionary in homes:
+		row.add_child(_home_card(h, String(h["id"]) == first, func() -> void:
+			shade.queue_free()
+			then.call(String(h["id"]))))
+	var more := Label.new()
+	var away := Homes.elsewhere(Db.database(), k)
+	more.text = tr("HOME_PICK_MORE") % [away[0], away[1]]
+	more.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	more.add_theme_color_override("font_color", UiTheme.ROPE)
+	more.add_theme_font_size_override("font_size", 20)
+	box.add_child(more)
+	panel.modulate.a = 0.0
+	create_tween().tween_property(panel, "modulate:a", 1.0, 0.25)
+
+
+## One home on the picker: its skyline, its name and a line about it.
+func _home_card(home: Dictionary, suggested: bool, chosen: Callable) -> Button:
+	var card := Button.new()
+	card.custom_minimum_size = Vector2(400, 300)
+	if suggested:
+		card.theme_type_variation = UiTheme.PRIMARY
+	card.pressed.connect(chosen)
+	var box := VBoxContainer.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_theme_constant_override("separation", 8)
+	card.add_child(box)
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 12)
+	var frame := Control.new()
+	frame.clip_contents = true
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.custom_minimum_size = Vector2(376, 150)
+	box.add_child(frame)
+	var view := TitleScene.new()
+	view.look = String(home["look"])
+	frame.add_child(view)
+	var place := Label.new()
+	place.text = tr(String(home["name_key"]))
+	place.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	place.add_theme_font_size_override("font_size", 26)
+	box.add_child(place)
+	var blurb := Label.new()
+	blurb.text = tr(String(home["blurb_key"]))
+	blurb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	blurb.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	blurb.custom_minimum_size = Vector2(376, 0)
+	blurb.add_theme_font_size_override("font_size", 18)
+	box.add_child(blurb)
+	for l: Label in [place, blurb]:
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return card
+
+
+## Short pages over a dark shade; Skip or the last page goes to the rail.
+func _play_intro(pages: Array, then: Callable) -> void:
 	var shade := ColorRect.new()
 	shade.color = Color(0.06, 0.1, 0.14, 0.92)
 	shade.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -450,9 +593,9 @@ func _play_intro(then: Callable) -> void:
 	var state := {"page": 0}   # a lambda keeps a copy of a plain local
 	var show_page := func() -> void:
 		var i: int = state["page"]
-		text.text = tr(INTRO[i])
-		dots.text = "%d / %d" % [i + 1, INTRO.size()]   # the font has no bullet glyphs
-		next.text = tr("INTRO_GO") if i == INTRO.size() - 1 else tr("INTRO_NEXT")
+		text.text = tr(String(pages[i]))
+		dots.text = "%d / %d" % [i + 1, pages.size()]   # the font has no bullet glyphs
+		next.text = tr("INTRO_GO") if i == pages.size() - 1 else tr("INTRO_NEXT")
 		text.modulate.a = 0.0
 		create_tween().tween_property(text, "modulate:a", 1.0, 0.4)
 	var finish := func() -> void:
@@ -460,7 +603,7 @@ func _play_intro(then: Callable) -> void:
 		then.call()
 	next.pressed.connect(func() -> void:
 		state["page"] = int(state["page"]) + 1
-		if int(state["page"]) >= INTRO.size():
+		if int(state["page"]) >= pages.size():
 			finish.call()
 		else:
 			show_page.call())

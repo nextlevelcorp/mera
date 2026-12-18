@@ -31,9 +31,10 @@ static func default_stats() -> Dictionary:
 
 ## Player settings kept on the phone only. volume 0..1 (sound), motion_sens
 ## 0.5..2 (1 = default thresholds), motion_flip (reverse the motion direction
-## relative to what the browser's platform needs).
+## relative to what the browser's platform needs), home (the shore the
+## title starts from, Homes; "" until the player chooses one).
 static func default_settings() -> Dictionary:
-	return {"volume": 0.8, "motion_sens": 1.0, "motion_flip": false}
+	return {"volume": 0.8, "motion_sens": 1.0, "motion_flip": false, "home": ""}
 
 
 ## The settings of a save with defaults filled in and values clamped, so an
@@ -50,6 +51,8 @@ static func settings_of(save: Dictionary) -> Dictionary:
 		out["motion_sens"] = clampf(float(r["motion_sens"]), 0.5, 2.0)
 	if typeof(r.get("motion_flip")) == TYPE_BOOL:
 		out["motion_flip"] = r["motion_flip"]
+	if typeof(r.get("home")) == TYPE_STRING:
+		out["home"] = r["home"]
 	return out
 
 

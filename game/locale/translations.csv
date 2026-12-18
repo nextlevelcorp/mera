@@ -632,7 +632,7 @@ RANK_UP_OPENS,Now open: %s,Artık açık: %s,Ya disponible: %s
 DBG_LEVEL_UP,Show a level-up,Seviye atlamayı göster,Mostrar subida de nivel
 INTRO_1,"The Galata Bridge. Rods line the rail, and gulls hang over the Golden Horn.","Galata Köprüsü. Korkulukta oltalar dizili, Haliç'in üstünde martılar asılı.",El puente de Gálata. Las cañas llenan la barandilla y las gaviotas planean sobre el Cuerno de Oro.
 INTRO_2,"Hasan has fished this rail for forty years. ""Take my old çapari. Something always bites here.""","Hasan bu korkulukta kırk yıldır balık tutar. ""Al şu eski çapariyi. Burada hep bir şey vurur.""",Hasán lleva cuarenta años pescando en esta barandilla. «Toma mi viejo çapari. Aquí siempre pica algo.»
-INTRO_3,"Land your first fish and the whole shore opens up: the street, its anglers, new places.","İlk balığını tut, bütün kıyı açılsın: sokak, balıkçıları, yeni yerler.","Saca tu primer pez y se abre toda la orilla: la calle, sus pescadores, nuevos lugares."
+INTRO_3,"Land your first fish and the shore opens up: the street, its anglers, and the road to other real shores.","İlk balığını tut, kıyı açılsın: sokak, balıkçıları ve başka gerçek kıyılara giden yol.","Saca tu primer pez y se abre la orilla: la calle, sus pescadores y el camino a otras orillas reales."
 INTRO_NEXT,Next,Devam,Seguir
 INTRO_GO,To the rail,Korkuluğa,A la barandilla
 INTRO_SKIP,Skip,Geç,Saltar
@@ -671,3 +671,17 @@ STREAK_MILESTONE,%d days in a row pays %s,%d gün üst üste: %s kazandın,%d d�
 STREAK_CARD,%d days in a row · best %d · %d days fished,%d gün üst üste · en iyi %d · toplam %d gün,%d días seguidos · mejor %d · %d días de pesca
 STREAK_TITLE,%d days in a row,%d gün üst üste,%d días seguidos
 STREAK_TITLE_RISK,%d days in a row · fish today for %d,"%d gün üst üste · bugün tut, %d olsun",%d días seguidos · pesca hoy para llegar a %d
+INTRO_SESIMBRA_1,Sesimbra's harbour wall. The fishing boats come home under the castle on the hill.,Sesimbra'nın liman mendireği. Balıkçı tekneleri tepedeki kalenin altından limana döner.,El espigón del puerto de Sesimbra. Los barcos de pesca vuelven bajo el castillo de la colina.
+INTRO_SESIMBRA_2,"João has fished this wall since he was a boy. ""Take my old sabiki. Something always bites here.""","João bu mendirekte çocukluğundan beri balık tutar. ""Al şu eski çapariyi. Burada hep bir şey vurur.""",João pesca en este espigón desde niño. «Toma mi viejo sabiki. Aquí siempre pica algo.»
+FISH_START,Start fishing,Balığa başla,Empieza a pescar
+MAIN_WALK_START,Walk the shore,Kıyıda yürü,Pasea por la orilla
+FISH_OPEN_SESIMBRA,Fish at Sesimbra harbour,Sesimbra limanında balık tut,Pescar en el puerto de Sesimbra
+MAIN_WALK_SESIMBRA,Walk the harbour,Limanda yürü,Pasear por el puerto
+HOME_PICK_TITLE,Where do you cast first?,İlk oltanı nereye atıyorsun?,¿Dónde lanzas primero?
+HOME_PICK_MORE,"Travel on and %d more real shores open, in %d countries.","Gezdikçe %d gerçek kıyı daha açılır, %d ülkede.","Viaja y se abren %d orillas reales más, en %d países."
+HOME_PICK_CHANGE,Choose your home shore,Ev kıyını seç,Elige tu orilla
+HOME_KEY,Home shore: %s ›,Ev kıyın: %s ›,Tu orilla: %s ›
+HOME_ISTANBUL,Istanbul · Galata Bridge,İstanbul · Galata Köprüsü,Estambul · Puente de Gálata
+HOME_ISTANBUL_BLURB,Türkiye. Rods along a city bridge over the Golden Horn.,"Türkiye. Haliç'in üstünde, şehrin ortasında bir köprü ve oltalar.",Turquía. Cañas a lo largo de un puente sobre el Cuerno de Oro.
+HOME_SESIMBRA,Sesimbra · harbour wall,Sesimbra · liman mendireği,Sesimbra · espigón del puerto
+HOME_SESIMBRA_BLURB,"Portugal. A fishing town on the Atlantic, south of Lisbon.","Portekiz. Lizbon'un güneyinde, Atlas Okyanusu kıyısında bir balıkçı kasabası.","Portugal. Un pueblo pesquero del Atlántico, al sur de Lisboa."

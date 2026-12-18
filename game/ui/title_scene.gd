@@ -6,6 +6,8 @@ extends Control
 ## on the water with its glitter, a float bobbing in its rings, and now and
 ## then a small fish jumping. Motion follows simple oscillation and
 ## projectile paths (pillar 3). An illustration of the place, not a survey.
+## The skyline is the home shore's (Homes): Istanbul's, or Sesimbra's castle,
+## white town and fishing boats.
 
 const SKY_TOP := Color("1f4b62")
 const SKY_MID := Color("e98f72")
@@ -17,6 +19,11 @@ const SUN := Color("ffc764")
 const FLOAT_RED := Color("ef5b4c")
 const FISH := Color("9fc7d4")
 
+## "istanbul" or "sesimbra" (Homes' look).
+var look := "istanbul":
+	set(value):
+		look = value
+		queue_redraw()
 var _t := 0.0
 var _jump_at := 2.5
 var _jump_x := 0.62
@@ -53,9 +60,14 @@ func _draw() -> void:
 	draw_circle(sun, h * 0.075, Color(SUN, 0.35))
 	draw_circle(sun, h * 0.05, SUN)
 	_gulls(w, h)
-	_skyline(w, horizon)
+	if look == "sesimbra":
+		_skyline_sesimbra(w, horizon)
+	else:
+		_skyline(w, horizon)
 	_gradient(Rect2(0, horizon, w, h - horizon), SEA_TOP, SEA_LOW)
 	_glitter(sun.x, horizon, w, h)
+	if look == "sesimbra":
+		_boats(w, horizon)
 	_float(Vector2(w * 0.12, horizon + (h - horizon) * 0.45), h)
 	_jump(w, horizon, h)
 
@@ -97,6 +109,77 @@ func _skyline(w: float, base: float) -> void:
 		var x := w * (0.02 + float(i) * 0.038)
 		var rh := u * (8.0 + fmod(float(i) * 5.7, 9.0))
 		draw_rect(Rect2(x, base - rh, u * 34, rh), Color(SKYLINE, 0.85))
+
+
+const TOWN := Color("f0d2bc")   # whitewash in the evening light
+const ROOF := Color("9a5444")
+
+
+## Sesimbra: the castle's walls and towers on the hill, the town's white
+## houses stepping down to the bay, the fort on the front and fishing boats
+## at their moorings.
+func _skyline_sesimbra(w: float, base: float) -> void:
+	var u := w / 1280.0
+	# The hills behind the bay, higher than the Golden Horn's.
+	var hill := PackedVector2Array([Vector2(0, base)])
+	for i in 33:
+		var t := float(i) / 32.0
+		hill.append(Vector2(w * t, base - u * (30.0 + 74.0 * exp(-pow((t - 0.2) / 0.18, 2.0)) + 8.0 * sin(t * 11.0))))
+	hill.append(Vector2(w, base))
+	draw_colored_polygon(hill, Color(SKYLINE, 0.55))
+	# The castle hill, and the castle on it: a wall with merlons between
+	# square towers.
+	var c := Vector2(w * 0.2, base - u * 104.0)
+	draw_colored_polygon(PackedVector2Array([Vector2(w * 0.02, base), Vector2(c.x - u * 96, c.y + u * 8), Vector2(c.x + u * 96, c.y + u * 8), Vector2(w * 0.44, base)]), SKYLINE)
+	draw_rect(Rect2(c.x - u * 80, c.y - u * 22, u * 160, u * 30), SKYLINE)
+	for i in 16:
+		draw_rect(Rect2(c.x - u * 80 + float(i) * u * 10.0, c.y - u * 28, u * 5, u * 6), SKYLINE)
+	for dx: float in [-80.0, -24.0, 36.0, 76.0]:
+		var top := c.y - u * (40.0 if dx != -24.0 else 52.0)
+		draw_rect(Rect2(c.x + u * dx - u * 9, top, u * 18, c.y - top + u * 8), SKYLINE)
+		for m in 3:
+			draw_rect(Rect2(c.x + u * dx - u * 9 + float(m) * u * 7.0, top - u * 5, u * 4, u * 5), SKYLINE)
+	# White houses over the hillside below the castle, the far ones first,
+	# and a row along the front.
+	var houses: Array[Vector3] = []
+	for i in 110:
+		var x := w * (0.03 + _hash(float(i)) * 0.42)
+		var t := clampf(absf(x - c.x) / (w * 0.24), 0.0, 1.0)
+		var slope := lerpf(c.y + u * 16.0, base, t * t * (3.0 - 2.0 * t))
+		houses.append(Vector3(x, lerpf(slope + u * 6.0, base, sqrt(_hash(float(i) + 0.5))), float(i)))
+	for i in 18:
+		houses.append(Vector3(w * (0.44 + float(i) * 0.012), base, 200.0 + float(i)))
+	houses.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.y < b.y)
+	for hp: Vector3 in houses:
+		var hw := u * (8.0 + _hash(hp.z + 0.25) * 8.0)
+		var hh := u * (6.0 + _hash(hp.z + 0.75) * 7.0)
+		draw_rect(Rect2(hp.x - hw * 0.5, hp.y - hh, hw, hh + u), Color(TOWN, 0.95))
+		draw_rect(Rect2(hp.x - hw * 0.5 - u, hp.y - hh - u * 2.0, hw + u * 2.0, u * 2.5), ROOF)
+	# The fort on the front: low walls and a bastion at the water.
+	var f := Vector2(w * 0.5, base)
+	draw_rect(Rect2(f.x - u * 46, f.y - u * 16, u * 92, u * 16), Color(TOWN, 0.85))
+	draw_colored_polygon(PackedVector2Array([Vector2(f.x + u * 46, f.y), Vector2(f.x + u * 46, f.y - u * 16), Vector2(f.x + u * 64, f.y - u * 8), Vector2(f.x + u * 64, f.y)]), Color(TOWN, 0.85))
+	for i in 9:
+		draw_rect(Rect2(f.x - u * 46 + float(i) * u * 11.0, f.y - u * 20, u * 6, u * 4), Color(TOWN, 0.85))
+
+
+## Sesimbra's fishing boats at their moorings, on the water: a hull, a
+## wheelhouse and a mast each, bobbing.
+func _boats(w: float, base: float) -> void:
+	var u := w / 1280.0
+	for i in 5:
+		var b := Vector2(w * (0.6 + float(i) * 0.075), base + u * (10.0 + fmod(float(i) * 7.0, 9.0)))
+		var bob := sin(_t * 1.3 + float(i)) * u * 1.5
+		var hull := PackedVector2Array([b + Vector2(-u * 22, bob), b + Vector2(u * 22, bob), b + Vector2(u * 15, u * 8 + bob), b + Vector2(-u * 16, u * 8 + bob)])
+		draw_colored_polygon(hull, SKYLINE)
+		draw_rect(Rect2(b.x - u * 6, b.y - u * 8 + bob, u * 12, u * 8), SKYLINE)
+		draw_line(b + Vector2(u * 2, -u * 8 + bob), b + Vector2(u * 2, -u * 34 + bob), SKYLINE, maxf(u * 2.0, 1.0))
+
+
+## A steady pseudo-random number in [0, 1) for a drawing's details.
+static func _hash(v: float) -> float:
+	var x := sin(v * 12.9898) * 43758.5453
+	return x - floorf(x)
 
 
 func _dome(c: Vector2, r: float, col: Color) -> void:
