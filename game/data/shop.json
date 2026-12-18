@@ -1,6 +1,6 @@
 {
  "design_fill": true,
- "note": "Prices are game-design fills, not market prices: no source for real fish or tackle prices was used. The currency is shown as TL (the default font has no lira sign). Bait (shrimp) is sold by the piece; one piece is used on every cast.",
+ "note": "Prices are game-design fills, not market prices: no source for real fish or tackle prices was used. The currency is neutral coins, not a real currency, since the prices are not real ones (2026-12-19: the game opens to the world). Bait (shrimp) is sold by the piece; one piece is used on every cast.",
  "price_per_kg": {
   "istavrit": 90,
   "lufer": 160,
