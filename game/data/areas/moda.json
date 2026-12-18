@@ -146,6 +146,30 @@
    25.0
   ]
  ],
+ "props": [
+  {"kind": "planter", "pos_m": [4, 13.4]},
+  {"kind": "bin", "pos_m": [10, 13.3]},
+  {"kind": "bike", "pos_m": [16, 13.6]},
+  {"kind": "planter", "pos_m": [22, 13.4]},
+  {"kind": "crates", "pos_m": [31, 13.6]},
+  {"kind": "bin", "pos_m": [44, 13.3]},
+  {"kind": "tea_table", "pos_m": [49, 13.7]},
+  {"kind": "tea_table", "pos_m": [54, 13.7]},
+  {"kind": "planter", "pos_m": [58, 13.4]},
+  {"kind": "bike", "pos_m": [68, 13.6]},
+  {"kind": "planter", "pos_m": [74, 13.4]},
+  {"kind": "bin", "pos_m": [82, 13.3]},
+  {"kind": "planter", "pos_m": [90, 13.4]},
+  {"kind": "bench", "pos_m": [96, 13.6]},
+  {"kind": "bench", "pos_m": [27, 25.6]},
+  {"kind": "bench", "pos_m": [33, 25.6]},
+  {"kind": "bench", "pos_m": [53, 25.6]},
+  {"kind": "bin", "pos_m": [58.5, 25.5]},
+  {"kind": "bench", "pos_m": [63, 25.6]},
+  {"kind": "bench", "pos_m": [67, 25.6]},
+  {"kind": "bench", "pos_m": [88, 25.6]},
+  {"kind": "bin", "pos_m": [95, 25.5]}
+ ],
  "markers": [
   {
    "position_id": "kadikoy_sahil",

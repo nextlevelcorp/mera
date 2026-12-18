@@ -30,7 +30,7 @@ After the founder evaluation (`founder/board.md`, `founder/competitors.md`, `fou
 | World people: fourteen anglers with routines by slot, twelve vendors (six areas), neighbours carried into the fishing view | Implemented (R10) | `data_model.md` 16 |
 | World clock: each place's legal time and sun, the slot from the sun, waiting for a time of day in the world and the fishing view | Implemented (2026-12-05) | `architecture.md` 4, `data_model.md` 3.5 |
 | More walkable areas (Almería, Thessaloniki, Sesimbra) | Implemented (2026-12-05) | `architecture.md` 4 |
-| Street detail at the Galata Bridge: street furniture that blocks the player, ground details, richer house fronts with lit windows at night, larger ground tiles | Implemented (2026-12-18); the other five areas not yet | `architecture.md` 4 |
+| Street detail at the Galata Bridge and Moda: street furniture that blocks the player, ground details, richer house fronts with lit windows at night, larger ground tiles | Implemented (2026-12-18; Moda too); Naples, Almería, Thessaloniki and Sesimbra not yet | `architecture.md` 4 |
 | Float fishing with bait (shrimp or live horse mackerel from the bag, depth setting, bait used per cast, float on the water) | Implemented (R12) | `architecture.md` 5 |
 | Bottom fishing (the same baits on the bottom under a pear lead, a 3.9 m rod, opens at level 5) | Implemented (2026-12-17) | `data_model.md` 5.2 |
 | Native iOS and Android | Not started | `architecture.md` 9 |
