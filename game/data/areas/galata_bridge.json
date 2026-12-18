@@ -366,5 +366,9 @@
    7.0,
    78.0
   ]
+ ],
+ "ways": [
+  {"id": "to_sarayburnu", "to": "sarayburnu", "arrive": "to_eminonu", "pos_m": [55.5, 97.5], "kind": "walk", "sign_key": "WORLD_SIGN_SARAYBURNU"},
+  {"id": "ferry_kadikoy", "to": "moda", "arrive": "ferry_karakoy", "pos_m": [52.0, 17.8], "kind": "ferry", "sign_key": "WORLD_SIGN_KADIKOY"}
  ]
 }

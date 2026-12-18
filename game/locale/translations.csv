@@ -691,3 +691,21 @@ HOME_ISTANBUL,Istanbul · Galata Bridge,İstanbul · Galata Köprüsü,Estambul 
 HOME_ISTANBUL_BLURB,Türkiye. Rods along a city bridge over the Golden Horn.,"Türkiye. Haliç'in üstünde, şehrin ortasında bir köprü ve oltalar.",Turquía. Cañas a lo largo de un puente sobre el Cuerno de Oro.,Turquia. Canas ao longo de uma ponte urbana sobre o Corno de Ouro.
 HOME_SESIMBRA,Sesimbra · harbour wall,Sesimbra · liman mendireği,Sesimbra · espigón del puerto,Sesimbra · molhe do porto
 HOME_SESIMBRA_BLURB,"Portugal. A fishing town on the Atlantic, south of Lisbon.","Portekiz. Lizbon'un güneyinde, Atlas Okyanusu kıyısında bir balıkçı kasabası.","Portugal. Un pueblo pesquero del Atlántico, al sur de Lisboa.","Portugal. Uma vila piscatória no Atlântico, a sul de Lisboa."
+WORLD_SIGN_SARAYBURNU,Sarayburnu,Sarayburnu,Sarayburnu,Sarayburnu
+WORLD_SIGN_SIRKECI,Sirkeci,Sirkeci,Sirkeci,Sirkeci
+WORLD_SIGN_AHIRKAPI,Ahırkapı,Ahırkapı,Ahırkapı,Ahırkapı
+WORLD_WAY_WALK,Walk on to %s,%s yönüne yürü,Seguir a pie hacia %s,Seguir a pé até %s
+WORLD_WAY_FERRY,Ferry to %s,%s vapuru,Ferri a %s,Barco para %s
+WORLD_GO_WALK,Go,Yürü,Ir,Ir
+WORLD_GO_FERRY,Board,Vapura bin,Subir,Embarcar
+NPC_YUSUF,Yusuf,Yusuf,Yusuf,Yusuf
+NPC_NECLA,Necla,Necla,Necla,Necla
+NPC_BEKIR,Bekir,Bekir,Bekir,Bekir
+NPC_GULAY,Gülay,Gülay,Gülay,Gülay
+QUEST_YUSUF_SCORPION_TITLE,Scorpionfish under the point,Burnun dibinden iskorpit,Rascacios bajo la punta,Rascassos debaixo da ponta
+QUEST_YUSUF_SCORPION_ASK,"The scorpionfish sit in the rocks under the point, out of the current. Bring me two for a soup, and mind the spines.","İskorpitler burnun dibinde, akıntıdan kaçıp kayaların arasında durur. Çorbalık iki tane getir, dikenlerine dikkat et.","Los rascacios se esconden entre las rocas bajo la punta, fuera de la corriente. Tráeme dos para una sopa, y cuidado con las espinas.","Os rascassos ficam nas pedras debaixo da ponta, fora da corrente. Traz-me dois para uma sopa, e cuidado com os espinhos."
+QUEST_YUSUF_SCORPION_THANKS,A fine pair! Take these shrimp: drop one by the rocks and wait.,Ne güzel bir çift! Al şu karidesleri: birini kayaların dibine bırak ve bekle.,¡Buena pareja! Toma estas gambas: deja caer una junto a las rocas y espera.,Belo par! Leva estes camarões: deixa cair um junto às pedras e espera.
+QUEST_NECLA_ISTAVRIT_TITLE,Horse mackerel for the grill,Izgaralık istavrit,Jureles para la parrilla,Carapaus para a grelha
+QUEST_NECLA_ISTAVRIT_ASK,The horse mackerel pass by the quay all day. Five of them and my neighbours eat tonight.,İstavrit bütün gün rıhtımın önünden geçer. Beş tane olursa bu akşam komşular da yer.,"Los jureles pasan por el muelle todo el día. Con cinco, esta noche comen también los vecinos.","Os carapaus passam pelo cais o dia todo. Com cinco, os vizinhos também jantam hoje."
+QUEST_NECLA_ISTAVRIT_THANKS,"Five, and lively ones! These soft baits are yours, they work on the light rod.","Beş tane, hem de canlı canlı! Bu silikonlar senin, hafif kamışta iyi çalışır.","¡Cinco, y bien vivos! Estos vinilos son tuyos, funcionan con la caña ligera.","Cinco, e bem vivos! Estes vinis são teus, funcionam na cana leve."
+DBG_NEXT_WAY,Next way on,Sonraki yol,Siguiente camino,Próximo caminho

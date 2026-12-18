@@ -1,0 +1,429 @@
+{
+ "id": "sarayburnu",
+ "spot_id": "sarayburnu",
+ "design_fill": true,
+ "note": "Layout is a design fill, not to scale: Seraglio Point unrolled along one shore, the Golden Horn side (Sirkeci, a quay) at the left, the rocky point in the middle, the Sea of Marmara side (towards Ahırkapı) at the right. Behind the coast road, the sea walls of Topkapı Palace with cypresses and a tall tower (the Tower of Justice, the palace's tallest structure); the park along the water stands for Gülhane Park and the point's green. Sources: en.wikipedia.org/wiki/Sarayburnu (a promontory between the Golden Horn and the Sea of Marmara where Topkapı Palace and Gülhane Park stand, where the sea walls of the two shores met), en.wikipedia.org/wiki/Topkapı_Palace, en.wikipedia.org/wiki/Ahırkapı_Lighthouse (the southern Seraglio Point is in Ahırkapı), en.wikipedia.org/wiki/Sirkeci, read 2026-12-19. The look of the walls, the tower and the trees is drawn for recognition.",
+ "size_m": [
+  110.0,
+  76.0
+ ],
+ "px_per_m": 16.0,
+ "start_m": [
+  52.0,
+  19.0
+ ],
+ "rects": [
+  {
+   "kind": "building",
+   "rect": [
+    0.0,
+    0.0,
+    28.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "houses",
+   "seed": 13
+  },
+  {
+   "kind": "building",
+   "rect": [
+    28.0,
+    0.0,
+    54.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "palace",
+   "seed": 2
+  },
+  {
+   "kind": "building",
+   "rect": [
+    82.0,
+    0.0,
+    28.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "houses",
+   "seed": 14
+  },
+  {
+   "kind": "road",
+   "rect": [
+    0.0,
+    6.0,
+    110.0,
+    6.0
+   ],
+   "blocked": true
+  },
+  {
+   "kind": "plaza",
+   "rect": [
+    0.0,
+    12.0,
+    110.0,
+    14.0
+   ],
+   "blocked": false
+  },
+  {
+   "kind": "water",
+   "rect": [
+    0.0,
+    26.0,
+    110.0,
+    50.0
+   ],
+   "blocked": true
+  },
+  {
+   "kind": "pier",
+   "rect": [
+    4.0,
+    25.0,
+    16.0,
+    8.0
+   ],
+   "blocked": false
+  },
+  {
+   "kind": "rocks",
+   "rect": [
+    46.0,
+    25.0,
+    14.0,
+    19.0
+   ],
+   "blocked": false,
+   "seed": 7
+  },
+  {
+   "kind": "rocks",
+   "rect": [
+    86.0,
+    25.0,
+    20.0,
+    10.0
+   ],
+   "blocked": false,
+   "seed": 9
+  },
+  {
+   "kind": "building",
+   "rect": [
+    86.0,
+    35.5,
+    20.0,
+    2.2
+   ],
+   "blocked": true,
+   "look": "armour_blocks",
+   "seed": 8
+  }
+ ],
+ "rails": [],
+ "lamps_m": [
+  [
+   2.0,
+   25.0
+  ],
+  [
+   24.0,
+   25.0
+  ],
+  [
+   40.0,
+   25.0
+  ],
+  [
+   68.0,
+   25.0
+  ],
+  [
+   80.0,
+   25.0
+  ],
+  [
+   108.0,
+   25.0
+  ]
+ ],
+ "markers": [
+  {
+   "position_id": "sarayburnu_horn",
+   "pos_m": [
+    4.7,
+    30.0
+   ],
+   "facing": "W"
+  },
+  {
+   "position_id": "sarayburnu_tip",
+   "pos_m": [
+    59.3,
+    40.0
+   ],
+   "facing": "E"
+  },
+  {
+   "position_id": "sarayburnu_marmara",
+   "pos_m": [
+    105.3,
+    31.0
+   ],
+   "facing": "E"
+  }
+ ],
+ "shops": [
+  {
+   "id": "fishmonger",
+   "pos_m": [
+    34.0,
+    18.0
+   ]
+  },
+  {
+   "id": "tackle",
+   "pos_m": [
+    72.0,
+    18.0
+   ]
+  }
+ ],
+ "traffic": {
+  "axis": "x",
+  "trams": false,
+  "car_lanes": [
+   [
+    7.6,
+    1.0
+   ],
+   [
+    10.4,
+    -1.0
+   ]
+  ]
+ },
+ "ferry_lanes": [
+  [
+   64.0,
+   1.0
+  ]
+ ],
+ "signs": [
+  {
+   "pos_m": [
+    14.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_SIRKECI"
+  },
+  {
+   "pos_m": [
+    44.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_SARAYBURNU"
+  },
+  {
+   "pos_m": [
+    84.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_AHIRKAPI"
+  }
+ ],
+ "pigeons_m": [
+  48.0,
+  13.5,
+  10.0,
+  4.0
+ ],
+ "gulls_m": [
+  [
+   20.0,
+   40.0
+  ],
+  [
+   55.0,
+   55.0
+  ],
+  [
+   90.0,
+   45.0
+  ],
+  [
+   35.0,
+   65.0
+  ],
+  [
+   75.0,
+   68.0
+  ]
+ ],
+ "props": [
+  {
+   "kind": "planter",
+   "pos_m": [
+    6.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    11.0,
+    13.6
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    22.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    40.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bin",
+   "pos_m": [
+    44.0,
+    13.3
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    60.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    64.0,
+    13.6
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    78.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    92.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    98.0,
+    13.6
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    28.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    34.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bin",
+   "pos_m": [
+    38.0,
+    25.5
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    64.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    74.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bin",
+   "pos_m": [
+    78.0,
+    25.5
+   ]
+  },
+  {
+   "kind": "bollard",
+   "pos_m": [
+    6.0,
+    32.6
+   ]
+  },
+  {
+   "kind": "bollard",
+   "pos_m": [
+    12.0,
+    32.6
+   ]
+  },
+  {
+   "kind": "crates",
+   "pos_m": [
+    17.0,
+    27.0
+   ]
+  }
+ ],
+ "entries_m": [
+  [
+   1.5,
+   19.0
+  ],
+  [
+   108.5,
+   19.0
+  ]
+ ],
+ "lanes_y": [
+  19.0
+ ],
+ "look_ahead_m": 9.0,
+ "ways": [
+  {
+   "id": "to_eminonu",
+   "to": "galata_bridge",
+   "arrive": "to_sarayburnu",
+   "pos_m": [
+    18.0,
+    17.0
+   ],
+   "kind": "walk",
+   "sign_key": "WORLD_SIGN_EMINONU"
+  }
+ ]
+}

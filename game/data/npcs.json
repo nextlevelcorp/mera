@@ -561,6 +561,90 @@
     0.58
    ],
    "shop": "tackle"
+  },
+  {
+   "id": "yusuf",
+   "name_key": "NPC_YUSUF",
+   "role": "angler",
+   "area": "sarayburnu",
+   "jacket": [
+    0.3,
+    0.24,
+    0.18
+   ],
+   "schedule": {
+    "dawn": {
+     "activity": "fish",
+     "position_id": "sarayburnu_tip",
+     "offset_m": -3.0
+    },
+    "day": {
+     "activity": "away"
+    },
+    "evening": {
+     "activity": "fish",
+     "position_id": "sarayburnu_tip",
+     "offset_m": -3.0
+    },
+    "night": {
+     "activity": "away"
+    }
+   }
+  },
+  {
+   "id": "necla",
+   "name_key": "NPC_NECLA",
+   "role": "angler",
+   "area": "sarayburnu",
+   "jacket": [
+    0.5,
+    0.3,
+    0.42
+   ],
+   "schedule": {
+    "dawn": {
+     "activity": "away"
+    },
+    "day": {
+     "activity": "fish",
+     "position_id": "sarayburnu_horn",
+     "offset_m": 3.0
+    },
+    "evening": {
+     "activity": "fish",
+     "position_id": "sarayburnu_marmara",
+     "offset_m": -3.0
+    },
+    "night": {
+     "activity": "fish",
+     "position_id": "sarayburnu_horn",
+     "offset_m": 3.0
+    }
+   }
+  },
+  {
+   "id": "bekir",
+   "name_key": "NPC_BEKIR",
+   "role": "vendor",
+   "area": "sarayburnu",
+   "jacket": [
+    0.88,
+    0.86,
+    0.82
+   ],
+   "shop": "fishmonger"
+  },
+  {
+   "id": "gulay",
+   "name_key": "NPC_GULAY",
+   "role": "vendor",
+   "area": "sarayburnu",
+   "jacket": [
+    0.18,
+    0.4,
+    0.34
+   ],
+   "shop": "tackle"
   }
  ]
 }

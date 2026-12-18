@@ -77,5 +77,17 @@ func nearest_shop() -> Dictionary:
 	return best
 
 
+## The way on to another area within reach, or an empty dictionary.
+func nearest_way() -> Dictionary:
+	var best := {}
+	var best_d := _reach
+	for w: Dictionary in area.ways:
+		var d := pos.distance_to(w["pos"])
+		if d <= best_d:
+			best_d = d
+			best = w
+	return best
+
+
 func teleport(p: Vector2) -> void:
 	pos = p
