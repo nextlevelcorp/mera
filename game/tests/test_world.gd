@@ -80,6 +80,8 @@ func test_furniture_never_cuts_off_a_fishing_place_or_a_shop() -> void:
 			places.append(m["pos"])
 		for sh: Dictionary in a.shops:
 			places.append(sh["pos"])
+		for w: Dictionary in a.ways:
+			places.append(w["pos"])
 		for at: Vector2 in places:
 			var near := false
 			for dx in range(-2, 3):

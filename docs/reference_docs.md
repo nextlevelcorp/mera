@@ -241,6 +241,13 @@ Files in `.claude/skills/`; licences and copyright lines in `.claude/skills/THIR
 | The walkable area's landmarks and their order along the shore from west to east: the fort and light of Ponta do Cavalo, the fishing harbour, Praia do Ouro, the Fortress of Santiago, Praia da Califórnia, and the castle on the hill above the town | Wikidata Q10284070 (Forte de São Teodósio da Ponta do Cavalo, P625 38.43472 N, 9.11667 W), Q10280187 (Farol do Forte do Cavalo, 38.43456 N, 9.11647 W), Q10351944 (Porto de Sesimbra, 38.43623 N, 9.11487 W), Q99534496 (Clube Naval de Sesimbra, 38.43558 N, 9.11518 W), Q5049828 (Castelo de Sesimbra, 38.45278 N, 9.10667 W), Q99534461 (Praia do Ouro, 38.44289 N, 9.10757 W), Q10283914 (Forte de Santiago de Sesimbra, 38.44289 N, 9.10114 W) and Q99534449 (Praia da Califórnia, 38.44170 N, 9.09535 W), accessed 2026-12-05 | CC0 |
 | The layout (the rocky point, the breakwater, the quay, the moored boats, the beach, distances), the drawings of the landmarks, the people and their quests | Design fill | n/a |
 
+## Sarayburnu (2026-12-19)
+| Value | Source | Licence |
+| --- | --- | --- |
+| The walkable area's landmarks: a promontory between the Golden Horn and the Sea of Marmara where Topkapı Palace and Gülhane Park stand and the sea walls of the two shores met; the palace's Tower of Justice as its tallest structure; Sirkeci on the Golden Horn's mouth next to the palace; the southern point in Ahırkapı | en.wikipedia.org/wiki/Sarayburnu, /wiki/Topkapı_Palace, /wiki/Sirkeci, /wiki/Ahırkapı_Lighthouse, read 2026-12-19 | CC BY-SA 4.0 (facts only, no text copied) |
+| The Karaköy to Kadıköy ferry leaving from beside the Galata Bridge | en.wikipedia.org/wiki/Ferries_in_Istanbul, read 2026-12-19 | CC BY-SA 4.0 (facts only) |
+| The layout (the shore unrolled into one line, the quay, the rocks, distances), the drawing of the walls, the tower's roof and the cypresses, the people and their quests, the crossings' taking no time | Design fill | n/a |
+
 ## World clock (2026-12-05)
 | Value | Source | Licence |
 | --- | --- | --- |

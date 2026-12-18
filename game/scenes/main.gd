@@ -284,15 +284,34 @@ func _open_almanac() -> void:
 
 ## The top-down world opens over the title. Its fishing markers open the
 ## fishing view over it (architecture.md 3); Back returns to the title.
-func _open_world(area_id: String = "galata_bridge") -> void:
+func _open_world(area_id: String = "galata_bridge", arrive_way: String = "") -> WorldScreen:
 	var world := WorldScreen.new()
 	world.area_id = area_id
+	world.arrive_way = arrive_way
 	world.fish_requested.connect(func(request: Dictionary) -> void: _open_fishing(request, world))
+	world.way_taken.connect(func(to_area: String, arrive: String) -> void: _take_way(world, to_area, arrive))
 	world.closed.connect(func() -> void:
 		world.queue_free()
 		_show_title(true))
 	_show_title(false)
 	add_child(world)
+	return world
+
+
+## A way leads on to another area (2026-12-19): the curtain falls, the next
+## area opens with the player at the way they came out by, and it lifts.
+func _take_way(from: WorldScreen, to_area: String, arrive: String) -> void:
+	var curtain := _curtain()
+	await get_tree().create_timer(0.35).timeout
+	from.queue_free()
+	var world := _open_world(to_area, arrive)
+	move_child(curtain, -1)
+	world.show_toast(tr(Db.record("spot", world.area.spot_id)["name_key"]), 2.5)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var t := create_tween()
+	t.tween_property(curtain, "modulate:a", 0.0, 0.5)
+	t.tween_callback(curtain.queue_free)
 
 
 ## Fishing mode opens over whoever called; the result comes back (to the

@@ -642,6 +642,48 @@ static func castle(ci: CanvasItem, footprint: Rect2) -> void:
 	box(ci, gx - 1.1, front - wall - 0.6, 2.2, 0.15, Color(0.75, 0.72, 0.66))
 
 
+## The sea walls of Topkapı Palace on Seraglio Point (2026-12-19): a long
+## crenellated wall of pale stone, dark cypresses above it, and the Tower of
+## Justice with its pointed lead roof standing up behind. Placed for
+## recognition, not survey.
+static func palace(ci: CanvasItem, footprint: Rect2, seed_value: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var front := footprint.end.y
+	var x0 := footprint.position.x
+	var x1 := footprint.end.x
+	# The Tower of Justice, behind everything.
+	var tx := footprint.get_center().x + 3.0
+	block(ci, tx - 1.0, front - 9.5, 2.0, 5.5, STONE)
+	box(ci, tx + 0.45, front - 9.4, 0.45, 5.3, STONE.darkened(0.12))
+	for k in 2:
+		block(ci, tx - 0.55 + k * 0.7, front - 8.6, 0.4, 0.8, INK)
+	for k in 5:   # the pointed roof, narrowing in steps
+		var half := 1.15 - k * 0.22
+		box(ci, tx - half, front - 10.0 - k * 0.45, half * 2.0, 0.5, LEAD)
+	box(ci, tx - 0.04, front - 12.6, 0.08, 0.6, Color(0.85, 0.7, 0.3))
+	# Cypresses above the wall: tall dark flames.
+	var x := x0 + 1.2
+	while x < x1 - 1.0:
+		var h := rng.randf_range(4.0, 6.5)
+		var c := Color(0.16, 0.3, 0.2).darkened(rng.randf_range(0.0, 0.2))
+		for k in int(h / 0.5):
+			var half := 0.55 * sin(PI * (float(k) + 0.5) / (h / 0.5))
+			box(ci, x - half, front - 4.0 - (k + 1) * 0.5, half * 2.0, 0.5, c)
+		x += rng.randf_range(2.2, 4.0)
+	# The wall with its battlements, and square towers along it.
+	var wall := 4.0
+	block(ci, x0, front - wall, x1 - x0, wall, STONE.darkened(0.06))
+	for i in int((x1 - x0) / 1.0):
+		box(ci, x0 + 0.2 + i * 1.0, front - wall - 0.45, 0.55, 0.45, STONE.darkened(0.06))
+	var t := x0 + 4.0
+	while t < x1 - 2.0:
+		block(ci, t - 1.2, front - wall - 1.4, 2.4, wall + 1.4, STONE)
+		box(ci, t + 0.6, front - wall - 1.3, 0.5, wall + 1.2, STONE.darkened(0.14))
+		block(ci, t - 0.15, front - wall + 0.6, 0.3, 0.6, INK)
+		t += 12.0
+
+
 ## A small lighthouse on a rock point (Moda's İnciburnu): a white tower
 ## with a red band, the lantern room on top, lit after dusk.
 static func lighthouse(ci: CanvasItem, footprint: Rect2, lit: bool) -> void:
@@ -958,6 +1000,38 @@ static func place_sign(ci: CanvasItem, base_m: Vector2, text: String) -> void:
 	block(ci, base_m.x - 1.8, base_m.y - 2.6, 3.6, 1.1, Color(0.1, 0.3, 0.62))
 	box(ci, base_m.x - 1.65, base_m.y - 2.45, 3.3, 0.06, Color(1, 1, 1, 0.8))
 	label(ci, base_m + Vector2(0, -2.05), text, 9, Color(1, 1, 1))
+
+
+## Where a way leads on to another area (2026-12-19): a rope ring on the
+## ground like a fishing place, and over it a wooden finger-post for a walk
+## or a white ferry-stop board with a small ferry for the ferry, naming
+## the place it leads to.
+static func way_post(ci: CanvasItem, base_m: Vector2, ferry: bool, text: String, active: bool, t: float) -> void:
+	var ring := Color(1.0, 0.85, 0.3, 1.0 if active else 0.6)
+	for i in 12:
+		var a := TAU * i / 12.0 + (t * 0.8 if active else 0.0)
+		box(ci, base_m.x + cos(a) * 0.8 - 0.06, base_m.y + sin(a) * 0.45 - 0.06, 0.12, 0.12, ring)
+	shadow(ci, base_m, 1.0)
+	var font := ThemeDB.fallback_font
+	var w := maxf(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 9 * TEXT_SCALE).x / TEXT_SCALE / PX + 0.7, 2.6)
+	if ferry:
+		box(ci, base_m.x - 0.08, base_m.y - 2.6, 0.16, 2.6, Color(0.4, 0.42, 0.45))
+		block(ci, base_m.x - w * 0.5, base_m.y - 4.4, w, 1.9, Color(0.96, 0.96, 0.93))
+		box(ci, base_m.x - w * 0.5 + 0.06, base_m.y - 4.34, w - 0.12, 0.25, Color(0.1, 0.3, 0.62))
+		# The little ferry: a dark hull, a white deckhouse, a black-topped funnel.
+		box(ci, base_m.x - 0.75, base_m.y - 3.55, 1.5, 0.3, Color(0.1, 0.3, 0.62))
+		box(ci, base_m.x - 0.45, base_m.y - 3.8, 0.9, 0.25, Color(0.85, 0.85, 0.82))
+		box(ci, base_m.x - 0.06, base_m.y - 4.0, 0.16, 0.2, INK)
+		label(ci, base_m + Vector2(0, -2.95), text, 9, Color(0.1, 0.3, 0.62))
+	else:
+		var wood := Color(0.62, 0.42, 0.22)
+		box(ci, base_m.x - 0.08, base_m.y - 2.4, 0.16, 2.4, wood.darkened(0.3))
+		block(ci, base_m.x - w * 0.5, base_m.y - 3.3, w, 0.95, wood)
+		box(ci, base_m.x - w * 0.5 + 0.06, base_m.y - 3.24, w - 0.12, 0.08, wood.lightened(0.25))
+		# The pointed end of the finger.
+		for k in 3:
+			box(ci, base_m.x + w * 0.5 + k * 0.12, base_m.y - 3.3 + 0.16 * (k + 1), 0.12, 0.95 - 0.32 * (k + 1), wood)
+		label(ci, base_m + Vector2(0, -2.85), text, 9, Color(1.0, 0.96, 0.86))
 
 
 # ------------------------------------------------------- street furniture

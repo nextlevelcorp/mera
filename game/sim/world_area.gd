@@ -16,8 +16,11 @@ const OPENS := ["crossing"]
 const OVER_WATER := ["pier", "beach", "rocks"]
 const SHOPS := ["fishmonger", "tackle"]
 ## How a building is drawn (WorldPainter): a row of houses, or a landmark.
-const LOOKS := ["houses", "galata_tower", "mosque", "bazaar", "castle", "lighthouse", "hill_fort", "ore_loader", "armour_blocks", "white_tower", "arcades", "port_cranes", "sea_fort", "moored_boats"]
+const LOOKS := ["houses", "galata_tower", "mosque", "bazaar", "castle", "lighthouse", "hill_fort", "ore_loader", "armour_blocks", "white_tower", "arcades", "port_cranes", "sea_fort", "moored_boats", "palace"]
 const ROAD_AXES := ["x", "y"]
+## How a way leads to another area (2026-12-19): on foot along the shore, or
+## on the city ferry across the water.
+const WAY_KINDS := ["walk", "ferry"]
 ## Street furniture (2026-12-18): what stands where, by kind, and the ground
 ## it covers (width, depth in metres) from its foot point, the middle of its
 ## front. It blocks the player's walk only: the people of the world keep to
@@ -51,6 +54,9 @@ var lanes_y: Array[float] = []      ## open lines anglers walk along to get roun
 var bends: Array[Vector2] = []      ## where a breakwater turns: anglers bound beyond it go by it
 var top_open_y := 0.0               ## the top of the walkable ground: the camera looks above it
 var look_ahead_m := 4.0             ## how far above it the camera looks near the top
+## Where the walk leads on to another area (all optional): {id, to (the area),
+## arrive (the way in that area the player comes out at), pos, kind, sign_key}.
+var ways: Array[Dictionary] = []
 
 
 ## Loads and validates an area. Returns {"ok", "errors", "area"}.
@@ -134,6 +140,15 @@ static func load_area(area_id: String, database: Dictionary) -> Dictionary:
 		area.props.append({"kind": kind, "pos": at, "rect": Rect2(at.x - size.x * 0.5, at.y - size.y, size.x, size.y)})
 	for e: Variant in d.get("entries_m", []):
 		area.entries.append(_v(e))
+	for w: Dictionary in d.get("ways", []):
+		var kind := String(w.get("kind", ""))
+		if not kind in WAY_KINDS:
+			errors.append("area:%s: unknown way kind %s" % [area_id, kind])
+		var to := String(w.get("to", ""))
+		if not FileAccess.file_exists("%s/%s.json" % [DIR, to]):
+			errors.append("area:%s: way %s leads to unknown area %s" % [area_id, str(w.get("id")), to])
+		area.ways.append({"id": String(w.get("id", "")), "to": to, "arrive": String(w.get("arrive", "")),
+			"pos": _v(w["pos_m"]), "kind": kind, "sign_key": String(w.get("sign_key", ""))})
 	for y: Variant in d.get("lanes_y", [10.0, area.size_m.y - 10.0]):
 		area.lanes_y.append(float(y))
 	for b: Variant in d.get("bends_m", []):
@@ -162,7 +177,18 @@ static func load_area(area_id: String, database: Dictionary) -> Dictionary:
 	for pr: Dictionary in area.props:
 		if area.blocked_at(pr["pos"] - Vector2(0.0, 0.05), 0.0):
 			errors.append("area:%s: a %s stands on blocked ground" % [area_id, pr["kind"]])
+	for w: Dictionary in area.ways:
+		if area.player_blocked_at(w["pos"], 0.35):
+			errors.append("area:%s: way %s stands on blocked ground" % [area_id, w["id"]])
 	return {"ok": errors.is_empty(), "errors": errors, "area": area}
+
+
+## The way with this id, or an empty dictionary.
+func way(way_id: String) -> Dictionary:
+	for w: Dictionary in ways:
+		if w["id"] == way_id:
+			return w
+	return {}
 
 
 ## True when a circle of this radius at p touches blocked ground or leaves the area.

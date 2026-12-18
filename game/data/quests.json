@@ -301,6 +301,46 @@
      "cast": 8
     }
    }
+  },
+  {
+   "id": "yusuf_scorpion",
+   "giver": "yusuf",
+   "title_key": "QUEST_YUSUF_SCORPION_TITLE",
+   "ask_key": "QUEST_YUSUF_SCORPION_ASK",
+   "thanks_key": "QUEST_YUSUF_SCORPION_THANKS",
+   "need": {
+    "species": "iskorpit",
+    "count": 2
+   },
+   "reward": {
+    "money": 70,
+    "items": {
+     "shrimp": 10
+    },
+    "xp": {
+     "strike": 8
+    }
+   }
+  },
+  {
+   "id": "necla_istavrit",
+   "giver": "necla",
+   "title_key": "QUEST_NECLA_ISTAVRIT_TITLE",
+   "ask_key": "QUEST_NECLA_ISTAVRIT_ASK",
+   "thanks_key": "QUEST_NECLA_ISTAVRIT_THANKS",
+   "need": {
+    "species": "istavrit",
+    "count": 5
+   },
+   "reward": {
+    "money": 50,
+    "items": {
+     "lrf_soft": 4
+    },
+    "xp": {
+     "cast": 8
+    }
+   }
   }
  ]
 }

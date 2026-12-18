@@ -12,6 +12,9 @@ extends Node2D
 
 signal fish_requested(request: Dictionary)
 signal closed
+## The player took a way on to another area: main.gd opens it, with the
+## player at its way `arrive` (2026-12-19).
+signal way_taken(to_area: String, arrive: String)
 
 const DEBUG_MENU := "res://debug/world_debug.gd"
 const STICK_RADIUS := 110.0
@@ -26,6 +29,8 @@ const TINT := {
 
 ## Which area to open (game/data/areas/<id>.json); set before setup().
 var area_id := "galata_bridge"
+## The way of this area the player comes in by (set before setup()); empty: the start point.
+var arrive_way := ""
 var area: WorldArea
 var walk: WorldWalk
 var conditions := {}
@@ -83,6 +88,9 @@ func setup() -> void:
 	area = loaded["area"]
 	Profile.open(profile_path)
 	walk = WorldWalk.new(area, Db.constants())
+	var came_by := area.way(arrive_way)
+	if not came_by.is_empty():
+		walk.teleport(came_by["pos"])
 	if conditions.is_empty():
 		conditions = clock_conditions()
 		_clock_driven = true
@@ -516,16 +524,24 @@ func talk_target() -> Dictionary:
 
 
 ## The action button: a shop in reach opens it, else someone in reach is
-## talked to, else a fishing marker fishes.
+## talked to, else a way leads on, else a fishing marker fishes.
 func act() -> void:
 	var shop := walk.nearest_shop()
 	var person := talk_target()
+	var way := walk.nearest_way()
 	if not shop.is_empty():
 		_shop.open(shop["id"])
 	elif not person.is_empty():
 		_talk.open(person)
+	elif not way.is_empty():
+		take_way(way)
 	else:
 		fish()
+
+
+func take_way(way: Dictionary) -> void:
+	_audio.fade_out()
+	way_taken.emit(way["to"], way["arrive"])
 
 
 func _process(delta: float) -> void:
@@ -558,13 +574,17 @@ func _process(delta: float) -> void:
 	var m := walk.nearest_marker()
 	var shop := walk.nearest_shop()
 	var person := talk_target()
-	_action.visible = (not m.is_empty() or not shop.is_empty() or not person.is_empty()) and not _shop.visible and not _talk.visible and not _bag.visible and not _album.visible and not _wait.visible
+	var way := walk.nearest_way()
+	_action.visible = (not m.is_empty() or not shop.is_empty() or not person.is_empty() or not way.is_empty()) and not _shop.visible and not _talk.visible and not _bag.visible and not _album.visible and not _wait.visible
 	if not shop.is_empty():
 		_prompt.text = tr("SHOP_%s" % String(shop["id"]).to_upper())
 		_action.text = tr("WORLD_OPEN_SHOP")
 	elif not person.is_empty():
 		_prompt.text = tr(person["name_key"])
 		_action.text = tr("WORLD_TALK") % tr(person["name_key"])
+	elif not way.is_empty():
+		_prompt.text = tr("WORLD_WAY_%s" % String(way["kind"]).to_upper()) % tr(way["sign_key"])
+		_action.text = tr("WORLD_GO_%s" % String(way["kind"]).to_upper())
 	elif m.is_empty():
 		_prompt.text = tr("WORLD_WALK_HINT")
 	else:
@@ -809,6 +829,9 @@ func _draw() -> void:
 		items.append([cart.y, "cart", cart])
 	for sign: Dictionary in area.signs:
 		items.append([(sign["pos"] as Vector2).y, "sign", sign])
+	var near_way := walk.nearest_way()
+	for w: Dictionary in area.ways:
+		items.append([(w["pos"] as Vector2).y - 0.6, "way", [w, near_way == w]])
 	for i in area.props.size():
 		items.append([(area.props[i]["pos"] as Vector2).y, "prop", [area.props[i], i]])
 	for n: Dictionary in _npcs:
@@ -847,6 +870,8 @@ func _draw_item(kind: String, data: Variant, lit: bool) -> void:
 					WorldPainter.bazaar(self, fp, sign_text)
 				"castle":
 					WorldPainter.castle(self, fp)
+				"palace":
+					WorldPainter.palace(self, fp, int(data["seed"]))
 				"lighthouse":
 					WorldPainter.lighthouse(self, fp, lit)
 				"hill_fort":
@@ -877,6 +902,8 @@ func _draw_item(kind: String, data: Variant, lit: bool) -> void:
 			WorldPainter.simit_cart(self, data)
 		"sign":
 			WorldPainter.place_sign(self, data["pos"], tr(data["key"]))
+		"way":
+			WorldPainter.way_post(self, data[0]["pos"], data[0]["kind"] == "ferry", tr(data[0]["sign_key"]), data[1], _time)
 		"npc":
 			var st: Dictionary = _npc_state[data["id"]]
 			var arrived: bool = (st["pos"] as Vector2).distance_to(st["target"]) < 0.3
