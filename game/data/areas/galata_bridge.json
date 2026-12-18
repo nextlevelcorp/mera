@@ -324,6 +324,27 @@
   11.0,
   6.0
  ],
+ "props": [
+  {"kind": "planter", "pos_m": [1.0, 6.3]},
+  {"kind": "tea_table", "pos_m": [3.2, 7.4]},
+  {"kind": "planter", "pos_m": [5.4, 6.3]},
+  {"kind": "crates", "pos_m": [14.0, 7.6]},
+  {"kind": "bin", "pos_m": [16.8, 6.3]},
+  {"kind": "bench", "pos_m": [8.5, 19.6]},
+  {"kind": "bollard", "pos_m": [17.95, 16.5]},
+  {"kind": "bollard", "pos_m": [17.95, 19.2]},
+  {"kind": "planter", "pos_m": [54.8, 6.3]},
+  {"kind": "bike", "pos_m": [56.9, 6.6]},
+  {"kind": "planter", "pos_m": [59.0, 6.3]},
+  {"kind": "bench", "pos_m": [51.0, 19.6]},
+  {"kind": "bin", "pos_m": [47.0, 19.4]},
+  {"kind": "planter", "pos_m": [2.0, 91.5]},
+  {"kind": "bench", "pos_m": [6.0, 91.4]},
+  {"kind": "planter", "pos_m": [11.0, 91.5]},
+  {"kind": "tea_table", "pos_m": [49.0, 91.4]},
+  {"kind": "bench", "pos_m": [55.0, 91.4]},
+  {"kind": "planter", "pos_m": [58.8, 91.5]}
+ ],
  "gulls_m": [
   [
    7.0,

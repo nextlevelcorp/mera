@@ -15,6 +15,9 @@ const INK := Color(0.16, 0.11, 0.13)
 const STONE := Color(0.86, 0.82, 0.72)
 const LEAD := Color(0.5, 0.55, 0.6)
 const GLASS := Color(0.22, 0.3, 0.4)
+## A lit window: brighter than white, so it still glows under the night tint
+## (the canvas modulate multiplies it down).
+const LIT_WINDOW := Color(1.9, 1.5, 0.8)
 const CAR_COLOURS: Array[Color] = [Color(0.85, 0.2, 0.18), Color(0.95, 0.95, 0.92), Color(0.2, 0.3, 0.55), Color(0.95, 0.78, 0.15), Color(0.3, 0.3, 0.32), Color(0.6, 0.65, 0.7)]
 
 
@@ -421,9 +424,13 @@ static func far_city(ci: CanvasItem, x0: float, x1: float, top_m: float, y_m: fl
 		x += w
 
 ## A row of Karaköy waterfront houses on a footprint, facades facing the
-## bridge, shops on the ground floor.
-static func house_row(ci: CanvasItem, footprint: Rect2, seed_value: int, sign_text: String) -> void:
+## bridge, shops on the ground floor. Each house is told apart by its seed:
+## tiled roofs with chimneys and a dish, shutters or flower boxes, a balcony
+## on the wider ones, an air conditioner, striped awnings and a door
+## (2026-12-18). lit: the windows glow at dusk and night, some of them.
+static func house_row(ci: CanvasItem, footprint: Rect2, seed_value: int, sign_text: String, lit: bool = false) -> void:
 	var colours: Array[Color] = [Color(0.86, 0.72, 0.5), Color(0.9, 0.78, 0.74), Color(0.93, 0.9, 0.8), Color(0.66, 0.78, 0.82), Color(0.8, 0.6, 0.45)]
+	var roof := Color(0.62, 0.3, 0.22)
 	var front := footprint.end.y
 	var x := footprint.position.x
 	var i := seed_value
@@ -431,22 +438,76 @@ static func house_row(ci: CanvasItem, footprint: Rect2, seed_value: int, sign_te
 		var w := minf(4.0 + float(i % 3), footprint.end.x - x)
 		var h := 4.6 + float(i % 2) * 0.8
 		var c := colours[i % colours.size()]
-		# Roof and facade.
-		block(ci, x, front - h - 1.2, w, 1.4, Color(0.62, 0.3, 0.22))
-		box(ci, x + 0.06, front - h - 0.4, w - 0.12, 0.2, Color(0.5, 0.24, 0.18))
-		block(ci, x, front - h, w, h, c)
-		# Upper windows.
+		var top := front - h
+		# Roof: rows of tiles, a chimney, now and then a satellite dish.
+		block(ci, x, top - 1.2, w, 1.4, roof)
+		for row in 3:
+			box(ci, x + 0.06, top - 1.0 + row * 0.38, w - 0.12, 0.0625, roof.darkened(0.25))
+		box(ci, x + 0.06, top - 0.4, w - 0.12, 0.2, roof.darkened(0.2))
+		if i % 2 == 0:
+			block(ci, x + w * 0.72, top - 1.85, 0.42, 0.8, Color(0.55, 0.32, 0.26))
+			box(ci, x + w * 0.72 - 0.04, top - 1.9, 0.5, 0.12, Color(0.4, 0.4, 0.42))
+		if i % 3 == 1:
+			disc(ci, Vector2(x + w * 0.3, top - 1.05), 0.22, Color(0.85, 0.86, 0.88))
+			box(ci, x + w * 0.3 - 0.03, top - 1.05, 0.06, 0.3, Color(0.45, 0.45, 0.48))
+		# Facade, with a lighter band under the eaves and a plinth.
+		block(ci, x, top, w, h, c)
+		box(ci, x + 0.06, top + 0.06, w - 0.12, 0.15, c.lightened(0.15))
+		box(ci, x + 0.06, front - 2.1, w - 0.12, 0.1, c.darkened(0.15))
+		# Upper windows in two rows.
 		var wx := x + 0.6
+		var col := 0
 		while wx < x + w - 0.9:
 			for row in 2:
-				block(ci, wx, front - h + 0.5 + row * 1.2, 0.6, 0.85, GLASS)
-				box(ci, wx - 0.08, front - h + 1.33 + row * 1.2, 0.76, 0.1, c.darkened(0.25))
+				var wy := top + 0.5 + row * 1.2
+				var glow := lit and (hash(Vector3i(i, col, row)) % 5) < 3
+				block(ci, wx, wy, 0.6, 0.85, LIT_WINDOW if glow else GLASS)
+				if glow:
+					box(ci, wx + 0.06, wy + 0.06, 0.48, 0.2, LIT_WINDOW.lightened(0.3))
+				else:
+					box(ci, wx + 0.06, wy + 0.06, 0.12, 0.12, GLASS.lightened(0.35))
+					if (i + col) % 3 == 0:
+						box(ci, wx + 0.06, wy + 0.06, 0.48, 0.12, Color(0.92, 0.9, 0.85))
+				box(ci, wx - 0.08, wy + 0.83, 0.76, 0.1, c.darkened(0.25))
+				if i % 3 == 0:
+					# Green shutters, folded back.
+					for sx: float in [-0.2, 0.62]:
+						box(ci, wx + sx, wy, 0.18, 0.85, Color(0.24, 0.42, 0.32))
+						box(ci, wx + sx + 0.06, wy + 0.1, 0.06, 0.65, Color(0.18, 0.32, 0.25))
+				elif i % 3 == 2 and row == 0:
+					# A flower box under the window.
+					box(ci, wx - 0.04, wy + 0.92, 0.68, 0.16, Color(0.5, 0.32, 0.2))
+					for f in 3:
+						box(ci, wx + 0.04 + f * 0.2, wy + 0.84, 0.1, 0.1, Color(0.85, 0.25, 0.35) if f % 2 == 0 else Color(0.95, 0.75, 0.25))
+			col += 1
 			wx += 1.2
-		# Shop front with an awning.
+		if w >= 5.0:
+			# A balcony along the lower row of windows.
+			var by := top + 2.55
+			box(ci, x + 0.4, by, w - 0.8, 0.12, Color(0.3, 0.3, 0.32))
+			box(ci, x + 0.4, by - 0.45, w - 0.8, 0.06, INK)
+			var bx := x + 0.45
+			while bx < x + w - 0.45:
+				box(ci, bx, by - 0.42, 0.04, 0.42, INK)
+				bx += 0.2
+		if i % 4 == 2:
+			# An air conditioner beside a window.
+			block(ci, x + w - 0.75, top + 1.85, 0.55, 0.4, Color(0.86, 0.86, 0.84))
+			box(ci, x + w - 0.68, top + 1.95, 0.4, 0.04, Color(0.6, 0.6, 0.6))
+			box(ci, x + w - 0.68, top + 2.05, 0.4, 0.04, Color(0.6, 0.6, 0.6))
+		# Shop front with a door, and a striped awning.
 		block(ci, x + 0.3, front - 1.6, w - 0.6, 1.6, Color(0.3, 0.26, 0.24))
-		box(ci, x + 0.45, front - 1.45, w - 0.9, 0.9, GLASS.lightened(0.2))
+		box(ci, x + 0.45, front - 1.45, w - 1.8, 0.9, LIT_WINDOW if lit else GLASS.lightened(0.2))
+		box(ci, x + 0.5, front - 1.4, 0.3, 0.2, Color(1, 1, 1, 0.35))
+		block(ci, x + w - 1.2, front - 1.45, 0.7, 1.45, Color(0.45, 0.3, 0.2))
+		box(ci, x + w - 0.65, front - 0.8, 0.06, 0.12, Color(0.85, 0.75, 0.4))
 		var aw := Color(0.2, 0.45, 0.35) if i % 2 == 0 else Color(0.75, 0.22, 0.2)
 		box(ci, x + 0.2, front - 2.0, w - 0.4, 0.45, aw)
+		var sx2 := x + 0.2
+		while sx2 < x + w - 0.45:
+			box(ci, sx2, front - 2.0, 0.22, 0.45, aw.lightened(0.45))
+			sx2 += 0.44
+		box(ci, x + 0.2, front - 1.6, w - 0.4, 0.06, aw.darkened(0.3))
 		x += w
 		i += 1
 	if sign_text != "":
@@ -897,3 +958,207 @@ static func place_sign(ci: CanvasItem, base_m: Vector2, text: String) -> void:
 	block(ci, base_m.x - 1.8, base_m.y - 2.6, 3.6, 1.1, Color(0.1, 0.3, 0.62))
 	box(ci, base_m.x - 1.65, base_m.y - 2.45, 3.3, 0.06, Color(1, 1, 1, 0.8))
 	label(ci, base_m + Vector2(0, -2.05), text, 9, Color(1, 1, 1))
+
+
+# ------------------------------------------------------- street furniture
+
+## A filled disc of radius r_m, row by row on the pixel grid (crisp at any zoom).
+static func disc(ci: CanvasItem, centre_m: Vector2, r_m: float, c: Color) -> void:
+	var r := r_m * PX
+	var cy := roundf(centre_m.y * PX)
+	var cx := centre_m.x * PX
+	for dy in range(-int(r), int(r) + 1):
+		var half := floorf(sqrt(maxf(r * r - float(dy * dy), 0.0)))
+		ci.draw_rect(Rect2(roundf(cx - half), cy + dy, half * 2.0, 1.0), c)
+
+
+## A piece of street furniture by kind, drawn up from its foot point.
+static func prop(ci: CanvasItem, kind: String, foot: Vector2, seed_value: int) -> void:
+	match kind:
+		"bench":
+			bench(ci, foot)
+		"planter":
+			planter(ci, foot, seed_value)
+		"bin":
+			bin(ci, foot)
+		"crates":
+			crates(ci, foot, seed_value)
+		"bollard":
+			bollard(ci, foot)
+		"tea_table":
+			tea_table(ci, foot)
+		"bike":
+			bike(ci, foot, seed_value)
+
+
+## A park bench seen from behind and above: cast-iron ends, wooden slats.
+static func bench(ci: CanvasItem, foot: Vector2) -> void:
+	var wood := Color(0.62, 0.42, 0.26)
+	shadow(ci, foot, 1.8)
+	for x: float in [-0.72, 0.6]:
+		box(ci, foot.x + x, foot.y - 0.5, 0.12, 0.5, INK)
+	block(ci, foot.x - 0.8, foot.y - 0.72, 1.6, 0.34, wood)
+	box(ci, foot.x - 0.75, foot.y - 0.56, 1.5, 0.06, wood.darkened(0.25))
+	box(ci, foot.x - 0.75, foot.y - 0.7, 1.5, 0.06, wood.lightened(0.15))
+	block(ci, foot.x - 0.8, foot.y - 1.12, 1.6, 0.36, wood.darkened(0.1))
+	box(ci, foot.x - 0.75, foot.y - 0.96, 1.5, 0.06, wood.darkened(0.3))
+	for x: float in [-0.74, 0.62]:
+		box(ci, foot.x + x, foot.y - 1.16, 0.1, 0.7, Color(0.18, 0.2, 0.2))
+
+
+## A terracotta pot with a small tree: a round crown lit from the top left.
+static func planter(ci: CanvasItem, foot: Vector2, seed_value: int) -> void:
+	var leaf := Color(0.32, 0.55, 0.3) if seed_value % 2 == 0 else Color(0.38, 0.6, 0.28)
+	shadow(ci, foot, 1.0)
+	block(ci, foot.x - 0.45, foot.y - 0.55, 0.9, 0.55, Color(0.72, 0.38, 0.24))
+	box(ci, foot.x - 0.5, foot.y - 0.62, 1.0, 0.14, Color(0.8, 0.45, 0.3))
+	box(ci, foot.x - 0.4, foot.y - 0.3, 0.8, 0.06, Color(0.6, 0.3, 0.2))
+	box(ci, foot.x - 0.06, foot.y - 1.3, 0.12, 0.7, Color(0.42, 0.28, 0.18))
+	disc(ci, foot + Vector2(0.0, -1.75), 0.72, INK)
+	disc(ci, foot + Vector2(0.0, -1.75), 0.66, leaf.darkened(0.25))
+	disc(ci, foot + Vector2(-0.08, -1.83), 0.56, leaf)
+	disc(ci, foot + Vector2(-0.22, -2.0), 0.26, leaf.lightened(0.2))
+	for i in 4:
+		box(ci, foot.x - 0.4 + fmod(float(seed_value + i) * 0.37, 0.8), foot.y - 2.2 + fmod(float(i) * 0.29, 0.8), 0.06, 0.06, leaf.lightened(0.35))
+
+
+## A green litter bin with a lid.
+static func bin(ci: CanvasItem, foot: Vector2) -> void:
+	var c := Color(0.2, 0.38, 0.3)
+	shadow(ci, foot, 0.6)
+	block(ci, foot.x - 0.25, foot.y - 0.75, 0.5, 0.75, c)
+	box(ci, foot.x - 0.2, foot.y - 0.6, 0.06, 0.5, c.lightened(0.2))
+	block(ci, foot.x - 0.3, foot.y - 0.86, 0.6, 0.16, c.lightened(0.1))
+	box(ci, foot.x - 0.12, foot.y - 0.78, 0.24, 0.05, INK)
+
+
+## Plastic fish crates, two side by side and one on top, the top one on ice with fish.
+static func crates(ci: CanvasItem, foot: Vector2, seed_value: int) -> void:
+	var colours: Array[Color] = [Color(0.2, 0.45, 0.7), Color(0.78, 0.25, 0.2), Color(0.9, 0.9, 0.86)]
+	shadow(ci, foot, 1.3)
+	for i in 2:
+		var c := colours[(seed_value + i) % colours.size()]
+		block(ci, foot.x - 0.6 + i * 0.6, foot.y - 0.42, 0.6, 0.42, c)
+		box(ci, foot.x - 0.52 + i * 0.6, foot.y - 0.3, 0.44, 0.06, c.darkened(0.3))
+	var top := colours[(seed_value + 2) % colours.size()]
+	block(ci, foot.x - 0.35, foot.y - 0.84, 0.7, 0.42, top)
+	box(ci, foot.x - 0.29, foot.y - 0.8, 0.58, 0.18, Color(0.92, 0.95, 0.97))
+	for j in 3:
+		box(ci, foot.x - 0.26 + j * 0.18, foot.y - 0.78 + (j % 2) * 0.06, 0.16, 0.06, Color(0.62, 0.68, 0.74))
+
+
+## A short cast-iron bollard with a rounded cap.
+static func bollard(ci: CanvasItem, foot: Vector2) -> void:
+	shadow(ci, foot, 0.4)
+	block(ci, foot.x - 0.12, foot.y - 0.6, 0.24, 0.6, Color(0.16, 0.17, 0.2))
+	box(ci, foot.x - 0.16, foot.y - 0.66, 0.32, 0.1, Color(0.22, 0.24, 0.27))
+	box(ci, foot.x - 0.06, foot.y - 0.52, 0.05, 0.4, Color(0.34, 0.36, 0.4))
+
+
+## A tea garden's low table with two stools and tea in tulip glasses.
+static func tea_table(ci: CanvasItem, foot: Vector2) -> void:
+	var stool := Color(0.55, 0.36, 0.22)
+	shadow(ci, foot, 1.7)
+	for x: float in [-0.75, 0.45]:
+		block(ci, foot.x + x, foot.y - 0.38, 0.3, 0.38, stool)
+		box(ci, foot.x + x + 0.04, foot.y - 0.34, 0.22, 0.06, stool.lightened(0.2))
+	box(ci, foot.x - 0.04, foot.y - 0.5, 0.08, 0.5, INK)
+	block(ci, foot.x - 0.36, foot.y - 0.68, 0.72, 0.26, Color(0.9, 0.88, 0.82))
+	for x: float in [-0.2, 0.12]:
+		box(ci, foot.x + x, foot.y - 0.8, 0.08, 0.14, Color(0.78, 0.3, 0.12))
+		box(ci, foot.x + x, foot.y - 0.82, 0.08, 0.04, Color(0.95, 0.95, 0.9))
+
+
+## A bicycle leaning on its stand, seen from the side.
+static func bike(ci: CanvasItem, foot: Vector2, seed_value: int) -> void:
+	var frame: Color = CAR_COLOURS[seed_value % CAR_COLOURS.size()]
+	shadow(ci, foot, 1.7)
+	for x: float in [-0.55, 0.55]:
+		var hub := ((foot + Vector2(x, -0.32)) * PX).round()
+		ci.draw_arc(hub, 0.3 * PX, 0.0, TAU, 20, INK, 2.0)
+		disc(ci, foot + Vector2(x, -0.32), 0.06, Color(0.7, 0.7, 0.72))
+	px_line(ci, foot + Vector2(-0.55, -0.32), foot + Vector2(-0.1, -0.7), frame)
+	px_line(ci, foot + Vector2(-0.1, -0.7), foot + Vector2(0.4, -0.7), frame)
+	px_line(ci, foot + Vector2(0.4, -0.7), foot + Vector2(0.55, -0.32), frame)
+	px_line(ci, foot + Vector2(-0.1, -0.7), foot + Vector2(0.05, -0.32), frame)
+	px_line(ci, foot + Vector2(0.05, -0.32), foot + Vector2(-0.55, -0.32), frame)
+	box(ci, foot.x - 0.2, foot.y - 0.82, 0.24, 0.06, INK)
+	box(ci, foot.x + 0.36, foot.y - 0.86, 0.06, 0.16, INK)
+	box(ci, foot.x + 0.3, foot.y - 0.88, 0.2, 0.05, INK)
+
+
+# ------------------------------------------------------------ ground details
+
+## What lies on the ground, drawn once: shade at the foot of buildings,
+## manhole covers and drain grates, tactile strips at the crossings, worn
+## stones and stains. Seeded by the area, so every visit looks the same.
+static func ground_details(ci: CanvasItem, area: WorldArea, crossings: Array[Rect2], no_tile: Array) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(area.id + ":ground")
+	for r: Dictionary in area.rects:
+		var rect: Rect2 = r["rect"]
+		match String(r["kind"]):
+			"building":
+				if not r["look"] in no_tile:
+					# Shade along the foot of the front.
+					box(ci, rect.position.x, rect.end.y, rect.size.x, 0.25, Color(0.05, 0.05, 0.12, 0.22))
+					box(ci, rect.position.x, rect.end.y + 0.25, rect.size.x, 0.25, Color(0.05, 0.05, 0.12, 0.1))
+			"plaza", "walkway", "pier":
+				var n := maxi(int(rect.get_area() / 90.0), 1)
+				for i in n:
+					var at := Vector2(rng.randf_range(rect.position.x + 1.0, rect.end.x - 1.0), rng.randf_range(rect.position.y + 1.0, rect.end.y - 1.0))
+					if i % 3 == 0:
+						manhole(ci, at)
+					elif i % 3 == 1:
+						grate(ci, at)
+					else:
+						box(ci, at.x, at.y, 1.0, 1.0, Color(0.0, 0.0, 0.05, 0.06))
+				for i in int(rect.get_area() / 6.0):
+					box(ci, rng.randf_range(rect.position.x, rect.end.x - 0.1), rng.randf_range(rect.position.y, rect.end.y - 0.1), 0.0625 * (1 + i % 2), 0.0625, Color(0.1, 0.08, 0.08, 0.3))
+			"road":
+				for i in maxi(int(rect.get_area() / 160.0), 1):
+					var at := Vector2(rng.randf_range(rect.position.x + 1.0, rect.end.x - 1.0), rng.randf_range(rect.position.y + 1.0, rect.end.y - 1.0))
+					if area.trams and at.x > 27.0 and at.x < 33.0:
+						continue
+					if i % 2 == 0:
+						manhole(ci, at)
+					else:
+						disc(ci, at, rng.randf_range(0.3, 0.6), Color(0.05, 0.05, 0.08, 0.18))
+	for c: Rect2 in crossings:
+		# Yellow tactile strips where the crossing meets the pavement.
+		if c.size.x >= c.size.y:
+			for x: float in [c.position.x - 0.55, c.end.x + 0.05]:
+				tactile(ci, Rect2(x, c.position.y + 0.1, 0.5, c.size.y - 0.2))
+		else:
+			for y: float in [c.position.y - 0.55, c.end.y + 0.05]:
+				tactile(ci, Rect2(c.position.x + 0.1, y, c.size.x - 0.2, 0.5))
+
+
+## A round iron manhole cover with a cross-hatched face.
+static func manhole(ci: CanvasItem, at: Vector2) -> void:
+	disc(ci, at, 0.42, Color(0.2, 0.19, 0.2))
+	disc(ci, at, 0.36, Color(0.33, 0.31, 0.3))
+	for i in range(-2, 3):
+		box(ci, at.x - 0.28, at.y + i * 0.12, 0.56, 0.0625, Color(0.26, 0.25, 0.25))
+	box(ci, at.x - 0.15, at.y - 0.3, 0.12, 0.06, Color(0.42, 0.4, 0.38))
+
+
+## A drain grate: a dark slot with bars.
+static func grate(ci: CanvasItem, at: Vector2) -> void:
+	box(ci, at.x - 0.45, at.y - 0.18, 0.9, 0.36, Color(0.18, 0.18, 0.2))
+	var x := at.x - 0.38
+	while x < at.x + 0.38:
+		box(ci, x, at.y - 0.12, 0.08, 0.24, Color(0.08, 0.08, 0.1))
+		x += 0.16
+
+
+## A strip of yellow tactile paving, studded.
+static func tactile(ci: CanvasItem, r: Rect2) -> void:
+	box(ci, r.position.x, r.position.y, r.size.x, r.size.y, Color(0.86, 0.72, 0.2))
+	var y := r.position.y + 0.06
+	while y < r.end.y - 0.08:
+		var x := r.position.x + 0.06
+		while x < r.end.x - 0.08:
+			box(ci, x, y, 0.0625, 0.0625, Color(0.66, 0.53, 0.12))
+			x += 0.19
+		y += 0.19
