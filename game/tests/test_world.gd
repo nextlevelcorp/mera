@@ -48,6 +48,47 @@ func test_street_furniture_stops_the_player_but_not_the_people() -> void:
 	assert_true(not (bench["rect"] as Rect2).has_point(walk.pos), "walking up into the bench stops at it")
 
 
+func test_furniture_never_cuts_off_a_fishing_place_or_a_shop() -> void:
+	# A flood fill over a half-metre grid from the start, on the ground the
+	# player can stand on: every marker and every shop must be reached.
+	var radius := float(Db.constants()["WALK_RADIUS_M"])
+	for file: String in DirAccess.get_files_at("res://data/areas"):
+		if not file.ends_with(".json"):
+			continue
+		var loaded := WorldArea.load_area(file.get_basename(), Db.database())
+		assert_true(loaded["ok"], "%s loads: %s" % [file, str(loaded["errors"])])
+		var a: WorldArea = loaded["area"]
+		var step := 0.5
+		var cols := int(a.size_m.x / step)
+		var rows := int(a.size_m.y / step)
+		var seen := {}
+		var start := Vector2i(int(a.start_m.x / step), int(a.start_m.y / step))
+		var todo: Array[Vector2i] = [start]
+		seen[start] = true
+		while not todo.is_empty():
+			var c: Vector2i = todo.pop_back()
+			for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var n := c + d
+				if n.x < 0 or n.y < 0 or n.x >= cols or n.y >= rows or seen.has(n):
+					continue
+				if a.player_blocked_at((Vector2(n) + Vector2(0.5, 0.5)) * step, radius):
+					continue
+				seen[n] = true
+				todo.append(n)
+		var places: Array[Vector2] = []
+		for m: Dictionary in a.markers:
+			places.append(m["pos"])
+		for sh: Dictionary in a.shops:
+			places.append(sh["pos"])
+		for at: Vector2 in places:
+			var near := false
+			for dx in range(-2, 3):
+				for dy in range(-2, 3):
+					if seen.has(Vector2i(int(at.x / step) + dx, int(at.y / step) + dy)):
+						near = true
+			assert_true(near, "%s: the place at %s can be walked to" % [file, str(at)])
+
+
 func test_a_broken_area_is_reported() -> void:
 	var db := Db.database()
 	assert_true(not WorldArea.load_area("nowhere", db)["ok"], "a missing file is an error")
