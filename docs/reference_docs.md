@@ -248,6 +248,13 @@ Files in `.claude/skills/`; licences and copyright lines in `.claude/skills/THIR
 | The Karaköy to Kadıköy ferry leaving from beside the Galata Bridge | en.wikipedia.org/wiki/Ferries_in_Istanbul, read 2026-12-19 | CC BY-SA 4.0 (facts only) |
 | The layout (the shore unrolled into one line, the quay, the rocks, distances), the drawing of the walls, the tower's roof and the cypresses, the people and their quests, the crossings' taking no time | Design fill | n/a |
 
+## Lagos (2026-12-19)
+| Value | Source | Licence |
+| --- | --- | --- |
+| The walkable area's landmarks: the Fort of Ponta da Bandeira at the point where the Bensafrim meets the Atlantic, close to the town walls, a square fort built 1680-1690; Lagos at the mouth of the Bensafrim; Meia Praia; Praia da Batata between two small cliffs where the river meets the ocean | en.wikipedia.org/wiki/Fort_of_Ponta_da_Bandeira, /wiki/Lagos,_Portugal, read 2026-12-19 | CC BY-SA 4.0 (facts only, no text copied) |
+| The fort's position | Wikidata Q10283735, P625 37.099017 N, 8.6683 W, accessed 2026-12-19 | CC0 |
+| The layout (the beaches' order and sizes, the moles, distances), the fort drawn as the game's coastal fort, the people and their quests | Design fill | n/a |
+
 ## World clock (2026-12-05)
 | Value | Source | Licence |
 | --- | --- | --- |

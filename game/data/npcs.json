@@ -645,6 +645,90 @@
     0.34
    ],
    "shop": "tackle"
+  },
+  {
+   "id": "duarte",
+   "name_key": "NPC_DUARTE",
+   "role": "angler",
+   "area": "lagos_pier",
+   "jacket": [
+    0.18,
+    0.26,
+    0.42
+   ],
+   "schedule": {
+    "dawn": {
+     "activity": "fish",
+     "position_id": "lagos_west_mole",
+     "offset_m": -3.0
+    },
+    "day": {
+     "activity": "away"
+    },
+    "evening": {
+     "activity": "fish",
+     "position_id": "lagos_west_mole",
+     "offset_m": -3.0
+    },
+    "night": {
+     "activity": "fish",
+     "position_id": "lagos_east_mole",
+     "offset_m": -3.0
+    }
+   }
+  },
+  {
+   "id": "ines",
+   "name_key": "NPC_INES",
+   "role": "angler",
+   "area": "lagos_pier",
+   "jacket": [
+    0.62,
+    0.36,
+    0.2
+   ],
+   "schedule": {
+    "dawn": {
+     "activity": "away"
+    },
+    "day": {
+     "activity": "fish",
+     "position_id": "lagos_bandeira",
+     "offset_m": -3.0
+    },
+    "evening": {
+     "activity": "away"
+    },
+    "night": {
+     "activity": "fish",
+     "position_id": "lagos_east_mole",
+     "offset_m": -3.0
+    }
+   }
+  },
+  {
+   "id": "graca",
+   "name_key": "NPC_GRACA",
+   "role": "vendor",
+   "area": "lagos_pier",
+   "jacket": [
+    0.9,
+    0.88,
+    0.84
+   ],
+   "shop": "fishmonger"
+  },
+  {
+   "id": "nuno",
+   "name_key": "NPC_NUNO",
+   "role": "vendor",
+   "area": "lagos_pier",
+   "jacket": [
+    0.24,
+    0.42,
+    0.3
+   ],
+   "shop": "tackle"
   }
  ]
 }
