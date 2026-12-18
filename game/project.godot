@@ -24,7 +24,7 @@ window/handheld/orientation=0
 
 [internationalization]
 
-locale/translations=PackedStringArray("res://locale/translations.en.translation", "res://locale/translations.tr.translation", "res://locale/translations.es.translation")
+locale/translations=PackedStringArray("res://locale/translations.en.translation", "res://locale/translations.tr.translation", "res://locale/translations.es.translation", "res://locale/translations.pt.translation")
 locale/fallback="en"
 
 [rendering]

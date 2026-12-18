@@ -318,7 +318,7 @@ static func xp_text(xp: Dictionary) -> String:
 static func reward_text(reward: Dictionary) -> String:
 	var parts: Array[String] = []
 	if int(reward.get("money", 0)) > 0:
-		parts.append(TranslationServer.translate("MONEY_FMT") % int(reward["money"]))
+		parts.append(Plural.text("MONEY_FMT", int(reward["money"])))
 	var items: Dictionary = reward.get("items", {})
 	for id: String in items:
 		var record := Db.record("lure", id)
@@ -570,7 +570,7 @@ func _process(delta: float) -> void:
 	else:
 		_prompt.text = tr(_position_name_key(m["position_id"]))
 		_action.text = tr("WORLD_FISH_HERE")
-	_wallet.text = "%s · %s" % [tr("MONEY_FMT") % Economy.money(Profile.save), tr("WORLD_BAG") % Inventory.fish_count(Profile.save)]
+	_wallet.text = "%s · %s" % [Plural.text("MONEY_FMT", Economy.money(Profile.save)), Plural.text("WORLD_BAG", Inventory.fish_count(Profile.save))]
 	_update_guide()
 	_journal.text = journal_text()
 	_update_goal_card()

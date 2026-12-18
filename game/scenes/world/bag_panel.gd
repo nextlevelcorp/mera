@@ -63,7 +63,7 @@ static func lines(save: Dictionary) -> Dictionary:
 	var total := 0
 	for row: Dictionary in Economy.bag_fish(save, Db.shop(), Db.database()["species"]):
 		var text := "%s · %.0f cm · %.2f kg" % [TranslationServer.translate(Db.record("species", row["species_id"])["name_key"]), row["length_cm"], row["weight_kg"]]
-		text += " · " + (TranslationServer.translate("SHOP_UNDERSIZE") if row["undersize"] else TranslationServer.translate("MONEY_FMT") % int(row["value"]))
+		text += " · " + (TranslationServer.translate("SHOP_UNDERSIZE") if row["undersize"] else Plural.text("MONEY_FMT", int(row["value"])))
 		total += int(row["value"])
 		fish.append({"text": text, "index": row["index"], "undersize": row["undersize"]})
 	var tackle: Array[String] = []
@@ -90,7 +90,7 @@ static func lines(save: Dictionary) -> Dictionary:
 	var next_unlock := ""
 	if not nu.is_empty():
 		next_unlock = TranslationServer.translate("UNLOCK_NEXT") % [TranslationServer.translate(nu["name_key"]), int(nu["level"])]
-	return {"money": TranslationServer.translate("MONEY_FMT") % Economy.money(save), "skills": " · ".join(skills),
+	return {"money": Plural.text("MONEY_FMT", Economy.money(save)), "skills": " · ".join(skills),
 		"fish": fish, "fish_value": total, "tackle": tackle, "rank": rank, "badges": badges, "next_unlock": next_unlock,
 		"week_title": TranslationServer.translate("WEEK_TITLE") % String((save.get("weekly", {}) as Dictionary).get("week", "")), "week": week}
 
@@ -101,7 +101,7 @@ func refresh() -> void:
 	var l := lines(Profile.save)
 	_money.text = "%s · %s" % [l["money"], l["rank"]]
 	_skills.text = l["skills"] + ("\n" + l["next_unlock"] if l["next_unlock"] != "" else "")
-	_rows.add_child(_label(22, tr("BAG_FISH") % [(l["fish"] as Array).size(), tr("MONEY_FMT") % int(l["fish_value"])]))
+	_rows.add_child(_label(22, tr("BAG_FISH") % [(l["fish"] as Array).size(), Plural.text("MONEY_FMT", int(l["fish_value"]))]))
 	if (l["fish"] as Array).is_empty():
 		_rows.add_child(_label(20, tr("SHOP_NO_FISH")))
 	for f: Dictionary in l["fish"]:

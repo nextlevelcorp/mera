@@ -13,7 +13,7 @@ Status words: **Done**, **Partial**, **Open**, **Owner** (needs the owner's appr
 | Playthrough in the browser at 1280x720 and a phone landscape size | Partial | Every update is played in a software-GL browser; nothing is measured on a phone |
 | Frame rate on the test phones | **Owner** | Last measured after R6 (57 average, 34 worst 1% on the owner's phone). Not measured after the pixel-art world, floats or world audio. Debug menu shows the numbers |
 | Save migration check | Done | v1 to v2 test; the old file is copied to `save.json.bak` first |
-| Localisation en, tr, es | Done | `test_localisation.gd` fails on a missing key. Spanish common names of species are not checked against a source (`reference_docs.md`) |
+| Localisation en, tr, es, pt | Done | `test_localisation.gd` fails on a missing key or a value a language formats differently. Spanish common names of species are not checked against a source; Portuguese ones follow the DGRM list (`reference_docs.md`). es and pt are not reviewed by a native speaker |
 | Tester round (5 anglers, 5 non-anglers, `prd.md` 9) | **Owner** | Owner recruits; a stop date comes first (decision D4) |
 | Real-device checks of phone motion (iPhone and Android) | **Owner** | Motion works on the owner's iPhone; Android untested, needs a phone |
 

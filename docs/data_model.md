@@ -38,7 +38,7 @@ game/data/
 - **Scale.** Attributes are integers 1-20 unless a unit is given. `n(a) = (a - 1) / 19` maps them to 0..1.
 - **Band function.** `band(x, lo, hi, m)` = 1 inside `[lo, hi]`, falling linearly to 0 at distance `m` outside.
 - **Ids.** `snake_case`, unique per entity, never reused. Records refer to each other by id.
-- **Names.** `name_key` points into the localisation table (en, tr, es). Species also carry `scientific_name` (not translated).
+- **Names.** `name_key` points into the localisation table (en, tr, es, pt). Species also carry `scientific_name` (not translated).
 - **Provenance (pillar 1).** Every record has a `provenance` block. `default` applies to every field; `fields` overrides single fields. Each entry is either a `source` (URL or citation, with `accessed` date) or `design_fill: true`. The validator rejects a record without it; the in-game log shows design fills as such.
 
 ```json
@@ -152,7 +152,7 @@ All tackle records carry `id`, `name_key` and `provenance`. Tackle is fictional 
 
 1. Every required field present, of the right type and inside its range; integer fields are whole numbers.
 2. `provenance.default` exists; every provenance entry is a non-empty `source` or `design_fill: true`.
-3. Ids unique; every `species_id`, tackle id and `name_key` resolves; every `name_key` exists in en, tr and es.
+3. Ids unique; every `species_id`, tackle id and `name_key` resolves; every `name_key` exists in en, tr, es and pt.
 4. A spot has 3-4 positions; no two share both depth profile and structure (PRD F2); depth profiles are sorted by distance.
 5. `feeding_depth_min_m < feeding_depth_max_m`, `temp_min_c < temp_max_c`, `length_min_cm < length_max_cm <= length_record_cm`, `cast_weight_min_g < cast_weight_max_g`.
 6. A species listed at a spot accepts the spot's `water_class`.

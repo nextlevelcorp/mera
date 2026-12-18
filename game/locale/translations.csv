@@ -1,687 +1,693 @@
-keys,en,tr,es
-TITLE,Mera,Mera,Mera
-MAIN_TAGLINE,Shore fishing at real places,Gerçek yerlerde kıyı balıkçılığı,Pesca desde la orilla en lugares reales
-TURN_PHONE,Turn your phone sideways,Telefonunu yan çevir,Gira el teléfono en horizontal
-PROTO_OPEN,Water prototype,Su prototipi,Prototipo de agua
-PROTO_NOTE,Prototype with test controls. Not the game.,Test kontrollü prototip. Oyun değil.,Prototipo con controles de prueba. No es el juego.
-PROTO_CHOP,Chop,Dalga,Oleaje
-PROTO_CLARITY,Clarity,Berraklık,Claridad
-PROTO_LIGHT,Light,Işık,Luz
-PROTO_RES,Resolution,Çözünürlük,Resolución
-PROTO_BACK,Back,Geri,Volver
-PROTO_FPS,Average %d fps · worst 1%% %d fps (%d s),Ortalama %d fps · en kötü %%1 %d fps (%d sn),Media %d fps · peor 1%% %d fps (%d s)
-PROTO_VISIBLE,Fish visible inside %.1f m,Balık %.1f m içinde görünür,Pez visible dentro de %.1f m
-SLOT_DAWN,Dawn,Şafak,Amanecer
-SLOT_DAY,Day,Gündüz,Día
-SLOT_EVENING,Evening,Akşam,Atardecer
-SLOT_NIGHT,Night,Gece,Noche
-PROTO_STYLE,Water,Su,Agua
-STYLE_REALISTIC,Realistic,Gerçekçi,Realista
-STYLE_BASIC,Basic,Basit,Básico
-PROTO_CAST,Cast,At,Lanzar
-DEMO_SPECIES_HORSE_MACKEREL,Horse mackerel,İstavrit,Jurel
-DEMO_SPECIES_BLUEFISH,Bluefish,Lüfer,Anjova
-DEMO_SPECIES_SEA_BASS,Sea bass,Levrek,Lubina
-DEMO_SPOT_PIER,Demo breakwater (not a real place),Demo mendirek (gerçek bir yer değil),Rompeolas de prueba (no es un lugar real)
-DEMO_POS_PIER_END,Pier end,İskele ucu,Punta del muelle
-DEMO_POS_INNER_CORNER,Inner corner,İç köşe,Esquina interior
-DEMO_POS_OUTER_FACE,Outer face,Dış yüz,Cara exterior
-DEMO_ROD_LRF,Light rod (demo),Hafif olta (demo),Caña ligera (prueba)
-DEMO_ROD_SPIN,Medium spin rod (demo),Orta spin oltası (demo),Caña de spinning media (prueba)
-DEMO_REEL_LRF,Light reel (demo),Hafif makara (demo),Carrete ligero (prueba)
-DEMO_REEL_SPIN,Medium reel (demo),Orta makara (demo),Carrete medio (prueba)
-DEMO_LINE_LRF,Thin braid (demo),İnce örgü misina (demo),Trenzado fino (prueba)
-DEMO_LINE_SPIN,Medium braid (demo),Orta örgü misina (demo),Trenzado medio (prueba)
-DEMO_LEADER_LRF,Light leader (demo),Hafif lider (demo),Bajo de línea ligero (prueba)
-DEMO_LEADER_SPIN,Medium leader (demo),Orta lider (demo),Bajo de línea medio (prueba)
-DEMO_LEADER_WIRE,Wire leader (demo),Çelik lider (demo),Bajo de acero (prueba)
-DEMO_LURE_LRF,Soft plastic (demo),Silikon yem (demo),Señuelo blando (prueba)
-DEMO_LURE_SPIN,Minnow (demo),Minnow yem (demo),Minnow (prueba)
-DEMO_ANGLER,Demo angler,Demo balıkçı,Pescador de prueba
-FIGHT_SPECIES,Species,Tür,Especie
-FIGHT_TACKLE,Tackle,Takım,Equipo
-FIGHT_NOTE,"Demo data: made-up fish and tackle, not real places or species.","Demo veri: uydurma balık ve takım, gerçek yer veya tür değil.","Datos de prueba: peces y equipo inventados, no son lugares ni especies reales."
-FIGHT_REEL,Reel,Makara,Carrete
-FIGHT_DRAG,Drag,Fren,Freno
-FIGHT_PULL,Pull,Çek,Tirar
-FIGHT_LANDED,Landed!,Karaya alındı!,¡Capturado!
-FIGHT_LINE_BREAK,Line broke,Misina koptu,Se rompió el sedal
-FIGHT_LEADER_CUT,Leader cut by teeth,Lider dişle kesildi,El bajo fue cortado por los dientes
-FIGHT_HOOK_PULLED,Hook pulled out,Kanca çıktı,Se soltó el anzuelo
-FIGHT_LOST_AT_EDGE,Lost at the edge,Kenarda kaçtı,Se perdió en la orilla
-FIGHT_DETAIL,Fight %.0f s · peak tension %.2f kg · line strength %.2f kg,Savaş %.0f sn · en yüksek gerginlik %.2f kg · misina dayanımı %.2f kg,Pelea %.0f s · tensión máxima %.2f kg · resistencia del sedal %.2f kg
-FIGHT_CAP,The 90 s rule ended this fight.,90 sn kuralı bu savaşı bitirdi.,La regla de 90 s terminó esta pelea.
-FISH_OPEN,Fish at the Galata Bridge,Galata Köprüsü'nde balık tut,Pescar en el puente de Gálata
-FISH_CAST,Cast,At,Lanzar
-FISH_STRIKE,Strike!,Tak!,¡Clava!
-FISH_REEL_IN,Reel in,Topla,Recoger
-FISH_SPEED,Faster ×4,Hızlı ×4,Rápido ×4
-FISH_RIG,Rig,Takım,Equipo
-FISH_LOG,Catch log,Av defteri,Registro
-FISH_POSITION,Position,Konum,Posición
-FISH_CLOSE,Close,Kapat,Cerrar
-FISH_TAKE_MISSED,It let go,Bıraktı,Lo ha soltado
-FISH_HOOK_FAILED,The hook did not set,Kanca tutmadı,El anzuelo no clavó
-FISH_STRIKE_EMPTY,Nothing there,Boşa vurdun,No había nada
-FISH_RETRIEVED,Lure is back. Cast again.,Yem geri geldi. Tekrar at.,El señuelo ha vuelto. Lanza otra vez.
-FISH_CAST_AGAIN,Cast again,Tekrar at,Lanzar otra vez
-FISH_CATCH,%s · %.1f cm · %.2f kg,%s · %.1f cm · %.2f kg,%s · %.1f cm · %.2f kg
-FISH_FIRST,First of its kind in your log!,Defterine ilk kez girdi!,¡El primero en tu registro!
-FISH_RECORD,New record!,Yeni rekor!,¡Nuevo récord!
-FISH_STATUS,%s · %s %d m/s,%s · %s %d m/s,%s · %s %d m/s
-FISH_RIG_INFO,Lure: %s · longest cast about %.0f m,Yem: %s · en uzak atış yaklaşık %.0f m,Señuelo: %s · lance máximo unos %.0f m
-RIG_WARN_RANGE,Lure outside the rod's casting weight,"Yem, kamışın atış ağırlığının dışında",Señuelo fuera del peso de lance de la caña
-LOG_TITLE,Catch log,Av defteri,Registro de capturas
-LOG_ROW,"%s: %d caught · best %.0f cm, %.2f kg · first %s","%s: %d adet · en iyi %.0f cm, %.2f kg · ilk %s","%s: %d capturas · mejor %.0f cm, %.2f kg · primera %s"
-LOG_EMPTY_ROW,%s: not caught yet,%s: henüz tutulmadı,%s: aún no capturado
-SAVE_RESET,Your save could not be read and was reset.,"Kaydın okunamadı, sıfırlandı.",No se pudo leer tu partida; se ha reiniciado.
-SAVE_MIGRATED,Your save was updated to the new format.,Kaydın yeni biçime güncellendi.,Tu partida se ha actualizado al nuevo formato.
-DBG_OPEN,Debug,Debug,Debug
-DBG_SLOT,Time,Saat,Hora
-DBG_WIND,Wind,Rüzgâr,Viento
-DBG_WIND_DIR,Wind from,Rüzgâr yönü,Viento del
-DBG_CLARITY,Clarity,Berraklık,Claridad
-DBG_AUTO,from data,veriden,de los datos
-DBG_SIZE,Size,Boy,Tamaño
-DBG_SIZE_RANDOM,random,rastgele,aleatorio
-DBG_SIZE_SMALL,small,küçük,pequeño
-DBG_SIZE_MEDIUM,medium,orta,mediano
-DBG_SIZE_LARGE,large,büyük,grande
-DBG_FORCE_BITE,Force a bite,Isırma zorla,Forzar picada
-FISH_OVERMATCHED,This fish is too big for this tackle,Bu balık bu takım için fazla büyük,Este pez es demasiado grande para este equipo
-SPECIES_HORSE_MACKEREL,Horse mackerel,İstavrit,Jurel mediterráneo
-SPECIES_BLUEFISH,Bluefish,Lüfer,Anjova
-SPECIES_BONITO,Atlantic bonito,Palamut,Bonito
-SPOT_GALATA_BRIDGE,Galata Bridge,Galata Köprüsü,Puente de Gálata
-POS_GALATA_KARAKOY_EAST,"Karaköy end, Bosphorus side","Karaköy ucu, Boğaz tarafı","Extremo de Karaköy, lado del Bósforo"
-POS_GALATA_EMINONU_EAST,"Eminönü end, Bosphorus side","Eminönü ucu, Boğaz tarafı","Extremo de Eminönü, lado del Bósforo"
-POS_GALATA_KARAKOY_WEST,"Karaköy end, Golden Horn side","Karaköy ucu, Haliç tarafı","Extremo de Karaköy, lado del Cuerno de Oro"
-POS_GALATA_EMINONU_WEST,"Eminönü end, Golden Horn side","Eminönü ucu, Haliç tarafı","Extremo de Eminönü, lado del Cuerno de Oro"
-DATA_NOTE,"Real place. Coordinates, water temperature, sizes, legal sizes and seasons have sources; depths, behaviour and tackle are design fills.","Gerçek yer. Koordinat, su sıcaklığı, boylar, yasal boylar ve mevsimler kaynaklı; derinlikler, davranış ve takımlar tasarım dolgusu.","Lugar real. Coordenadas, temperatura del agua, tallas, tallas legales y temporadas tienen fuente; profundidades, comportamiento y equipo son relleno de diseño."
-TACKLE_ROD_LRF,Light rod,Hafif olta,Caña ligera
-TACKLE_ROD_SPIN,Medium spin rod,Orta spin oltası,Caña de spinning media
-TACKLE_REEL_LRF,Light reel,Hafif makara,Carrete ligero
-TACKLE_REEL_SPIN,Medium reel,Orta makara,Carrete medio
-TACKLE_LINE_LRF,Thin braid,İnce örgü misina,Trenzado fino
-TACKLE_LINE_SPIN,Medium braid,Orta örgü misina,Trenzado medio
-TACKLE_LEADER_LRF,Light leader,Hafif lider,Bajo de línea ligero
-TACKLE_LEADER_SPIN,Medium leader,Orta lider,Bajo de línea medio
-TACKLE_LEADER_WIRE,Wire leader,Çelik lider,Bajo de acero
-TACKLE_LURE_LRF,Soft plastic,Silikon yem,Señuelo blando
-TACKLE_LURE_SPIN,Minnow,Minnow yem,Minnow
-ANGLER_DEFAULT,Angler,Balıkçı,Pescador
-FISH_UNDERSIZE,Below the legal size of %.0f cm: release it.,Yasal boyun (%.0f cm) altında: denize geri bırak.,Por debajo de la talla legal de %.0f cm: devuélvelo al agua.
-TACKLE_ROD_CAPARI,Sabiki rod (çapari),Çapari kamışı,Caña de sabiki (çapari)
-TACKLE_REEL_CAPARI,Sabiki reel,Çapari makarası,Carrete de sabiki
-TACKLE_LINE_CAPARI,Monofilament line,Monofilament misina,Sedal monofilamento
-TACKLE_LEADER_CAPARI,Sabiki rig line,Çapari takım misinası,Línea del aparejo sabiki
-TACKLE_LURE_CAPARI,"Sabiki rig (çapari), small feathered hooks","Çapari takımı, küçük tüylü iğneler","Aparejo sabiki (çapari), anzuelos pequeños con pluma"
-DBG_MOTION,Motion direction,Hareket yönü,Dirección del movimiento
-DBG_NORMAL,normal,normal,normal
-DBG_INVERTED,inverted,ters,invertida
-DBG_WATER_DETAIL,Water detail,Su detayı,Detalle del agua
-DBG_ON,on,açık,activado
-DBG_OFF,off,kapalı,desactivado
-MOTION_ON,Phone motion: on,Telefon hareketi: açık,Movimiento del teléfono: activado
-MOTION_TAP,Phone motion: tap to allow,Telefon hareketi: izin için dokun,Movimiento del teléfono: toca para permitir
-MOTION_DENIED,Phone motion: blocked (allow it in Safari settings),Telefon hareketi: engelli (Safari ayarlarından izin ver),Movimiento del teléfono: bloqueado (permítelo en los ajustes de Safari)
-WHY_BUTTON,Why?,Neden?,¿Por qué?
-WHY_TITLE,Why this happened,Neden böyle oldu,Por qué pasó esto
-WHY_GOOD,good,iyi,bueno
-WHY_FAIR,fair,orta,regular
-WHY_POOR,poor,zayıf,malo
-WHY_DEPTH,Depth: the water is %.1f m deep where you cast; %s feeds at %.0f-%.0f m; your lure ran at %.0f m. Fit: %s.,Derinlik: attığın yerde su %.1f m derin; %s %.0f-%.0f m arasında besleniyor; yemin %.0f m'de gitti. Uyum: %s.,Profundidad: donde lanzaste el agua tiene %.1f m; %s se alimenta entre %.0f y %.0f m; tu señuelo trabajó a %.0f m. Ajuste: %s.
-WHY_TIME,Feeding time: %s is %.0f%% active in the %s slot. Fit: %s.,Yeme saati: %s için etkinlik %.0f%% (%s diliminde). Uyum: %s.,Hora de comida: %s está %.0f%% activo en la franja %s. Ajuste: %s.
-WHY_TACKLE,Tackle: a %.0f cm lure for a %.0f mm mouth (fit: %s); hook gape %.0f mm (fit: %s).,"Takım: %.0f cm'lik yem, %.0f mm'lik ağız için (uyum: %s); iğne açıklığı %.0f mm (uyum: %s).",Equipo: señuelo de %.0f cm para una boca de %.0f mm (ajuste: %s); abertura del anzuelo %.0f mm (ajuste: %s).
-WHY_TENSION,Line: peak tension %.2f kg of %.2f kg (%.0f%%); drag set to %.1f kg.,Misina: en yüksek gerginlik %.2f kg / %.2f kg (%.0f%%); fren %.1f kg.,Sedal: tensión máxima %.2f kg de %.2f kg (%.0f%%); freno a %.1f kg.
-WHY_OUT_LANDED,The line held and the fish tired near the shore.,Misina dayandı ve balık kıyıya yakın yoruldu.,El sedal aguantó y el pez se cansó cerca de la orilla.
-WHY_OUT_LINE_BREAK,The line broke: tension reached %.2f kg against %.2f kg of line. The drag was set to %.1f kg; a lower drag lets the fish take line instead.,"Misina koptu: gerginlik %.2f kg'a çıktı, misina %.2f kg taşıyor. Fren %.1f kg'daydı; daha düşük fren balığın misina almasına izin verir.",El sedal se rompió: la tensión llegó a %.2f kg frente a %.2f kg de sedal. El freno estaba a %.1f kg; un freno más bajo deja que el pez saque sedal.
-WHY_OUT_LEADER_CUT,"Its teeth cut the leader (teeth %.0f of 20). A wire leader is immune, but fish see it more.","Dişleri lideri kesti (diş %.0f / 20). Çelik lider kesilmez, ama balık onu daha çok görür.","Sus dientes cortaron el bajo (dientes %.0f de 20). Un bajo de acero es inmune, pero los peces lo ven más."
-WHY_OUT_HOOK_CAP,"The 90 s rule ended the fight with the fish still %.0f m out, so the hook pulled.","90 sn kuralı savaşı balık hâlâ %.0f m uzaktayken bitirdi, kanca çıktı.","La regla de 90 s terminó la pelea con el pez aún a %.0f m, así que el anzuelo se soltó."
-WHY_OUT_HOOK_SLACK,The hook came out while the line was slack (hook hold %.0f%%). Keep pressure when the fish is not running.,Misina gevşekken kanca çıktı (kanca tutma %.0f%%). Balık kaçmıyorken misinayı gergin tut.,El anzuelo se soltó con el sedal flojo (sujeción %.0f%%). Mantén tensión cuando el pez no corre.
-WHY_OUT_LOST_AT_EDGE,The fish was lost at the edge: landing success was %.0f%% for this fish at this position.,Balık kenarda kaçtı: bu konumda bu balık için karaya alma başarısı %.0f%%'ydi.,El pez se perdió en la orilla: el éxito de la subida fue %.0f%% para este pez en esta posición.
-SET_BUTTON,Settings,Ayarlar,Ajustes
-SET_TITLE,Settings,Ayarlar,Ajustes
-SET_VOLUME,Sound volume,Ses seviyesi,Volumen del sonido
-SET_MOTION,Motion sensitivity,Hareket hassasiyeti,Sensibilidad del movimiento
-SET_INVERT,Reverse motion direction,Hareket yönünü ters çevir,Invertir la dirección del movimiento
-SET_MON_TEXT,Tilt %.0f° · speed %.1f rad/s · pull %.0f%% · lure work %.0f%%,Eğim %.0f° · hız %.1f rad/s · çekme %.0f%% · yem oynatma %.0f%%,Inclinación %.0f° · velocidad %.1f rad/s · tirón %.0f%% · trabajo del señuelo %.0f%%
-SET_MON_STRIKE,Strike!,Tak!,¡Clavada!
-SET_MON_NONE,No motion data from this device yet (tap the screen once).,Bu cihazdan henüz hareket verisi yok (ekrana bir kez dokun).,Aún no hay datos de movimiento de este dispositivo (toca la pantalla una vez).
-SET_RECENTER,Set the current pose as the rest pose,Şu anki duruşu dinlenme duruşu yap,Usar la postura actual como reposo
-SET_MOTION_HELP,Flick the phone back to strike when a fish touches. Tilt it back to pull in a fight. Small twitches work the lure. The rod on screen follows your tilt.,Balık dokununca telefonu hızla geriye çek: Tak. Savaşta geriye eğ: çekme. Küçük sarsmalar yemi oynatır. Ekrandaki kamış eğimini izler.,Echa el teléfono atrás cuando un pez toque: clavada. Inclínalo atrás en la pelea: tirón. Pequeños movimientos trabajan el señuelo. La caña sigue tu inclinación.
-WAIT_HUD,Lure depth %.1f m of %.0f m · retrieve %.1f m/s,Yem derinliği %.1f m / %.0f m · sarım %.1f m/sn,Profundidad del señuelo %.1f m de %.0f m · recogida %.1f m/s
-DBG_MONTH,Month,Ay,Mes
-FIGHT_STEER_HINT,"If it runs sideways, slide Pull the other way",Yana koşarsa Çek'i ters yöne kaydır,"Si corre de lado, desliza Tirar hacia el otro lado"
-FIGHT_JUMP_HINT,"It jumps! Ease the rod, keep reeling","Sıçradı! Kamışı gevşet, sarmaya devam et","¡Salta! Afloja la caña, sigue recogiendo"
-LAND_REEL,Calm: reel it up,Sakin: yukarı sar,Tranquilo: súbelo
-LAND_WAIT,Kicking: wait!,Çırpınıyor: bekle!,Colea: ¡espera!
-WHY_OUT_JUMP,The fish jumped and threw the hook while the rod was pulled hard (hook hold %.0f%%). Ease the rod when it jumps and keep reeling.,"Balık sıçradı ve kamış sert çekilirken kancayı attı (kanca tutma %.0f%%). Sıçrayınca kamışı gevşet, sarmaya devam et.",El pez saltó y soltó el anzuelo con la caña tirando fuerte (sujeción %.0f%%). Afloja la caña cuando salte y sigue recogiendo.
-FISH_SHOAL_HINT,Gulls mark a feeding shoal: cast near them,Martılar beslenen sürüyü gösterir: yakınına at,Las gaviotas marcan un banco: lanza cerca
-TRIP_SUMMARY,"Last trip: %d casts, %d fish landed","Son sefer: %d atış, %d balık karaya alındı","Última salida: %d lances, %d peces en tierra"
-BAG_SUMMARY,In the bag: %d fish,Çantada: %d balık,En la bolsa: %d peces
-MAIN_WALK,Walk the bridge,Köprüde yürü,Caminar por el puente
-WORLD_FISH_HERE,Fish here,Burada balık tut,Pescar aquí
-WORLD_WALK_HINT,Walk to a fishing spot (a rope ring by the water),Bir olta yerine yürü (sudaki halat halkası),Camina a un puesto de pesca (un aro de cuerda junto al agua)
-DBG_NEXT_MARKER,Next fishing spot,Sonraki olta yeri,Siguiente puesto de pesca
-DBG_STAGE,Place,Mekân,Lugar
-DBG_STAGE_DATA,from data,veriden,de los datos
-DBG_STAGE_BRIDGE,bridge,köprü,puente
-DBG_STAGE_QUAY,quay,rıhtım,muelle
-DBG_SHADOWS,Shadows,Gölgeler,Sombras
-DBG_GLOW,Glow,Parlama,Resplandor
-DBG_LAMPS,Lamp lights,Lamba ışıkları,Luces de farolas
-NO_LURES,No lures for this rig: buy more at the tackle shop,Bu takım için yem kalmadı: olta dükkânından al,No te quedan señuelos para este equipo: compra más en la tienda
-LURE_LOST,The lure is gone. %d left.,Yem gitti. %d kaldı.,Se perdió el señuelo. Quedan %d.
-RIG_STOCK,In your bag: %d,Çantanda: %d,En tu bolsa: %d
-MONEY_FMT,%d coins,%d jeton,%d monedas
-SHOP_FISHMONGER,Fishmonger,Balıkçı,Pescadería
-SHOP_TACKLE,Tackle shop,Olta dükkânı,Tienda de pesca
-SHOP_SELL_ALL,Sell all,Hepsini sat,Vender todo
-SHOP_SELL,Sell,Sat,Vender
-SHOP_RELEASE,Release,Bırak,Soltar
-SHOP_BUY,Buy,Al,Comprar
-SHOP_OWNED,owned: %d,sende: %d,tienes: %d
-SHOP_UNDERSIZE,under the legal size: release it,yasal boyun altında: suya bırak,bajo la talla legal: devuélvelo
-SHOP_NO_FISH,No fish in the bag,Çantada balık yok,No hay peces en la bolsa
-SHOP_SOLD,Sold %d fish for %d coins,%d balık %d jetona satıldı,Vendidos %d peces por %d monedas
-SHOP_POOR,Not enough money,Yeterli para yok,No hay dinero suficiente
-WORLD_OPEN_SHOP,Go in,İçeri gir,Entrar
-WORLD_BAG,%d fish in the bag,Çantada %d balık,%d peces en la bolsa
-DBG_GIVE_MONEY,+100 money,+100 para,+100 dinero
-DBG_GIVE_FISH,+3 fish,+3 balık,+3 peces
-DBG_GIVE_LURES,+5 lures,+5 yem,+5 señuelos
-SKILL_CAST,Casting,Atış,Lance
-SKILL_STRIKE,Strike,Kanca vurma,Clavada
-SKILL_KNOTS,Knots,Düğüm,Nudos
-SKILL_LINE,%s level %d (%d XP),%s seviye %d (%d TP),%s nivel %d (%d PX)
-LEVEL_UP,%s is now level %d,%s artık seviye %d,%s sube a nivel %d
-XP_GAINED,Experience: %s,Tecrübe: %s,Experiencia: %s
-NPC_HASAN,Hasan,Hasan,Hasan
-NPC_NURI,Nuri,Nuri,Nuri
-NPC_CEMIL,Cemil,Cemil,Cemil
-NPC_AYTEN,Ayten,Ayten,Ayten
-NPC_RECEP,Recep,Recep,Recep
-NPC_SELMA,Selma,Selma,Selma
-WORLD_NPC_FISHING,%s is fishing,%s balık tutuyor,%s está pescando
-WORLD_SIGN_KARAKOY,Karaköy,Karaköy,Karaköy
-WORLD_SIGN_EMINONU,Eminönü,Eminönü,Eminönü
-WORLD_SIGN_FISH_MARKET,Fish market,Balık Pazarı,Mercado de pescado
-WORLD_SIGN_SPICE_BAZAAR,Spice Bazaar,Mısır Çarşısı,Bazar de las Especias
-QUEST_HASAN_SUPPER_TITLE,Supper for Hasan,Hasan'ın akşam yemeği,La cena de Hasán
-QUEST_HASAN_SUPPER_ASK,"Nothing bites for me today. Bring me three horse mackerel, legal size, and supper is saved.","Bugün bana hiç vurmuyor. Bana üç yasal boy istavrit getir, akşam yemeği kurtulsun.",Hoy no pica nada. Tráeme tres jureles de talla legal y la cena está salvada.
-QUEST_HASAN_SUPPER_THANKS,"Fine fish! Take these feathers, the çapari works at dawn.","Güzel balık! Al şu çaparileri, sabah erken iyi çalışır.","¡Buen pescado! Toma estos çapari, funcionan al amanecer."
-QUEST_HASAN_BLUEFISH_TITLE,A proper bluefish,Adam gibi bir lüfer,Una anjova como es debido
-QUEST_HASAN_BLUEFISH_ASK,"When the bluefish run, a real one is 24 cm or more. Show me one.","Lüfer akınca, gerçeği 24 santim ve üstüdür. Bana bir tane göster.","Cuando entra la anjova, una de verdad mide 24 cm o más. Enséñame una."
-QUEST_HASAN_BLUEFISH_THANKS,"Now that is a bluefish. Your knots held, I see.","İşte lüfer bu. Düğümlerin dayanmış, görüyorum.","Eso sí es una anjova. Tus nudos aguantaron, ya veo."
-QUEST_NURI_BONITO_TITLE,Nuri's bonito,Nuri'nin palamudu,El bonito de Nuri
-QUEST_NURI_BONITO_ASK,My grandson wants to see a bonito. Catch one for him?,Torunum palamut görmek istiyor. Ona bir tane tutar mısın?,Mi nieto quiere ver un bonito. ¿Le pescas uno?
-QUEST_NURI_BONITO_THANKS,He will not believe it. Strike quick like that and they stay on.,"İnanmayacak. Böyle hızlı vur, balık kaçmaz.",No se lo va a creer. Clava así de rápido y no se escapan.
-QUEST_AYTEN_NEIGHBOURS_TITLE,Fish for the neighbours,Komşulara balık,Pescado para los vecinos
-QUEST_AYTEN_NEIGHBOURS_ASK,"The whole building is coming to dinner. Five horse mackerel, legal size, and I will pay you in lures.","Bütün apartman yemeğe geliyor. Beş yasal boy istavrit getir, sana yemle öderim.",Viene a cenar todo el edificio. Cinco jureles de talla legal y te pago en señuelos.
-QUEST_AYTEN_NEIGHBOURS_THANKS,"Bless your hands. Soft lures, they fool the small ones.",Eline sağlık. Silikonlar küçükleri iyi kandırır.,"Bendita tus manos. Señuelos blandos, engañan a los pequeños."
-QUEST_RECEP_COUNTER_TITLE,Bluefish for the counter,Tezgâha lüfer,Anjova para el mostrador
-QUEST_RECEP_COUNTER_ASK,"Customers ask for bluefish and my ice is empty. Two legal ones, I pay above the market.","Müşteri lüfer soruyor, buzum boş. İki yasal boy getir, piyasanın üstünde öderim.","Los clientes piden anjova y mi hielo está vacío. Dos de talla legal, pago por encima del mercado."
-QUEST_RECEP_COUNTER_THANKS,"Fresh from the bridge, the best kind. Here, as promised.","Köprüden taze, en iyisi. Al, söz verdiğim gibi.","Fresca del puente, la mejor. Toma, lo prometido."
-WORLD_TALK,Talk to %s,%s ile konuş,Hablar con %s
-QUEST_ACCEPT,I will bring them,Getiririm,Te los traigo
-QUEST_HAND_OVER,Hand over,Teslim et,Entregar
-QUEST_CLOSE,Goodbye,Hoşça kal,Adiós
-QUEST_PROGRESS,In your bag: %d of %d,Çantanda: %d / %d,En tu bolsa: %d de %d
-QUEST_MIN_LENGTH,at least %d cm,en az %d cm,al menos %d cm
-QUEST_REWARD,Reward: %s,Ödül: %s,Recompensa: %s
-QUEST_XP,%d %s experience,%d %s deneyimi,%d de experiencia en %s
-QUEST_NOTHING,Good fishing to you. Nothing else I need today.,Rastgele. Bugün başka bir şeye ihtiyacım yok.,Buena pesca. Hoy no necesito nada más.
-QUEST_JOURNAL,Quests: %s,Görevler: %s,Misiones: %s
-QUEST_DONE_TOAST,Quest done: %s,Görev tamam: %s,Misión cumplida: %s
-TACKLE_ROD_FLOAT,Float rod (4 m),Şamandıra kamışı (4 m),Caña de boya (4 m)
-TACKLE_REEL_FLOAT,Light spinning reel,Hafif makara,Carrete ligero
-TACKLE_LINE_FLOAT,Fine monofilament line,İnce monofilament misina,Sedal monofilamento fino
-TACKLE_LEADER_FLOAT,Fluorocarbon hook length,Florokarbon köstek,Bajo de fluorocarbono
-TACKLE_FLOAT_RIG,Float with shot and a single hook,Kurşunlu şamandıra ve tek iğne,Boya con plomos y un anzuelo
-TACKLE_ROD_BOTTOM,Bottom rod (3.9 m),Dip kamışı (3.9 m),Caña de fondo (3.9 m)
-TACKLE_REEL_BOTTOM,Large spinning reel,Büyük makara,Carrete grande
-TACKLE_LINE_BOTTOM,Strong monofilament line,Kalın monofilament misina,Sedal monofilamento grueso
-TACKLE_LEADER_BOTTOM,Monofilament hook length,Monofilament köstek,Bajo de monofilamento
-TACKLE_BOTTOM_RIG,Pear lead with a hook length,Armut kurşun ve köstekli iğne,Plomo de pera con bajo y anzuelo
-BAIT_ON_FLOAT,under a float,şamandırada,bajo boya
-BAIT_ON_BOTTOM,on the bottom,dipte,a fondo
-TACKLE_BAIT_SHRIMP,Shrimp (bait),Karides (yem),Gamba (cebo)
-RIG_FLOAT_DEPTH,Float depth: %.1f m,Şamandıra derinliği: %.1f m,Profundidad de la boya: %.1f m
-RIG_DEEPER,Deeper,Derine,Más hondo
-RIG_SHALLOWER,Shallower,Sığa,Menos hondo
-NO_BAIT,No bait left: buy shrimp at the tackle shop,Yem kalmadı: olta dükkânından karides al,No queda cebo: compra gambas en la tienda
-TACKLE_BAIT_LIVE_ISTAVRIT,Live horse mackerel (from your bag),Canlı istavrit (çantandan),Jurel vivo (de tu bolsa)
-RIG_BAIT,Bait,Yem,Cebo
-NO_LIVE_BAIT,No legal-size horse mackerel in your bag for live bait,Canlı yem için çantanda yasal boy istavrit yok,No tienes jureles de talla legal en la bolsa para cebo vivo
-LIVE_BAIT_SPENT,The live bait is spent,Canlı yem bitti,El cebo vivo se agotó
-DBG_SPOT,Spot,Yer,Lugar
-SPOT_SARAYBURNU,Sarayburnu,Sarayburnu,Sarayburnu
-POS_SARAYBURNU_TIP,"The point, Bosphorus side","Burun ucu, Boğaz tarafı","La punta, lado del Bósforo"
-POS_SARAYBURNU_MARMARA,Marmara side,Marmara tarafı,Lado del Mármara
-POS_SARAYBURNU_HORN,Golden Horn side,Haliç tarafı,Lado del Cuerno de Oro
-BAG_TITLE,Bag,Çanta,Bolsa
-BAG_FISH,Fish: %d · worth %s,Balık: %d · değeri %s,Peces: %d · valen %s
-BAG_TACKLE,Tackle and bait,Takım ve yem,Aparejos y cebo
-BAG_TACKLE_LINE,%s × %d,%s × %d,%s × %d
-FISH_AIM_HINT,"Aim with your left thumb on the gauge, then hold Cast","Sol başparmağınla göstergeden nişan al, sonra At'a basılı tut",Apunta con el pulgar izquierdo en el indicador y mantén Lanzar
-BAIT_TITLE,Bait the hook: %s,İğneye tak: %s,Ceba el anzuelo: %s
-BAIT_DONE,Baited: %s,Takıldı: %s,Cebado: %s
-BAIT_RESULT_GOOD,well done,iyi,bien
-BAIT_RESULT_FAIR,it will do,idare eder,pasable
-BAIT_RESULT_POOR,"badly, it may come off","kötü, düşebilir","mal, puede soltarse"
-BAIT_FLEW_OFF,The bait flew off the hook,Yem iğneden uçtu,El cebo salió volando del anzuelo
-BAIT_STOLEN,The fish stole the bait,Balık yemi çaldı,El pez robó el cebo
-BAIT_STEP_LIVE_HOLD,Hold the fish still with your thumb,Balığı başparmağınla sabit tut,Sujeta el pez quieto con el pulgar
-BAIT_STEP_LIVE_HOOK,"Hook it just behind the back fin, not into the spine","Sırt yüzgecinin hemen arkasından tak, omurgaya değil","Engánchalo tras la aleta dorsal, no en la espina"
-BAIT_STEP_SHRIMP_PEEL,Swipe the shell off the tail,Kuyruktaki kabuğu sıyır,Quita la cáscara de la cola
-BAIT_STEP_SHRIMP_THREAD,Thread the hook from the tail along the body,İğneyi kuyruktan gövde boyunca geçir,Ensarta el anzuelo desde la cola por el cuerpo
-BAIT_STEP_SHRIMP_HIDE,Bring the point out and hide it,Ucu çıkar ve gizle,Saca la punta y escóndela
-BAIT_STEP_SOFT_LINE_UP,Push the point into the nose,Ucu burnundan sok,Clava la punta en el morro
-BAIT_STEP_SOFT_THREAD,Thread it straight along the body,Gövde boyunca düz geçir,Ensártalo recto por el cuerpo
-BAIT_STEP_SOFT_STRAIGHT,Bring the point out on top,Ucu üstten çıkar,Saca la punta por arriba
-BAIT_STEP_SNAP_OPEN,Open the snap,Klipsi aç,Abre el imperdible
-BAIT_STEP_SNAP_CLIP,Clip the snap to the lure's eye,Klipsi yemin halkasına tak,Engancha el imperdible a la anilla
-BAIT_STEP_SABIKI_UNWIND,Unwind the tangled feathers,Dolaşmış tüyleri çöz,Desenreda las plumas
-BAIT_STEP_SABIKI_WEIGHT,Clip the weight to the end,Kurşunu uca tak,Engancha el plomo al final
-DBG_NEXT_SHOP,Next shop,Sonraki dükkân,Siguiente tienda
-DBG_NEXT_PERSON,Next person,Sonraki kişi,Siguiente persona
-GOAL_FIRST_FISH,Land your first fish,İlk balığını tut,Saca tu primer pez
-GOAL_FIRST_ISTAVRIT,Catch a horse mackerel,Bir istavrit tut,Pesca un jurel
-GOAL_CAST_2,Reach casting level 2,Atışta 2. seviyeye çık,Llega al nivel 2 de lanzado
-GOAL_TEN_FISH,Land 10 fish,10 balık tut,Saca 10 peces
-GOAL_FIRST_LUFER,Catch a bluefish,Bir lüfer tut,Pesca una anjova
-GOAL_FIRST_QUEST,Finish a quest,Bir görevi bitir,Termina un encargo
-GOAL_ISTAVRIT_17,A horse mackerel of 17 cm,17 cm'lik bir istavrit,Un jurel de 17 cm
-GOAL_THREE_SPECIES,Catch all three species,Üç türü de tut,Pesca las tres especies
-GOAL_STRIKE_3,Reach strike level 3,Kanca vurmada 3. seviyeye çık,Llega al nivel 3 de clavada
-GOAL_LUFER_35,A bluefish of 35 cm,35 cm'lik bir lüfer,Una anjova de 35 cm
-GOAL_THREE_QUESTS,Finish three quests,Üç görevi bitir,Termina tres encargos
-GOAL_FIFTY_FISH,Land 50 fish,50 balık tut,Saca 50 peces
-GOAL_KNOTS_4,Reach knots level 4,Düğümde 4. seviyeye çık,Llega al nivel 4 de nudos
-GOAL_PALAMUT_50,A bonito of 50 cm,50 cm'lik bir palamut,Un bonito de 50 cm
-GOAL_NEXT,Next: %s · %d/%d,Sıradaki: %s · %d/%d,Siguiente: %s · %d/%d
-GOAL_ALL_DONE,Every goal reached,Bütün hedefler tamam,Todas las metas logradas
-GOAL_DONE,%s · done,%s · tamam,%s · hecho
-GOAL_PROGRESS,%s · %d/%d,%s · %d/%d,%s · %d/%d
-BADGE_EARNED,Badge earned: %s,Rozet kazandın: %s,Insignia ganada: %s
-BAG_BADGES,Badges,Rozetler,Insignias
-RANK_LINE,Level %d · %s · %d of %d badges,Seviye %d · %s · %d/%d rozet,Nivel %d · %s · %d de %d insignias
-RANK_0,Newcomer,Acemi,Novato
-RANK_1,Bridge regular,Köprü müdavimi,Habitual del puente
-RANK_2,Shore angler,Kıyı balıkçısı,Pescador de orilla
-RANK_3,Master of the bridge,Köprünün ustası,Maestro del puente
-RANK_4,Old hand of the strait,Boğazın kurdu,Lobo de mar del estrecho
-RANK_5,Legend of the shore,Kıyının efsanesi,Leyenda de la orilla
-FISH_AIM_DIST,≈ %d m,≈ %d m,≈ %d m
-FISH_AIM_STRAIGHT,Aim: straight out,Nişan: tam karşı,Puntería: al frente
-FISH_AIM_LEFT,Aim: %d° left,Nişan: %d° sol,Puntería: %d° izquierda
-FISH_AIM_RIGHT,Aim: %d° right,Nişan: %d° sağ,Puntería: %d° derecha
-BAIT_CHOOSE_TITLE,What goes on the hook?,İğneye ne takacaksın?,¿Qué pones en el anzuelo?
-BAIT_CHOOSE_HINT,Pick a bait or lure from your bag; the rig changes with it,Çantandan bir yem seç; takım da ona göre değişir,Elige un cebo o señuelo de la bolsa; el aparejo cambia con él
-BAIT_IN_BAG,In your bag: %d,Çantada: %d,En la bolsa: %d
-BAIT_START_HERE,Start at the ring,Halkadan başla,Empieza en el aro
-FISH_BAIT,Bait,Yem,Cebo
-WEEK_TITLE,This week (%s),Bu hafta (%s),Esta semana (%s)
-WEEK_CLAIM,Claim,Al,Recoger
-WEEK_CLAIMED,claimed,alındı,recogido
-WEEK_DONE,Weekly task done: %s (claim it in the bag),Haftalık görev tamam: %s (çantadan al),Tarea semanal hecha: %s (recógela en la bolsa)
-WEEK_FISH_8,Land 8 fish,8 balık tut,Saca 8 peces
-WEEK_ISTAVRIT_5,Catch 5 horse mackerel,5 istavrit tut,Pesca 5 jureles
-WEEK_CASTS_40,Make 40 casts,40 atış yap,Haz 40 lances
-WEEK_QUEST_1,Finish a quest,Bir görev bitir,Termina un encargo
-SPECIES_PICAREL,Picarel,İzmarit,Caramel
-JUR_TR,Turkey,Türkiye,Turquía
-JUR_ES_AN,"Spain, Andalusia","İspanya, Endülüs","España, Andalucía"
-JUR_IT,Italy,İtalya,Italia
-JUR_PT,Portugal,Portekiz,Portugal
-JUR_GR,Greece,Yunanistan,Grecia
-UNLOCK_AT,%s opens at level %d,"%s, %d. seviyede açılır",%s se abre en el nivel %d
-UNLOCK_NEXT,Next to open: %s at level %d,"Sıradaki açılım: %s, %d. seviyede",Lo siguiente: %s en el nivel %d
-UNLOCK_BOAT,A boat,Tekne,Una barca
-UNLOCK_SHORT,Opens at level %d,%d. seviyede açılır,Se abre en el nivel %d
-LURE_TORN,It tore the soft plastic's tail off: put a new one on,Balık silikonun kuyruğunu koparıp kaçtı: yenisini tak,Arrancó la cola del vinilo: pon uno nuevo
-FOUL_WEED,Not a fish: a clump of weed came up,Balık değil: bir tutam yosun geldi,No era un pez: salió un manojo de algas
-FOUL_SNAG_FREED,Snagged on the bottom; it came free,Dibe takıldı; kurtuldu,Enganchado en el fondo; se soltó
-FOUL_SNAG_BREAK,Snagged on the bottom and the line parted,Dibe takıldı ve misina koptu,Enganchado en el fondo y el sedal se rompió
-FISH_SABIKI_EXTRA,"+%d more on the other hooks, %d empty (%s)","Diğer iğnelerde +%d balık daha, %d boş (%s)","+%d más en los otros anzuelos, %d vacíos (%s)"
-DBG_FORCE_WEED,Force weed,Yosun zorla,Forzar algas
-DBG_FORCE_SNAG,Force a snag,Dibe takılma zorla,Forzar enganche
-FISH_RELEASE_SMALL,Put the undersize back (%d),Küçükleri denize bırak (%d),Devolver los pequeños (%d)
-BAIT_RESUME,Carry on from the ring,Halkadan devam et,Sigue desde el aro
-BAIT_GOOD_FOR,Good for: %s,Uygun: %s,Bueno para: %s
-SPECIES_SQUID,European squid,Kalamar,Calamar
-TACKLE_ROD_EGI,Squid rod,Kalamar oltası,Caña de calamar
-TACKLE_REEL_EGI,Squid reel,Kalamar makarası,Carrete de calamar
-TACKLE_LINE_EGI,Squid braid,Kalamar örgü misinası,Trenzado de calamar
-TACKLE_LEADER_EGI,Squid leader,Kalamar lideri,Bajo de línea de calamar
-TACKLE_LURE_EGI,Squid jig (egi),Kalamar zokası (egi),Jibionera (egi)
-MAIN_MAP,Map,Harita,Mapa
-MAP_TITLE,Where to fish?,Nerede balık tutacaksın?,¿Dónde pescar?
-MAP_HINT,Pick a country; its own rules decide the legal sizes,Bir ülke seç; yasal boyları oranın kuralları belirler,Elige un país; sus normas fijan las tallas legales
-MAP_PICK_SPOT,Tap a pin on the chart,Haritada bir iğneye dokun,Toca un alfiler en la carta
-MAP_FISH_HERE,Fish here,Burada balık tut,Pescar aquí
-MAP_SPOTS,%d spots,%d yer,%d lugares
-MAP_COMING,Spots coming,Yerler yakında,Lugares próximamente
-MAP_RULES_READ,Rules read from the official text,Kurallar resmî metinden okundu,Normas leídas del texto oficial
-MAP_RULES_UNOFFICIAL,Rules from guides (unofficial),Kurallar rehberlerden (resmî değil),Normas de guías (no oficial)
-MAP_SPECIES,Species: %s,Türler: %s,Especies: %s
-MAP_POSITIONS,%d places to stand,%d durulacak yer,%d puestos
-MAP_SHORE_PIER,A bridge over the water,Suyun üstünde bir köprü,Un puente sobre el agua
-MAP_SHORE_ROCK,A rocky shore,Kayalık bir kıyı,Una costa rocosa
-MAP_SHORE_HARBOUR,A harbour,Bir liman,Un puerto
-MAP_SHORE_SAND,A sandy shore,Kumluk bir kıyı,Una costa de arena
-SPOT_IZMIR_KORDON,İzmir Kordon,İzmir Kordon,Kordon de Esmirna
-POS_IZMIR_ALSANCAK,"Alsancak, by the ferry pier","Alsancak, vapur iskelesi yanı","Alsancak, junto al muelle del ferri"
-POS_IZMIR_PASAPORT,Pasaport pier,Pasaport iskelesi,Muelle de Pasaport
-POS_IZMIR_KONAK,Konak pier,Konak iskelesi,Muelle de Konak
-SPECIES_GILTHEAD,Gilthead sea bream,Çipura,Dorada
-SPECIES_SEABASS,European sea bass,Levrek,Lubina
-SPECIES_WHITE_BREAM,White sea bream,Sargoz,Sargo
-SPOT_ES_BANUS,Puerto Banús breakwaters,Puerto Banús mendirekleri,Espigones de Puerto Banús
-POS_BANUS_BENABOLA,Benabola breakwater,Benabola mendireği,Espigón de Benabola
-POS_BANUS_T,A T-shaped breakwater,T biçimli mendirek,Espigón en T
-POS_BANUS_MOUTH,By the harbour mouth,Liman ağzı,Junto a la bocana
-SPOT_ES_MARO,Maro rocks,Maro kayalıkları,Rocas de Maro
-POS_MARO_ROCKS,Rocks under the cliffs,Yalıyar altındaki kayalar,Rocas bajo los acantilados
-POS_MARO_POINT,Rock point,Kayalık burun,Punta rocosa
-POS_MARO_BEACH,End of the gravel beach,Çakıllı kumsalın ucu,Final de la playa de grava
-SPOT_ES_ALMERIA,Almería breakwater,Almería mendireği,Espigón de Almería
-POS_ALMERIA_SEA,Platforms on the open-sea side,Açık deniz tarafındaki platformlar,Puestos de la cara de mar abierto
-POS_ALMERIA_TIP,Breakwater tip,Mendirek ucu,Punta del espigón
-POS_ALMERIA_INNER,Harbour side,Liman tarafı,Cara del puerto
-SPOT_IT_NAPOLI,Naples harbour piers,Napoli liman iskeleleri,Muelles del puerto de Nápoles
-POS_NAPOLI_SAN_VINCENZO,Molo San Vincenzo,San Vincenzo iskelesi,Muelle de San Vincenzo
-POS_NAPOLI_BEVERELLO,Molo Beverello,Beverello iskelesi,Muelle Beverello
-POS_NAPOLI_MOLOSIGLIO,Molosiglio marina wall,Molosiglio marina duvarı,Muro del puerto deportivo de Molosiglio
-SPOT_IT_TRIESTE,"Trieste, Molo Audace","Trieste, Molo Audace","Trieste, Molo Audace"
-POS_TRIESTE_TIP,Pier head,İskele başı,Punta del muelle
-POS_TRIESTE_SAN_GIORGIO,San Giorgio basin side,San Giorgio havzası tarafı,Lado de la dársena de San Giorgio
-POS_TRIESTE_SAN_GIUSTO,San Giusto basin side,San Giusto havzası tarafı,Lado de la dársena de San Giusto
-SPOT_IT_GENOVA,"Genoa, Corso Italia rocks","Cenova, Corso Italia kayalıkları","Génova, rocas de Corso Italia"
-POS_GENOVA_PUNTA_VAGNO,By the Punta Vagno lighthouse,Punta Vagno fenerinin yanı,Junto al faro de Punta Vagno
-POS_GENOVA_SCOGLIERA,Rock armour,Kaya dolgusu,Escollera
-POS_GENOVA_BOCCADASSE,Boccadasse,Boccadasse,Boccadasse
-SPOT_GR_THESSALONIKI,Thessaloniki waterfront,Selanik sahili,Paseo marítimo de Salónica
-POS_GR_NEA_PARALIA,Nea Paralia,Nea Paralia,Nea Paralia
-POS_GR_WHITE_TOWER,By the White Tower,Beyaz Kule önü,Junto a la Torre Blanca
-POS_GR_THESS_PORT,Harbour mole,Liman mendireği,Dique del puerto
-SPOT_GR_KAVALA,Kavala harbour,Kavala limanı,Puerto de Kavala
-POS_GR_KAVALA_MOLE,Breakwater,Mendirek,Rompeolas
-POS_GR_KAVALA_QUAY,Fishing harbour quay,Balıkçı limanı rıhtımı,Muelle del puerto pesquero
-POS_GR_KAVALA_ROCKS,Rocks under the old town,Eski şehrin altındaki kayalar,Rocas bajo el casco antiguo
-SPOT_GR_PATRAS,Patras harbour,Patras limanı,Puerto de Patras
-POS_GR_PATRAS_MOLE,Harbour mole,Liman mendireği,Dique del puerto
-POS_GR_PATRAS_QUAY,Old harbour quay,Eski liman rıhtımı,Muelle del puerto viejo
-POS_GR_PATRAS_BEACH,Beach groyne,Kumsal mahmuzu,Espigón de la playa
-SPOT_PT_SESIMBRA,Sesimbra harbour,Sesimbra limanı,Puerto de Sesimbra
-POS_PT_SESIMBRA_BREAKWATER,Breakwater,Mendirek,Rompeolas
-POS_PT_SESIMBRA_HARBOUR,Fishing harbour,Balıkçı limanı,Puerto pesquero
-POS_PT_SESIMBRA_ROCKS,Rocks west of the town,Kasabanın batısındaki kayalar,Rocas al oeste del pueblo
-SPOT_PT_LAGOS,Lagos harbour mouth,Lagos liman ağzı,Bocana del puerto de Lagos
-POS_PT_LAGOS_EAST,East mole,Doğu mendireği,Dique este
-POS_PT_LAGOS_WEST,West mole,Batı mendireği,Dique oeste
-POS_PT_LAGOS_BANDEIRA,Rocks by the fort,Kale yanındaki kayalar,Rocas junto al fuerte
-SPOT_PT_CASCAIS,Cascais bay,Cascais koyu,Bahía de Cascais
-POS_PT_CASCAIS_MARINA,Marina breakwater,Marina mendireği,Rompeolas del puerto deportivo
-POS_PT_CASCAIS_PIER,Fishing pier,Balıkçı iskelesi,Muelle de pescadores
-POS_PT_CASCAIS_ROCKS,Cliff rocks,Yalıyar kayaları,Rocas del acantilado
-DBG_FISH_AT,Fish at a spot…,Bir yerde balık tut…,Pescar en un lugar…
-POS_BOAT_GALATA,A boat in the Strait,Boğaz'da tekne,Una barca en el estrecho
-POS_BOAT_ALMERIA,A boat off Almería,Almería açığında tekne,Una barca frente a Almería
-POS_BOAT_TRIESTE,A boat in the Gulf of Trieste,Trieste Körfezi'nde tekne,Una barca en el golfo de Trieste
-POS_BOAT_SESIMBRA,A boat off Sesimbra,Sesimbra açığında tekne,Una barca frente a Sesimbra
-POS_BOAT_KAVALA,A boat off Kavala,Kavala açığında tekne,Una barca frente a Kavala
-BOAT_RENT_KEY,Boat (%d coins),Tekne (%d jeton),Barca (%d monedas)
-BOAT_BACK_KEY,Back to shore,Kıyıya dön,Volver a tierra
-BOAT_RENTED,Boat rented for %d coins: drop the lure straight down,Tekne %d jetona kiralandı: yemi dikine bırak,Barca alquilada por %d monedas: deja caer el señuelo en vertical
-BOAT_BACK,Back on the shore,Kıyıya dönüldü,De vuelta en tierra
-BOAT_NO_MONEY,A boat costs %d coins,Tekne %d jeton,Una barca cuesta %d monedas
-BOAT_DRIFT_HUD,"drift %.2f m/s, %.0f m out","sürüklenme %.2f m/sn, %.0f m açıkta","deriva %.2f m/s, %.0f m mar adentro"
-FLOAT_DRIFT_HUD,"current %.2f m/s, float %.0f m along","akıntı %.2f m/sn, şamandıra %.0f m sürüklendi","corriente %.2f m/s, boya %.0f m a la deriva"
-FISH_GIVE_LINE,Let line out,Misina ver,Soltar línea
-FISH_GIVE_LINE_ON,Stop the line,Misinayı durdur,Parar la línea
-FISH_DRIFT_HINT,"Let line out: the current carries the float to new water, but a long drift hooks worse","Misina ver: akıntı şamandırayı yeni suya taşır, ama uzun sürüklenmede kanca zor tutar","Suelta línea: la corriente lleva la boya a agua nueva, pero a mucha deriva se clava peor"
-MAP_BOAT,A boat for rent (%d coins),Kiralık tekne (%d jeton),Barca de alquiler (%d monedas)
-DBG_BOAT_ON,Boat: board (free),Tekne: bin (ücretsiz),Barca: subir (gratis)
-DBG_BOAT_OFF,Boat: back to shore,Tekne: kıyıya dön,Barca: volver a tierra
-DBG_BOAT_NONE,Boat: none here,Tekne: burada yok,Barca: aquí no hay
-NPC_GENNARO,Gennaro,Gennaro,Gennaro
-NPC_SALVATORE,Salvatore,Salvatore,Salvatore
-NPC_ROSA,Rosa,Rosa,Rosa
-NPC_CIRO,Ciro,Ciro,Ciro
-WORLD_SIGN_MOLO_BEVERELLO,Molo Beverello,Molo Beverello,Molo Beverello
-WORLD_SIGN_MOLO_SAN_VINCENZO,Molo San Vincenzo,Molo San Vincenzo,Molo San Vincenzo
-WORLD_SIGN_MOLOSIGLIO,Molosiglio,Molosiglio,Molosiglio
-WORLD_SIGN_STAZIONE_MARITTIMA,Stazione Marittima,Stazione Marittima,Stazione Marittima
-FISH_FIRST_TAKE_HINT,A fish has it: tap Strike now!,Balık aldı: hemen Tak!'a bas!,¡Un pez ha picado: pulsa Clava ya!
-FISH_FIRST_MISS_HINT,"It let go. When Strike turns red, tap it at once.",Bıraktı. Tak! kırmızıya dönünce hemen bas.,"Lo ha soltado. Cuando Clava se ponga roja, púlsalo enseguida."
-CARD_SAVE,Save the catch card,Av kartını kaydet,Guardar la tarjeta de la captura
-CARD_SAVED,Catch card saved,Av kartı kaydedildi,Tarjeta guardada
-MAIN_ALMANAC,What is biting now,Şu an ne çıkıyor?,Qué pica ahora
-ALMANAC_TITLE,%s: what is biting,%s: ne çıkıyor?,%s: qué pica
-ALMANAC_TEMP,sea %.1f °C,deniz %.1f °C,mar %.1f °C
-ALMANAC_LEVEL_GOOD,Likely now,Şu an bol,Probable ahora
-ALMANAC_LEVEL_SOME,Possible,Çıkabilir,Posible
-ALMANAC_LEVEL_FEW,Rare now,Şu an az,Escaso ahora
-ALMANAC_LEVEL_OUT,Out of season,Mevsimi değil,Fuera de temporada
-ALMANAC_BEST,best at %s,en iyi: %s,mejor: %s
-ALMANAC_MIN,legal size %.0f cm,yasal boy %.0f cm,talla legal %.0f cm
-ALMANAC_NO_MIN,no legal size listed,yasal boy listede yok,sin talla legal en la lista
-ALMANAC_CLOSED,closed season %s,yasak dönem %s,veda %s
-ALMANAC_DAY_LIMIT,Day limit: %.0f kg per angler,Günlük sınır: kişi başı %.0f kg,Límite diario: %.0f kg por pescador
-ALMANAC_NOTE,"Sourced: the fish found here, the sea temperature, the legal sizes and closed seasons (official text). The game's own estimate: how likely each fish is now and its best time. Check the current rules before you fish.","Kaynaklı: burada bulunan türler, deniz suyu sıcaklığı, yasal boylar ve yasak dönemler (resmî metin). Oyunun kendi tahmini: her balığın şu an çıkma olasılığı ve en iyi saati. Balığa çıkmadan önce güncel kuralları kontrol et.","Con fuente: las especies de aquí, la temperatura del mar, las tallas legales y las vedas (texto oficial). Estimación del juego: la probabilidad de cada pez ahora y su mejor hora. Comprueba las normas vigentes antes de pescar."
-ALMANAC_NOTE_GUIDES,"Sourced: the fish found here and the sea temperature; the legal sizes come from guides, not the official text. The game's own estimate: how likely each fish is now and its best time. Check the current rules before you fish.","Kaynaklı: burada bulunan türler ve deniz suyu sıcaklığı; yasal boylar resmî metinden değil, rehberlerden. Oyunun kendi tahmini: her balığın şu an çıkma olasılığı ve en iyi saati. Balığa çıkmadan önce güncel kuralları kontrol et.","Con fuente: las especies de aquí y la temperatura del mar; las tallas legales vienen de guías, no del texto oficial. Estimación del juego: la probabilidad de cada pez ahora y su mejor hora. Comprueba las normas vigentes antes de pescar."
-MONTH_1,January,Ocak,Enero
-MONTH_2,February,Şubat,Febrero
-MONTH_3,March,Mart,Marzo
-MONTH_4,April,Nisan,Abril
-MONTH_5,May,Mayıs,Mayo
-MONTH_6,June,Haziran,Junio
-MONTH_7,July,Temmuz,Julio
-MONTH_8,August,Ağustos,Agosto
-MONTH_9,September,Eylül,Septiembre
-MONTH_10,October,Ekim,Octubre
-MONTH_11,November,Kasım,Noviembre
-MONTH_12,December,Aralık,Diciembre
-FISH_SELF_HOOKED,It hooked itself on the sabiki!,Çapariye kendi takıldı!,¡Se ha clavado solo en la potera!
-ALMANAC_CLOSED_NOW,closed now: do not keep it,şu an yasak: tutma,veda ahora: no lo guardes
-FIGHT_MARK_DRAG,drag,fren,freno
-FIGHT_MARK_BREAK,line breaks,misina kopar,se rompe
-FIGHT_MARK_STRAIN,strain,zorlanma,esfuerzo
-LOG_SEASON_GOAL,This month here: %d of the %d fish in season are not in your log yet,Bu ay burada: %d tür henüz defterinde yok (mevsimi olan %d türden),Este mes aquí: %d de los %d peces de temporada aún no están en tu registro
-LOG_NOW,%s · best at %s,%s · en iyi: %s,%s · mejor: %s
-SPOT_MODA,"Moda, Kadıköy","Moda, Kadıköy","Moda, Kadıköy"
-POS_MODA_INCIBURNU,İnciburnu lighthouse,İnciburnu Feneri,Faro de İnciburnu
-POS_MODA_KOYU,"Moda bay, by the sailing club","Moda Koyu, Deniz Kulübü önü","Bahía de Moda, junto al club náutico"
-POS_KADIKOY_SAHIL,Kadıköy waterfront,Kadıköy sahili,Paseo marítimo de Kadıköy
-BOAT_ANCHOR_DOWN,Drop anchor,Demir at,Echar el ancla
-BOAT_ANCHOR_UP,Weigh anchor,Demir al,Levar el ancla
-BOAT_ANCHORED,At anchor: the boat holds over this water,Demirde: tekne aynı suyun üstünde duruyor,Fondeado: el barco se queda sobre esta agua
-BOAT_DRIFTING,Drifting with the wind,Rüzgârla sürükleniyor,A la deriva con el viento
-NPC_KEMAL,Kemal,Kemal,Kemal
-NPC_ZEYNEP,Zeynep,Zeynep,Zeynep
-NPC_SELIM,Selim,Selim,Selim
-NPC_DERYA,Derya,Derya,Derya
-WORLD_SIGN_KADIKOY,Kadıköy,Kadıköy,Kadıköy
-WORLD_SIGN_INCIBURNU,İnciburnu,İnciburnu,İnciburnu
-WORLD_SIGN_MODA,Moda,Moda,Moda
-WORLD_SIGN_KADIKOY_ISKELE,Kadıköy ferry quay,Kadıköy İskelesi,Muelle de Kadıköy
-WORLD_SIGN_MODA_CLUB,Moda Sailing Club,Moda Deniz Kulübü,Club Náutico de Moda
-QUEST_KEMAL_LIGHTHOUSE_TITLE,Bluefish off the lighthouse,Fenerin dibinden lüfer,Anjovas junto al faro
-QUEST_KEMAL_LIGHTHOUSE_ASK,"When the bluefish run past İnciburnu at dusk, I am always one short. Bring me two, legal size.",Akşamüstü lüfer İnciburnu'nun önünden geçerken hep bir eksik kalırım. Bana yasal boy iki lüfer getir.,"Cuando las anjovas pasan por İnciburnu al atardecer, siempre me falta una. Tráeme dos de talla legal."
-QUEST_KEMAL_LIGHTHOUSE_THANKS,"There they are! Take this minnow, it swims well in the current off the point.","İşte bunlar! Al şu maketi, burnun önündeki akıntıda iyi yüzer.","¡Ahí están! Toma este minnow, nada bien en la corriente de la punta."
-QUEST_ZEYNEP_PICAREL_TITLE,Picarel for the pan,Tava için izmarit,Caramel para la sartén
-QUEST_ZEYNEP_PICAREL_ASK,Picarel fried crisp is the best of Moda. Four from the bay and we will have a plate.,"Çıtır kızarmış izmarit Moda'nın en iyisidir. Koydan dört tane getir, bir tabak olsun.",El caramel frito crujiente es lo mejor de Moda. Cuatro de la bahía y tendremos un plato.
-QUEST_ZEYNEP_PICAREL_THANKS,"Lovely. Have these soft baits, the picarel like them on a light jig.","Harika. Al şu silikonları, izmarit hafif jig kafasında sever.","Precioso. Toma estos vinilos, al caramel le gustan con una cabeza ligera."
-QUEST_GENNARO_ORATA_TITLE,A bream for Sunday,Pazar sofrasına çipura,Una dorada para el domingo
-QUEST_GENNARO_ORATA_ASK,"Sunday we eat at my sister's, and I promised her a gilthead bream from the moli. A good one: 22 cm or more.","Pazar kız kardeşimde yemekteyiz, ona mendireklerden bir çipura sözü verdim. İyisinden olsun: 22 santim ve üstü.",El domingo comemos en casa de mi hermana y le prometí una dorada de los muelles. Una buena: de 22 cm o más.
-QUEST_GENNARO_ORATA_THANKS,"Bellissima! Take these shrimp. Under a float, a bream cannot leave them alone.",Bellissima! Al şu karidesleri. Şamandıranın altında çipura onlara dayanamaz.,"¡Bellissima! Toma estas gambas. Bajo un flotador, la dorada no se les resiste."
-QUEST_SALVATORE_CALAMARI_TITLE,Squid under the lamps,Lambaların altında kalamar,Calamares bajo las farolas
-QUEST_SALVATORE_CALAMARI_ASK,On winter nights the squid come up to the lights of the Molosiglio. Bring me two for the frying pan.,Kış gecelerinde kalamarlar Molosiglio'nun ışıklarına çıkar. Tavaya iki tane getir.,En las noches de invierno los calamares suben a las luces del Molosiglio. Tráeme dos para la sartén.
-QUEST_SALVATORE_CALAMARI_THANKS,Two beauties. Have this squid jig: work it slowly and they follow it up out of the dark.,"İki güzellik. Al şu kalamar zokasını: yavaş çalıştır, karanlıktan peşinden gelirler.",Dos preciosidades. Toma esta jibionera: muévela despacio y la siguen desde la oscuridad.
-CLOCK_NOW_DAWN,Dawn is breaking,Şafak söküyor,Amanece
-CLOCK_NOW_DAY,Full daylight now,Gün ağardı,Ya es de día
-CLOCK_NOW_EVENING,Evening is coming on,Akşam oluyor,Cae la tarde
-CLOCK_NOW_NIGHT,Night has fallen,Gece oldu,Ha caído la noche
-WAIT_TITLE,Now %s. Wait at the water until:,Şimdi %s. Suyun başında bekle:,Ahora %s. Esperar junto al agua hasta:
-WAIT_FOR,"%s, from %s","%s, saat %s","%s, desde las %s"
-WAIT_LATER,%s (%d h %d min later),%s (%d sa %d dk sonra),%s (%d h %d min después)
-ALMANAC_SUN,"sunrise %s, sunset %s","gün doğumu %s, batımı %s","sale el sol %s, se pone %s"
-FISH_WAIT,Wait,Bekle,Esperar
-CARD_SHARE,Share the catch card,Av kartını paylaş,Compartir la tarjeta de la captura
-CARD_SHARE_TEXT,"%s, %s, %s. Caught in Mera: %s","%s, %s, %s. Mera'da tutuldu: %s","%s, %s, %s. Pescado en Mera: %s"
-NPC_MANOLO,Manolo,Manolo,Manolo
-NPC_ENCARNA,Encarna,Encarna,Encarna
-NPC_ROCIO,Rocío,Rocío,Rocío
-NPC_JUANJO,Juanjo,Juanjo,Juanjo
-WORLD_SIGN_ALCAZABA,Alcazaba,Alcazaba,Alcazaba
-WORLD_SIGN_PUERTA_DEL_MAR,Puerta del Mar,Puerta del Mar,Puerta del Mar
-WORLD_SIGN_CABLE_INGLES,Cable Inglés,Cable Inglés,Cable Inglés
-QUEST_MANOLO_SARGOS_TITLE,White bream off the blocks,Bloklardan sargoz,Sargos de los bloques
-QUEST_MANOLO_SARGOS_ASK,"When the sea is up, the white bream come in along the blocks to feed. Bring me two good ones, 25 cm or more.","Deniz kabardığında sargozlar yem için blokların dibine gelir. Bana iki iyisini getir, 25 santim ve üstü.","Cuando hay mar de fondo, los sargos se arriman a los bloques a comer. Tráeme dos buenos, de 25 cm o más."
-QUEST_MANOLO_SARGOS_THANKS,Now those are sargos! Take these shrimp: on the blocks there is no better bait.,İşte sargoz dediğin bu! Al şu karidesleri: bloklarda bundan iyi yem yok.,¡Eso sí son sargos! Toma estas gambas: en los bloques no hay mejor cebo.
-QUEST_ENCARNA_LUBINA_TITLE,A sea bass for the oven,Fırınlık levrek,Una lubina para el horno
-QUEST_ENCARNA_LUBINA_ASK,"My grandchildren come on Sunday and they want sea bass baked in salt. Find me one in the harbour, 28 cm or more.","Pazar günü torunlarım geliyor, tuzda levrek istiyorlar. Limanın içinden bana bir tane bul, 28 santim ve üstü.","El domingo vienen mis nietos y quieren lubina a la sal. Búscame una en el puerto, de 28 cm o más."
-QUEST_ENCARNA_LUBINA_THANKS,What a fish! Have this minnow: at dusk the sea bass hunt along the harbour wall.,Ne balık ama! Al şu maketi: akşamüstü levrekler liman duvarı boyunca avlanır.,¡Qué pescado! Toma este minnow: al atardecer las lubinas cazan junto al muro del puerto.
-NPC_STAVROS,Stavros,Stavros,Stavros
-NPC_ELENI,Eleni,Eleni,Eleni
-NPC_KOSTAS,Kostas,Kostas,Kostas
-NPC_DESPINA,Despina,Despina,Despina
-WORLD_SIGN_THESS_PORT,Port,Liman,Puerto
-WORLD_SIGN_ARISTOTELOUS,Aristotelous Square,Aristotelous Meydanı,Plaza Aristotelous
-WORLD_SIGN_WHITE_TOWER,White Tower,Beyaz Kule,Torre Blanca
-WORLD_SIGN_NEA_PARALIA,Nea Paralia,Nea Paralia,Nea Paralia
-QUEST_STAVROS_TSIPOURA_TITLE,Bream for the grill,Izgaralık çipura,Doradas para la parrilla
-QUEST_STAVROS_TSIPOURA_ASK,"I light the charcoal on my balcony on Saturday. Bring me two gilthead bream from the mole, 21 cm or more.","Cumartesi balkonda mangal yakıyorum. Bana mendirekten iki çipura getir, 21 santim ve üstü.","El sábado enciendo el carbón en mi balcón. Tráeme dos doradas del dique, de 21 cm o más."
-QUEST_STAVROS_TSIPOURA_THANKS,"Good bream, these! Take these soft baits: the bream nose along the mole's stones for them.",İşte çipura bu! Al şu silikonları: çipuralar mendireğin taşları boyunca bunlara burun sürter.,¡Buenas doradas! Toma estos vinilos: las doradas los buscan entre las piedras del dique.
-QUEST_ELENI_LAVRAKI_TITLE,A sea bass for a name day,İsim günü levreği,Una lubina para un santo
-QUEST_ELENI_LAVRAKI_ASK,"Sunday is my father's name day and he wants a sea bass in the oven with lemon. Catch me one by the White Tower, 30 cm or more.","Pazar babamın isim günü, fırında limonlu levrek istiyor. Beyaz Kule'nin önünden bana bir tane tut, 30 santim ve üstü.","El domingo es el santo de mi padre y quiere lubina al horno con limón. Péscame una junto a la Torre Blanca, de 30 cm o más."
-QUEST_ELENI_LAVRAKI_THANKS,My father will be so pleased! Have this minnow: in the evening the sea bass come right under the tower.,Babam çok sevinecek! Al şu maketi: akşamları levrekler kulenin dibine kadar gelir.,¡Mi padre se pondrá muy contento! Toma este minnow: al atardecer las lubinas llegan hasta el pie de la torre.
-NPC_JOAO,João,João,João
-NPC_TERESA,Teresa,Teresa,Teresa
-NPC_FERNANDA,Fernanda,Fernanda,Fernanda
-NPC_RUI,Rui,Rui,Rui
-WORLD_SIGN_PONTA_CAVALO,Ponta do Cavalo,Cavalo Burnu,Punta del Cavalo
-WORLD_SIGN_SESIMBRA_HARBOUR,Fishing harbour,Balıkçı limanı,Puerto pesquero
-WORLD_SIGN_PRAIA_OURO,Praia do Ouro,Praia do Ouro,Praia do Ouro
-WORLD_SIGN_SANTIAGO_FORT,Santiago Fortress,Santiago Kalesi,Fortaleza de Santiago
-WORLD_SIGN_PRAIA_CALIFORNIA,Praia da Califórnia,Praia da Califórnia,Praia da Califórnia
-QUEST_JOAO_SARGO_TITLE,A sargo from the rocks,Kayalıktan bir sargoz,Un sargo de las rocas
-QUEST_JOAO_SARGO_ASK,"Forty years I have fished these rocks for sargo, and my knees no longer like the climb. Bring me one of 30 cm or more, from the rocks under the Cavalo light.","Kırk yıldır bu kayalarda sargoz tutarım, artık dizlerim tırmanmayı sevmiyor. Cavalo fenerinin altındaki kayalardan bana 30 santim ve üstü bir tane getir.","Cuarenta años llevo pescando sargos en estas rocas y mis rodillas ya no quieren subir. Tráeme uno de 30 cm o más, de las rocas bajo el faro del Cavalo."
-QUEST_JOAO_SARGO_THANKS,"A proper sargo! Here, take my shrimp, it is what they like, and keep your knots tight.","İşte gerçek bir sargoz! Al, karidesimi de al, en sevdikleri budur; düğümlerini sıkı tut.","¡Un sargo de verdad! Toma mis gambas, es lo que les gusta, y aprieta bien los nudos."
-QUEST_TERESA_CARAPAU_TITLE,Carapaus for the grill,Izgaralık istavrit,Jureles para la brasa
-QUEST_TERESA_CARAPAU_ASK,"The grill at the tasca wants carapaus tonight, and mine came out too small. Catch me three of 16 cm or more in the harbour.","Meyhanenin ızgarası bu akşam istavrit istiyor, benimkiler çok küçük çıktı. Limandan bana 16 santim ve üstü üç tane tut.",La parrilla de la tasca quiere jureles esta noche y los míos han salido pequeños. Péscame tres de 16 cm o más en el puerto.
-QUEST_TERESA_CARAPAU_THANKS,"Lovely, they will go straight on the coals. Take this sabiki rig, it fills a bucket on a good night.","Harika, doğruca közün üstüne. Bu çapari takımını al, iyi bir gecede kovayı doldurur.","Estupendo, van directos a las brasas. Toma este aparejo de sabiki, llena un cubo en una buena noche."
-DBG_STAGE_BOAT,boat,tekne,barca
-DBG_STAGE_BEACH,beach,kumsal,playa
-DBG_STAGE_ROCKS,rocks,kayalık,rocas
-FISH_FIRST_REEL_HINT,"Lure near the bottom: hold the reel, turn a little","Yem dibe yaklaştı: makaraya basıp biraz sar","Señuelo cerca del fondo: mantén el carrete y recoge"
-MAIN_PROMISE,No ads · No energy · No paying to catch more,Reklam yok · Enerji yok · Parayla daha çok balık yok,Sin anuncios · Sin energía · Sin pagar para pescar más
-CHALLENGE_ACCEPT,Accept the challenge: %s,Meydan okumayı kabul et: %s,Acepta el reto: %s
-CHALLENGE_BAD_LINK,This challenge link cannot be read. Ask for a new one.,Bu meydan okuma linki okunamadı. Yenisini iste.,No se puede leer este enlace de reto. Pide uno nuevo.
-CHALLENGE_CASTS_LEFT,Casts left: %d,Kalan atış: %d,Lances restantes: %d
-CHALLENGE_DONE,Challenge over,Meydan okuma bitti,Reto terminado
-CHALLENGE_SCORE,You: %d g landed · best %.1f cm · %d fish,Sen: %d g balık · en büyük %.1f cm · %d balık,Tú: %d g capturados · mayor %.1f cm · %d peces
-CHALLENGE_RIVAL,Your friend: %d g · best %.1f cm,Arkadaşın: %d g · en büyük %.1f cm,Tu amigo: %d g · mayor %.1f cm
-CHALLENGE_WIN,You won! Send the rematch.,Kazandın! Rövanşı gönder.,¡Has ganado! Envía la revancha.
-CHALLENGE_LOSE,Your friend won this time. Try the same water again.,Bu sefer arkadaşın kazandı. Aynı suda tekrar dene.,Esta vez ganó tu amigo. Prueba de nuevo en la misma agua.
-CHALLENGE_TIE,"A tie, to the gram.","Berabere, gramı gramına.","Empate, gramo a gramo."
-CHALLENGE_SHARE,Send the challenge,Meydan okumayı gönder,Enviar el reto
-CHALLENGE_LEAVE,Leave,Çık,Salir
-CHALLENGE_SHARE_TEXT,"Mera, %s: in %d casts I landed %d g. Same water, same fish: can you beat it?","Mera, %s: %d atışta %d g balık çıkardım. Aynı su, aynı balık: geçebilir misin?","Mera, %s: en %d lances saqué %d g. Misma agua, mismos peces: ¿me superas?"
-CHALLENGE_COPIED,Link copied: paste it to a friend.,Link kopyalandı: arkadaşına yapıştır.,Enlace copiado: pégalo a un amigo.
-CHALLENGE_LINK,Challenge code: %s,Meydan okuma kodu: %s,Código del reto: %s
-DBG_CHALLENGE_END,End challenge,Meydanı bitir,Fin del reto
-DAILY_KEY,"Today's water: %s, %s","Günün suyu: %s, %s","El agua de hoy: %s, %s"
-DAILY_DONE,Today's water is fished,Günün suyu bitti,"El agua de hoy, pescada"
-DAILY_SHARE_TEXT,Mera · today's water %s · %s: %s %d g. Same water for everyone: can you beat it?,Mera · günün suyu %s · %s: %s %d g. Herkese aynı su: geçebilir misin?,Mera · el agua de hoy %s · %s: %s %d g. La misma agua para todos: ¿me superas?
-SPECIES_MACKEREL,Atlantic mackerel,Uskumru,Caballa
-SPECIES_ANCHOVY,European anchovy,Hamsi,Boquerón
-SPECIES_WHITING,Whiting,Mezgit,Merlán
-SPECIES_RED_MULLET,Red mullet,Barbunya,Salmonete de fango
-SPECIES_ANNULAR_BREAM,Annular seabream,İsparoz,Raspallón
-SPECIES_GOLDEN_GREY_MULLET,Golden grey mullet,Sarıkulak kefal,Galupe
-SPECIES_GARFISH,Garfish,Zargana,Aguja
-SPECIES_BLACK_SCORPIONFISH,Black scorpionfish,İskorpit,Rascacio
-SPECIES_BROWN_MEAGRE,Brown meagre,Eşkina,Corvallo
-SPECIES_SHI_DRUM,Shi drum,Minekop,Verrugato
-SPECIES_BLOTCHED_PICAREL,Blotched picarel,İstrongilos,Chucla
-SPECIES_COMMON_PANDORA,Common pandora,Mercan,Breca
-LOG_RARE_UNKNOWN,★ ???: a rare fish lives here,★ ???: burada nadir bir balık yaşıyor,★ ???: aquí vive un pez raro
-FISH_RARE_CATCH,A rare fish: %s!,Nadir bir balık: %s!,¡Un pez raro: %s!
-SPECIES_PAINTED_COMBER,Painted comber,Yazılı hani,Serrano
-SPECIES_ROUND_GOBY,Round goby,Kömürcü kaya balığı,Gobio redondo
-EVENT_RUN,"This week: %s running at %s · best at %s","Bu hafta: %s akını, %s · en iyi: %s","Esta semana: %s en %s · mejor: %s"
-EVENT_OPEN,"%s season is open: %s · best at %s","%s sezonu açıldı: %s · en iyi: %s","Se abre la temporada de %s: %s · mejor: %s"
-EVENT_CLOSED,%s is in its closed season: put it back,%s yasak dönemde: yakalarsan bırak,%s está en veda: devuélvelo al agua
-DAILY_NEW_BEST,New best for today!,Bugünün yeni rekoru!,¡Nuevo récord de hoy!
-DAILY_BEST,Your best today: %d g,Bugünkü en iyin: %d g,Tu mejor marca de hoy: %d g
-DAILY_BEST_SHORT,best %d g,en iyi %d g,mejor %d g
-CREDITS_KEY,Credits,Katkılar,Créditos
-CREDITS_TITLE,Thank you,Teşekkürler,Gracias
-CREDITS_CLOSE,Close,Kapat,Cerrar
-CREDITS_MUSIC,"Music: %s. CC0, from OpenGameArt.","Müzik: %s. CC0, OpenGameArt'tan.","Música: %s. CC0, de OpenGameArt."
-CREDITS_SOUNDS,"Sounds: %s. CC0, from OpenGameArt.","Sesler: %s. CC0, OpenGameArt'tan.","Sonidos: %s. CC0, de OpenGameArt."
-CREDITS_TEXTURES,Textures: %s. CC0.,Dokular: %s. CC0.,Texturas: %s. CC0.
-CREDITS_CHARACTERS,Characters: %s. CC0.,Karakterler: %s. CC0.,Personajes: %s. CC0.
-CREDITS_DATA,Fish and places: %s and the studies named in each record.,Balık ve yer bilgisi: %s ve her kayıtta adı geçen çalışmalar.,Peces y lugares: %s y los estudios citados en cada registro.
-WORLD_GUIDE_M,%d m,%d m,%d m
-UNLOCK_CARD,Opens next: %s (level %d),Sırada açılacak: %s (seviye %d),Se abre después: %s (nivel %d)
-RANK_UP_OPENS,Now open: %s,Artık açık: %s,Ya disponible: %s
-DBG_LEVEL_UP,Show a level-up,Seviye atlamayı göster,Mostrar subida de nivel
-INTRO_1,"The Galata Bridge. Rods line the rail, and gulls hang over the Golden Horn.","Galata Köprüsü. Korkulukta oltalar dizili, Haliç'in üstünde martılar asılı.",El puente de Gálata. Las cañas llenan la barandilla y las gaviotas planean sobre el Cuerno de Oro.
-INTRO_2,"Hasan has fished this rail for forty years. ""Take my old çapari. Something always bites here.""","Hasan bu korkulukta kırk yıldır balık tutar. ""Al şu eski çapariyi. Burada hep bir şey vurur.""",Hasán lleva cuarenta años pescando en esta barandilla. «Toma mi viejo çapari. Aquí siempre pica algo.»
-INTRO_3,"Land your first fish and the shore opens up: the street, its anglers, and the road to other real shores.","İlk balığını tut, kıyı açılsın: sokak, balıkçıları ve başka gerçek kıyılara giden yol.","Saca tu primer pez y se abre la orilla: la calle, sus pescadores y el camino a otras orillas reales."
-INTRO_NEXT,Next,Devam,Seguir
-INTRO_GO,To the rail,Korkuluğa,A la barandilla
-INTRO_SKIP,Skip,Geç,Saltar
-FISH_FIRST_EVER,Your first fish!,İlk balığın!,¡Tu primer pez!
-FISH_FIRST_EVER_HASAN,"Hasan: ""Told you! Now walk the street, everyone will want to see it.""","Hasan: ""Demedim mi! Şimdi sokağa çık, herkes görmek isteyecek.""","Hasán: «¡Te lo dije! Ahora sal a la calle, todos querrán verlo.»"
-LEVEL_CARD,Level %d · %s,Seviye %d · %s,Nivel %d · %s
-LEVEL_XP,%d/%d XP,%d/%d XP,%d/%d XP
-LEVEL_UP_BANNER,Level %d!,Seviye %d!,¡Nivel %d!
-LEVEL_NEW_TITLE,New title: %s,Yeni unvan: %s,Nuevo título: %s
-LEVEL_REWARD,Reward: %s,Ödül: %s,Premio: %s
-TRIP_XP,+%d XP · %s,+%d XP · %s,+%d XP · %s
-XP_PART_FISH,fish %d,balık %d,peces %d
-XP_PART_SPECIES,new species %d,yeni tür %d,especies nuevas %d
-XP_PART_RECORDS,records %d,rekor %d,récords %d
-XP_PART_BADGES,badges %d,rozet %d,insignias %d
-XP_PART_QUESTS,quests %d,görev %d,encargos %d
-XP_PART_SKILLS,skills %d,beceri %d,habilidades %d
-FISH_LEVEL_XP,+%d XP towards your level,Seviyene +%d XP,+%d XP para tu nivel
-ALBUM_TITLE,Album,Albüm,Álbum
-ALBUM_SUMMARY,"%d of %d species · %d silver · %d gold · %d%% complete","%d/%d tür · %d gümüş · %d altın · %%%d tamam","%d de %d especies · %d de plata · %d de oro · %d%% completo"
-ALBUM_RULE,"Bronze for the first fish, silver from the middle of its usual size, gold near the top of it.","İlk balık bronz; olağan boyunun ortasından gümüş, üst ucuna yakın altın.","Bronce por el primero; plata desde la mitad de su talla habitual, oro cerca del máximo."
-ALBUM_MEDAL_BRONZE,Bronze,Bronz,Bronce
-ALBUM_MEDAL_SILVER,Silver,Gümüş,Plata
-ALBUM_MEDAL_GOLD,Gold,Altın,Oro
-ALBUM_BEST,Best %.0f cm,En iyi %.0f cm,Mejor %.0f cm
-ALBUM_NEXT,%s at %.0f cm,%s: %.0f cm,%s: %.0f cm
-ALBUM_TOP,Gold medal,Altın madalya,Medalla de oro
-ALBUM_WHERE,Lives at %s,Yeri: %s,Vive en %s
-ALBUM_RARE_UNKNOWN,★ ???,★ ???,★ ???
-ALBUM_MEDAL_TOAST,%s medal: %s!,%s madalya: %s!,¡Medalla de %s: %s!
-FISH_ALBUM_MEDAL,Album: %s medal,Albüm: %s madalya,Álbum: medalla de %s
-XP_PART_DAYS,days %d,gün %d,días %d
-STREAK_DAY,Day %d in a row!,Üst üste %d. gün!,¡%d días seguidos!
-STREAK_FIRST,A day fished: %d in all,Balık tutulan gün: toplam %d,Día de pesca: %d en total
-STREAK_MILESTONE,%d days in a row pays %s,%d gün üst üste: %s kazandın,%d días seguidos: %s
-STREAK_CARD,%d days in a row · best %d · %d days fished,%d gün üst üste · en iyi %d · toplam %d gün,%d días seguidos · mejor %d · %d días de pesca
-STREAK_TITLE,%d days in a row,%d gün üst üste,%d días seguidos
-STREAK_TITLE_RISK,%d days in a row · fish today for %d,"%d gün üst üste · bugün tut, %d olsun",%d días seguidos · pesca hoy para llegar a %d
-INTRO_SESIMBRA_1,Sesimbra's harbour wall. The fishing boats come home under the castle on the hill.,Sesimbra'nın liman mendireği. Balıkçı tekneleri tepedeki kalenin altından limana döner.,El espigón del puerto de Sesimbra. Los barcos de pesca vuelven bajo el castillo de la colina.
-INTRO_SESIMBRA_2,"João has fished this wall since he was a boy. ""Take my old sabiki. Something always bites here.""","João bu mendirekte çocukluğundan beri balık tutar. ""Al şu eski çapariyi. Burada hep bir şey vurur.""",João pesca en este espigón desde niño. «Toma mi viejo sabiki. Aquí siempre pica algo.»
-FISH_START,Start fishing,Balığa başla,Empieza a pescar
-MAIN_WALK_START,Walk the shore,Kıyıda yürü,Pasea por la orilla
-FISH_OPEN_SESIMBRA,Fish at Sesimbra harbour,Sesimbra limanında balık tut,Pescar en el puerto de Sesimbra
-MAIN_WALK_SESIMBRA,Walk the harbour,Limanda yürü,Pasear por el puerto
-HOME_PICK_TITLE,Where do you cast first?,İlk oltanı nereye atıyorsun?,¿Dónde lanzas primero?
-HOME_PICK_MORE,"Travel on and %d more real shores open, in %d countries.","Gezdikçe %d gerçek kıyı daha açılır, %d ülkede.","Viaja y se abren %d orillas reales más, en %d países."
-HOME_PICK_CHANGE,Choose your home shore,Ev kıyını seç,Elige tu orilla
-HOME_KEY,Home shore: %s ›,Ev kıyın: %s ›,Tu orilla: %s ›
-HOME_ISTANBUL,Istanbul · Galata Bridge,İstanbul · Galata Köprüsü,Estambul · Puente de Gálata
-HOME_ISTANBUL_BLURB,Türkiye. Rods along a city bridge over the Golden Horn.,"Türkiye. Haliç'in üstünde, şehrin ortasında bir köprü ve oltalar.",Turquía. Cañas a lo largo de un puente sobre el Cuerno de Oro.
-HOME_SESIMBRA,Sesimbra · harbour wall,Sesimbra · liman mendireği,Sesimbra · espigón del puerto
-HOME_SESIMBRA_BLURB,"Portugal. A fishing town on the Atlantic, south of Lisbon.","Portekiz. Lizbon'un güneyinde, Atlas Okyanusu kıyısında bir balıkçı kasabası.","Portugal. Un pueblo pesquero del Atlántico, al sur de Lisboa."
+keys,en,tr,es,pt
+TITLE,Mera,Mera,Mera,Mera
+MAIN_TAGLINE,Shore fishing at real places,Gerçek yerlerde kıyı balıkçılığı,Pesca desde la orilla en lugares reales,Pesca de costa em lugares reais
+TURN_PHONE,Turn your phone sideways,Telefonunu yan çevir,Gira el teléfono en horizontal,Vira o telemóvel na horizontal
+PROTO_OPEN,Water prototype,Su prototipi,Prototipo de agua,Protótipo da água
+PROTO_NOTE,Prototype with test controls. Not the game.,Test kontrollü prototip. Oyun değil.,Prototipo con controles de prueba. No es el juego.,Protótipo com controlos de teste. Não é o jogo.
+PROTO_CHOP,Chop,Dalga,Oleaje,Ondulação
+PROTO_CLARITY,Clarity,Berraklık,Claridad,Transparência
+PROTO_LIGHT,Light,Işık,Luz,Luz
+PROTO_RES,Resolution,Çözünürlük,Resolución,Resolução
+PROTO_BACK,Back,Geri,Volver,Voltar
+PROTO_FPS,Average %d fps · worst 1%% %d fps (%d s),Ortalama %d fps · en kötü %%1 %d fps (%d sn),Media %d fps · peor 1%% %d fps (%d s),Média %d fps · pior 1%% %d fps (%d s)
+PROTO_VISIBLE,Fish visible inside %.1f m,Balık %.1f m içinde görünür,Pez visible dentro de %.1f m,Peixe visível até %.1f m
+SLOT_DAWN,Dawn,Şafak,Amanecer,Madrugada
+SLOT_DAY,Day,Gündüz,Día,Dia
+SLOT_EVENING,Evening,Akşam,Atardecer,Fim de tarde
+SLOT_NIGHT,Night,Gece,Noche,Noite
+PROTO_STYLE,Water,Su,Agua,Água
+STYLE_REALISTIC,Realistic,Gerçekçi,Realista,Realista
+STYLE_BASIC,Basic,Basit,Básico,Simples
+PROTO_CAST,Cast,At,Lanzar,Lançar
+DEMO_SPECIES_HORSE_MACKEREL,Horse mackerel,İstavrit,Jurel,Carapau
+DEMO_SPECIES_BLUEFISH,Bluefish,Lüfer,Anjova,Anchova
+DEMO_SPECIES_SEA_BASS,Sea bass,Levrek,Lubina,Robalo
+DEMO_SPOT_PIER,Demo breakwater (not a real place),Demo mendirek (gerçek bir yer değil),Rompeolas de prueba (no es un lugar real),Quebra-mar de demonstração (não é um lugar real)
+DEMO_POS_PIER_END,Pier end,İskele ucu,Punta del muelle,Ponta do molhe
+DEMO_POS_INNER_CORNER,Inner corner,İç köşe,Esquina interior,Canto interior
+DEMO_POS_OUTER_FACE,Outer face,Dış yüz,Cara exterior,Face exterior
+DEMO_ROD_LRF,Light rod (demo),Hafif olta (demo),Caña ligera (prueba),Cana leve (demo)
+DEMO_ROD_SPIN,Medium spin rod (demo),Orta spin oltası (demo),Caña de spinning media (prueba),Cana de spinning média (demo)
+DEMO_REEL_LRF,Light reel (demo),Hafif makara (demo),Carrete ligero (prueba),Carreto leve (demo)
+DEMO_REEL_SPIN,Medium reel (demo),Orta makara (demo),Carrete medio (prueba),Carreto médio (demo)
+DEMO_LINE_LRF,Thin braid (demo),İnce örgü misina (demo),Trenzado fino (prueba),Multifilamento fino (demo)
+DEMO_LINE_SPIN,Medium braid (demo),Orta örgü misina (demo),Trenzado medio (prueba),Multifilamento médio (demo)
+DEMO_LEADER_LRF,Light leader (demo),Hafif lider (demo),Bajo de línea ligero (prueba),Baixada leve (demo)
+DEMO_LEADER_SPIN,Medium leader (demo),Orta lider (demo),Bajo de línea medio (prueba),Baixada média (demo)
+DEMO_LEADER_WIRE,Wire leader (demo),Çelik lider (demo),Bajo de acero (prueba),Baixada de aço (demo)
+DEMO_LURE_LRF,Soft plastic (demo),Silikon yem (demo),Señuelo blando (prueba),Vinil (demo)
+DEMO_LURE_SPIN,Minnow (demo),Minnow yem (demo),Minnow (prueba),Minnow (demo)
+DEMO_ANGLER,Demo angler,Demo balıkçı,Pescador de prueba,Pescador de demonstração
+FIGHT_SPECIES,Species,Tür,Especie,Espécie
+FIGHT_TACKLE,Tackle,Takım,Equipo,Material
+FIGHT_NOTE,"Demo data: made-up fish and tackle, not real places or species.","Demo veri: uydurma balık ve takım, gerçek yer veya tür değil.","Datos de prueba: peces y equipo inventados, no son lugares ni especies reales.","Dados de demonstração: peixes e material inventados, não são lugares nem espécies reais."
+FIGHT_REEL,Reel,Makara,Carrete,Recolher
+FIGHT_DRAG,Drag,Fren,Freno,Travão
+FIGHT_PULL,Pull,Çek,Tirar,Puxar
+FIGHT_LANDED,Landed!,Karaya alındı!,¡Capturado!,Capturado!
+FIGHT_LINE_BREAK,Line broke,Misina koptu,Se rompió el sedal,A linha partiu
+FIGHT_LEADER_CUT,Leader cut by teeth,Lider dişle kesildi,El bajo fue cortado por los dientes,Os dentes cortaram a baixada
+FIGHT_HOOK_PULLED,Hook pulled out,Kanca çıktı,Se soltó el anzuelo,O anzol soltou-se
+FIGHT_LOST_AT_EDGE,Lost at the edge,Kenarda kaçtı,Se perdió en la orilla,Perdido junto à margem
+FIGHT_DETAIL,Fight %.0f s · peak tension %.2f kg · line strength %.2f kg,Savaş %.0f sn · en yüksek gerginlik %.2f kg · misina dayanımı %.2f kg,Pelea %.0f s · tensión máxima %.2f kg · resistencia del sedal %.2f kg,Luta %.0f s · tensão máxima %.2f kg · resistência da linha %.2f kg
+FIGHT_CAP,The 90 s rule ended this fight.,90 sn kuralı bu savaşı bitirdi.,La regla de 90 s terminó esta pelea.,A regra dos 90 s terminou esta luta.
+FISH_OPEN,Fish at the Galata Bridge,Galata Köprüsü'nde balık tut,Pescar en el puente de Gálata,Pescar na Ponte de Gálata
+FISH_CAST,Cast,At,Lanzar,Lançar
+FISH_STRIKE,Strike!,Tak!,¡Clava!,Ferrar!
+FISH_REEL_IN,Reel in,Topla,Recoger,Recolher
+FISH_SPEED,Faster ×4,Hızlı ×4,Rápido ×4,Mais rápido ×4
+FISH_RIG,Rig,Takım,Equipo,Montagem
+FISH_LOG,Catch log,Av defteri,Registro,Diário de capturas
+FISH_POSITION,Position,Konum,Posición,Posição
+FISH_CLOSE,Close,Kapat,Cerrar,Fechar
+FISH_TAKE_MISSED,It let go,Bıraktı,Lo ha soltado,Largou
+FISH_HOOK_FAILED,The hook did not set,Kanca tutmadı,El anzuelo no clavó,O anzol não cravou
+FISH_STRIKE_EMPTY,Nothing there,Boşa vurdun,No había nada,Não há nada
+FISH_RETRIEVED,Lure is back. Cast again.,Yem geri geldi. Tekrar at.,El señuelo ha vuelto. Lanza otra vez.,A amostra voltou. Lança outra vez.
+FISH_CAST_AGAIN,Cast again,Tekrar at,Lanzar otra vez,Lançar outra vez
+FISH_CATCH,%s · %.1f cm · %.2f kg,%s · %.1f cm · %.2f kg,%s · %.1f cm · %.2f kg,%s · %.1f cm · %.2f kg
+FISH_FIRST,First of its kind in your log!,Defterine ilk kez girdi!,¡El primero en tu registro!,O primeiro no teu diário!
+FISH_RECORD,New record!,Yeni rekor!,¡Nuevo récord!,Novo recorde!
+FISH_STATUS,%s · %s %d m/s,%s · %s %d m/s,%s · %s %d m/s,%s · %s %d m/s
+FISH_RIG_INFO,Lure: %s · longest cast about %.0f m,Yem: %s · en uzak atış yaklaşık %.0f m,Señuelo: %s · lance máximo unos %.0f m,Amostra: %s · lança até cerca de %.0f m
+RIG_WARN_RANGE,Lure outside the rod's casting weight,"Yem, kamışın atış ağırlığının dışında",Señuelo fuera del peso de lance de la caña,Amostra fora do peso de lançamento da cana
+LOG_TITLE,Catch log,Av defteri,Registro de capturas,Diário de capturas
+LOG_ROW,"%s: %d caught · best %.0f cm, %.2f kg · first %s","%s: %d adet · en iyi %.0f cm, %.2f kg · ilk %s","%s: %d capturas · mejor %.0f cm, %.2f kg · primera %s","%s: %d apanhados · melhor %.0f cm, %.2f kg · primeiro %s"
+LOG_EMPTY_ROW,%s: not caught yet,%s: henüz tutulmadı,%s: aún no capturado,%s: ainda não apanhado
+SAVE_RESET,Your save could not be read and was reset.,"Kaydın okunamadı, sıfırlandı.",No se pudo leer tu partida; se ha reiniciado.,Não foi possível ler o teu progresso e foi reposto.
+SAVE_MIGRATED,Your save was updated to the new format.,Kaydın yeni biçime güncellendi.,Tu partida se ha actualizado al nuevo formato.,O teu progresso foi atualizado para o novo formato.
+DBG_OPEN,Debug,Debug,Debug,Debug
+DBG_SLOT,Time,Saat,Hora,Hora
+DBG_WIND,Wind,Rüzgâr,Viento,Vento
+DBG_WIND_DIR,Wind from,Rüzgâr yönü,Viento del,Vento de
+DBG_CLARITY,Clarity,Berraklık,Claridad,Transparência
+DBG_AUTO,from data,veriden,de los datos,dos dados
+DBG_SIZE,Size,Boy,Tamaño,Tamanho
+DBG_SIZE_RANDOM,random,rastgele,aleatorio,aleatório
+DBG_SIZE_SMALL,small,küçük,pequeño,pequeno
+DBG_SIZE_MEDIUM,medium,orta,mediano,médio
+DBG_SIZE_LARGE,large,büyük,grande,grande
+DBG_FORCE_BITE,Force a bite,Isırma zorla,Forzar picada,Forçar um toque
+FISH_OVERMATCHED,This fish is too big for this tackle,Bu balık bu takım için fazla büyük,Este pez es demasiado grande para este equipo,Este peixe é grande demais para este material
+SPECIES_HORSE_MACKEREL,Horse mackerel,İstavrit,Jurel mediterráneo,Carapau-do-Mediterrâneo
+SPECIES_BLUEFISH,Bluefish,Lüfer,Anjova,Anchova
+SPECIES_BONITO,Atlantic bonito,Palamut,Bonito,Sarrajão
+SPOT_GALATA_BRIDGE,Galata Bridge,Galata Köprüsü,Puente de Gálata,Ponte de Gálata
+POS_GALATA_KARAKOY_EAST,"Karaköy end, Bosphorus side","Karaköy ucu, Boğaz tarafı","Extremo de Karaköy, lado del Bósforo","Lado de Karaköy, do lado do Bósforo"
+POS_GALATA_EMINONU_EAST,"Eminönü end, Bosphorus side","Eminönü ucu, Boğaz tarafı","Extremo de Eminönü, lado del Bósforo","Lado de Eminönü, do lado do Bósforo"
+POS_GALATA_KARAKOY_WEST,"Karaköy end, Golden Horn side","Karaköy ucu, Haliç tarafı","Extremo de Karaköy, lado del Cuerno de Oro","Lado de Karaköy, do lado do Corno de Ouro"
+POS_GALATA_EMINONU_WEST,"Eminönü end, Golden Horn side","Eminönü ucu, Haliç tarafı","Extremo de Eminönü, lado del Cuerno de Oro","Lado de Eminönü, do lado do Corno de Ouro"
+DATA_NOTE,"Real place. Coordinates, water temperature, sizes, legal sizes and seasons have sources; depths, behaviour and tackle are design fills.","Gerçek yer. Koordinat, su sıcaklığı, boylar, yasal boylar ve mevsimler kaynaklı; derinlikler, davranış ve takımlar tasarım dolgusu.","Lugar real. Coordenadas, temperatura del agua, tallas, tallas legales y temporadas tienen fuente; profundidades, comportamiento y equipo son relleno de diseño.","Lugar real. Coordenadas, temperatura da água, tamanhos, tamanhos legais e defesos têm fontes; profundidades, comportamento e material são valores de design."
+TACKLE_ROD_LRF,Light rod,Hafif olta,Caña ligera,Cana leve
+TACKLE_ROD_SPIN,Medium spin rod,Orta spin oltası,Caña de spinning media,Cana de spinning média
+TACKLE_REEL_LRF,Light reel,Hafif makara,Carrete ligero,Carreto leve
+TACKLE_REEL_SPIN,Medium reel,Orta makara,Carrete medio,Carreto médio
+TACKLE_LINE_LRF,Thin braid,İnce örgü misina,Trenzado fino,Multifilamento fino
+TACKLE_LINE_SPIN,Medium braid,Orta örgü misina,Trenzado medio,Multifilamento médio
+TACKLE_LEADER_LRF,Light leader,Hafif lider,Bajo de línea ligero,Baixada leve
+TACKLE_LEADER_SPIN,Medium leader,Orta lider,Bajo de línea medio,Baixada média
+TACKLE_LEADER_WIRE,Wire leader,Çelik lider,Bajo de acero,Baixada de aço
+TACKLE_LURE_LRF,Soft plastic,Silikon yem,Señuelo blando,Vinil
+TACKLE_LURE_SPIN,Minnow,Minnow yem,Minnow,Minnow
+ANGLER_DEFAULT,Angler,Balıkçı,Pescador,Pescador
+FISH_UNDERSIZE,Below the legal size of %.0f cm: release it.,Yasal boyun (%.0f cm) altında: denize geri bırak.,Por debajo de la talla legal de %.0f cm: devuélvelo al agua.,Abaixo do tamanho legal de %.0f cm: devolve-o à água.
+TACKLE_ROD_CAPARI,Sabiki rod (çapari),Çapari kamışı,Caña de sabiki (çapari),Cana de sabiki (çapari)
+TACKLE_REEL_CAPARI,Sabiki reel,Çapari makarası,Carrete de sabiki,Carreto de sabiki
+TACKLE_LINE_CAPARI,Monofilament line,Monofilament misina,Sedal monofilamento,Linha de monofilamento
+TACKLE_LEADER_CAPARI,Sabiki rig line,Çapari takım misinası,Línea del aparejo sabiki,Linha da montagem sabiki
+TACKLE_LURE_CAPARI,"Sabiki rig (çapari), small feathered hooks","Çapari takımı, küçük tüylü iğneler","Aparejo sabiki (çapari), anzuelos pequeños con pluma","Montagem sabiki (çapari), anzóis pequenos com penas"
+DBG_MOTION,Motion direction,Hareket yönü,Dirección del movimiento,Direção do movimento
+DBG_NORMAL,normal,normal,normal,normal
+DBG_INVERTED,inverted,ters,invertida,invertida
+DBG_WATER_DETAIL,Water detail,Su detayı,Detalle del agua,Detalhe da água
+DBG_ON,on,açık,activado,ligado
+DBG_OFF,off,kapalı,desactivado,desligado
+MOTION_ON,Phone motion: on,Telefon hareketi: açık,Movimiento del teléfono: activado,Movimento do telemóvel: ligado
+MOTION_TAP,Phone motion: tap to allow,Telefon hareketi: izin için dokun,Movimiento del teléfono: toca para permitir,Movimento do telemóvel: toca para permitir
+MOTION_DENIED,Phone motion: blocked (allow it in Safari settings),Telefon hareketi: engelli (Safari ayarlarından izin ver),Movimiento del teléfono: bloqueado (permítelo en los ajustes de Safari),Movimento do telemóvel: bloqueado (permite-o nas definições do Safari)
+WHY_BUTTON,Why?,Neden?,¿Por qué?,Porquê?
+WHY_TITLE,Why this happened,Neden böyle oldu,Por qué pasó esto,Porque aconteceu isto
+WHY_GOOD,good,iyi,bueno,bom
+WHY_FAIR,fair,orta,regular,razoável
+WHY_POOR,poor,zayıf,malo,fraco
+WHY_DEPTH,Depth: the water is %.1f m deep where you cast; %s feeds at %.0f-%.0f m; your lure ran at %.0f m. Fit: %s.,Derinlik: attığın yerde su %.1f m derin; %s %.0f-%.0f m arasında besleniyor; yemin %.0f m'de gitti. Uyum: %s.,Profundidad: donde lanzaste el agua tiene %.1f m; %s se alimenta entre %.0f y %.0f m; tu señuelo trabajó a %.0f m. Ajuste: %s.,Profundidade: a água tem %.1f m onde lançaste; %s alimenta-se a %.0f-%.0f m; a tua amostra andou a %.0f m. Adequação: %s.
+WHY_TIME,Feeding time: %s is %.0f%% active in the %s slot. Fit: %s.,Yeme saati: %s için etkinlik %.0f%% (%s diliminde). Uyum: %s.,Hora de comida: %s está %.0f%% activo en la franja %s. Ajuste: %s.,Hora de alimentação: %s está %.0f%% ativo no período %s. Adequação: %s.
+WHY_TACKLE,Tackle: a %.0f cm lure for a %.0f mm mouth (fit: %s); hook gape %.0f mm (fit: %s).,"Takım: %.0f cm'lik yem, %.0f mm'lik ağız için (uyum: %s); iğne açıklığı %.0f mm (uyum: %s).",Equipo: señuelo de %.0f cm para una boca de %.0f mm (ajuste: %s); abertura del anzuelo %.0f mm (ajuste: %s).,Material: uma amostra de %.0f cm para uma boca de %.0f mm (adequação: %s); abertura do anzol %.0f mm (adequação: %s).
+WHY_TENSION,Line: peak tension %.2f kg of %.2f kg (%.0f%%); drag set to %.1f kg.,Misina: en yüksek gerginlik %.2f kg / %.2f kg (%.0f%%); fren %.1f kg.,Sedal: tensión máxima %.2f kg de %.2f kg (%.0f%%); freno a %.1f kg.,Linha: tensão máxima %.2f kg de %.2f kg (%.0f%%); travão regulado para %.1f kg.
+WHY_OUT_LANDED,The line held and the fish tired near the shore.,Misina dayandı ve balık kıyıya yakın yoruldu.,El sedal aguantó y el pez se cansó cerca de la orilla.,A linha aguentou e o peixe cansou-se perto da margem.
+WHY_OUT_LINE_BREAK,The line broke: tension reached %.2f kg against %.2f kg of line. The drag was set to %.1f kg; a lower drag lets the fish take line instead.,"Misina koptu: gerginlik %.2f kg'a çıktı, misina %.2f kg taşıyor. Fren %.1f kg'daydı; daha düşük fren balığın misina almasına izin verir.",El sedal se rompió: la tensión llegó a %.2f kg frente a %.2f kg de sedal. El freno estaba a %.1f kg; un freno más bajo deja que el pez saque sedal.,A linha partiu: a tensão chegou a %.2f kg contra %.2f kg de linha. O travão estava a %.1f kg; um travão mais baixo deixa o peixe tirar linha.
+WHY_OUT_LEADER_CUT,"Its teeth cut the leader (teeth %.0f of 20). A wire leader is immune, but fish see it more.","Dişleri lideri kesti (diş %.0f / 20). Çelik lider kesilmez, ama balık onu daha çok görür.","Sus dientes cortaron el bajo (dientes %.0f de 20). Un bajo de acero es inmune, pero los peces lo ven más.","Os dentes cortaram a baixada (dentes %.0f em 20). Uma baixada de aço resiste, mas os peixes veem-na mais."
+WHY_OUT_HOOK_CAP,"The 90 s rule ended the fight with the fish still %.0f m out, so the hook pulled.","90 sn kuralı savaşı balık hâlâ %.0f m uzaktayken bitirdi, kanca çıktı.","La regla de 90 s terminó la pelea con el pez aún a %.0f m, así que el anzuelo se soltó.","A regra dos 90 s terminou a luta com o peixe ainda a %.0f m, por isso o anzol soltou-se."
+WHY_OUT_HOOK_SLACK,The hook came out while the line was slack (hook hold %.0f%%). Keep pressure when the fish is not running.,Misina gevşekken kanca çıktı (kanca tutma %.0f%%). Balık kaçmıyorken misinayı gergin tut.,El anzuelo se soltó con el sedal flojo (sujeción %.0f%%). Mantén tensión cuando el pez no corre.,O anzol saiu com a linha bamba (fixação do anzol %.0f%%). Mantém a pressão quando o peixe não está a fugir.
+WHY_OUT_LOST_AT_EDGE,The fish was lost at the edge: landing success was %.0f%% for this fish at this position.,Balık kenarda kaçtı: bu konumda bu balık için karaya alma başarısı %.0f%%'ydi.,El pez se perdió en la orilla: el éxito de la subida fue %.0f%% para este pez en esta posición.,O peixe perdeu-se junto à margem: o êxito ao tirá-lo era de %.0f%% para este peixe nesta posição.
+SET_BUTTON,Settings,Ayarlar,Ajustes,Opções
+SET_TITLE,Settings,Ayarlar,Ajustes,Definições
+SET_VOLUME,Sound volume,Ses seviyesi,Volumen del sonido,Volume do som
+SET_MOTION,Motion sensitivity,Hareket hassasiyeti,Sensibilidad del movimiento,Sensibilidade ao movimento
+SET_INVERT,Reverse motion direction,Hareket yönünü ters çevir,Invertir la dirección del movimiento,Inverter a direção do movimento
+SET_MON_TEXT,Tilt %.0f° · speed %.1f rad/s · pull %.0f%% · lure work %.0f%%,Eğim %.0f° · hız %.1f rad/s · çekme %.0f%% · yem oynatma %.0f%%,Inclinación %.0f° · velocidad %.1f rad/s · tirón %.0f%% · trabajo del señuelo %.0f%%,Inclinação %.0f° · velocidade %.1f rad/s · puxão %.0f%% · trabalho da amostra %.0f%%
+SET_MON_STRIKE,Strike!,Tak!,¡Clavada!,Ferrar!
+SET_MON_NONE,No motion data from this device yet (tap the screen once).,Bu cihazdan henüz hareket verisi yok (ekrana bir kez dokun).,Aún no hay datos de movimiento de este dispositivo (toca la pantalla una vez).,Ainda sem dados de movimento deste aparelho (toca uma vez no ecrã).
+SET_RECENTER,Set the current pose as the rest pose,Şu anki duruşu dinlenme duruşu yap,Usar la postura actual como reposo,Usar a posição atual como posição de repouso
+SET_MOTION_HELP,Flick the phone back to strike when a fish touches. Tilt it back to pull in a fight. Small twitches work the lure. The rod on screen follows your tilt.,Balık dokununca telefonu hızla geriye çek: Tak. Savaşta geriye eğ: çekme. Küçük sarsmalar yemi oynatır. Ekrandaki kamış eğimini izler.,Echa el teléfono atrás cuando un pez toque: clavada. Inclínalo atrás en la pelea: tirón. Pequeños movimientos trabajan el señuelo. La caña sigue tu inclinación.,Dá um puxão ao telemóvel para trás para ferrar quando um peixe toca. Inclina-o para trás para puxar na luta. Pequenos toques trabalham a amostra. A cana no ecrã segue a tua inclinação.
+WAIT_HUD,Lure depth %.1f m of %.0f m · retrieve %.1f m/s,Yem derinliği %.1f m / %.0f m · sarım %.1f m/sn,Profundidad del señuelo %.1f m de %.0f m · recogida %.1f m/s,Amostra a %.1f m de %.0f m · recolha %.1f m/s
+DBG_MONTH,Month,Ay,Mes,Mês
+FIGHT_STEER_HINT,"If it runs sideways, slide Pull the other way",Yana koşarsa Çek'i ters yöne kaydır,"Si corre de lado, desliza Tirar hacia el otro lado","Se fugir de lado, desliza Puxar ao contrário"
+FIGHT_JUMP_HINT,"It jumps! Ease the rod, keep reeling","Sıçradı! Kamışı gevşet, sarmaya devam et","¡Salta! Afloja la caña, sigue recogiendo","Salta! Alivia a cana, continua a recolher"
+LAND_REEL,Calm: reel it up,Sakin: yukarı sar,Tranquilo: súbelo,Calmo: recolhe-o
+LAND_WAIT,Kicking: wait!,Çırpınıyor: bekle!,Colea: ¡espera!,A debater-se: espera!
+WHY_OUT_JUMP,The fish jumped and threw the hook while the rod was pulled hard (hook hold %.0f%%). Ease the rod when it jumps and keep reeling.,"Balık sıçradı ve kamış sert çekilirken kancayı attı (kanca tutma %.0f%%). Sıçrayınca kamışı gevşet, sarmaya devam et.",El pez saltó y soltó el anzuelo con la caña tirando fuerte (sujeción %.0f%%). Afloja la caña cuando salte y sigue recogiendo.,O peixe saltou e soltou o anzol enquanto a cana puxava com força (fixação do anzol %.0f%%). Alivia a cana quando ele salta e continua a recolher.
+FISH_SHOAL_HINT,Gulls mark a feeding shoal: cast near them,Martılar beslenen sürüyü gösterir: yakınına at,Las gaviotas marcan un banco: lanza cerca,Gaivotas sobre um cardume: lança perto
+TRIP_SUMMARY,"Last trip: %d casts, %d fish landed","Son sefer: %d atış, %d balık karaya alındı","Última salida: %d lances, %d peces en tierra","Última saída: %d lançamentos, %d peixes capturados"
+BAG_SUMMARY,In the bag: %d fish,Çantada: %d balık,En la bolsa: %d peces,No saco: %d peixes
+BAG_SUMMARY_ONE,In the bag: %d fish,Çantada: %d balık,En la bolsa: %d pez,No saco: %d peixe
+MAIN_WALK,Walk the bridge,Köprüde yürü,Caminar por el puente,Passear pela ponte
+WORLD_FISH_HERE,Fish here,Burada balık tut,Pescar aquí,Pescar aqui
+WORLD_WALK_HINT,Walk to a rope ring by the water,Sudaki halat halkasına yürü,Ve a un aro de cuerda junto al agua,Vai até uma argola de corda na água
+DBG_NEXT_MARKER,Next fishing spot,Sonraki olta yeri,Siguiente puesto de pesca,Próximo pesqueiro
+DBG_STAGE,Place,Mekân,Lugar,Lugar
+DBG_STAGE_DATA,from data,veriden,de los datos,dos dados
+DBG_STAGE_BRIDGE,bridge,köprü,puente,ponte
+DBG_STAGE_QUAY,quay,rıhtım,muelle,cais
+DBG_SHADOWS,Shadows,Gölgeler,Sombras,Sombras
+DBG_GLOW,Glow,Parlama,Resplandor,Brilho
+DBG_LAMPS,Lamp lights,Lamba ışıkları,Luces de farolas,Luzes dos candeeiros
+NO_LURES,No lures for this rig: buy more at the tackle shop,Bu takım için yem kalmadı: olta dükkânından al,No te quedan señuelos para este equipo: compra más en la tienda,Sem amostras para esta montagem: compra mais na loja de pesca
+LURE_LOST,The lure is gone. %d left.,Yem gitti. %d kaldı.,Se perdió el señuelo. Quedan %d.,A amostra perdeu-se. Restam %d.
+RIG_STOCK,In your bag: %d,Çantanda: %d,En tu bolsa: %d,No teu saco: %d
+MONEY_FMT,%d coins,%d jeton,%d monedas,%d moedas
+MONEY_FMT_ONE,%d coin,%d jeton,%d moneda,%d moeda
+SHOP_FISHMONGER,Fishmonger,Balıkçı,Pescadería,Peixaria
+SHOP_TACKLE,Tackle shop,Olta dükkânı,Tienda de pesca,Loja de pesca
+SHOP_SELL_ALL,Sell all,Hepsini sat,Vender todo,Vender tudo
+SHOP_SELL,Sell,Sat,Vender,Vender
+SHOP_RELEASE,Release,Bırak,Soltar,Devolver
+SHOP_BUY,Buy,Al,Comprar,Comprar
+SHOP_OWNED,owned: %d,sende: %d,tienes: %d,tens: %d
+SHOP_UNDERSIZE,under the legal size: release it,yasal boyun altında: suya bırak,bajo la talla legal: devuélvelo,abaixo do tamanho legal: devolve-o
+SHOP_NO_FISH,No fish in the bag,Çantada balık yok,No hay peces en la bolsa,Não há peixe no saco
+SHOP_SOLD,Sold %d fish for %s,%d balık %s karşılığında satıldı,Vendidos %d peces por %s,Vendeste %d peixes por %s
+SHOP_SOLD_ONE,Sold %d fish for %s,%d balık %s karşılığında satıldı,Vendido %d pez por %s,Vendeste %d peixe por %s
+SHOP_POOR,Not enough money,Yeterli para yok,No hay dinero suficiente,Não tens dinheiro suficiente
+WORLD_OPEN_SHOP,Go in,İçeri gir,Entrar,Entrar
+WORLD_BAG,%d fish in the bag,Çantada %d balık,%d peces en la bolsa,%d peixes no saco
+WORLD_BAG_ONE,%d fish in the bag,Çantada %d balık,%d pez en la bolsa,%d peixe no saco
+DBG_GIVE_MONEY,+100 money,+100 para,+100 dinero,+100 dinheiro
+DBG_GIVE_FISH,+3 fish,+3 balık,+3 peces,+3 peixes
+DBG_GIVE_LURES,+5 lures,+5 yem,+5 señuelos,+5 amostras
+SKILL_CAST,Casting,Atış,Lance,Lançamento
+SKILL_STRIKE,Strike,Kanca vurma,Clavada,Ferragem
+SKILL_KNOTS,Knots,Düğüm,Nudos,Nós
+SKILL_LINE,%s level %d (%d XP),%s seviye %d (%d TP),%s nivel %d (%d PX),%s nível %d (%d XP)
+LEVEL_UP,%s is now level %d,%s artık seviye %d,%s sube a nivel %d,%s está agora no nível %d
+XP_GAINED,Experience: %s,Tecrübe: %s,Experiencia: %s,Experiência: %s
+NPC_HASAN,Hasan,Hasan,Hasan,Hasan
+NPC_NURI,Nuri,Nuri,Nuri,Nuri
+NPC_CEMIL,Cemil,Cemil,Cemil,Cemil
+NPC_AYTEN,Ayten,Ayten,Ayten,Ayten
+NPC_RECEP,Recep,Recep,Recep,Recep
+NPC_SELMA,Selma,Selma,Selma,Selma
+WORLD_NPC_FISHING,%s is fishing,%s balık tutuyor,%s está pescando,%s está a pescar
+WORLD_SIGN_KARAKOY,Karaköy,Karaköy,Karaköy,Karaköy
+WORLD_SIGN_EMINONU,Eminönü,Eminönü,Eminönü,Eminönü
+WORLD_SIGN_FISH_MARKET,Fish market,Balık Pazarı,Mercado de pescado,Mercado do peixe
+WORLD_SIGN_SPICE_BAZAAR,Spice Bazaar,Mısır Çarşısı,Bazar de las Especias,Bazar das Especiarias
+QUEST_HASAN_SUPPER_TITLE,Supper for Hasan,Hasan'ın akşam yemeği,La cena de Hasán,O jantar do Hasan
+QUEST_HASAN_SUPPER_ASK,"Nothing bites for me today. Bring me three horse mackerel, legal size, and supper is saved.","Bugün bana hiç vurmuyor. Bana üç yasal boy istavrit getir, akşam yemeği kurtulsun.",Hoy no pica nada. Tráeme tres jureles de talla legal y la cena está salvada.,Hoje não pica nada para mim. Traz-me três carapaus de tamanho legal e o jantar está salvo.
+QUEST_HASAN_SUPPER_THANKS,"Fine fish! Take these feathers, the çapari works at dawn.","Güzel balık! Al şu çaparileri, sabah erken iyi çalışır.","¡Buen pescado! Toma estos çapari, funcionan al amanecer.","Belos peixes! Leva estas penas, o çapari funciona de madrugada."
+QUEST_HASAN_BLUEFISH_TITLE,A proper bluefish,Adam gibi bir lüfer,Una anjova como es debido,Uma anchova a sério
+QUEST_HASAN_BLUEFISH_ASK,"When the bluefish run, a real one is 24 cm or more. Show me one.","Lüfer akınca, gerçeği 24 santim ve üstüdür. Bana bir tane göster.","Cuando entra la anjova, una de verdad mide 24 cm o más. Enséñame una.","Quando passam as anchovas, uma a sério tem 24 cm ou mais. Mostra-me uma."
+QUEST_HASAN_BLUEFISH_THANKS,"Now that is a bluefish. Your knots held, I see.","İşte lüfer bu. Düğümlerin dayanmış, görüyorum.","Eso sí es una anjova. Tus nudos aguantaron, ya veo.","Isso sim é uma anchova. Os teus nós aguentaram, estou a ver."
+QUEST_NURI_BONITO_TITLE,Nuri's bonito,Nuri'nin palamudu,El bonito de Nuri,O sarrajão do Nuri
+QUEST_NURI_BONITO_ASK,My grandson wants to see a bonito. Catch one for him?,Torunum palamut görmek istiyor. Ona bir tane tutar mısın?,Mi nieto quiere ver un bonito. ¿Le pescas uno?,O meu neto quer ver um sarrajão. Apanhas um para ele?
+QUEST_NURI_BONITO_THANKS,He will not believe it. Strike quick like that and they stay on.,"İnanmayacak. Böyle hızlı vur, balık kaçmaz.",No se lo va a creer. Clava así de rápido y no se escapan.,Ele não vai acreditar. Ferra rápido assim e eles não se soltam.
+QUEST_AYTEN_NEIGHBOURS_TITLE,Fish for the neighbours,Komşulara balık,Pescado para los vecinos,Peixe para os vizinhos
+QUEST_AYTEN_NEIGHBOURS_ASK,"The whole building is coming to dinner. Five horse mackerel, legal size, and I will pay you in lures.","Bütün apartman yemeğe geliyor. Beş yasal boy istavrit getir, sana yemle öderim.",Viene a cenar todo el edificio. Cinco jureles de talla legal y te pago en señuelos.,O prédio inteiro vem jantar. Cinco carapaus de tamanho legal e pago-te em amostras.
+QUEST_AYTEN_NEIGHBOURS_THANKS,"Bless your hands. Soft lures, they fool the small ones.",Eline sağlık. Silikonlar küçükleri iyi kandırır.,"Bendita tus manos. Señuelos blandos, engañan a los pequeños.","Abençoadas mãos. Vinis, enganam os pequenos."
+QUEST_RECEP_COUNTER_TITLE,Bluefish for the counter,Tezgâha lüfer,Anjova para el mostrador,Anchova para o balcão
+QUEST_RECEP_COUNTER_ASK,"Customers ask for bluefish and my ice is empty. Two legal ones, I pay above the market.","Müşteri lüfer soruyor, buzum boş. İki yasal boy getir, piyasanın üstünde öderim.","Los clientes piden anjova y mi hielo está vacío. Dos de talla legal, pago por encima del mercado.","Os clientes pedem anchova e o meu gelo está vazio. Duas de tamanho legal, pago acima do mercado."
+QUEST_RECEP_COUNTER_THANKS,"Fresh from the bridge, the best kind. Here, as promised.","Köprüden taze, en iyisi. Al, söz verdiğim gibi.","Fresca del puente, la mejor. Toma, lo prometido.","Fresquinhas da ponte, as melhores. Toma, como prometido."
+WORLD_TALK,Talk to %s,%s ile konuş,Hablar con %s,Falar com %s
+QUEST_ACCEPT,I will bring them,Getiririm,Te los traigo,Eu trago-os
+QUEST_HAND_OVER,Hand over,Teslim et,Entregar,Entregar
+QUEST_CLOSE,Goodbye,Hoşça kal,Adiós,Adeus
+QUEST_PROGRESS,In your bag: %d of %d,Çantanda: %d / %d,En tu bolsa: %d de %d,No teu saco: %d de %d
+QUEST_MIN_LENGTH,at least %d cm,en az %d cm,al menos %d cm,pelo menos %d cm
+QUEST_REWARD,Reward: %s,Ödül: %s,Recompensa: %s,Recompensa: %s
+QUEST_XP,%d %s experience,%d %s deneyimi,%d de experiencia en %s,%d de experiência em %s
+QUEST_NOTHING,Good fishing to you. Nothing else I need today.,Rastgele. Bugün başka bir şeye ihtiyacım yok.,Buena pesca. Hoy no necesito nada más.,Boa pesca. Hoje não preciso de mais nada.
+QUEST_JOURNAL,Quests: %s,Görevler: %s,Misiones: %s,Encomendas: %s
+QUEST_DONE_TOAST,Quest done: %s,Görev tamam: %s,Misión cumplida: %s,Encomenda feita: %s
+TACKLE_ROD_FLOAT,Float rod (4 m),Şamandıra kamışı (4 m),Caña de boya (4 m),Cana de boia (4 m)
+TACKLE_REEL_FLOAT,Light spinning reel,Hafif makara,Carrete ligero,Carreto de spinning leve
+TACKLE_LINE_FLOAT,Fine monofilament line,İnce monofilament misina,Sedal monofilamento fino,Monofilamento fino
+TACKLE_LEADER_FLOAT,Fluorocarbon hook length,Florokarbon köstek,Bajo de fluorocarbono,Estralho de fluorocarbono
+TACKLE_FLOAT_RIG,Float with shot and a single hook,Kurşunlu şamandıra ve tek iğne,Boya con plomos y un anzuelo,Boia com chumbos e um anzol
+TACKLE_ROD_BOTTOM,Bottom rod (3.9 m),Dip kamışı (3.9 m),Caña de fondo (3.9 m),"Cana de fundo (3,9 m)"
+TACKLE_REEL_BOTTOM,Large spinning reel,Büyük makara,Carrete grande,Carreto de spinning grande
+TACKLE_LINE_BOTTOM,Strong monofilament line,Kalın monofilament misina,Sedal monofilamento grueso,Monofilamento forte
+TACKLE_LEADER_BOTTOM,Monofilament hook length,Monofilament köstek,Bajo de monofilamento,Estralho de monofilamento
+TACKLE_BOTTOM_RIG,Pear lead with a hook length,Armut kurşun ve köstekli iğne,Plomo de pera con bajo y anzuelo,Chumbo em pera com um estralho
+BAIT_ON_FLOAT,under a float,şamandırada,bajo boya,debaixo de uma boia
+BAIT_ON_BOTTOM,on the bottom,dipte,a fondo,no fundo
+TACKLE_BAIT_SHRIMP,Shrimp (bait),Karides (yem),Gamba (cebo),Camarão (isco)
+RIG_FLOAT_DEPTH,Float depth: %.1f m,Şamandıra derinliği: %.1f m,Profundidad de la boya: %.1f m,Profundidade da boia: %.1f m
+RIG_DEEPER,Deeper,Derine,Más hondo,Mais fundo
+RIG_SHALLOWER,Shallower,Sığa,Menos hondo,Menos fundo
+NO_BAIT,No bait left: buy shrimp at the tackle shop,Yem kalmadı: olta dükkânından karides al,No queda cebo: compra gambas en la tienda,Acabou o isco: compra camarão na loja de pesca
+TACKLE_BAIT_LIVE_ISTAVRIT,Live horse mackerel (from your bag),Canlı istavrit (çantandan),Jurel vivo (de tu bolsa),Carapau vivo (do teu saco)
+RIG_BAIT,Bait,Yem,Cebo,Isco
+NO_LIVE_BAIT,No legal-size horse mackerel in your bag for live bait,Canlı yem için çantanda yasal boy istavrit yok,No tienes jureles de talla legal en la bolsa para cebo vivo,Não tens carapau de tamanho legal no saco para isco vivo
+LIVE_BAIT_SPENT,The live bait is spent,Canlı yem bitti,El cebo vivo se agotó,O isco vivo acabou
+DBG_SPOT,Spot,Yer,Lugar,Pesqueiro
+SPOT_SARAYBURNU,Sarayburnu,Sarayburnu,Sarayburnu,Sarayburnu
+POS_SARAYBURNU_TIP,"The point, Bosphorus side","Burun ucu, Boğaz tarafı","La punta, lado del Bósforo","A ponta, do lado do Bósforo"
+POS_SARAYBURNU_MARMARA,Marmara side,Marmara tarafı,Lado del Mármara,Lado do Mármara
+POS_SARAYBURNU_HORN,Golden Horn side,Haliç tarafı,Lado del Cuerno de Oro,Lado do Corno de Ouro
+BAG_TITLE,Bag,Çanta,Bolsa,Saco
+BAG_FISH,Fish: %d · worth %s,Balık: %d · değeri %s,Peces: %d · valen %s,Peixe: %d · vale %s
+BAG_TACKLE,Tackle and bait,Takım ve yem,Aparejos y cebo,Material e isco
+BAG_TACKLE_LINE,%s × %d,%s × %d,%s × %d,%s × %d
+FISH_AIM_HINT,"Aim with your left thumb on the gauge, then hold Cast","Sol başparmağınla göstergeden nişan al, sonra At'a basılı tut",Apunta con el pulgar izquierdo en el indicador y mantén Lanzar,Aponta com o polegar esquerdo e mantém Lançar
+BAIT_TITLE,Bait the hook: %s,İğneye tak: %s,Ceba el anzuelo: %s,Iscar o anzol: %s
+BAIT_DONE,Baited: %s,Takıldı: %s,Cebado: %s,Iscado: %s
+BAIT_RESULT_GOOD,well done,iyi,bien,bem feito
+BAIT_RESULT_FAIR,it will do,idare eder,pasable,serve
+BAIT_RESULT_POOR,"badly, it may come off","kötü, düşebilir","mal, puede soltarse","mal, pode soltar-se"
+BAIT_FLEW_OFF,The bait flew off the hook,Yem iğneden uçtu,El cebo salió volando del anzuelo,O isco voou do anzol
+BAIT_STOLEN,The fish stole the bait,Balık yemi çaldı,El pez robó el cebo,O peixe roubou o isco
+BAIT_STEP_LIVE_HOLD,Hold the fish still with your thumb,Balığı başparmağınla sabit tut,Sujeta el pez quieto con el pulgar,Segura o peixe quieto com o polegar
+BAIT_STEP_LIVE_HOOK,"Hook it just behind the back fin, not into the spine","Sırt yüzgecinin hemen arkasından tak, omurgaya değil","Engánchalo tras la aleta dorsal, no en la espina","Espeta-o atrás da barbatana dorsal, sem tocar na espinha"
+BAIT_STEP_SHRIMP_PEEL,Swipe the shell off the tail,Kuyruktaki kabuğu sıyır,Quita la cáscara de la cola,Desliza para tirar a casca da cauda
+BAIT_STEP_SHRIMP_THREAD,Thread the hook from the tail along the body,İğneyi kuyruktan gövde boyunca geçir,Ensarta el anzuelo desde la cola por el cuerpo,Enfia o anzol pela cauda ao longo do corpo
+BAIT_STEP_SHRIMP_HIDE,Bring the point out and hide it,Ucu çıkar ve gizle,Saca la punta y escóndela,Tira a ponta para fora e esconde-a
+BAIT_STEP_SOFT_LINE_UP,Push the point into the nose,Ucu burnundan sok,Clava la punta en el morro,Espeta a ponta no nariz
+BAIT_STEP_SOFT_THREAD,Thread it straight along the body,Gövde boyunca düz geçir,Ensártalo recto por el cuerpo,Enfia-o direito ao longo do corpo
+BAIT_STEP_SOFT_STRAIGHT,Bring the point out on top,Ucu üstten çıkar,Saca la punta por arriba,Tira a ponta por cima
+BAIT_STEP_SNAP_OPEN,Open the snap,Klipsi aç,Abre el imperdible,Abre o snap
+BAIT_STEP_SNAP_CLIP,Clip the snap to the lure's eye,Klipsi yemin halkasına tak,Engancha el imperdible a la anilla,Prende o snap ao olhal da amostra
+BAIT_STEP_SABIKI_UNWIND,Unwind the tangled feathers,Dolaşmış tüyleri çöz,Desenreda las plumas,Desenrola as penas emaranhadas
+BAIT_STEP_SABIKI_WEIGHT,Clip the weight to the end,Kurşunu uca tak,Engancha el plomo al final,Prende o chumbo na ponta
+DBG_NEXT_SHOP,Next shop,Sonraki dükkân,Siguiente tienda,Próxima loja
+DBG_NEXT_PERSON,Next person,Sonraki kişi,Siguiente persona,Próxima pessoa
+GOAL_FIRST_FISH,Land your first fish,İlk balığını tut,Saca tu primer pez,Captura o teu primeiro peixe
+GOAL_FIRST_ISTAVRIT,Catch a horse mackerel,Bir istavrit tut,Pesca un jurel,Apanha um carapau
+GOAL_CAST_2,Reach casting level 2,Atışta 2. seviyeye çık,Llega al nivel 2 de lanzado,Chega ao nível 2 de lançamento
+GOAL_TEN_FISH,Land 10 fish,10 balık tut,Saca 10 peces,Captura 10 peixes
+GOAL_FIRST_LUFER,Catch a bluefish,Bir lüfer tut,Pesca una anjova,Apanha uma anchova
+GOAL_FIRST_QUEST,Finish a quest,Bir görevi bitir,Termina un encargo,Termina uma encomenda
+GOAL_ISTAVRIT_17,A horse mackerel of 17 cm,17 cm'lik bir istavrit,Un jurel de 17 cm,Um carapau de 17 cm
+GOAL_THREE_SPECIES,Catch all three species,Üç türü de tut,Pesca las tres especies,Apanha as três espécies
+GOAL_STRIKE_3,Reach strike level 3,Kanca vurmada 3. seviyeye çık,Llega al nivel 3 de clavada,Chega ao nível 3 de ferragem
+GOAL_LUFER_35,A bluefish of 35 cm,35 cm'lik bir lüfer,Una anjova de 35 cm,Uma anchova de 35 cm
+GOAL_THREE_QUESTS,Finish three quests,Üç görevi bitir,Termina tres encargos,Termina três encomendas
+GOAL_FIFTY_FISH,Land 50 fish,50 balık tut,Saca 50 peces,Captura 50 peixes
+GOAL_KNOTS_4,Reach knots level 4,Düğümde 4. seviyeye çık,Llega al nivel 4 de nudos,Chega ao nível 4 de nós
+GOAL_PALAMUT_50,A bonito of 50 cm,50 cm'lik bir palamut,Un bonito de 50 cm,Um sarrajão de 50 cm
+GOAL_NEXT,Next: %s · %d/%d,Sıradaki: %s · %d/%d,Siguiente: %s · %d/%d,Seguinte: %s · %d/%d
+GOAL_ALL_DONE,Every goal reached,Bütün hedefler tamam,Todas las metas logradas,Todos os objetivos cumpridos
+GOAL_DONE,%s · done,%s · tamam,%s · hecho,%s · feito
+GOAL_PROGRESS,%s · %d/%d,%s · %d/%d,%s · %d/%d,%s · %d/%d
+BADGE_EARNED,Badge earned: %s,Rozet kazandın: %s,Insignia ganada: %s,Distintivo ganho: %s
+BAG_BADGES,Badges,Rozetler,Insignias,Distintivos
+RANK_LINE,Level %d · %s · %d of %d badges,Seviye %d · %s · %d/%d rozet,Nivel %d · %s · %d de %d insignias,Nível %d · %s · %d de %d distintivos
+RANK_0,Newcomer,Acemi,Novato,Novato
+RANK_1,Bridge regular,Köprü müdavimi,Habitual del puente,Habitué da ponte
+RANK_2,Shore angler,Kıyı balıkçısı,Pescador de orilla,Pescador de costa
+RANK_3,Master of the bridge,Köprünün ustası,Maestro del puente,Mestre da ponte
+RANK_4,Old hand of the strait,Boğazın kurdu,Lobo de mar del estrecho,Veterano do estreito
+RANK_5,Legend of the shore,Kıyının efsanesi,Leyenda de la orilla,Lenda da costa
+FISH_AIM_DIST,≈ %d m,≈ %d m,≈ %d m,≈ %d m
+FISH_AIM_STRAIGHT,Aim: straight out,Nişan: tam karşı,Puntería: al frente,Pontaria: em frente
+FISH_AIM_LEFT,Aim: %d° left,Nişan: %d° sol,Puntería: %d° izquierda,Pontaria: %d° à esquerda
+FISH_AIM_RIGHT,Aim: %d° right,Nişan: %d° sağ,Puntería: %d° derecha,Pontaria: %d° à direita
+BAIT_CHOOSE_TITLE,What goes on the hook?,İğneye ne takacaksın?,¿Qué pones en el anzuelo?,O que vai no anzol?
+BAIT_CHOOSE_HINT,Pick a bait or lure from your bag; the rig changes with it,Çantandan bir yem seç; takım da ona göre değişir,Elige un cebo o señuelo de la bolsa; el aparejo cambia con él,Escolhe um isco ou uma amostra do saco; a montagem muda com ele
+BAIT_IN_BAG,In your bag: %d,Çantada: %d,En la bolsa: %d,No teu saco: %d
+BAIT_START_HERE,Start at the ring,Halkadan başla,Empieza en el aro,Começa na argola
+FISH_BAIT,Bait,Yem,Cebo,Isco
+WEEK_TITLE,This week (%s),Bu hafta (%s),Esta semana (%s),Esta semana (%s)
+WEEK_CLAIM,Claim,Al,Recoger,Receber
+WEEK_CLAIMED,claimed,alındı,recogido,recebido
+WEEK_DONE,Weekly task done: %s (claim it in the bag),Haftalık görev tamam: %s (çantadan al),Tarea semanal hecha: %s (recógela en la bolsa),Tarefa semanal feita: %s (recebe-a no saco)
+WEEK_FISH_8,Land 8 fish,8 balık tut,Saca 8 peces,Captura 8 peixes
+WEEK_ISTAVRIT_5,Catch 5 horse mackerel,5 istavrit tut,Pesca 5 jureles,Apanha 5 carapaus
+WEEK_CASTS_40,Make 40 casts,40 atış yap,Haz 40 lances,Faz 40 lançamentos
+WEEK_QUEST_1,Finish a quest,Bir görev bitir,Termina un encargo,Termina uma encomenda
+SPECIES_PICAREL,Picarel,İzmarit,Caramel,Trombeiro
+JUR_TR,Turkey,Türkiye,Turquía,Turquia
+JUR_ES_AN,"Spain, Andalusia","İspanya, Endülüs","España, Andalucía","Espanha, Andaluzia"
+JUR_IT,Italy,İtalya,Italia,Itália
+JUR_PT,Portugal,Portekiz,Portugal,Portugal
+JUR_GR,Greece,Yunanistan,Grecia,Grécia
+UNLOCK_AT,%s opens at level %d,"%s, %d. seviyede açılır",%s se abre en el nivel %d,%s abre no nível %d
+UNLOCK_NEXT,Next to open: %s at level %d,"Sıradaki açılım: %s, %d. seviyede",Lo siguiente: %s en el nivel %d,A seguir abre: %s no nível %d
+UNLOCK_BOAT,A boat,Tekne,Una barca,Um barco
+UNLOCK_SHORT,Opens at level %d,%d. seviyede açılır,Se abre en el nivel %d,Abre no nível %d
+LURE_TORN,It tore the soft plastic's tail off: put a new one on,Balık silikonun kuyruğunu koparıp kaçtı: yenisini tak,Arrancó la cola del vinilo: pon uno nuevo,Arrancou a cauda do vinil: põe um novo
+FOUL_WEED,Not a fish: a clump of weed came up,Balık değil: bir tutam yosun geldi,No era un pez: salió un manojo de algas,Não é peixe: veio um tufo de algas
+FOUL_SNAG_FREED,Snagged on the bottom; it came free,Dibe takıldı; kurtuldu,Enganchado en el fondo; se soltó,Prendeu no fundo; soltou-se
+FOUL_SNAG_BREAK,Snagged on the bottom and the line parted,Dibe takıldı ve misina koptu,Enganchado en el fondo y el sedal se rompió,Prendeu no fundo e a linha partiu
+FISH_SABIKI_EXTRA,"+%d more on the other hooks, %d empty (%s)","Diğer iğnelerde +%d balık daha, %d boş (%s)","+%d más en los otros anzuelos, %d vacíos (%s)","+%d nos outros anzóis, %d vazios (%s)"
+DBG_FORCE_WEED,Force weed,Yosun zorla,Forzar algas,Forçar algas
+DBG_FORCE_SNAG,Force a snag,Dibe takılma zorla,Forzar enganche,Forçar uma prisão
+FISH_RELEASE_SMALL,Put the undersize back (%d),Küçükleri denize bırak (%d),Devolver los pequeños (%d),Devolver os pequenos (%d)
+BAIT_RESUME,Carry on from the ring,Halkadan devam et,Sigue desde el aro,Continuar a partir da argola
+BAIT_GOOD_FOR,Good for: %s,Uygun: %s,Bueno para: %s,Bom para: %s
+SPECIES_SQUID,European squid,Kalamar,Calamar,Lula-vulgar
+TACKLE_ROD_EGI,Squid rod,Kalamar oltası,Caña de calamar,Cana de lula
+TACKLE_REEL_EGI,Squid reel,Kalamar makarası,Carrete de calamar,Carreto de lula
+TACKLE_LINE_EGI,Squid braid,Kalamar örgü misinası,Trenzado de calamar,Multifilamento de lula
+TACKLE_LEADER_EGI,Squid leader,Kalamar lideri,Bajo de línea de calamar,Baixada de lula
+TACKLE_LURE_EGI,Squid jig (egi),Kalamar zokası (egi),Jibionera (egi),Toneira (egi)
+MAIN_MAP,Map,Harita,Mapa,Mapa
+MAP_TITLE,Where to fish?,Nerede balık tutacaksın?,¿Dónde pescar?,Onde pescar?
+MAP_HINT,Pick a country; its own rules decide the legal sizes,Bir ülke seç; yasal boyları oranın kuralları belirler,Elige un país; sus normas fijan las tallas legales,Escolhe um país; as suas regras decidem os tamanhos legais
+MAP_PICK_SPOT,Tap a pin on the chart,Haritada bir iğneye dokun,Toca un alfiler en la carta,Toca num pino da carta
+MAP_FISH_HERE,Fish here,Burada balık tut,Pescar aquí,Pescar aqui
+MAP_SPOTS,%d spots,%d yer,%d lugares,%d pesqueiros
+MAP_COMING,Spots coming,Yerler yakında,Lugares próximamente,Pesqueiros a caminho
+MAP_RULES_READ,Rules read from the official text,Kurallar resmî metinden okundu,Normas leídas del texto oficial,Regras lidas do texto oficial
+MAP_RULES_UNOFFICIAL,Rules from guides (unofficial),Kurallar rehberlerden (resmî değil),Normas de guías (no oficial),Regras de guias (não oficiais)
+MAP_SPECIES,Species: %s,Türler: %s,Especies: %s,Espécies: %s
+MAP_POSITIONS,%d places to stand,%d durulacak yer,%d puestos,%d sítios para pescar
+MAP_SHORE_PIER,A bridge over the water,Suyun üstünde bir köprü,Un puente sobre el agua,Uma ponte sobre a água
+MAP_SHORE_ROCK,A rocky shore,Kayalık bir kıyı,Una costa rocosa,Uma costa rochosa
+MAP_SHORE_HARBOUR,A harbour,Bir liman,Un puerto,Um porto
+MAP_SHORE_SAND,A sandy shore,Kumluk bir kıyı,Una costa de arena,Uma praia de areia
+SPOT_IZMIR_KORDON,İzmir Kordon,İzmir Kordon,Kordon de Esmirna,İzmir Kordon
+POS_IZMIR_ALSANCAK,"Alsancak, by the ferry pier","Alsancak, vapur iskelesi yanı","Alsancak, junto al muelle del ferri","Alsancak, junto ao cais do ferry"
+POS_IZMIR_PASAPORT,Pasaport pier,Pasaport iskelesi,Muelle de Pasaport,Cais de Pasaport
+POS_IZMIR_KONAK,Konak pier,Konak iskelesi,Muelle de Konak,Cais de Konak
+SPECIES_GILTHEAD,Gilthead sea bream,Çipura,Dorada,Dourada
+SPECIES_SEABASS,European sea bass,Levrek,Lubina,Robalo
+SPECIES_WHITE_BREAM,White sea bream,Sargoz,Sargo,Sargo
+SPOT_ES_BANUS,Puerto Banús breakwaters,Puerto Banús mendirekleri,Espigones de Puerto Banús,Molhes de Puerto Banús
+POS_BANUS_BENABOLA,Benabola breakwater,Benabola mendireği,Espigón de Benabola,Molhe de Benabola
+POS_BANUS_T,A T-shaped breakwater,T biçimli mendirek,Espigón en T,Um molhe em T
+POS_BANUS_MOUTH,By the harbour mouth,Liman ağzı,Junto a la bocana,Junto à entrada do porto
+SPOT_ES_MARO,Maro rocks,Maro kayalıkları,Rocas de Maro,Rochas de Maro
+POS_MARO_ROCKS,Rocks under the cliffs,Yalıyar altındaki kayalar,Rocas bajo los acantilados,Rochas debaixo das falésias
+POS_MARO_POINT,Rock point,Kayalık burun,Punta rocosa,Ponta rochosa
+POS_MARO_BEACH,End of the gravel beach,Çakıllı kumsalın ucu,Final de la playa de grava,Fim da praia de seixos
+SPOT_ES_ALMERIA,Almería breakwater,Almería mendireği,Espigón de Almería,Molhe de Almería
+POS_ALMERIA_SEA,Platforms on the open-sea side,Açık deniz tarafındaki platformlar,Puestos de la cara de mar abierto,Plataformas do lado do mar aberto
+POS_ALMERIA_TIP,Breakwater tip,Mendirek ucu,Punta del espigón,Ponta do molhe
+POS_ALMERIA_INNER,Harbour side,Liman tarafı,Cara del puerto,Lado do porto
+SPOT_IT_NAPOLI,Naples harbour piers,Napoli liman iskeleleri,Muelles del puerto de Nápoles,Molhes do porto de Nápoles
+POS_NAPOLI_SAN_VINCENZO,Molo San Vincenzo,San Vincenzo iskelesi,Muelle de San Vincenzo,Molo San Vincenzo
+POS_NAPOLI_BEVERELLO,Molo Beverello,Beverello iskelesi,Muelle Beverello,Molo Beverello
+POS_NAPOLI_MOLOSIGLIO,Molosiglio marina wall,Molosiglio marina duvarı,Muro del puerto deportivo de Molosiglio,Muro da marina do Molosiglio
+SPOT_IT_TRIESTE,"Trieste, Molo Audace","Trieste, Molo Audace","Trieste, Molo Audace","Trieste, Molo Audace"
+POS_TRIESTE_TIP,Pier head,İskele başı,Punta del muelle,Cabeça do molhe
+POS_TRIESTE_SAN_GIORGIO,San Giorgio basin side,San Giorgio havzası tarafı,Lado de la dársena de San Giorgio,Lado da bacia de San Giorgio
+POS_TRIESTE_SAN_GIUSTO,San Giusto basin side,San Giusto havzası tarafı,Lado de la dársena de San Giusto,Lado da bacia de San Giusto
+SPOT_IT_GENOVA,"Genoa, Corso Italia rocks","Cenova, Corso Italia kayalıkları","Génova, rocas de Corso Italia","Génova, rochas do Corso Italia"
+POS_GENOVA_PUNTA_VAGNO,By the Punta Vagno lighthouse,Punta Vagno fenerinin yanı,Junto al faro de Punta Vagno,Junto ao farol de Punta Vagno
+POS_GENOVA_SCOGLIERA,Rock armour,Kaya dolgusu,Escollera,Enrocamento
+POS_GENOVA_BOCCADASSE,Boccadasse,Boccadasse,Boccadasse,Boccadasse
+SPOT_GR_THESSALONIKI,Thessaloniki waterfront,Selanik sahili,Paseo marítimo de Salónica,Marginal de Salónica
+POS_GR_NEA_PARALIA,Nea Paralia,Nea Paralia,Nea Paralia,Nea Paralia
+POS_GR_WHITE_TOWER,By the White Tower,Beyaz Kule önü,Junto a la Torre Blanca,Junto à Torre Branca
+POS_GR_THESS_PORT,Harbour mole,Liman mendireği,Dique del puerto,Molhe do porto
+SPOT_GR_KAVALA,Kavala harbour,Kavala limanı,Puerto de Kavala,Porto de Kavala
+POS_GR_KAVALA_MOLE,Breakwater,Mendirek,Rompeolas,Quebra-mar
+POS_GR_KAVALA_QUAY,Fishing harbour quay,Balıkçı limanı rıhtımı,Muelle del puerto pesquero,Cais do porto de pesca
+POS_GR_KAVALA_ROCKS,Rocks under the old town,Eski şehrin altındaki kayalar,Rocas bajo el casco antiguo,Rochas debaixo da cidade velha
+SPOT_GR_PATRAS,Patras harbour,Patras limanı,Puerto de Patras,Porto de Patras
+POS_GR_PATRAS_MOLE,Harbour mole,Liman mendireği,Dique del puerto,Molhe do porto
+POS_GR_PATRAS_QUAY,Old harbour quay,Eski liman rıhtımı,Muelle del puerto viejo,Cais do porto velho
+POS_GR_PATRAS_BEACH,Beach groyne,Kumsal mahmuzu,Espigón de la playa,Esporão da praia
+SPOT_PT_SESIMBRA,Sesimbra harbour,Sesimbra limanı,Puerto de Sesimbra,Porto de Sesimbra
+POS_PT_SESIMBRA_BREAKWATER,Breakwater,Mendirek,Rompeolas,Quebra-mar
+POS_PT_SESIMBRA_HARBOUR,Fishing harbour,Balıkçı limanı,Puerto pesquero,Porto de pesca
+POS_PT_SESIMBRA_ROCKS,Rocks west of the town,Kasabanın batısındaki kayalar,Rocas al oeste del pueblo,Rochas a oeste da vila
+SPOT_PT_LAGOS,Lagos harbour mouth,Lagos liman ağzı,Bocana del puerto de Lagos,Barra do porto de Lagos
+POS_PT_LAGOS_EAST,East mole,Doğu mendireği,Dique este,Molhe nascente
+POS_PT_LAGOS_WEST,West mole,Batı mendireği,Dique oeste,Molhe poente
+POS_PT_LAGOS_BANDEIRA,Rocks by the fort,Kale yanındaki kayalar,Rocas junto al fuerte,Rochas junto ao forte
+SPOT_PT_CASCAIS,Cascais bay,Cascais koyu,Bahía de Cascais,Baía de Cascais
+POS_PT_CASCAIS_MARINA,Marina breakwater,Marina mendireği,Rompeolas del puerto deportivo,Quebra-mar da marina
+POS_PT_CASCAIS_PIER,Fishing pier,Balıkçı iskelesi,Muelle de pescadores,Cais de pesca
+POS_PT_CASCAIS_ROCKS,Cliff rocks,Yalıyar kayaları,Rocas del acantilado,Rochas da falésia
+DBG_FISH_AT,Fish at a spot…,Bir yerde balık tut…,Pescar en un lugar…,Pescar num pesqueiro…
+POS_BOAT_GALATA,A boat in the Strait,Boğaz'da tekne,Una barca en el estrecho,Um barco no Estreito
+POS_BOAT_ALMERIA,A boat off Almería,Almería açığında tekne,Una barca frente a Almería,Um barco ao largo de Almería
+POS_BOAT_TRIESTE,A boat in the Gulf of Trieste,Trieste Körfezi'nde tekne,Una barca en el golfo de Trieste,Um barco no Golfo de Trieste
+POS_BOAT_SESIMBRA,A boat off Sesimbra,Sesimbra açığında tekne,Una barca frente a Sesimbra,Um barco ao largo de Sesimbra
+POS_BOAT_KAVALA,A boat off Kavala,Kavala açığında tekne,Una barca frente a Kavala,Um barco ao largo de Kavala
+BOAT_RENT_KEY,Boat (%d coins),Tekne (%d jeton),Barca (%d monedas),Barco (%d moedas)
+BOAT_BACK_KEY,Back to shore,Kıyıya dön,Volver a tierra,Voltar a terra
+BOAT_RENTED,Boat rented for %d coins: drop the lure straight down,Tekne %d jetona kiralandı: yemi dikine bırak,Barca alquilada por %d monedas: deja caer el señuelo en vertical,Barco alugado por %d moedas: deixa cair a amostra a direito
+BOAT_BACK,Back on the shore,Kıyıya dönüldü,De vuelta en tierra,De volta a terra
+BOAT_NO_MONEY,A boat costs %d coins,Tekne %d jeton,Una barca cuesta %d monedas,Um barco custa %d moedas
+BOAT_DRIFT_HUD,"drift %.2f m/s, %.0f m out","sürüklenme %.2f m/sn, %.0f m açıkta","deriva %.2f m/s, %.0f m mar adentro","deriva %.2f m/s, %.0f m ao largo"
+FLOAT_DRIFT_HUD,"current %.2f m/s, float %.0f m along","akıntı %.2f m/sn, şamandıra %.0f m sürüklendi","corriente %.2f m/s, boya %.0f m a la deriva","corrente %.2f m/s, boia %.0f m à deriva"
+FISH_GIVE_LINE,Let line out,Misina ver,Soltar línea,Dar linha
+FISH_GIVE_LINE_ON,Stop the line,Misinayı durdur,Parar la línea,Parar a linha
+FISH_DRIFT_HINT,"Let line out: the current carries the float to new water, but a long drift hooks worse","Misina ver: akıntı şamandırayı yeni suya taşır, ama uzun sürüklenmede kanca zor tutar","Suelta línea: la corriente lleva la boya a agua nueva, pero a mucha deriva se clava peor","Dar linha: a corrente leva a boia a água nova, mas uma deriva longa ferra pior"
+MAP_BOAT,A boat for rent (%d coins),Kiralık tekne (%d jeton),Barca de alquiler (%d monedas),Um barco para alugar (%d moedas)
+DBG_BOAT_ON,Boat: board (free),Tekne: bin (ücretsiz),Barca: subir (gratis),Barco: embarcar (grátis)
+DBG_BOAT_OFF,Boat: back to shore,Tekne: kıyıya dön,Barca: volver a tierra,Barco: voltar a terra
+DBG_BOAT_NONE,Boat: none here,Tekne: burada yok,Barca: aquí no hay,Barco: nenhum aqui
+NPC_GENNARO,Gennaro,Gennaro,Gennaro,Gennaro
+NPC_SALVATORE,Salvatore,Salvatore,Salvatore,Salvatore
+NPC_ROSA,Rosa,Rosa,Rosa,Rosa
+NPC_CIRO,Ciro,Ciro,Ciro,Ciro
+WORLD_SIGN_MOLO_BEVERELLO,Molo Beverello,Molo Beverello,Molo Beverello,Molo Beverello
+WORLD_SIGN_MOLO_SAN_VINCENZO,Molo San Vincenzo,Molo San Vincenzo,Molo San Vincenzo,Molo San Vincenzo
+WORLD_SIGN_MOLOSIGLIO,Molosiglio,Molosiglio,Molosiglio,Molosiglio
+WORLD_SIGN_STAZIONE_MARITTIMA,Stazione Marittima,Stazione Marittima,Stazione Marittima,Stazione Marittima
+FISH_FIRST_TAKE_HINT,A fish has it: tap Strike now!,Balık aldı: hemen Tak!'a bas!,¡Un pez ha picado: pulsa Clava ya!,Um peixe pegou: toca em Ferrar agora!
+FISH_FIRST_MISS_HINT,"It let go. When Strike turns red, tap it at once.",Bıraktı. Tak! kırmızıya dönünce hemen bas.,"Lo ha soltado. Cuando Clava se ponga roja, púlsalo enseguida.","Largou. Quando Ferrar ficar vermelho, toca logo."
+CARD_SAVE,Save the catch card,Av kartını kaydet,Guardar la tarjeta de la captura,Guardar o cartão de captura
+CARD_SAVED,Catch card saved,Av kartı kaydedildi,Tarjeta guardada,Cartão de captura guardado
+MAIN_ALMANAC,What is biting now,Şu an ne çıkıyor?,Qué pica ahora,O que está a picar agora
+ALMANAC_TITLE,%s: what is biting,%s: ne çıkıyor?,%s: qué pica,%s: o que está a picar
+ALMANAC_TEMP,sea %.1f °C,deniz %.1f °C,mar %.1f °C,mar %.1f °C
+ALMANAC_LEVEL_GOOD,Likely now,Şu an bol,Probable ahora,Provável agora
+ALMANAC_LEVEL_SOME,Possible,Çıkabilir,Posible,Possível
+ALMANAC_LEVEL_FEW,Rare now,Şu an az,Escaso ahora,Raro agora
+ALMANAC_LEVEL_OUT,Out of season,Mevsimi değil,Fuera de temporada,Fora de época
+ALMANAC_BEST,best at %s,en iyi: %s,mejor: %s,melhor: %s
+ALMANAC_MIN,legal size %.0f cm,yasal boy %.0f cm,talla legal %.0f cm,tamanho legal %.0f cm
+ALMANAC_NO_MIN,no legal size listed,yasal boy listede yok,sin talla legal en la lista,sem tamanho legal indicado
+ALMANAC_CLOSED,closed season %s,yasak dönem %s,veda %s,defeso %s
+ALMANAC_DAY_LIMIT,Day limit: %.0f kg per angler,Günlük sınır: kişi başı %.0f kg,Límite diario: %.0f kg por pescador,Limite diário: %.0f kg por pescador
+ALMANAC_NOTE,"Sourced: the fish found here, the sea temperature, the legal sizes and closed seasons (official text). The game's own estimate: how likely each fish is now and its best time. Check the current rules before you fish.","Kaynaklı: burada bulunan türler, deniz suyu sıcaklığı, yasal boylar ve yasak dönemler (resmî metin). Oyunun kendi tahmini: her balığın şu an çıkma olasılığı ve en iyi saati. Balığa çıkmadan önce güncel kuralları kontrol et.","Con fuente: las especies de aquí, la temperatura del mar, las tallas legales y las vedas (texto oficial). Estimación del juego: la probabilidad de cada pez ahora y su mejor hora. Comprueba las normas vigentes antes de pescar.","Com fonte: os peixes que há aqui, a temperatura do mar, os tamanhos legais e os defesos (texto oficial). Estimativa do jogo: a probabilidade de cada peixe agora e a sua melhor hora. Confirma as regras em vigor antes de pescar."
+ALMANAC_NOTE_GUIDES,"Sourced: the fish found here and the sea temperature; the legal sizes come from guides, not the official text. The game's own estimate: how likely each fish is now and its best time. Check the current rules before you fish.","Kaynaklı: burada bulunan türler ve deniz suyu sıcaklığı; yasal boylar resmî metinden değil, rehberlerden. Oyunun kendi tahmini: her balığın şu an çıkma olasılığı ve en iyi saati. Balığa çıkmadan önce güncel kuralları kontrol et.","Con fuente: las especies de aquí y la temperatura del mar; las tallas legales vienen de guías, no del texto oficial. Estimación del juego: la probabilidad de cada pez ahora y su mejor hora. Comprueba las normas vigentes antes de pescar.","Com fonte: os peixes que há aqui e a temperatura do mar; os tamanhos legais vêm de guias, não do texto oficial. Estimativa do jogo: a probabilidade de cada peixe agora e a sua melhor hora. Confirma as regras em vigor antes de pescar."
+MONTH_1,January,Ocak,Enero,janeiro
+MONTH_2,February,Şubat,Febrero,fevereiro
+MONTH_3,March,Mart,Marzo,março
+MONTH_4,April,Nisan,Abril,abril
+MONTH_5,May,Mayıs,Mayo,maio
+MONTH_6,June,Haziran,Junio,junho
+MONTH_7,July,Temmuz,Julio,julho
+MONTH_8,August,Ağustos,Agosto,agosto
+MONTH_9,September,Eylül,Septiembre,setembro
+MONTH_10,October,Ekim,Octubre,outubro
+MONTH_11,November,Kasım,Noviembre,novembro
+MONTH_12,December,Aralık,Diciembre,dezembro
+FISH_SELF_HOOKED,It hooked itself on the sabiki!,Çapariye kendi takıldı!,¡Se ha clavado solo en la potera!,Ferrou-se sozinho no çapari!
+ALMANAC_CLOSED_NOW,closed now: do not keep it,şu an yasak: tutma,veda ahora: no lo guardes,em defeso: não o guardes
+FIGHT_MARK_DRAG,drag,fren,freno,travão
+FIGHT_MARK_BREAK,line breaks,misina kopar,se rompe,a linha parte
+FIGHT_MARK_STRAIN,strain,zorlanma,esfuerzo,esforço
+LOG_SEASON_GOAL,This month here: %d of the %d fish in season are not in your log yet,Bu ay burada: %d tür henüz defterinde yok (mevsimi olan %d türden),Este mes aquí: %d de los %d peces de temporada aún no están en tu registro,Este mês aqui: %d dos %d peixes da época ainda não estão no teu diário
+LOG_NOW,%s · best at %s,%s · en iyi: %s,%s · mejor: %s,%s · melhor: %s
+SPOT_MODA,"Moda, Kadıköy","Moda, Kadıköy","Moda, Kadıköy","Moda, Kadıköy"
+POS_MODA_INCIBURNU,İnciburnu lighthouse,İnciburnu Feneri,Faro de İnciburnu,Farol de İnciburnu
+POS_MODA_KOYU,"Moda bay, by the sailing club","Moda Koyu, Deniz Kulübü önü","Bahía de Moda, junto al club náutico","Baía de Moda, junto ao clube de vela"
+POS_KADIKOY_SAHIL,Kadıköy waterfront,Kadıköy sahili,Paseo marítimo de Kadıköy,Marginal de Kadıköy
+BOAT_ANCHOR_DOWN,Drop anchor,Demir at,Echar el ancla,Largar âncora
+BOAT_ANCHOR_UP,Weigh anchor,Demir al,Levar el ancla,Levantar âncora
+BOAT_ANCHORED,At anchor: the boat holds over this water,Demirde: tekne aynı suyun üstünde duruyor,Fondeado: el barco se queda sobre esta agua,Fundeado: o barco fica sobre esta água
+BOAT_DRIFTING,Drifting with the wind,Rüzgârla sürükleniyor,A la deriva con el viento,À deriva com o vento
+NPC_KEMAL,Kemal,Kemal,Kemal,Kemal
+NPC_ZEYNEP,Zeynep,Zeynep,Zeynep,Zeynep
+NPC_SELIM,Selim,Selim,Selim,Selim
+NPC_DERYA,Derya,Derya,Derya,Derya
+WORLD_SIGN_KADIKOY,Kadıköy,Kadıköy,Kadıköy,Kadıköy
+WORLD_SIGN_INCIBURNU,İnciburnu,İnciburnu,İnciburnu,İnciburnu
+WORLD_SIGN_MODA,Moda,Moda,Moda,Moda
+WORLD_SIGN_KADIKOY_ISKELE,Kadıköy ferry quay,Kadıköy İskelesi,Muelle de Kadıköy,Cais do ferry de Kadıköy
+WORLD_SIGN_MODA_CLUB,Moda Sailing Club,Moda Deniz Kulübü,Club Náutico de Moda,Clube de Vela de Moda
+QUEST_KEMAL_LIGHTHOUSE_TITLE,Bluefish off the lighthouse,Fenerin dibinden lüfer,Anjovas junto al faro,Anchovas ao largo do farol
+QUEST_KEMAL_LIGHTHOUSE_ASK,"When the bluefish run past İnciburnu at dusk, I am always one short. Bring me two, legal size.",Akşamüstü lüfer İnciburnu'nun önünden geçerken hep bir eksik kalırım. Bana yasal boy iki lüfer getir.,"Cuando las anjovas pasan por İnciburnu al atardecer, siempre me falta una. Tráeme dos de talla legal.","Quando as anchovas passam por İnciburnu ao anoitecer, falta-me sempre uma. Traz-me duas de tamanho legal."
+QUEST_KEMAL_LIGHTHOUSE_THANKS,"There they are! Take this minnow, it swims well in the current off the point.","İşte bunlar! Al şu maketi, burnun önündeki akıntıda iyi yüzer.","¡Ahí están! Toma este minnow, nada bien en la corriente de la punta.","Aí estão! Leva este minnow, nada bem na corrente da ponta."
+QUEST_ZEYNEP_PICAREL_TITLE,Picarel for the pan,Tava için izmarit,Caramel para la sartén,Trombeiros para a frigideira
+QUEST_ZEYNEP_PICAREL_ASK,Picarel fried crisp is the best of Moda. Four from the bay and we will have a plate.,"Çıtır kızarmış izmarit Moda'nın en iyisidir. Koydan dört tane getir, bir tabak olsun.",El caramel frito crujiente es lo mejor de Moda. Cuatro de la bahía y tendremos un plato.,Trombeiros bem fritos são o melhor de Moda. Quatro da baía e temos um prato.
+QUEST_ZEYNEP_PICAREL_THANKS,"Lovely. Have these soft baits, the picarel like them on a light jig.","Harika. Al şu silikonları, izmarit hafif jig kafasında sever.","Precioso. Toma estos vinilos, al caramel le gustan con una cabeza ligera.","Que bom. Leva estes vinis, os trombeiros gostam deles numa cabecinha leve."
+QUEST_GENNARO_ORATA_TITLE,A bream for Sunday,Pazar sofrasına çipura,Una dorada para el domingo,Uma dourada para domingo
+QUEST_GENNARO_ORATA_ASK,"Sunday we eat at my sister's, and I promised her a gilthead bream from the moli. A good one: 22 cm or more.","Pazar kız kardeşimde yemekteyiz, ona mendireklerden bir çipura sözü verdim. İyisinden olsun: 22 santim ve üstü.",El domingo comemos en casa de mi hermana y le prometí una dorada de los muelles. Una buena: de 22 cm o más.,Ao domingo comemos em casa da minha irmã e prometi-lhe uma dourada dos molhes. Das boas: 22 cm ou mais.
+QUEST_GENNARO_ORATA_THANKS,"Bellissima! Take these shrimp. Under a float, a bream cannot leave them alone.",Bellissima! Al şu karidesleri. Şamandıranın altında çipura onlara dayanamaz.,"¡Bellissima! Toma estas gambas. Bajo un flotador, la dorada no se les resiste.","Bellissima! Leva estes camarões. Debaixo de uma boia, uma dourada não lhes resiste."
+QUEST_SALVATORE_CALAMARI_TITLE,Squid under the lamps,Lambaların altında kalamar,Calamares bajo las farolas,Lulas debaixo dos candeeiros
+QUEST_SALVATORE_CALAMARI_ASK,On winter nights the squid come up to the lights of the Molosiglio. Bring me two for the frying pan.,Kış gecelerinde kalamarlar Molosiglio'nun ışıklarına çıkar. Tavaya iki tane getir.,En las noches de invierno los calamares suben a las luces del Molosiglio. Tráeme dos para la sartén.,Nas noites de inverno as lulas sobem às luzes do Molosiglio. Traz-me duas para a frigideira.
+QUEST_SALVATORE_CALAMARI_THANKS,Two beauties. Have this squid jig: work it slowly and they follow it up out of the dark.,"İki güzellik. Al şu kalamar zokasını: yavaş çalıştır, karanlıktan peşinden gelirler.",Dos preciosidades. Toma esta jibionera: muévela despacio y la siguen desde la oscuridad.,Duas beldades. Leva esta toneira: trabalha-a devagar e elas seguem-na desde o escuro.
+CLOCK_NOW_DAWN,Dawn is breaking,Şafak söküyor,Amanece,Está a amanhecer
+CLOCK_NOW_DAY,Full daylight now,Gün ağardı,Ya es de día,Agora é dia pleno
+CLOCK_NOW_EVENING,Evening is coming on,Akşam oluyor,Cae la tarde,Está a cair a tarde
+CLOCK_NOW_NIGHT,Night has fallen,Gece oldu,Ha caído la noche,Caiu a noite
+WAIT_TITLE,Now %s. Wait at the water until:,Şimdi %s. Suyun başında bekle:,Ahora %s. Esperar junto al agua hasta:,Agora %s. Espera junto à água até:
+WAIT_FOR,"%s, from %s","%s, saat %s","%s, desde las %s","%s, a partir das %s"
+WAIT_LATER,%s (%d h %d min later),%s (%d sa %d dk sonra),%s (%d h %d min después),%s (daqui a %d h %d min)
+ALMANAC_SUN,"sunrise %s, sunset %s","gün doğumu %s, batımı %s","sale el sol %s, se pone %s","nascer do sol %s, pôr do sol %s"
+FISH_WAIT,Wait,Bekle,Esperar,Esperar
+CARD_SHARE,Share the catch card,Av kartını paylaş,Compartir la tarjeta de la captura,Partilhar o cartão de captura
+CARD_SHARE_TEXT,"%s, %s, %s. Caught in Mera: %s","%s, %s, %s. Mera'da tutuldu: %s","%s, %s, %s. Pescado en Mera: %s","%s, %s, %s. Apanhado no Mera: %s"
+NPC_MANOLO,Manolo,Manolo,Manolo,Manolo
+NPC_ENCARNA,Encarna,Encarna,Encarna,Encarna
+NPC_ROCIO,Rocío,Rocío,Rocío,Rocío
+NPC_JUANJO,Juanjo,Juanjo,Juanjo,Juanjo
+WORLD_SIGN_ALCAZABA,Alcazaba,Alcazaba,Alcazaba,Alcazaba
+WORLD_SIGN_PUERTA_DEL_MAR,Puerta del Mar,Puerta del Mar,Puerta del Mar,Puerta del Mar
+WORLD_SIGN_CABLE_INGLES,Cable Inglés,Cable Inglés,Cable Inglés,Cable Inglés
+QUEST_MANOLO_SARGOS_TITLE,White bream off the blocks,Bloklardan sargoz,Sargos de los bloques,Sargos junto aos blocos
+QUEST_MANOLO_SARGOS_ASK,"When the sea is up, the white bream come in along the blocks to feed. Bring me two good ones, 25 cm or more.","Deniz kabardığında sargozlar yem için blokların dibine gelir. Bana iki iyisini getir, 25 santim ve üstü.","Cuando hay mar de fondo, los sargos se arriman a los bloques a comer. Tráeme dos buenos, de 25 cm o más.","Quando o mar está alto, os sargos entram ao longo dos blocos para comer. Traz-me dois bons, de 25 cm ou mais."
+QUEST_MANOLO_SARGOS_THANKS,Now those are sargos! Take these shrimp: on the blocks there is no better bait.,İşte sargoz dediğin bu! Al şu karidesleri: bloklarda bundan iyi yem yok.,¡Eso sí son sargos! Toma estas gambas: en los bloques no hay mejor cebo.,Isso é que são sargos! Leva estes camarões: nos blocos não há melhor isco.
+QUEST_ENCARNA_LUBINA_TITLE,A sea bass for the oven,Fırınlık levrek,Una lubina para el horno,Um robalo para o forno
+QUEST_ENCARNA_LUBINA_ASK,"My grandchildren come on Sunday and they want sea bass baked in salt. Find me one in the harbour, 28 cm or more.","Pazar günü torunlarım geliyor, tuzda levrek istiyorlar. Limanın içinden bana bir tane bul, 28 santim ve üstü.","El domingo vienen mis nietos y quieren lubina a la sal. Búscame una en el puerto, de 28 cm o más.","Os meus netos vêm no domingo e querem robalo no sal. Arranja-me um no porto, de 28 cm ou mais."
+QUEST_ENCARNA_LUBINA_THANKS,What a fish! Have this minnow: at dusk the sea bass hunt along the harbour wall.,Ne balık ama! Al şu maketi: akşamüstü levrekler liman duvarı boyunca avlanır.,¡Qué pescado! Toma este minnow: al atardecer las lubinas cazan junto al muro del puerto.,Que peixe! Leva este minnow: ao anoitecer os robalos caçam ao longo do muro do porto.
+NPC_STAVROS,Stavros,Stavros,Stavros,Stavros
+NPC_ELENI,Eleni,Eleni,Eleni,Eleni
+NPC_KOSTAS,Kostas,Kostas,Kostas,Kostas
+NPC_DESPINA,Despina,Despina,Despina,Despina
+WORLD_SIGN_THESS_PORT,Port,Liman,Puerto,Porto
+WORLD_SIGN_ARISTOTELOUS,Aristotelous Square,Aristotelous Meydanı,Plaza Aristotelous,Praça Aristotelous
+WORLD_SIGN_WHITE_TOWER,White Tower,Beyaz Kule,Torre Blanca,Torre Branca
+WORLD_SIGN_NEA_PARALIA,Nea Paralia,Nea Paralia,Nea Paralia,Nea Paralia
+QUEST_STAVROS_TSIPOURA_TITLE,Bream for the grill,Izgaralık çipura,Doradas para la parrilla,Douradas para a grelha
+QUEST_STAVROS_TSIPOURA_ASK,"I light the charcoal on my balcony on Saturday. Bring me two gilthead bream from the mole, 21 cm or more.","Cumartesi balkonda mangal yakıyorum. Bana mendirekten iki çipura getir, 21 santim ve üstü.","El sábado enciendo el carbón en mi balcón. Tráeme dos doradas del dique, de 21 cm o más.","No sábado acendo o carvão na varanda. Traz-me duas douradas do molhe, de 21 cm ou mais."
+QUEST_STAVROS_TSIPOURA_THANKS,"Good bream, these! Take these soft baits: the bream nose along the mole's stones for them.",İşte çipura bu! Al şu silikonları: çipuralar mendireğin taşları boyunca bunlara burun sürter.,¡Buenas doradas! Toma estos vinilos: las doradas los buscan entre las piedras del dique.,Boas douradas! Leva estes vinis: as douradas procuram-nos entre as pedras do molhe.
+QUEST_ELENI_LAVRAKI_TITLE,A sea bass for a name day,İsim günü levreği,Una lubina para un santo,Um robalo para um dia do santo
+QUEST_ELENI_LAVRAKI_ASK,"Sunday is my father's name day and he wants a sea bass in the oven with lemon. Catch me one by the White Tower, 30 cm or more.","Pazar babamın isim günü, fırında limonlu levrek istiyor. Beyaz Kule'nin önünden bana bir tane tut, 30 santim ve üstü.","El domingo es el santo de mi padre y quiere lubina al horno con limón. Péscame una junto a la Torre Blanca, de 30 cm o más.","Domingo é o dia do santo do meu pai e ele quer um robalo no forno com limão. Apanha-me um junto à Torre Branca, de 30 cm ou mais."
+QUEST_ELENI_LAVRAKI_THANKS,My father will be so pleased! Have this minnow: in the evening the sea bass come right under the tower.,Babam çok sevinecek! Al şu maketi: akşamları levrekler kulenin dibine kadar gelir.,¡Mi padre se pondrá muy contento! Toma este minnow: al atardecer las lubinas llegan hasta el pie de la torre.,O meu pai vai ficar tão contente! Leva este minnow: à tarde os robalos vêm mesmo para debaixo da torre.
+NPC_JOAO,João,João,João,João
+NPC_TERESA,Teresa,Teresa,Teresa,Teresa
+NPC_FERNANDA,Fernanda,Fernanda,Fernanda,Fernanda
+NPC_RUI,Rui,Rui,Rui,Rui
+WORLD_SIGN_PONTA_CAVALO,Ponta do Cavalo,Cavalo Burnu,Punta del Cavalo,Ponta do Cavalo
+WORLD_SIGN_SESIMBRA_HARBOUR,Fishing harbour,Balıkçı limanı,Puerto pesquero,Porto de pesca
+WORLD_SIGN_PRAIA_OURO,Praia do Ouro,Praia do Ouro,Praia do Ouro,Praia do Ouro
+WORLD_SIGN_SANTIAGO_FORT,Santiago Fortress,Santiago Kalesi,Fortaleza de Santiago,Fortaleza de Santiago
+WORLD_SIGN_PRAIA_CALIFORNIA,Praia da Califórnia,Praia da Califórnia,Praia da Califórnia,Praia da Califórnia
+QUEST_JOAO_SARGO_TITLE,A sargo from the rocks,Kayalıktan bir sargoz,Un sargo de las rocas,Um sargo das rochas
+QUEST_JOAO_SARGO_ASK,"Forty years I have fished these rocks for sargo, and my knees no longer like the climb. Bring me one of 30 cm or more, from the rocks under the Cavalo light.","Kırk yıldır bu kayalarda sargoz tutarım, artık dizlerim tırmanmayı sevmiyor. Cavalo fenerinin altındaki kayalardan bana 30 santim ve üstü bir tane getir.","Cuarenta años llevo pescando sargos en estas rocas y mis rodillas ya no quieren subir. Tráeme uno de 30 cm o más, de las rocas bajo el faro del Cavalo.","Há quarenta anos que pesco sargos nestas rochas, e os meus joelhos já não gostam da subida. Traz-me um de 30 cm ou mais, das rochas debaixo do farol do Cavalo."
+QUEST_JOAO_SARGO_THANKS,"A proper sargo! Here, take my shrimp, it is what they like, and keep your knots tight.","İşte gerçek bir sargoz! Al, karidesimi de al, en sevdikleri budur; düğümlerini sıkı tut.","¡Un sargo de verdad! Toma mis gambas, es lo que les gusta, y aprieta bien los nudos.","Um sargo como deve ser! Toma, leva o meu camarão, é disso que eles gostam, e aperta bem os nós."
+QUEST_TERESA_CARAPAU_TITLE,Carapaus for the grill,Izgaralık istavrit,Jureles para la brasa,Carapaus para a grelha
+QUEST_TERESA_CARAPAU_ASK,"The grill at the tasca wants carapaus tonight, and mine came out too small. Catch me three of 16 cm or more in the harbour.","Meyhanenin ızgarası bu akşam istavrit istiyor, benimkiler çok küçük çıktı. Limandan bana 16 santim ve üstü üç tane tut.",La parrilla de la tasca quiere jureles esta noche y los míos han salido pequeños. Péscame tres de 16 cm o más en el puerto.,"A grelha da tasca quer carapaus esta noite, e os meus vieram pequenos demais. Apanha-me três de 16 cm ou mais no porto."
+QUEST_TERESA_CARAPAU_THANKS,"Lovely, they will go straight on the coals. Take this sabiki rig, it fills a bucket on a good night.","Harika, doğruca közün üstüne. Bu çapari takımını al, iyi bir gecede kovayı doldurur.","Estupendo, van directos a las brasas. Toma este aparejo de sabiki, llena un cubo en una buena noche.","Que bom, vão já para as brasas. Leva esta montagem de çapari, enche um balde numa noite boa."
+DBG_STAGE_BOAT,boat,tekne,barca,barco
+DBG_STAGE_BEACH,beach,kumsal,playa,praia
+DBG_STAGE_ROCKS,rocks,kayalık,rocas,rochas
+FISH_FIRST_REEL_HINT,"Lure near the bottom: hold the reel, turn a little",Yem dibe yaklaştı: makaraya basıp biraz sar,Señuelo cerca del fondo: mantén el carrete y recoge,Amostra perto do fundo: segura o carreto e roda um pouco
+MAIN_PROMISE,No ads · No energy · No paying to catch more,Reklam yok · Enerji yok · Parayla daha çok balık yok,Sin anuncios · Sin energía · Sin pagar para pescar más,Sem anúncios · Sem energia · Sem pagar para pescar mais
+CHALLENGE_ACCEPT,Accept the challenge: %s,Meydan okumayı kabul et: %s,Acepta el reto: %s,Aceitar o desafio: %s
+CHALLENGE_BAD_LINK,This challenge link cannot be read. Ask for a new one.,Bu meydan okuma linki okunamadı. Yenisini iste.,No se puede leer este enlace de reto. Pide uno nuevo.,Não é possível ler este link de desafio. Pede um novo.
+CHALLENGE_CASTS_LEFT,Casts left: %d,Kalan atış: %d,Lances restantes: %d,Lançamentos restantes: %d
+CHALLENGE_DONE,Challenge over,Meydan okuma bitti,Reto terminado,Desafio terminado
+CHALLENGE_SCORE,You: %d g landed · best %.1f cm · %d fish,Sen: %d g balık · en büyük %.1f cm · %d balık,Tú: %d g capturados · mayor %.1f cm · %d peces,Tu: %d g em terra · melhor %.1f cm · %d peixes
+CHALLENGE_RIVAL,Your friend: %d g · best %.1f cm,Arkadaşın: %d g · en büyük %.1f cm,Tu amigo: %d g · mayor %.1f cm,O teu amigo: %d g · melhor %.1f cm
+CHALLENGE_WIN,You won! Send the rematch.,Kazandın! Rövanşı gönder.,¡Has ganado! Envía la revancha.,Ganhaste! Envia a desforra.
+CHALLENGE_LOSE,Your friend won this time. Try the same water again.,Bu sefer arkadaşın kazandı. Aynı suda tekrar dene.,Esta vez ganó tu amigo. Prueba de nuevo en la misma agua.,Desta vez ganhou o teu amigo. Tenta outra vez na mesma água.
+CHALLENGE_TIE,"A tie, to the gram.","Berabere, gramı gramına.","Empate, gramo a gramo.","Empate, ao grama."
+CHALLENGE_SHARE,Send the challenge,Meydan okumayı gönder,Enviar el reto,Enviar o desafio
+CHALLENGE_LEAVE,Leave,Çık,Salir,Sair
+CHALLENGE_SHARE_TEXT,"Mera, %s: in %d casts I landed %d g. Same water, same fish: can you beat it?","Mera, %s: %d atışta %d g balık çıkardım. Aynı su, aynı balık: geçebilir misin?","Mera, %s: en %d lances saqué %d g. Misma agua, mismos peces: ¿me superas?","Mera, %s: em %d lançamentos tirei %d g. A mesma água, os mesmos peixes: consegues bater isto?"
+CHALLENGE_COPIED,Link copied: paste it to a friend.,Link kopyalandı: arkadaşına yapıştır.,Enlace copiado: pégalo a un amigo.,Link copiado: cola-o para um amigo.
+CHALLENGE_LINK,Challenge code: %s,Meydan okuma kodu: %s,Código del reto: %s,Código do desafio: %s
+DBG_CHALLENGE_END,End challenge,Meydanı bitir,Fin del reto,Terminar desafio
+DAILY_KEY,"Today's water: %s, %s","Günün suyu: %s, %s","El agua de hoy: %s, %s","Água do dia: %s, %s"
+DAILY_DONE,Today's water is fished,Günün suyu bitti,"El agua de hoy, pescada",A água do dia está pescada
+DAILY_SHARE_TEXT,Mera · today's water %s · %s: %s %d g. Same water for everyone: can you beat it?,Mera · günün suyu %s · %s: %s %d g. Herkese aynı su: geçebilir misin?,Mera · el agua de hoy %s · %s: %s %d g. La misma agua para todos: ¿me superas?,Mera · água do dia %s · %s: %s %d g. A mesma água para todos: consegues bater isto?
+SPECIES_MACKEREL,Atlantic mackerel,Uskumru,Caballa,Sarda
+SPECIES_ANCHOVY,European anchovy,Hamsi,Boquerón,Biqueirão
+SPECIES_WHITING,Whiting,Mezgit,Merlán,Badejo
+SPECIES_RED_MULLET,Red mullet,Barbunya,Salmonete de fango,Salmonete-da-vaza
+SPECIES_ANNULAR_BREAM,Annular seabream,İsparoz,Raspallón,Sargo-alcorraz
+SPECIES_GOLDEN_GREY_MULLET,Golden grey mullet,Sarıkulak kefal,Galupe,Tainha-garrento
+SPECIES_GARFISH,Garfish,Zargana,Aguja,Peixe-agulha
+SPECIES_BLACK_SCORPIONFISH,Black scorpionfish,İskorpit,Rascacio,Rascasso
+SPECIES_BROWN_MEAGRE,Brown meagre,Eşkina,Corvallo,Corvina-preta
+SPECIES_SHI_DRUM,Shi drum,Minekop,Verrugato,Calafate-de-riscas
+SPECIES_BLOTCHED_PICAREL,Blotched picarel,İstrongilos,Chucla,Trombeiro-malhado
+SPECIES_COMMON_PANDORA,Common pandora,Mercan,Breca,Bica
+LOG_RARE_UNKNOWN,★ ???: a rare fish lives here,★ ???: burada nadir bir balık yaşıyor,★ ???: aquí vive un pez raro,★ ???: vive aqui um peixe raro
+FISH_RARE_CATCH,A rare fish: %s!,Nadir bir balık: %s!,¡Un pez raro: %s!,Um peixe raro: %s!
+SPECIES_PAINTED_COMBER,Painted comber,Yazılı hani,Serrano,Serrano
+SPECIES_ROUND_GOBY,Round goby,Kömürcü kaya balığı,Gobio redondo,Caboz-redondo
+EVENT_RUN,This week: %s running at %s · best at %s,"Bu hafta: %s akını, %s · en iyi: %s",Esta semana: %s en %s · mejor: %s,Esta semana: %s a passar · %s · melhor: %s
+EVENT_OPEN,%s season is open: %s · best at %s,%s sezonu açıldı: %s · en iyi: %s,Se abre la temporada de %s: %s · mejor: %s,Abriu a época de %s: %s · melhor: %s
+EVENT_CLOSED,%s is in its closed season: put it back,%s yasak dönemde: yakalarsan bırak,%s está en veda: devuélvelo al agua,%s está em defeso: devolve-o
+DAILY_NEW_BEST,New best for today!,Bugünün yeni rekoru!,¡Nuevo récord de hoy!,Novo recorde do dia!
+DAILY_BEST,Your best today: %d g,Bugünkü en iyin: %d g,Tu mejor marca de hoy: %d g,O teu melhor hoje: %d g
+DAILY_BEST_SHORT,best %d g,en iyi %d g,mejor %d g,melhor %d g
+CREDITS_KEY,Credits,Katkılar,Créditos,Créditos
+CREDITS_TITLE,Thank you,Teşekkürler,Gracias,Obrigado
+CREDITS_CLOSE,Close,Kapat,Cerrar,Fechar
+CREDITS_MUSIC,"Music: %s. CC0, from OpenGameArt.","Müzik: %s. CC0, OpenGameArt'tan.","Música: %s. CC0, de OpenGameArt.","Música: %s. CC0, do OpenGameArt."
+CREDITS_SOUNDS,"Sounds: %s. CC0, from OpenGameArt.","Sesler: %s. CC0, OpenGameArt'tan.","Sonidos: %s. CC0, de OpenGameArt.","Sons: %s. CC0, do OpenGameArt."
+CREDITS_TEXTURES,Textures: %s. CC0.,Dokular: %s. CC0.,Texturas: %s. CC0.,Texturas: %s. CC0.
+CREDITS_CHARACTERS,Characters: %s. CC0.,Karakterler: %s. CC0.,Personajes: %s. CC0.,Personagens: %s. CC0.
+CREDITS_DATA,Fish and places: %s and the studies named in each record.,Balık ve yer bilgisi: %s ve her kayıtta adı geçen çalışmalar.,Peces y lugares: %s y los estudios citados en cada registro.,Peixes e lugares: %s e os estudos citados em cada registo.
+WORLD_GUIDE_M,%d m,%d m,%d m,%d m
+UNLOCK_CARD,Opens next: %s (level %d),Sırada açılacak: %s (seviye %d),Se abre después: %s (nivel %d),A seguir abre: %s (nível %d)
+RANK_UP_OPENS,Now open: %s,Artık açık: %s,Ya disponible: %s,Agora aberto: %s
+DBG_LEVEL_UP,Show a level-up,Seviye atlamayı göster,Mostrar subida de nivel,Mostrar uma subida de nível
+INTRO_1,"The Galata Bridge. Rods line the rail, and gulls hang over the Golden Horn.","Galata Köprüsü. Korkulukta oltalar dizili, Haliç'in üstünde martılar asılı.",El puente de Gálata. Las cañas llenan la barandilla y las gaviotas planean sobre el Cuerno de Oro.,A Ponte de Gálata. Canas ao longo do parapeito e gaivotas a pairar sobre o Corno de Ouro.
+INTRO_2,"Hasan has fished this rail for forty years. ""Take my old çapari. Something always bites here.""","Hasan bu korkulukta kırk yıldır balık tutar. ""Al şu eski çapariyi. Burada hep bir şey vurur.""",Hasán lleva cuarenta años pescando en esta barandilla. «Toma mi viejo çapari. Aquí siempre pica algo.»,"O Hasan pesca neste parapeito há quarenta anos. ""Leva o meu çapari velho. Aqui pica sempre alguma coisa."""
+INTRO_3,"Land your first fish and the shore opens up: the street, its anglers, and the road to other real shores.","İlk balığını tut, kıyı açılsın: sokak, balıkçıları ve başka gerçek kıyılara giden yol.","Saca tu primer pez y se abre la orilla: la calle, sus pescadores y el camino a otras orillas reales.","Tira o teu primeiro peixe e a costa abre-se: a rua, os seus pescadores e o caminho para outras costas reais."
+INTRO_NEXT,Next,Devam,Seguir,Seguinte
+INTRO_GO,To the rail,Korkuluğa,A la barandilla,Ao parapeito
+INTRO_SKIP,Skip,Geç,Saltar,Saltar
+FISH_FIRST_EVER,Your first fish!,İlk balığın!,¡Tu primer pez!,O teu primeiro peixe!
+FISH_FIRST_EVER_HASAN,"Hasan: ""Told you! Now walk the street, everyone will want to see it.""","Hasan: ""Demedim mi! Şimdi sokağa çık, herkes görmek isteyecek.""","Hasán: «¡Te lo dije! Ahora sal a la calle, todos querrán verlo.»","Hasan: ""Eu não disse? Agora vai à rua, toda a gente o vai querer ver."""
+LEVEL_CARD,Level %d · %s,Seviye %d · %s,Nivel %d · %s,Nível %d · %s
+LEVEL_XP,%d/%d XP,%d/%d XP,%d/%d XP,%d/%d XP
+LEVEL_UP_BANNER,Level %d!,Seviye %d!,¡Nivel %d!,Nível %d!
+LEVEL_NEW_TITLE,New title: %s,Yeni unvan: %s,Nuevo título: %s,Novo título: %s
+LEVEL_REWARD,Reward: %s,Ödül: %s,Premio: %s,Recompensa: %s
+TRIP_XP,+%d XP · %s,+%d XP · %s,+%d XP · %s,+%d XP · %s
+XP_PART_FISH,fish %d,balık %d,peces %d,peixes %d
+XP_PART_SPECIES,new species %d,yeni tür %d,especies nuevas %d,espécies novas %d
+XP_PART_RECORDS,records %d,rekor %d,récords %d,recordes %d
+XP_PART_BADGES,badges %d,rozet %d,insignias %d,distintivos %d
+XP_PART_QUESTS,quests %d,görev %d,encargos %d,encomendas %d
+XP_PART_SKILLS,skills %d,beceri %d,habilidades %d,técnicas %d
+FISH_LEVEL_XP,+%d XP towards your level,Seviyene +%d XP,+%d XP para tu nivel,+%d XP para o teu nível
+ALBUM_TITLE,Album,Albüm,Álbum,Álbum
+ALBUM_SUMMARY,%d of %d species · %d silver · %d gold · %d%% complete,%d/%d tür · %d gümüş · %d altın · %%%d tamam,%d de %d especies · %d de plata · %d de oro · %d%% completo,%d de %d espécies · %d prata · %d ouro · %d%% completo
+ALBUM_RULE,"Bronze for the first fish, silver from the middle of its usual size, gold near the top of it.","İlk balık bronz; olağan boyunun ortasından gümüş, üst ucuna yakın altın.","Bronce por el primero; plata desde la mitad de su talla habitual, oro cerca del máximo.","Bronze pelo primeiro peixe, prata a partir do meio do seu tamanho habitual, ouro perto do máximo."
+ALBUM_MEDAL_BRONZE,Bronze,Bronz,Bronce,Bronze
+ALBUM_MEDAL_SILVER,Silver,Gümüş,Plata,Prata
+ALBUM_MEDAL_GOLD,Gold,Altın,Oro,Ouro
+ALBUM_BEST,Best %.0f cm,En iyi %.0f cm,Mejor %.0f cm,Melhor %.0f cm
+ALBUM_NEXT,%s at %.0f cm,%s: %.0f cm,%s: %.0f cm,%s aos %.0f cm
+ALBUM_TOP,Gold medal,Altın madalya,Medalla de oro,Medalha de ouro
+ALBUM_WHERE,Lives at %s,Yeri: %s,Vive en %s,Vive em %s
+ALBUM_RARE_UNKNOWN,★ ???,★ ???,★ ???,★ ???
+ALBUM_MEDAL_TOAST,%s medal: %s!,%s madalya: %s!,¡Medalla de %s: %s!,Medalha de %s: %s!
+FISH_ALBUM_MEDAL,Album: %s medal,Albüm: %s madalya,Álbum: medalla de %s,Álbum: medalha de %s
+XP_PART_DAYS,days %d,gün %d,días %d,dias %d
+STREAK_DAY,Day %d in a row!,Üst üste %d. gün!,¡%d días seguidos!,Dia %d seguido!
+STREAK_FIRST,A day fished: %d in all,Balık tutulan gün: toplam %d,Día de pesca: %d en total,Um dia de pesca: %d ao todo
+STREAK_MILESTONE,%d days in a row pays %s,%d gün üst üste: %s kazandın,%d días seguidos: %s,%d dias seguidos dá %s
+STREAK_CARD,Days in a row: %d · best %d · days fished: %d,Üst üste gün: %d · en iyi %d · toplam gün: %d,Días seguidos: %d · mejor %d · días de pesca: %d,Dias seguidos: %d · melhor %d · dias de pesca: %d
+STREAK_TITLE,%d days in a row,%d gün üst üste,%d días seguidos,%d dias seguidos
+STREAK_TITLE_ONE,%d day in a row,%d gün üst üste,%d día seguido,%d dia seguido
+STREAK_TITLE_RISK,%d days in a row · fish today for %d,"%d gün üst üste · bugün tut, %d olsun",%d días seguidos · pesca hoy para llegar a %d,%d dias seguidos · pesca hoje para chegar a %d
+STREAK_TITLE_RISK_ONE,%d day in a row · fish today for %d,"%d gün üst üste · bugün tut, %d olsun",%d día seguido · pesca hoy para llegar a %d,%d dia seguido · pesca hoje para chegar a %d
+INTRO_SESIMBRA_1,Sesimbra's harbour wall. The fishing boats come home under the castle on the hill.,Sesimbra'nın liman mendireği. Balıkçı tekneleri tepedeki kalenin altından limana döner.,El espigón del puerto de Sesimbra. Los barcos de pesca vuelven bajo el castillo de la colina.,O molhe do porto de Sesimbra. Os barcos de pesca voltam a casa debaixo do castelo no monte.
+INTRO_SESIMBRA_2,"João has fished this wall since he was a boy. ""Take my old sabiki. Something always bites here.""","João bu mendirekte çocukluğundan beri balık tutar. ""Al şu eski çapariyi. Burada hep bir şey vurur.""",João pesca en este espigón desde niño. «Toma mi viejo sabiki. Aquí siempre pica algo.»,"O João pesca neste molhe desde miúdo. ""Leva o meu çapari velho. Aqui pica sempre alguma coisa."""
+FISH_START,Start fishing,Balığa başla,Empieza a pescar,Começar a pescar
+MAIN_WALK_START,Walk the shore,Kıyıda yürü,Pasea por la orilla,Passear pela costa
+FISH_OPEN_SESIMBRA,Fish at Sesimbra harbour,Sesimbra limanında balık tut,Pescar en el puerto de Sesimbra,Pescar no porto de Sesimbra
+MAIN_WALK_SESIMBRA,Walk the harbour,Limanda yürü,Pasear por el puerto,Passear pelo porto
+HOME_PICK_TITLE,Where do you cast first?,İlk oltanı nereye atıyorsun?,¿Dónde lanzas primero?,Onde lanças primeiro?
+HOME_PICK_MORE,"Travel on and %d more real shores open, in %d countries.","Gezdikçe %d gerçek kıyı daha açılır, %d ülkede.","Viaja y se abren %d orillas reales más, en %d países.","Viaja e abrem-se mais %d costas reais, em %d países."
+HOME_PICK_CHANGE,Choose your home shore,Ev kıyını seç,Elige tu orilla,Escolhe a tua costa
+HOME_KEY,Home shore: %s ›,Ev kıyın: %s ›,Tu orilla: %s ›,A tua costa: %s ›
+HOME_ISTANBUL,Istanbul · Galata Bridge,İstanbul · Galata Köprüsü,Estambul · Puente de Gálata,Istambul · Ponte de Gálata
+HOME_ISTANBUL_BLURB,Türkiye. Rods along a city bridge over the Golden Horn.,"Türkiye. Haliç'in üstünde, şehrin ortasında bir köprü ve oltalar.",Turquía. Cañas a lo largo de un puente sobre el Cuerno de Oro.,Turquia. Canas ao longo de uma ponte urbana sobre o Corno de Ouro.
+HOME_SESIMBRA,Sesimbra · harbour wall,Sesimbra · liman mendireği,Sesimbra · espigón del puerto,Sesimbra · molhe do porto
+HOME_SESIMBRA_BLURB,"Portugal. A fishing town on the Atlantic, south of Lisbon.","Portekiz. Lizbon'un güneyinde, Atlas Okyanusu kıyısında bir balıkçı kasabası.","Portugal. Un pueblo pesquero del Atlántico, al sur de Lisboa.","Portugal. Uma vila piscatória no Atlântico, a sul de Lisboa."
