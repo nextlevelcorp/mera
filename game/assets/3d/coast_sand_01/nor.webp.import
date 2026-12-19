@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dadi30r1bse41"
-path="res://.godot/imported/nor.webp-3183d5e40e9fae08eeb89c27a8f18d70.ctex"
+path.s3tc="res://.godot/imported/nor.webp-3183d5e40e9fae08eeb89c27a8f18d70.s3tc.ctex"
+path.etc2="res://.godot/imported/nor.webp-3183d5e40e9fae08eeb89c27a8f18d70.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/3d/coast_sand_01/nor.webp"
-dest_files=["res://.godot/imported/nor.webp-3183d5e40e9fae08eeb89c27a8f18d70.ctex"]
+dest_files=["res://.godot/imported/nor.webp-3183d5e40e9fae08eeb89c27a8f18d70.s3tc.ctex", "res://.godot/imported/nor.webp-3183d5e40e9fae08eeb89c27a8f18d70.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
