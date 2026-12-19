@@ -82,6 +82,7 @@ Types: `int20` = integer 1-20; `float01` = 0..1. Units are in the field name. "0
 | `teeth` | int20 | 0.1 fight | How easily it cuts a leader (1 = none). Added by the owner's decision of 2026-11-11 |
 | `dive` | int20 | 0.1 fight | How often a run is a dive for the bottom or cover (1 = never). Design fill, 2026-12-19 |
 | `head_shake` | int20 | 0.1 fight | How often it shakes its head when it stops running (1 = never). Design fill, 2026-12-19 |
+| `venomous` | bool | 0.1 unhooking | Venomous spines that sting a careless grip (5.7.5). Sourced where true (the scorpionfish), 2026-12-19 |
 | `length_min_cm`, `length_max_cm`, `length_record_cm` | float | 0.1 size draw | Catchable size range |
 | `lw_a`, `lw_b` | float | 0.1 fight | Length-weight relation: weight in g = `a x length_cm ^ b` |
 | `weight_record_kg` | float | log | Record weight |
@@ -327,6 +328,10 @@ A challenge is `CHALLENGE_CASTS` (10) casts at one spot, position and rig under 
 ### 5.7.4 Calendar events (2026-12-12, design fill)
 
 `CalendarEvents.current(spots, date)` over the `DAILY_SPOTS`: "open" when a fish's closed season ended 1 to `EVENT_OPEN_DAYS` (14) days ago (score 3); "closed" while it is closed (0.5); "run" when this month's abundance at a place is at least `EVENT_RUN_MIN` (0.2) and at least `EVENT_RUN_RATIO` (1.6) times its yearly mean, and the fish is not closed (score `1 + now / mean + now`, so the fuller place wins). One event per fish and kind, the highest score first; the title shows the first.
+
+### 5.7.5 Unhooking (2026-12-19, design fill)
+
+`Unhook` (`game/sim/unhook.gd`), started by `FishingSession.start_unhook` after a landed fish is swung in. The hook's place: `deep` with probability `UNHOOK_DEEP_BAIT` (0.25) x (1 - 0.6 x timing_quality) on bait and 0 on a lure; of the rest, `mouth` with `UNHOOK_MOUTH_SHARE` (0.35), else `lip`. The fish lies still for `UNHOOK_CALM_S` (0.7 to 1.6 s) x (1.3 - 0.6 x thrash_n) and kicks for `UNHOOK_KICK_S` (0.55 s) x (0.6 + 0.8 x thrash_n), thrash_n = n(surface_thrash). Grip: in a kick it slips (`UNHOOK_SLIP_S`, 1.5 s), or stings a venomous fish's handler (`UNHOOK_STING_S`, 4 s; `venomous` is sourced, today the scorpionfish); still, it is held. Tool, while the held fish lies still (a kick: `UNHOOK_FUMBLE_S`, 1.2 s): fingers near teeth of `UNHOOK_BITE_TEETH` (10) or more bite (`UNHOOK_BITE_S`, 3 s); fingers take a lip hook out but cannot reach one in the mouth or swallowed; pliers take a lip or mouth hook out and would tear a swallowed one (`UNHOOK_FUMBLE_S`); cutting the line always ends it, cleanly only for a swallowed hook. Every failure is a mistake and adds its seconds to the time out of the water. A cut costs nothing in the inventory: only bait is swallowed. The result (place, time, mistakes, clean, cut) is shown with the catch and is not saved.
 
 ### 5.8 Constants (`constants.json`, all design fills)
 

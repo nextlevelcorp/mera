@@ -246,14 +246,25 @@ func test_loop_casts_bites_fights_and_logs() -> void:
 	assert_true(hooked, "a strike in the window hooks a fish within 30 tries")
 	guard = 0
 	var slowest := 1.0
+	var unhooked := false
 	while (screen.phase == screen.Phase.FIGHT or screen.phase == screen.Phase.LIFT) and guard < 60000:
 		screen.set_fight_input(true, 0.0, false, 0.33)
 		screen._process(1.0 / 60.0)
+		# A landed fish is unhooked: grip it and use the right tool while it lies still.
+		var view: UnhookView = screen._unhook_view
+		if view.is_open() and not view.unhook.kicking and not view.unhook.is_done():
+			unhooked = true
+			if view.unhook.stage == Unhook.STAGE_GRIP:
+				view.press_grip()
+			else:
+				view.press_tool(Unhook.right_tool(view.unhook.site))
 		slowest = minf(slowest, Engine.time_scale)
 		guard += 1
 	assert_eq(screen.phase, screen.Phase.RESULT, "the fight ends in the result screen")
 	assert_true(screen._result_panel.visible and screen._result_label.text != "", "result shown")
 	if screen._result["outcome"] == FightSim.OUTCOME_LANDED:
+		assert_true(unhooked and screen._result.has("unhook"), "a landed fish is unhooked before the result")
+		assert_true(screen._ui.result_detail.text.contains(tr("UNHOOK_RESULT_CLEAN") % float(screen._result["unhook"]["time_s"])) or bool(screen._result["unhook"]["cut"]), "the result says how the hook came out")
 		assert_true(screen.save["log"].has("istavrit"), "a landed fish goes into the log")
 		assert_true(slowest < 1.0, "the catch is shown in slow motion")
 	for i in 120:

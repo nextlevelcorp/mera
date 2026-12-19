@@ -172,6 +172,10 @@ var _strike_queued := false
 ## nibbles bob it, a take pulls it under. A damped spring, view only.
 var _bait_screen: BaitScreen
 var _landing_view: LandingView
+var _unhook_view: UnhookView
+var _unhook: Unhook
+var _unhooked := false
+var _debug_site := -1
 var _bucket_view: BucketView
 var _bitten := false          ## a fish mouthed the live bait this cast
 var float_dip := 0.0
@@ -254,6 +258,9 @@ func setup(save_path: String = SaveFile.DEFAULT_PATH) -> void:
 	_landing_view = LandingView.new()
 	_ui.add_child(_landing_view)
 	_ui.move_child(_landing_view, 0)
+	_unhook_view = UnhookView.new()
+	_ui.add_child(_unhook_view)   # over the keys: it has its own
+	_unhook_view.finished.connect(_on_unhooked)
 	_bucket_view = BucketView.new()
 	_ui.add_child(_bucket_view)
 	_ui.move_child(_bucket_view, 1)
@@ -869,6 +876,7 @@ func _start_fight(hooked: Dictionary) -> void:
 	_was_kicking = false
 	_was_diving = false
 	_shake_t = 0.0
+	_unhooked = false
 	_snd("splash", -6.0)
 	_set_phase(Phase.FIGHT)
 
@@ -995,11 +1003,44 @@ func _step_lift(delta: float) -> void:
 		_drip_clock = 0.18
 		var tail := _lift_points()[1]
 		_fx.splash(tail, _fish_world(), 0.12)
-	# Reeled up the wall: the result waits for the swing over the rail.
+	# Reeled up the wall: the result waits for the swing over the rail, and a
+	# landed fish is unhooked first (2026-12-19).
 	var shown := _landing_view.is_done() if _landing_view.ended() else _lift_t >= LIFT_RISE_S + LIFT_HOLD_S
 	if phase == Phase.LIFT and shown:
+		if _result.get("outcome", "") == FightSim.OUTCOME_LANDED and not _unhooked:
+			if not _unhook_view.visible:
+				_open_unhook()
+			_unhook_view.light = float(_env.get("light", 1.0))
+			_unhook_view.advance(delta)
+			return
 		_show_result()
 		_set_phase(Phase.RESULT)
+
+
+func _open_unhook() -> void:
+	var sp: Dictionary = _fight_ctx["species"]
+	_unhook = _session.start_unhook(_fight_ctx)
+	_unhook_view.open(_unhook, sp, float(_fight_ctx["play"]["fish_length_cm"]), String(_fight_ctx["position"].get("stage", "bridge")), tr("FISH_CATCH_SHORT") % [tr(sp["name_key"]), float(_fight_ctx["play"]["fish_length_cm"])])
+
+
+func _on_unhooked() -> void:
+	if phase == Phase.LIFT:
+		_result["unhook"] = _unhook.result()
+	_unhooked = true
+
+
+## Debug menu: the unhooking screen for a species without landing one; the
+## hook's place goes lip, mouth, deep on each press. Nothing is saved.
+func debug_unhook(species_id: String) -> void:
+	if phase != Phase.READY:
+		return
+	var sites: Array[String] = ["lip", "mouth", "deep"]
+	_debug_site = (_debug_site + 1) % sites.size()
+	var sp := _species_by_id(species_id)
+	var cm := 0.5 * (float(sp["length_min_cm"]) + float(sp["length_max_cm"]))
+	_unhook = Unhook.new(_k, sp, sites[_debug_site], _rng.randi())
+	_unhook_view.light = float(_env.get("light", 1.0))
+	_unhook_view.open(_unhook, sp, cm, String(_ctx["position"].get("stage", "bridge")), tr("FISH_CATCH_SHORT") % [tr(sp["name_key"]), cm])
 
 
 ## Screen position of the hook (fish's mouth) and of the tail while lifted.
@@ -1155,12 +1196,17 @@ func _fight_effects(delta: float) -> void:
 		_fx.splash(_lift_from, pos, 0.8)
 		_snd("splash", -3.0)
 		_landing_view.open(String(_fight_ctx["species"]["id"]), float(_fight_ctx["play"]["fish_length_cm"]), float(_hud["lift_height_m"]), String(_fight_ctx["position"].get("stage", "bridge")))
+		_landing_view.thrash = CatchModel.n(float(_fight_ctx["species"]["surface_thrash"]))
 		_ui.distance_label.visible = false   # the wall's ruler gives the height now
 	if _hud["in_landing"]:
 		_step_lift(delta)
 		if _hud["kicking"] and not _was_kicking:
-			_rod.kick(4.0)
-			Input.vibrate_handheld(30)
+			# Harder for a species that thrashes; a slap on the water while it hangs low.
+			var thrash := CatchModel.n(float(_fight_ctx["species"]["surface_thrash"]))
+			_rod.kick(3.0 + 3.0 * thrash)
+			Input.vibrate_handheld(int(25.0 + 25.0 * thrash))
+			if float(_hud["lift"]) < 0.2:
+				_snd("splash", -10.0)
 		_was_kicking = _hud["kicking"]
 		return
 	if state == "run" and not _steer_hint_shown and float(_hud["time_s"]) > 1.0:
@@ -1445,6 +1491,9 @@ func _process(delta: float) -> void:
 			_step_fight(delta)
 		Phase.LIFT:
 			_step_lift(delta)
+		Phase.READY:
+			if _unhook_view.visible:
+				_unhook_view.advance(delta)   # the debug menu's preview
 		Phase.RESULT:
 			if _result.get("outcome", "") == FightSim.OUTCOME_LANDED:
 				_step_lift(delta)
@@ -1835,6 +1884,9 @@ func _show_result() -> void:
 			for x: Dictionary in extra:
 				sizes.append("%.0f cm" % float(x["length_cm"]))
 			lines.append(tr("FISH_SABIKI_EXTRA") % [extra.size(), int(_k["SABIKI_HOOKS"]) - 1 - extra.size(), ", ".join(sizes)])
+		if _result.has("unhook"):
+			var u: Dictionary = _result["unhook"]
+			lines.append(tr("UNHOOK_RESULT_CUT" if bool(u["cut"]) else ("UNHOOK_RESULT_CLEAN" if bool(u["clean"]) else "UNHOOK_RESULT")) % float(u["time_s"]))
 		if _result.get("first", false):
 			lines.append(tr("FISH_FIRST"))
 		elif _result.get("length_record", false) or _result.get("weight_record", false):
