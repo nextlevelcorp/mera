@@ -785,3 +785,32 @@ WORLD_SIGN_PUERTO_BANUS,Puerto Banús,Puerto Banús,Puerto Banús,Puerto Banús
 WORLD_SIGN_BENABOLA,Benabola,Benabola,Benabola,Benabola
 WORLD_SIGN_BEACH,Beach,Plaj,Playa,Praia
 WORLD_SIGN_ALMERIA,Almería,Almería,Almería,Almeria
+FISH_CATCH_SHORT,%s · %.1f cm,%s · %.1f cm,%s · %.1f cm,%s · %.1f cm
+UNHOOK_GRIP_BTN,Grip,Tut,Sujetar,Segurar
+UNHOOK_TOOL_FINGERS,Fingers,Parmakla,Con los dedos,Com os dedos
+UNHOOK_TOOL_PLIERS,Pliers,Pense,Alicates,Alicate
+UNHOOK_TOOL_CUT,Cut the line,Misinayı kes,Cortar el sedal,Cortar a linha
+UNHOOK_PROMPT_GRIP,Grip it while it lies still,Kıpırdamadığı anda tut,Sujétalo cuando se quede quieto,Segura-o quando ficar quieto
+UNHOOK_PROMPT_GRIP_VENOM,Venomous spines! Grip it only while it lies still,Zehirli dikenler! Yalnızca kıpırdamazken tut,¡Espinas venenosas! Sujétalo solo cuando esté quieto,Espinhos venenosos! Segura-o só quando estiver quieto
+UNHOOK_SITE_LIP,Hooked in the lip,Dudağından takılmış,Clavado en el labio,Ferrado no lábio
+UNHOOK_SITE_MOUTH,Hooked inside the mouth,Ağzının içinden takılmış,Clavado dentro de la boca,Ferrado dentro da boca
+UNHOOK_SITE_DEEP,It swallowed the hook,Kancayı yutmuş,Se ha tragado el anzuelo,Engoliu o anzol
+UNHOOK_TEETH,mind the teeth,dişlerine dikkat,cuidado con los dientes,cuidado com os dentes
+UNHOOK_TIME,Out of the water %.1f s,Sudan çıkalı %.1f sn,Fuera del agua %.1f s,Fora de água %.1f s
+UNHOOK_EV_GRIPPED,Got it!,Tuttun!,¡Lo tienes!,Apanhado!
+UNHOOK_EV_SLIPPED,It kicked out of your hand,Çırpınıp elinden kaydı,Coleteó y se te escapó de la mano,Debateu-se e escorregou-te da mão
+UNHOOK_EV_STUNG,Stung by a spine! Wait till it lies still,Diken battı! Kıpırdamayı bırakmasını bekle,¡Te pinchó una espina! Espera a que se quede quieto,Picou-te um espinho! Espera que fique quieto
+UNHOOK_EV_BITTEN,Bitten! Use the pliers on a toothy fish,Isırdı! Dişli balıkta pense kullan,¡Te mordió! Usa los alicates con un pez con dientes,Mordeu-te! Usa o alicate num peixe com dentes
+UNHOOK_EV_WRIGGLED,It wriggled; wait till it lies still,Kıvrandı; durmasını bekle,Se retorció; espera a que se quede quieto,Contorceu-se; espera que fique quieto
+UNHOOK_EV_NO_REACH,Fingers cannot reach it,Parmakla ulaşılmıyor,Con los dedos no llegas,Os dedos não chegam
+UNHOOK_EV_TOO_DEEP,Too deep: pliers would tear it. Cut the line,Çok derinde: pense yırtar. Misinayı kes,Demasiado hondo: los alicates lo desgarrarían. Corta el sedal,Demasiado fundo: o alicate rasgava-o. Corta a linha
+UNHOOK_EV_OUT,The hook is out,Kanca çıktı,El anzuelo está fuera,O anzol saiu
+UNHOOK_EV_CUT,Line cut close to the mouth,Misina ağzın dibinden kesildi,Sedal cortado junto a la boca,Linha cortada junto à boca
+UNHOOK_EV_CUT_NEEDLESS,"Cut, though the hook was within reach","Kanca ulaşılabilir yerdeydi, kesmek gereksizdi","Cortado, aunque el anzuelo estaba a mano","Cortada, embora o anzol estivesse ao alcance"
+UNHOOK_DONE_CLEAN,Clean unhook · %.1f s,Temiz çıkarma · %.1f sn,Desanzuelado limpio · %.1f s,Desferrado limpo · %.1f s
+UNHOOK_DONE,Unhooked · %.1f s · mistakes: %d,Çıkarıldı · %.1f sn · hata: %d,Desanzuelado · %.1f s · errores: %d,Desferrado · %.1f s · erros: %d
+UNHOOK_DONE_CUT,"Line cut, the hook stays in · %.1f s","Misina kesildi, kanca içinde kaldı · %.1f sn","Sedal cortado, el anzuelo se queda dentro · %.1f s","Linha cortada, o anzol fica lá dentro · %.1f s"
+UNHOOK_RESULT_CLEAN,Unhooked cleanly in %.1f s,%.1f sn'de temiz çıkarıldı,Desanzuelado limpio en %.1f s,Desferrado limpo em %.1f s
+UNHOOK_RESULT,Unhooked in %.1f s,%.1f sn'de çıkarıldı,Desanzuelado en %.1f s,Desferrado em %.1f s
+UNHOOK_RESULT_CUT,The line was cut after %.1f s; the hook stays in,%.1f sn sonra misina kesildi; kanca içinde kaldı,Se cortó el sedal a los %.1f s; el anzuelo se queda dentro,A linha foi cortada aos %.1f s; o anzol fica lá dentro
+DBG_UNHOOK,Unhook screen,Oltadan çıkarma ekranı,Pantalla de desanzuelar,Ecrã de desferrar

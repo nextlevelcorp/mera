@@ -167,6 +167,13 @@ func start_fight(fight_ctx: Dictionary) -> FightController:
 	return FightController.new(fight_ctx, k, seed_counter)
 
 
+## The landed fish's hook comes out (Unhook, data_model.md 5.7): where the
+## hook sits follows the rig and the strike, and the kicks are seeded.
+func start_unhook(fight_ctx: Dictionary) -> Unhook:
+	var site := Unhook.hook_site(k, Presentation.is_bait(fight_ctx["lure"]), float(fight_ctx["play"]["timing_quality"]), _rng.randf())
+	return Unhook.new(k, fight_ctx["species"], site, seed_counter * 7 + 3)
+
+
 ## Writes the end of a fight into the trip. Returns the extra fish a sabiki
 ## brought up with the one that was fought (also written into the trip).
 func record_outcome(outcome: String, fight_ctx: Dictionary, weight_kg: float) -> Array[Dictionary]:

@@ -55,6 +55,7 @@ var beach := false
 var rocks := false
 var light := 1.0
 var tension_share := 0.0   ## line tension / line strength
+var thrash := 0.5          ## n(surface_thrash): how hard this species kicks on the line
 var _t := 0.0
 var _end := ""             ## "", "over" (landed) or "fall" (lost)
 var _end_t := 0.0
@@ -315,7 +316,9 @@ func _draw_fish(m: Vector2, dusk: float) -> void:
 	var look: Array = LOOKS.get(species_id, LOOKS["istavrit"])
 	var len_px := clampf(length_cm / 100.0 * fish_scale(), 46.0, size.y * 0.55)
 	var depth := len_px * 0.2
-	var bend := (0.45 if kicking else 0.08) * sin(_t * (13.0 if kicking else 3.0))
+	# A kick (2026-12-19): an S down the body, harder for a species that
+	# thrashes, and spray flung from the tail.
+	var bend := ((0.25 + 0.4 * thrash) if kicking else 0.08) * sin(_t * (13.0 if kicking else 3.0))
 	var tilt := swing * 0.6
 	if _end == "over":
 		tilt += clampf(_end_t / OVER_S, 0.0, 1.0) * 2.4
@@ -324,8 +327,28 @@ func _draw_fish(m: Vector2, dusk: float) -> void:
 	var spine := PackedVector2Array()
 	for i in 13:
 		var u := float(i) / 12.0
-		var off := bend * u * u * len_px * 0.35
+		var off := bend * (u * u - (0.6 * sin(PI * u) * (1.0 - u) if kicking else 0.0)) * len_px * 0.35
 		spine.append(m + Vector2(off, u * len_px).rotated(tilt))
+	draw_spine_fish(self, spine, depth, len_px, look, lerpf(0.5, 1.0, dusk), _t)
+	var tail_root := spine[spine.size() - 1]
+	if kicking and _end == "":
+		var px := size.y / 720.0
+		for k in 10:
+			var p := fposmod(_t * 2.2 + float(k) * 0.1, 1.0)
+			var a := float(k) * 2.4
+			var v := Vector2(cos(a) * 140.0, -120.0 - 60.0 * sin(a * 1.7)) * px
+			draw_circle(tail_root + v * p + Vector2(0.0, 260.0 * px * p * p), (3.0 * (1.0 - p) + 1.0) * px, Color(0.88, 0.96, 1.0, 0.8 * (1.0 - p)))
+	# Drips from the tail while it is wet.
+	if _end == "":
+		for k in 4:
+			var d := fposmod(_t * 1.6 + float(k) * 0.25, 1.0)
+			draw_circle(tail_root + Vector2(0, d * size.y * 0.3), 2.5, Color(0.85, 0.95, 1.0, 0.7 * (1.0 - d)))
+
+
+## A fish drawn along its spine, head first: the back on the spine's left
+## (seen head to tail), the belly on its right, the tail, the species' mark
+## and the eye. Shared with the unhooking view.
+static func draw_spine_fish(ci: CanvasItem, spine: PackedVector2Array, depth: float, len_px: float, look: Array, shade: float, t: float) -> void:
 	var top_edge := PackedVector2Array()
 	var bottom_edge := PackedVector2Array()
 	for i in spine.size():
@@ -338,9 +361,8 @@ func _draw_fish(m: Vector2, dusk: float) -> void:
 	var tail_root := spine[spine.size() - 1]
 	var tail_dir := (tail_root - spine[spine.size() - 2]).normalized()
 	var tail_side := Vector2(-tail_dir.y, tail_dir.x)
-	var shade := lerpf(0.5, 1.0, dusk)
 	if String(look[3]) != "squid":
-		draw_colored_polygon(PackedVector2Array([tail_root, tail_root + tail_dir * depth * 1.1 + tail_side * depth * 0.9, tail_root + tail_dir * depth * 0.55, tail_root + tail_dir * depth * 1.1 - tail_side * depth * 0.9]), (look[0] as Color) * shade)
+		ci.draw_colored_polygon(PackedVector2Array([tail_root, tail_root + tail_dir * depth * 1.1 + tail_side * depth * 0.9, tail_root + tail_dir * depth * 0.55, tail_root + tail_dir * depth * 1.1 - tail_side * depth * 0.9]), (look[0] as Color) * shade)
 	var body := PackedVector2Array(top_edge)
 	var reversed := bottom_edge.duplicate()
 	reversed.reverse()
@@ -350,29 +372,29 @@ func _draw_fish(m: Vector2, dusk: float) -> void:
 		colours.append((look[0] as Color) * shade)
 	for i in reversed.size():
 		colours.append((look[2] as Color) * shade)
-	draw_polygon(body, colours)
+	ci.draw_polygon(body, colours)
 	# The flank's sheen along the middle, and the species' mark.
 	var mid := PackedVector2Array()
 	for i in range(1, spine.size() - 1):
 		mid.append(spine[i].lerp(top_edge[i], 0.15))
-	draw_polyline(mid, (look[1] as Color) * shade, maxf(depth * 0.5, 3.0), true)
+	ci.draw_polyline(mid, (look[1] as Color) * shade, maxf(depth * 0.5, 3.0), true)
 	match String(look[3]):
 		"scutes":
 			for i in range(3, spine.size() - 1):
-				draw_circle(spine[i].lerp(top_edge[i], 0.1), maxf(depth * 0.07, 1.5), Color(0.9, 0.92, 0.92, 0.8) * shade)
+				ci.draw_circle(spine[i].lerp(top_edge[i], 0.1), maxf(depth * 0.07, 1.5), Color(0.9, 0.92, 0.92, 0.8) * shade)
 		"stripes":
 			for i in range(3, spine.size() - 2, 2):
-				draw_line(top_edge[i], spine[i].lerp(top_edge[i], 0.3), Color(0.08, 0.12, 0.25, 0.85), maxf(depth * 0.1, 2.0), true)
+				ci.draw_line(top_edge[i], spine[i].lerp(top_edge[i], 0.3), Color(0.08, 0.12, 0.25, 0.85), maxf(depth * 0.1, 2.0), true)
 		"spot":
-			draw_circle(spine[5].lerp(top_edge[5], 0.3), maxf(depth * 0.22, 3.0), Color(0.1, 0.1, 0.12, 0.8))
+			ci.draw_circle(spine[5].lerp(top_edge[5], 0.3), maxf(depth * 0.22, 3.0), Color(0.1, 0.1, 0.12, 0.8))
 		"gold_brow":
 			# The gilthead's gold band between the eyes.
-			draw_line(spine[1].lerp(top_edge[1], 0.6), spine[2].lerp(top_edge[2], 0.7), Color(0.95, 0.78, 0.3), maxf(depth * 0.18, 2.5), true)
+			ci.draw_line(spine[1].lerp(top_edge[1], 0.6), spine[2].lerp(top_edge[2], 0.7), Color(0.95, 0.78, 0.3), maxf(depth * 0.18, 2.5), true)
 		"bands":
 			# The white sea bream's dark bands and the black saddle by the tail.
 			for i in range(3, spine.size() - 3, 2):
-				draw_line(top_edge[i], spine[i].lerp(bottom_edge[i], 0.4), Color(0.25, 0.27, 0.3, 0.5), maxf(depth * 0.12, 2.0), true)
-			draw_circle(spine[spine.size() - 2], maxf(depth * 0.35, 3.0), Color(0.08, 0.08, 0.1, 0.85))
+				ci.draw_line(top_edge[i], spine[i].lerp(bottom_edge[i], 0.4), Color(0.25, 0.27, 0.3, 0.5), maxf(depth * 0.12, 2.0), true)
+			ci.draw_circle(spine[spine.size() - 2], maxf(depth * 0.35, 3.0), Color(0.08, 0.08, 0.1, 0.85))
 		"squid":
 			# Arms wrapped round the jig at the top, the fins' diamond at the mantle's tip.
 			var up := (spine[0] - spine[1]).normalized()
@@ -382,17 +404,12 @@ func _draw_fish(m: Vector2, dusk: float) -> void:
 				var arm := PackedVector2Array()
 				for j in 6:
 					var u := float(j) / 5.0
-					arm.append(spine[0] + across * off * depth * 0.6 + up * u * len_px * 0.28 + across * sin(_t * 4.0 + float(a) + u * 3.0) * depth * 0.2 * u)
-				draw_polyline(arm, (look[0] as Color) * shade, maxf(depth * 0.16, 2.0), true)
+					arm.append(spine[0] + across * off * depth * 0.6 + up * u * len_px * 0.28 + across * sin(t * 4.0 + float(a) + u * 3.0) * depth * 0.2 * u)
+				ci.draw_polyline(arm, (look[0] as Color) * shade, maxf(depth * 0.16, 2.0), true)
 			var tip := spine[spine.size() - 1]
 			var back := spine[spine.size() - 4]
 			var fin_side := Vector2(-tail_dir.y, tail_dir.x)
-			draw_colored_polygon(PackedVector2Array([back, back.lerp(tip, 0.5) + fin_side * depth * 1.3, tip, back.lerp(tip, 0.5) - fin_side * depth * 1.3]), Color((look[0] as Color) * shade, 0.85))
+			ci.draw_colored_polygon(PackedVector2Array([back, back.lerp(tip, 0.5) + fin_side * depth * 1.3, tip, back.lerp(tip, 0.5) - fin_side * depth * 1.3]), Color((look[0] as Color) * shade, 0.85))
 	var eye := spine[1].lerp(top_edge[1], 0.3)
-	draw_circle(eye, maxf(depth * 0.18, 3.0), Color(0.92, 0.9, 0.8))
-	draw_circle(eye, maxf(depth * 0.1, 1.5), Color(0.05, 0.05, 0.05))
-	# Drips from the tail while it is wet.
-	if _end == "":
-		for k in 4:
-			var d := fposmod(_t * 1.6 + float(k) * 0.25, 1.0)
-			draw_circle(tail_root + Vector2(0, d * size.y * 0.3), 2.5, Color(0.85, 0.95, 1.0, 0.7 * (1.0 - d)))
+	ci.draw_circle(eye, maxf(depth * 0.18, 3.0), Color(0.92, 0.9, 0.8))
+	ci.draw_circle(eye, maxf(depth * 0.1, 1.5), Color(0.05, 0.05, 0.05))
