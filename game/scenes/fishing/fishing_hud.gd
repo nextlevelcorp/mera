@@ -38,6 +38,7 @@ var drift_button: Button
 var status_label: Label
 var toast_label: Label
 var hint_label: Label
+var move_label: Label   ## the fish's move in a fight: a jump, a dive, a head shake (2026-12-19)
 var tension_label: Label
 var distance_label: Label
 var drag_label: Label
@@ -140,6 +141,14 @@ func _build_hud() -> void:
 	hint_label.text = tr("FISH_OVERMATCHED")
 	hint_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.5))
 	hint_label.visible = false
+	move_label = _label(34)
+	add_child(move_label)
+	_top_center(move_label, 236.0, 48.0)
+	move_label.offset_left = -460.0
+	move_label.offset_right = 460.0
+	move_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	move_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.5))
+	move_label.visible = false
 
 	# Fight controls.
 	reel_pad = _pad(tr("FIGHT_REEL"))

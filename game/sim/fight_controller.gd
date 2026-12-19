@@ -63,6 +63,8 @@ func hud() -> Dictionary:
 		"outcome": s["outcome"], "cap_applied": s["cap_applied"],
 		"side_m": s["side_m"], "heading": s["heading"], "jumping": s["jumping"], "jump_left_s": s["jump_left_s"],
 		"thrown_on_jump": s["thrown_on_jump"], "lift": s["lift"], "kicking": s["kicking"], "lift_height_m": s["lift_height_m"],
+		"diving": s["diving"], "dive_reach": s["dive_reach"], "cut_on_dive": s["cut_on_dive"],
+		"shaking": s["shaking"], "thrown_on_shake": s["thrown_on_shake"],
 		"max_tension_kg": max_tension_kg, "drag_set_kg": float(_last_input.get("drag_kg", 0.0)),
 	}
 

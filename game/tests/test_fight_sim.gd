@@ -18,8 +18,9 @@ func _setup() -> void:
 		_examples[example["name"]] = example
 
 
+## Reels throughout; holds the rod up only to turn a dive (2026-12-19).
 func _steady(drag: float) -> Callable:
-	return func(_state: Dictionary) -> Dictionary: return {"reel": 1.0, "rod": 0.0, "drag_kg": drag}
+	return func(state: Dictionary) -> Dictionary: return {"reel": 1.0, "rod": 1.0 if state["diving"] else 0.0, "drag_kg": drag}
 
 
 func _idle(drag: float) -> Callable:
@@ -77,8 +78,8 @@ func test_fight_length_tracks_the_closed_form_estimate() -> void:
 
 
 func _careful(drag: float) -> Callable:
-	# Reels, but waits while the hanging fish kicks.
-	return func(state: Dictionary) -> Dictionary: return {"reel": 0.0 if state["kicking"] else 1.0, "rod": 0.0, "drag_kg": drag}
+	# Reels, but waits while the hanging fish kicks; turns the dives.
+	return func(state: Dictionary) -> Dictionary: return {"reel": 0.0 if state["kicking"] else 1.0, "rod": 1.0 if state["diving"] else 0.0, "drag_kg": drag}
 
 
 ## The landing is the player's: the closed-form estimate sits between a
@@ -137,6 +138,8 @@ func test_runs_go_sideways_and_side_strain_holds_them() -> void:
 func test_a_hard_pull_on_a_jump_can_throw_the_hook() -> void:
 	_setup()
 	var ctx: Dictionary = _h._ctx(_examples["C2"])
+	ctx["species"] = (ctx["species"] as Dictionary).duplicate(true)
+	ctx["species"]["head_shake"] = 1   # head shakes have their own test (test_fight_moves.gd)
 	var jumps := 0
 	var thrown_hard := 0
 	var thrown_eased := 0
