@@ -8,6 +8,8 @@ extends Control
 ## bridge's neighbours and the angler's rig). Split from fishing_screen.gd
 ## on 2026-11-17 (roadmap R1) without changing what is drawn.
 
+const LINE_STEPS := 4          ## curve pieces between two of the rope's points
+
 var scr: FishingScreen
 
 
@@ -108,19 +110,51 @@ func _draw_float(at: Vector2, dip: float) -> void:
 func _draw_line(strained: bool) -> void:
 	if scr._rope == null:
 		return
-	var pts := scr._rope.points
+	# The rope's points smoothed into a curve, so the line hangs in an even
+	# arc instead of a chain of straight pieces.
+	var pts := smooth_rope(scr._rope.points, LINE_STEPS)
 	var n := pts.size() - 1
 	var light := float(scr._env.get("light", 0.6))
 	var base := Color(1.0, 0.86, 0.58) if strained else Color(0.84, 0.91, 1.0).lerp(Color(1.0, 0.82, 0.62), 0.5 * (1.0 - light))
+	# A faint wide pass under the line near the rod: the line is close there
+	# and catches the light.
+	var near := mini(n, n / 3)
+	if near > 1:
+		var halo := pts.slice(0, near + 1)
+		draw_polyline(halo, Color(base, 0.12), 3.6 * (1.4 if strained else 1.0), true)
 	for i in n:
 		var t := float(i) / n
-		var w := lerpf(1.7, 0.6, pow(t, 0.7)) * (1.4 if strained else 1.0)
+		var w := lerpf(1.6, 0.6, pow(t, 0.7)) * (1.4 if strained else 1.0)
 		var col := base
-		col.a = lerpf(0.85, 0.35, pow(t, 0.9))
-		var ph := sin(scr._time * 2.7 + i * 1.9)
+		col.a = lerpf(0.9, 0.35, pow(t, 0.9))
+		var ph := sin(scr._time * 2.7 + float(i) / LINE_STEPS * 1.9)
 		if ph > 0.92:
 			col = col.lerp(Color(1, 1, 1, 1), (ph - 0.92) / 0.08 * (0.35 + 0.65 * light))
 		draw_line(pts[i], pts[i + 1], col, w, true)
+
+
+## A Catmull-Rom curve through the points, `steps` pieces per span; the
+## first and last points are kept.
+static func smooth_rope(pts: PackedVector2Array, steps: int) -> PackedVector2Array:
+	var n := pts.size()
+	if n < 3 or steps < 2:
+		return pts
+	var out := PackedVector2Array()
+	out.resize((n - 1) * steps + 1)
+	var k := 0
+	for i in n - 1:
+		var p0: Vector2 = pts[maxi(i - 1, 0)]
+		var p1: Vector2 = pts[i]
+		var p2: Vector2 = pts[i + 1]
+		var p3: Vector2 = pts[mini(i + 2, n - 1)]
+		for j in steps:
+			var t := float(j) / steps
+			var t2 := t * t
+			var t3 := t2 * t
+			out[k] = 0.5 * ((2.0 * p1) + (p2 - p0) * t + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t2 + (3.0 * p1 - p0 - 3.0 * p2 + p3) * t3)
+			k += 1
+	out[k] = pts[n - 1]
+	return out
 
 
 ## While charging: where the lure would land at the current power and aim
