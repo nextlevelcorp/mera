@@ -52,6 +52,8 @@ static func _outcome_line(resolved: Dictionary, outcome: String, stats: Dictiona
 		FightSim.OUTCOME_LANDED:
 			return {"key": "WHY_OUT_LANDED", "args": []}
 		FightSim.OUTCOME_LINE_BREAK:
+			if bool(stats.get("cut_on_dive", false)):
+				return {"key": "WHY_OUT_DIVE", "args": [float(resolved["fight"]["inputs"]["structure"]), float(resolved["fight"]["inputs"]["leader_abrasion_resistance"])]}
 			return {"key": "WHY_OUT_LINE_BREAK", "args": [float(stats["max_tension_kg"]), float(stats["line_strength_kg"]), float(stats["drag_kg"])]}
 		FightSim.OUTCOME_LEADER_CUT:
 			return {"key": "WHY_OUT_LEADER_CUT", "args": [float(resolved["fight"]["inputs"]["teeth"])]}
@@ -60,6 +62,8 @@ static func _outcome_line(resolved: Dictionary, outcome: String, stats: Dictiona
 				return {"key": "WHY_OUT_HOOK_CAP", "args": [float(stats.get("distance_m", 0.0))]}
 			if bool(stats.get("thrown_on_jump", false)):
 				return {"key": "WHY_OUT_JUMP", "args": [100.0 * float(resolved["hook"]["hook"])]}
+			if bool(stats.get("thrown_on_shake", false)):
+				return {"key": "WHY_OUT_SHAKE", "args": [100.0 * float(resolved["hook"]["hook"])]}
 			return {"key": "WHY_OUT_HOOK_SLACK", "args": [100.0 * float(resolved["hook"]["hook"])]}
 		FightSim.OUTCOME_LOST_AT_EDGE:
 			return {"key": "WHY_OUT_LOST_AT_EDGE", "args": [100.0 * float(resolved["landing"]["landing_q"])]}

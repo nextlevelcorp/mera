@@ -15,6 +15,13 @@ extends RefCounted
 ## faster; a thrashing fish near the surface may jump, and a hard rod pull
 ## during a jump can throw the hook (ease the rod, keep reeling); the landing
 ## is the player's: reel the fish up while it hangs calm, wait while it kicks.
+##
+## Added 2026-12-19 (owner: each species reacts in its own way): a fish with
+## a high dive bores for the bottom or the rocks when it runs; a rod held up
+## turns it, a fish left alone reaches the cover, where the line may chafe
+## through (more on rough ground, less with an abrasion-proof leader). A fish
+## with a high head_shake shakes its head when it stops running; a hard rod
+## during the shake can throw the hook, like a jump.
 
 const TICK_HZ := 30
 const DT := 1.0 / TICK_HZ
@@ -66,11 +73,21 @@ var kicking := false       ## landing: the fish is kicking on the line
 var lift_height_m := 1.0   ## landing: from the water to the rail or the quay edge (up the sand on a beach)
 var weight_share := 1.0    ## landing: the share of the fish's weight on the line (less when dragged up a beach)
 var _kick_left_s := 0.0
+var diving := false        ## this run is a dive for the bottom or the rocks
+var dive_reach := 0.0      ## 0..1: how close the diving fish is to the cover
+var cut_on_dive := false
+var shaking := false       ## the fish is shaking its head
+var shake_left_s := 0.0
+var thrown_on_shake := false
+var dive_n: float
+var shake_n: float
+var dive_cut_p: float      ## chance the line chafes through when the fish reaches the cover
 var events: Array[Dictionary] = []
 
 var _k: Dictionary
 var _rng := RandomNumberGenerator.new()
 var _rng_b := RandomNumberGenerator.new()   # sideways runs, jumps, landing kicks
+var _rng_c := RandomNumberGenerator.new()   # dives and head shakes
 var _run_started := false
 
 
@@ -79,6 +96,7 @@ func _init(ctx: Dictionary, k: Dictionary, hook_hold_value: float, seed_value: i
 	_k = k
 	_rng.seed = seed_value
 	_rng_b.seed = seed_value * 31 + 17
+	_rng_c.seed = seed_value * 53 + 29
 	var sp: Dictionary = ctx["species"]
 	var est := CatchModel.fight(k, sp, ctx["position"], ctx["reel"], ctx["line"], ctx["leader"], ctx["angler"], ctx["play"])
 	var env := CatchModel.environment(k, ctx["spot"], ctx["position"], ctx["conditions"])
@@ -98,6 +116,9 @@ func _init(ctx: Dictionary, k: Dictionary, hook_hold_value: float, seed_value: i
 	smoothness_n = CatchModel.n(float(ctx["reel"]["smoothness"]))
 	thrash_n = CatchModel.n(float(sp["surface_thrash"]))
 	stamina_n = CatchModel.n(float(sp["stamina"]))
+	dive_n = CatchModel.n(float(sp["dive"]))
+	shake_n = CatchModel.n(float(sp["head_shake"]))
+	dive_cut_p = float(k["DIVE_CUT_SHARE"]) * CatchModel.n(float(ctx["position"]["structure"])) * (1.0 - CatchModel.n(float(ctx["leader"]["abrasion_resistance"])))
 	energy = e0
 	distance_m = float(ctx["play"]["hook_distance_m"])
 	_enter(FishState.RUN)
@@ -128,6 +149,9 @@ func step(input: Dictionary) -> Dictionary:
 	var energy_share := clampf(energy / e0, 0.0, 1.0)
 	var effort: float = float(_k["EFFORT"][_state_name()])
 	var fish_pull := f_max * effort * sqrt(energy_share)
+	if shaking:
+		# Each shake of the head is a thump on the line.
+		fish_pull *= 1.0 + float(_k["SHAKE_PULL"]) * absf(sin(TAU * float(_k["SHAKE_HZ"]) * shake_left_s))
 
 	# Tension: fish and angler pull against each other, the drag is the limit.
 	var angler_pull := angler_pull_max * (0.5 * reel + 0.5 * rod)
@@ -174,6 +198,29 @@ func step(input: Dictionary) -> Dictionary:
 		if jump_left_s <= 0.0:
 			jumping = false
 
+	# A head shake: like a jump, a hard rod lets it throw the hook.
+	if shaking:
+		shake_left_s -= DT
+		if rod > 0.5 and shake_left_s < float(_k["SHAKE_S"]) - float(_k["SHAKE_GRACE_S"]) and _rng_c.randf() < float(_k["SHAKE_HAZARD"]) * (1.0 - hook_hold) * DT:
+			thrown_on_shake = true
+			return _finish(OUTCOME_HOOK_PULLED)
+		if shake_left_s <= 0.0:
+			shaking = false
+
+	# A dive: the rod held up turns the fish; left alone it reaches the cover
+	# in DIVE_REACH_S, where the line may chafe through.
+	if diving:
+		if rod > 0.5:
+			dive_reach = maxf(dive_reach - rod * DT / float(_k["DIVE_TURN_S"]), 0.0)
+		else:
+			dive_reach += DT / float(_k["DIVE_REACH_S"])
+		if dive_reach >= 1.0:
+			diving = false
+			if _rng_c.randf() < dive_cut_p:
+				cut_on_dive = true
+				return _finish(OUTCOME_LINE_BREAK)
+			dive_reach = 0.0
+
 	# Sideways: a running fish goes its own way; side strain against its
 	# heading (rod pulled the other way) slows it and tires it faster.
 	var strain := absf(steer) * rod if steer * heading < 0.0 else 0.0
@@ -203,6 +250,8 @@ func step(input: Dictionary) -> Dictionary:
 		in_landing = true
 		landing_s = 0.0
 		jumping = false
+		diving = false
+		shaking = false
 		_kick_left_s = _rng_b.randf_range(1.0, 2.2)
 
 	# The 90 s rule (PRD F8): a game rule, not realism. Only a tired fish that
@@ -225,7 +274,20 @@ func snapshot() -> Dictionary:
 		"side_m": side_m, "heading": heading, "jumping": jumping, "jump_left_s": jump_left_s,
 		"thrown_on_jump": thrown_on_jump, "lift": lift, "kicking": kicking,
 		"lift_height_m": lift_height_m,
+		"diving": diving, "dive_reach": dive_reach, "cut_on_dive": cut_on_dive,
+		"shaking": shaking, "thrown_on_shake": thrown_on_shake,
 	}
+
+
+## The result's title key: a fish lost to its own move is named for it.
+static func outcome_key(result: String, state: Dictionary) -> String:
+	if result == OUTCOME_LINE_BREAK and bool(state.get("cut_on_dive", false)):
+		return "FIGHT_DIVE_CUT"
+	if result == OUTCOME_HOOK_PULLED and bool(state.get("thrown_on_shake", false)):
+		return "FIGHT_SHAKE_THROWN"
+	if result == OUTCOME_HOOK_PULLED and bool(state.get("thrown_on_jump", false)):
+		return "FIGHT_JUMP_THROWN"
+	return "FIGHT_%s" % result.to_upper()
 
 
 ## Runs a whole fight with a policy: Callable(state: Dictionary) -> input Dictionary.
@@ -307,6 +369,11 @@ func _next_state() -> void:
 					events.append({"time_s": time_s, "event": "jump", "distance_m": distance_m})
 			else:
 				_enter(FishState.RUN)
+	# A fish that stops running may shake its head (not while in the air).
+	if fish_state != FishState.RUN and not jumping and _rng_c.randf() < shake_n * float(_k["SHAKE_SHARE"]):
+		shaking = true
+		shake_left_s = float(_k["SHAKE_S"])
+		events.append({"time_s": time_s, "event": "shake", "distance_m": distance_m})
 
 
 func _enter(state: int) -> void:
@@ -322,6 +389,13 @@ func _enter(state: int) -> void:
 	_run_started = state == FishState.RUN
 	if state == FishState.RUN:
 		heading = 1.0 if _rng_b.randf() < 0.5 else -1.0
+		shaking = false
+		diving = _rng_c.randf() < dive_n * float(_k["DIVE_SHARE"])
+		if diving:
+			events.append({"time_s": time_s, "event": "dive", "distance_m": distance_m})
+	else:
+		diving = false
+	dive_reach = 0.0
 	events.append({"time_s": time_s, "event": "state:%s" % _state_name(), "energy_share": energy / e0 if e0 > 0.0 else 0.0, "distance_m": distance_m})
 
 

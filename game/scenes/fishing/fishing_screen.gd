@@ -164,6 +164,8 @@ var _stats := FrameStats.new(60.0)
 var _was_jumping := false
 var _was_landing := false
 var _was_kicking := false
+var _was_diving := false
+var _shake_t := 0.0
 var _steer_hint_shown := false
 var _strike_queued := false
 ## The float on the water (R12), in screen pixels below its resting line:
@@ -418,6 +420,7 @@ func _set_phase(p: int) -> void:
 	_ui.tension_label.visible = fight
 	_ui.status_label.visible = p in [Phase.READY, Phase.CHARGE, Phase.FLIGHT, Phase.WAIT]
 	_ui.hint_label.visible = fight and _controller != null and _controller.overmatched
+	_ui.move_label.visible = false
 	_ui.main_button.visible = p in [Phase.READY, Phase.CHARGE, Phase.WAIT]
 	_ui.main_button.text = tr("FISH_STRIKE") if p == Phase.WAIT else tr("FISH_CAST")
 	_ui.reel_in_button.visible = p == Phase.WAIT
@@ -864,6 +867,8 @@ func _start_fight(hooked: Dictionary) -> void:
 	_was_jumping = false
 	_was_landing = false
 	_was_kicking = false
+	_was_diving = false
+	_shake_t = 0.0
 	_snd("splash", -6.0)
 	_set_phase(Phase.FIGHT)
 
@@ -1111,7 +1116,7 @@ func _fight_effects(delta: float) -> void:
 	var pos := _fish_world()
 	var state: String = _hud["fish_state"]
 	if _fish:
-		_fish.step(delta, pos, "landing" if _hud["in_landing"] else state)
+		_fish.step(delta, pos, "landing" if _hud["in_landing"] else ("thrash" if _hud["shaking"] else state))
 	# A jump: the fish leaves the water; the player should ease the rod.
 	var jumping: bool = _hud["jumping"]
 	if jumping != _was_jumping:
@@ -1122,6 +1127,25 @@ func _fight_effects(delta: float) -> void:
 			Input.vibrate_handheld(40)
 			_rod.kick(5.0)
 		_was_jumping = jumping
+	# A dive (owner 2026-12-19: each species reacts its own way): the rod
+	# slams over and the drag gives line as the fish bores for the rocks.
+	var diving: bool = _hud["diving"]
+	if diving and not _was_diving:
+		_rod.kick(6.0)
+		_snd("drag_click", -2.0)
+		Input.vibrate_handheld(70)
+	_was_diving = diving
+	# A head shake: the rod tip knocks with every shake of the head.
+	if _hud["shaking"]:
+		_shake_t -= delta
+		if _shake_t <= 0.0:
+			_shake_t = 1.0 / float(_k["SHAKE_HZ"])
+			_rod.kick(2.5)
+			Input.vibrate_handheld(20)
+			if _hud["fish_visible"]:
+				_fx.add_ring(pos, 0.3, 1.0, 0.5)
+	else:
+		_shake_t = 0.0
 	# The landing begins: the fish comes out of the water on the line.
 	if _hud["in_landing"] and not _was_landing:
 		_was_landing = true
@@ -1569,6 +1593,7 @@ func _show_why() -> void:
 		"max_tension_kg": float(_hud["max_tension_kg"]), "drag_kg": float(_hud["drag_set_kg"]),
 		"line_strength_kg": float(_hud["line_strength_kg"]), "distance_m": float(_hud["distance_m"]),
 		"cap_applied": bool(_hud["cap_applied"]), "thrown_on_jump": bool(_hud["thrown_on_jump"]),
+		"cut_on_dive": bool(_hud["cut_on_dive"]), "thrown_on_shake": bool(_hud["thrown_on_shake"]),
 	}
 	var lines := WhyReport.lines(resolved, _fight_ctx, tr(_fight_ctx["species"]["name_key"]), tr("SLOT_%s" % String(conditions["slot"]).to_upper()), String(_result["outcome"]), stats)
 	var texts: Array[String] = []
@@ -1793,7 +1818,7 @@ func _show_result() -> void:
 	_ui.card_button.visible = String(_result.get("outcome", "")) == FightSim.OUTCOME_LANDED
 	_ui.card_button.text = tr("CARD_SHARE") if _can_share else tr("CARD_SAVE")
 	var outcome: String = _result["outcome"]
-	_ui.result_label.text = tr("FIGHT_%s" % outcome.to_upper())
+	_ui.result_label.text = tr(FightSim.outcome_key(outcome, _hud))
 	var lines: Array[String] = []
 	if first_fish_moment(_began_newcomer, _first_fish_shown, outcome):
 		_first_fish_shown = true
@@ -1930,15 +1955,32 @@ func _update_texts() -> void:
 			var landing: bool = _hud["in_landing"]
 			_ui.drag_slider.visible = not landing
 			_ui.pull_button.visible = not landing
-			_ui.hint_label.visible = landing or _hud["jumping"] or _controller.overmatched
+			var move := move_hint_key(_hud)
+			_ui.move_label.visible = move != ""
+			if move != "":
+				_ui.move_label.text = tr(move)
+				_ui.move_label.modulate.a = 0.8 + 0.2 * sin(_time * 10.0)   # it pulses: act now
+			_ui.hint_label.visible = landing or _controller.overmatched
 			if landing:
 				_ui.hint_label.text = tr("LAND_WAIT") if _hud["kicking"] else tr("LAND_REEL")
-			elif _hud["jumping"]:
-				_ui.hint_label.text = tr("FIGHT_JUMP_HINT")
 			else:
 				_ui.hint_label.text = tr("FISH_OVERMATCHED")
 			_ui.distance_label.text = "%.1f m" % _hud["distance_m"]
 			_ui.drag_label.text = "%.1f kg" % _hud["drag_set_kg"]
+
+
+## The callout for the fish's move in the fight, "" when it makes none: a
+## jump and a head shake ask for the rod eased, a dive for the rod held up.
+static func move_hint_key(hud: Dictionary) -> String:
+	if hud.is_empty() or bool(hud["in_landing"]):
+		return ""
+	if hud["jumping"]:
+		return "FIGHT_JUMP_HINT"
+	if hud["diving"]:
+		return "FIGHT_DIVE_HINT"
+	if hud["shaking"]:
+		return "FIGHT_SHAKE_HINT"
+	return ""
 
 
 ## Text for the debug menu's "why" view (PRD F10): the last stage numbers.

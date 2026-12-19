@@ -99,7 +99,7 @@ func test_fish_hidden_until_inside_the_visibility_distance() -> void:
 	var hud := first
 	var guard := 0
 	while hud["outcome"] == "" and guard < 50000:
-		hud = c.advance(1.0 / 60.0, {"reel": 1.0, "rod": 0.0, "drag_kg": 0.8})
+		hud = c.advance(1.0 / 60.0, {"reel": 1.0, "rod": 1.0 if hud["diving"] else 0.0, "drag_kg": 0.8})   # turns the dives
 		if hud["fish_visible"]:
 			seen = true
 			assert_true(hud["distance_m"] <= c.visible_at_m or hud["in_landing"], "visible only inside the visibility distance or while landing")
