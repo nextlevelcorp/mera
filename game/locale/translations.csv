@@ -747,3 +747,19 @@ WORLD_SIGN_CIDADELA,Citadel,Hisar,Ciudadela,Cidadela
 WORLD_SIGN_PRAIA_RIBEIRA,Praia da Ribeira,Praia da Ribeira,Praia da Ribeira,Praia da Ribeira
 WORLD_SIGN_PRAIA_RAINHA,Praia da Rainha,Praia da Rainha,Praia da Rainha,Praia da Rainha
 WORLD_SIGN_CASCAIS,Cascais,Cascais,Cascais,Cascais
+NPC_EROL,Erol,Erol,Erol,Erol
+NPC_SEVGI,Sevgi,Sevgi,Sevgi,Sevgi
+NPC_OSMAN,Osman,Osman,Osman,Osman
+NPC_FILIZ,Filiz,Filiz,Filiz,Filiz
+QUEST_EROL_IZMARIT_TITLE,Picarel for the pan,Tavalık izmarit,Caramel para la sartén,Trombeiro para a frigideira
+QUEST_EROL_IZMARIT_ASK,"Five picarel from the ferry pier and we fry them crisp, heads and all. Small ones are fine, they are the best fried.","Vapur iskelesinden beş izmarit getir, kafasıyla kıtır kıtır kızartalım. Küçük olsun, kızartmanın en iyisi onlardır.","Cinco caramels del muelle del ferri y los freímos crujientes, con cabeza y todo. Pequeños valen, fritos son los mejores.","Cinco trombeiros do cais do barco e fritamo-los estaladiços, com cabeça e tudo. Pequenos servem, fritos são os melhores."
+QUEST_EROL_IZMARIT_THANKS,"Five! The pan is hot already. Take these soft baits, they work along the quay.","Beş tane! Tava çoktan kızdı. Al şu silikonları, rıhtım boyunca iyi çalışır.","¡Cinco! La sartén ya está caliente. Toma estos vinilos, funcionan a lo largo del muelle.","Cinco! A frigideira já está quente. Leva estes vinis, funcionam ao longo do cais."
+QUEST_SEVGI_CIPURA_TITLE,A gilthead from the bay,Körfezden çipura,Una dorada de la bahía,Uma dourada da baía
+QUEST_SEVGI_CIPURA_ASK,Gilthead bream is the fish the bay's shore anglers catch most. Bring me one of legal size from the pier at Konak.,Körfezin kıyı balıkçılarının en çok tuttuğu balık çipuradır. Konak'taki iskeleden bana yasal boyda bir tane getir.,La dorada es el pez que más pescan los pescadores de orilla de la bahía. Tráeme una de talla legal del muelle de Konak.,A dourada é o peixe que os pescadores de terra da baía mais apanham. Traz-me uma de tamanho legal do cais de Konak.
+QUEST_SEVGI_CIPURA_THANKS,"A fine gilthead! Take these shrimp: on the bottom, by the pier's piles.","Ne güzel çipura! Al şu karidesleri: dipte, iskele ayaklarının yanında.","¡Qué buena dorada! Toma estas gambas: al fondo, junto a los pilotes del muelle.","Que bela dourada! Leva estes camarões: ao fundo, junto às estacas do cais."
+WORLD_SIGN_KONAK,Konak Square,Konak Meydanı,Plaza de Konak,Praça de Konak
+WORLD_SIGN_KONAK_PIER,Konak Pier,Konak Pier,Konak Pier,Konak Pier
+WORLD_SIGN_PASAPORT,Pasaport,Pasaport,Pasaport,Pasaport
+WORLD_SIGN_ALSANCAK,Alsancak,Alsancak,Alsancak,Alsancak
+WORLD_SIGN_IZMIR,İzmir,İzmir,Esmirna,İzmir
+WORLD_SIGN_ISTANBUL,Istanbul,İstanbul,Estambul,Istambul

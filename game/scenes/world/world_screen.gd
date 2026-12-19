@@ -669,8 +669,9 @@ func _position_name_key(position_id: String) -> String:
 ## Pixel-art tiles of each walkable ground kind (PixelArt.tile).
 const TILES := {"plaza": "cobble", "walkway": "paving", "road": "asphalt", "building": "asphalt", "pier": "paving", "beach": "sand", "rocks": "rock"}
 ## Looks with no ground tile of their own: they stand in the sea (the water
-## shows round them) or on the sand (the beach shows round them).
-const NO_TILE := ["ore_loader", "armour_blocks", "moored_boats", "sea_fort", "striped_lighthouse"]
+## shows round them), on the sand (the beach shows round them), on rocks or
+## on a square.
+const NO_TILE := ["ore_loader", "armour_blocks", "moored_boats", "sea_fort", "striped_lighthouse", "clock_tower", "yali_mosque", "pier_hall"]
 const WATER_SHADER := preload("res://scenes/world/world_water.gdshader")
 ## Lamps and windows light up from dusk.
 const LIT_SLOTS := ["dawn", "evening", "night"]
@@ -891,6 +892,12 @@ func _draw_item(kind: String, data: Variant, lit: bool) -> void:
 					WorldPainter.palace(self, fp, int(data["seed"]))
 				"lighthouse":
 					WorldPainter.lighthouse(self, fp, lit)
+				"clock_tower":
+					WorldPainter.clock_tower(self, fp)
+				"yali_mosque":
+					WorldPainter.yali_mosque(self, fp)
+				"pier_hall":
+					WorldPainter.pier_hall(self, fp)
 				"striped_lighthouse":
 					WorldPainter.lighthouse(self, fp, lit, true)
 				"citadel":

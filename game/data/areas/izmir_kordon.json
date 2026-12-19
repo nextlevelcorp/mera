@@ -1,0 +1,460 @@
+{
+ "id": "izmir_kordon",
+ "spot_id": "izmir_kordon",
+ "design_fill": true,
+ "note": "Layout is a design fill, not to scale: İzmir's Kordon unrolled along one shore from Konak at the left to Alsancak at the right. Konak Square with its clock tower and the little Yalı Mosque beside it, the pier at Konak with the old customs hall of Konak Pier on the water, the Pasaport ferry pier, the promenade and the Alsancak ferry pier. Sources: en.wikipedia.org/wiki/%C4%B0zmir_Clock_Tower (on Konak Square, 25 m, marble and stone, an octagonal plan in four floors, four fountains round the base, the bell on the fourth floor carried by twelve columns, 1901), en.wikipedia.org/wiki/Konak_Mosque (also called Yalı Mosque, on Konak Square next to the clock tower, an octagonal shape with elaborate tilework, a single dome and minaret, one entrance), en.wikipedia.org/wiki/Konak_Pier (built as a customs building close to Konak Square and the clock tower, attributed to Gustave Eiffel, a shopping centre since the 2000s), en.wikipedia.org/wiki/Alsancak (the Kordon, a 3200 m seaside street and promenade starting near Konak with Pasaport Quay; Alsancak's ferry quay, ferries between Konak, Pasaport and Karşıyaka), read 2026-12-19. The look of the customs hall, the piers' shapes, the people, the shops and the coach stop are placed for recognition, not survey. The coach to Istanbul is game travel, not a timetable.",
+ "size_m": [
+  110.0,
+  76.0
+ ],
+ "px_per_m": 16.0,
+ "start_m": [
+  48.0,
+  19.0
+ ],
+ "rects": [
+  {
+   "kind": "building",
+   "rect": [
+    0.0,
+    0.0,
+    40.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "houses",
+   "seed": 20
+  },
+  {
+   "kind": "building",
+   "rect": [
+    40.0,
+    0.0,
+    36.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "houses",
+   "seed": 21
+  },
+  {
+   "kind": "building",
+   "rect": [
+    76.0,
+    0.0,
+    34.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "houses",
+   "seed": 22
+  },
+  {
+   "kind": "road",
+   "rect": [
+    0.0,
+    6.0,
+    110.0,
+    6.0
+   ],
+   "blocked": true
+  },
+  {
+   "kind": "plaza",
+   "rect": [
+    0.0,
+    12.0,
+    110.0,
+    14.0
+   ],
+   "blocked": false
+  },
+  {
+   "kind": "water",
+   "rect": [
+    0.0,
+    26.0,
+    110.0,
+    50.0
+   ],
+   "blocked": true
+  },
+  {
+   "kind": "building",
+   "rect": [
+    15.0,
+    14.0,
+    2.4,
+    1.2
+   ],
+   "blocked": true,
+   "look": "clock_tower"
+  },
+  {
+   "kind": "building",
+   "rect": [
+    20.0,
+    14.2,
+    3.2,
+    1.2
+   ],
+   "blocked": true,
+   "look": "yali_mosque"
+  },
+  {
+   "kind": "pier",
+   "rect": [
+    26.0,
+    25.0,
+    6.0,
+    16.0
+   ],
+   "blocked": false
+  },
+  {
+   "kind": "building",
+   "rect": [
+    33.0,
+    27.0,
+    14.0,
+    8.0
+   ],
+   "blocked": true,
+   "look": "pier_hall"
+  },
+  {
+   "kind": "pier",
+   "rect": [
+    60.0,
+    25.0,
+    6.0,
+    12.0
+   ],
+   "blocked": false
+  },
+  {
+   "kind": "pier",
+   "rect": [
+    92.0,
+    25.0,
+    6.0,
+    10.0
+   ],
+   "blocked": false
+  }
+ ],
+ "rails": [],
+ "lamps_m": [
+  [
+   12.0,
+   25.0
+  ],
+  [
+   24.0,
+   25.0
+  ],
+  [
+   50.0,
+   25.0
+  ],
+  [
+   58.0,
+   25.0
+  ],
+  [
+   70.0,
+   25.0
+  ],
+  [
+   82.0,
+   25.0
+  ],
+  [
+   100.0,
+   25.0
+  ]
+ ],
+ "markers": [
+  {
+   "position_id": "izmir_konak",
+   "pos_m": [
+    26.7,
+    38.0
+   ],
+   "facing": "W"
+  },
+  {
+   "position_id": "izmir_pasaport",
+   "pos_m": [
+    65.3,
+    34.0
+   ],
+   "facing": "E"
+  },
+  {
+   "position_id": "izmir_alsancak",
+   "pos_m": [
+    97.3,
+    32.0
+   ],
+   "facing": "E"
+  }
+ ],
+ "shops": [
+  {
+   "id": "fishmonger",
+   "pos_m": [
+    44.0,
+    18.0
+   ]
+  },
+  {
+   "id": "tackle",
+   "pos_m": [
+    78.0,
+    18.0
+   ]
+  }
+ ],
+ "traffic": {
+  "axis": "x",
+  "trams": false,
+  "car_lanes": [
+   [
+    7.6,
+    1.0
+   ],
+   [
+    10.4,
+    -1.0
+   ]
+  ]
+ },
+ "ferry_lanes": [
+  [
+   46.0,
+   -1.0
+  ]
+ ],
+ "signs": [
+  {
+   "pos_m": [
+    18.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_KONAK"
+  },
+  {
+   "pos_m": [
+    38.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_KONAK_PIER"
+  },
+  {
+   "pos_m": [
+    56.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_PASAPORT"
+  },
+  {
+   "pos_m": [
+    89.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_ALSANCAK"
+  }
+ ],
+ "pigeons_m": [
+  10.0,
+  16.0,
+  10.0,
+  5.0
+ ],
+ "gulls_m": [
+  [
+   14.0,
+   44.0
+  ],
+  [
+   44.0,
+   50.0
+  ],
+  [
+   72.0,
+   42.0
+  ],
+  [
+   100.0,
+   48.0
+  ],
+  [
+   56.0,
+   66.0
+  ]
+ ],
+ "props": [
+  {
+   "kind": "planter",
+   "pos_m": [
+    4.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bin",
+   "pos_m": [
+    8.0,
+    13.3
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    30.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bike",
+   "pos_m": [
+    36.0,
+    13.6
+   ]
+  },
+  {
+   "kind": "tea_table",
+   "pos_m": [
+    52.0,
+    13.7
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    58.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "tea_table",
+   "pos_m": [
+    64.0,
+    13.7
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    70.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bike",
+   "pos_m": [
+    88.0,
+    13.6
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    96.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bin",
+   "pos_m": [
+    100.0,
+    13.3
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    22.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    48.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bin",
+   "pos_m": [
+    52.0,
+    25.5
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    72.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    78.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    86.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    104.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bollard",
+   "pos_m": [
+    64.0,
+    36.6
+   ]
+  }
+ ],
+ "entries_m": [
+  [
+   1.5,
+   19.0
+  ],
+  [
+   108.5,
+   19.0
+  ]
+ ],
+ "lanes_y": [
+  19.0
+ ],
+ "look_ahead_m": 8.0,
+ "ways": [
+  {
+   "id": "coach_istanbul",
+   "to": "sarayburnu",
+   "arrive": "coach_izmir",
+   "pos_m": [
+    104.0,
+    15.5
+   ],
+   "kind": "coach",
+   "sign_key": "WORLD_SIGN_ISTANBUL",
+   "minutes": 360
+  }
+ ]
+}

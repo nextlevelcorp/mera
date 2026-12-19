@@ -704,6 +704,98 @@ static func lighthouse(ci: CanvasItem, footprint: Rect2, lit: bool, striped: boo
 	block(ci, base.x - 0.9, base.y - 7.9, 1.8, 0.5, Color(0.75, 0.2, 0.18))
 
 
+## İzmir's clock tower on Konak Square (2026-12-19): an octagonal tower of
+## pale stone and marble in four floors, a fountain basin at each side of its
+## foot, a clock on the second floor and the bell under columns at the top.
+## Placed and drawn for recognition, not survey.
+static func clock_tower(ci: CanvasItem, footprint: Rect2) -> void:
+	var base := Vector2(footprint.get_center().x, footprint.end.y)
+	var stone := Color(0.9, 0.86, 0.76)
+	shadow(ci, base, 4.0)
+	block(ci, base.x - 1.8, base.y - 0.45, 3.6, 0.45, Color(0.7, 0.68, 0.64))
+	# The fountains: a basin each side, a thin jet of water above it.
+	for side: float in [-1.0, 1.0]:
+		var fx := base.x + side * 2.4
+		block(ci, fx - 0.55, base.y - 0.55, 1.1, 0.45, stone.darkened(0.1))
+		box(ci, fx - 0.4, base.y - 0.52, 0.8, 0.12, Color(0.55, 0.75, 0.9))
+		box(ci, fx - 0.05, base.y - 1.1, 0.1, 0.55, Color(0.75, 0.88, 0.98, 0.8))
+	# Four floors, each a little narrower; the octagon's side faces in shade.
+	var floors: Array = [[2.0, 2.5], [1.8, 2.1], [1.6, 1.6], [1.4, 1.4]]
+	var y := base.y - 0.45
+	for i in floors.size():
+		var w: float = floors[i][0]
+		var h: float = floors[i][1]
+		block(ci, base.x - w * 0.5, y - h, w, h, stone)
+		box(ci, base.x - w * 0.5 + 0.06, y - h + 0.06, w * 0.22, h - 0.12, stone.darkened(0.12))
+		box(ci, base.x + w * 0.28, y - h + 0.06, w * 0.22 - 0.06, h - 0.12, stone.darkened(0.12))
+		box(ci, base.x - w * 0.5 - 0.1, y - h, w + 0.2, 0.15, stone.lightened(0.06))
+		match i:
+			0:
+				block(ci, base.x - 0.3, y - 1.4, 0.6, 1.4, INK)
+			1:
+				block(ci, base.x - 0.5, y - 1.6, 1.0, 1.0, Color(0.97, 0.96, 0.92))
+				box(ci, base.x - 0.04, y - 1.5, 0.08, 0.45, INK)
+				box(ci, base.x - 0.04, y - 1.14, 0.35, 0.08, INK)
+			2:
+				for k in 2:
+					box(ci, base.x - 0.45 + k * 0.6, y - 1.2, 0.3, 0.7, GLASS)
+			3:
+				# The belfry: open between columns, the bell inside.
+				box(ci, base.x - 0.55, y - 1.25, 1.1, 1.1, INK)
+				for k in 4:
+					box(ci, base.x - 0.62 + k * 0.38, y - 1.25, 0.12, 1.1, stone)
+				box(ci, base.x - 0.2, y - 1.0, 0.4, 0.45, Color(0.78, 0.6, 0.25))
+		y -= h
+	block(ci, base.x - 0.8, y - 0.45, 1.6, 0.45, LEAD)
+	block(ci, base.x - 0.45, y - 0.85, 0.9, 0.4, LEAD.lightened(0.1))
+	box(ci, base.x - 0.05, y - 1.4, 0.1, 0.55, INK)
+
+
+## The little mosque beside it, Konak's Yalı Mosque: an octagonal hall faced
+## with tiles, one dome, one door and a single minaret. Drawn for recognition.
+static func yali_mosque(ci: CanvasItem, footprint: Rect2) -> void:
+	var base := Vector2(footprint.get_center().x, footprint.end.y)
+	var stone := Color(0.9, 0.86, 0.78)
+	var tile := Color(0.18, 0.52, 0.62)
+	shadow(ci, base, 3.4)
+	block(ci, base.x - 1.6, base.y - 2.4, 3.2, 2.4, stone)
+	box(ci, base.x - 1.54, base.y - 2.34, 0.7, 2.28, stone.darkened(0.12))
+	box(ci, base.x + 0.84, base.y - 2.34, 0.7, 2.28, stone.darkened(0.12))
+	# The tile band round the hall, light and dark tiles in turn.
+	for k in 8:
+		box(ci, base.x - 1.5 + k * 0.375, base.y - 1.9, 0.375, 0.5, tile if k % 2 == 0 else tile.lightened(0.35))
+	block(ci, base.x - 0.3, base.y - 1.1, 0.6, 1.1, INK)
+	block(ci, base.x - 1.2, base.y - 3.2, 2.4, 0.85, LEAD)
+	block(ci, base.x - 0.7, base.y - 3.6, 1.4, 0.45, LEAD.lightened(0.08))
+	box(ci, base.x - 0.04, base.y - 4.0, 0.08, 0.4, Color(0.85, 0.7, 0.3))
+	# The minaret at the right: a slim shaft, a balcony, a pointed cap.
+	var mx := base.x + 1.9
+	block(ci, mx - 0.25, base.y - 6.0, 0.5, 6.0, stone)
+	block(ci, mx - 0.4, base.y - 4.6, 0.8, 0.25, stone.darkened(0.1))
+	block(ci, mx - 0.25, base.y - 6.9, 0.5, 0.9, LEAD)
+	box(ci, mx - 0.04, base.y - 7.3, 0.08, 0.4, Color(0.85, 0.7, 0.3))
+
+
+## Konak Pier: a long hall on the water, the old customs house, its pale
+## walls with round-arched windows under a grey pitched roof. Drawn for
+## recognition, not survey.
+static func pier_hall(ci: CanvasItem, footprint: Rect2) -> void:
+	var front := footprint.end.y
+	var x0 := footprint.position.x
+	var w := footprint.size.x
+	var wall := Color(0.92, 0.88, 0.8)
+	shadow(ci, Vector2(footprint.get_center().x, front), w)
+	block(ci, x0, front - 0.6, w, 0.6, Color(0.5, 0.48, 0.46))
+	block(ci, x0 + 0.3, front - 3.6, w - 0.6, 3.0, wall)
+	var n := int((w - 1.2) / 1.5)
+	for k in n:
+		var ax := x0 + 0.9 + k * 1.5
+		box(ci, ax, front - 2.9, 0.8, 1.7, GLASS)
+		box(ci, ax + 0.1, front - 3.1, 0.6, 0.2, GLASS)
+	block(ci, x0, front - 4.5, w, 0.9, Color(0.45, 0.48, 0.52))
+	box(ci, x0 + 0.1, front - 4.45, w - 0.2, 0.15, Color(0.58, 0.62, 0.66))
+
+
 ## Cascais's citadel behind the coast road (2026-12-18): a low wall of dark
 ## basalt with three bastions, a domed sentry box on each, and the pale
 ## palace with its red roof standing up behind; the name on the wall. Placed
