@@ -764,3 +764,17 @@ WORLD_SIGN_ALSANCAK,Alsancak,Alsancak,Alsancak,Alsancak
 WORLD_SIGN_IZMIR,İzmir,İzmir,Esmirna,İzmir
 WORLD_SIGN_ISTANBUL,Istanbul,İstanbul,Estambul,Istambul
 PWA_UPDATE_READY,New version ready · tap to update,Yeni sürüm hazır · güncellemek için dokun,Nueva versión lista · toca para actualizar,Nova versão pronta · toca para atualizar
+NPC_PACO,Paco,Paco,Paco,Paco
+NPC_LUCIA,Lucía,Lucía,Lucía,Lucía
+NPC_ANTONIO,Antonio,Antonio,Antonio,António
+NPC_PEPA,Pepa,Pepa,Pepa,Pepa
+QUEST_PACO_SARGOZ_TITLE,White bream off the T,T mendirekten sargoz,Sargos del espigón en T,Sargos do molhe em T
+QUEST_PACO_SARGOZ_ASK,"The T breakwater on the beach is where the white seabream feed, among the stones at its foot. Bring me three, and mind the legal size.","Kumsaldaki T mendirek sargozun beslendiği yer, ayağındaki taşların arasında. Bana üç tane getir, yasal boya dikkat et.","El espigón en T de la playa es donde comen los sargos, entre las piedras de su pie. Tráeme tres, y ojo con la talla legal.","O molhe em T da praia é onde os sargos comem, entre as pedras do seu pé. Traz-me três, e atenção ao tamanho legal."
+QUEST_PACO_SARGOZ_THANKS,"Three sargos! Take these shrimp: on the bottom, close to the stones.","Üç sargoz! Al şu karidesleri: dipte, taşlara yakın.","¡Tres sargos! Toma estas gambas: al fondo, cerca de las piedras.","Três sargos! Leva estes camarões: ao fundo, perto das pedras."
+QUEST_LUCIA_CIPURA_TITLE,Gilthead from Benabola,Benabola'dan çipura,Una dorada de Benabola,Uma dourada de Benabola
+QUEST_LUCIA_CIPURA_ASK,"Gilthead feed along the Benabola breakwater, on the mussels of its blocks. Bring me one of legal size for the grill.","Çipura Benabola mendireği boyunca, bloklarındaki midyelerle beslenir. Izgara için bana yasal boyda bir tane getir.","Las doradas comen a lo largo del espigón de Benabola, en los mejillones de sus bloques. Tráeme una de talla legal para la parrilla.","As douradas comem ao longo do molhe de Benabola, nos mexilhões dos seus blocos. Traz-me uma de tamanho legal para a grelha."
+QUEST_LUCIA_CIPURA_THANKS,"A gilthead for the grill! Take these soft baits, they work along the blocks.","Izgaralık çipura! Al şu silikonları, bloklar boyunca iyi çalışır.","¡Una dorada para la parrilla! Toma estos vinilos, funcionan a lo largo de los bloques.","Uma dourada para a grelha! Leva estes vinis, funcionam ao longo dos blocos."
+WORLD_SIGN_PUERTO_BANUS,Puerto Banús,Puerto Banús,Puerto Banús,Puerto Banús
+WORLD_SIGN_BENABOLA,Benabola,Benabola,Benabola,Benabola
+WORLD_SIGN_BEACH,Beach,Plaj,Playa,Praia
+WORLD_SIGN_ALMERIA,Almería,Almería,Almería,Almeria

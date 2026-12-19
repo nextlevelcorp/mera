@@ -267,6 +267,12 @@ Files in `.claude/skills/`; licences and copyright lines in `.claude/skills/THIR
 | The walkable area's landmarks: the clock tower on Konak Square, 25 m, octagonal, four floors, four fountains round its base, the bell on the fourth floor under twelve columns (1901); the Konak (Yalı) mosque beside it, octagonal, faced with Kütahya tiles, one dome and one minaret (1755); the Konak pier, a customs building near the square (a fish market from 1960, a shopping centre since 2003-04); the Kordon, a 3.2 km promenade from Konak, Pasaport quay marking its start; the Alsancak ferry pier | Wikipedia (English), "İzmir Clock Tower", "Konak Mosque", "Konak Pier", "Alsancak" (read 2026-12-19); facts only, no text or images copied | CC BY-SA 4.0 (facts used, nothing copied) |
 | The layout (the order along the shore, sizes, the piers), the tower, mosque and hall drawn for recognition (the tower's floors and the tiles' colour not measured), the people and their quests, the coach stops and the six-hour trip (shorter than the real road, not a timetable) | Design fill | n/a |
 
+## Puerto Banús (2026-12-19)
+| Value | Source | Licence |
+| --- | --- | --- |
+| The walkable area's landmarks: the port built by José Banús, opened in May 1970, its design inspired by a traditional Andalusian village; a beach on each side of the marina; a lighthouse by the beach; Dalí's bronze "Rhinoceros dressed in lace" (1956) placed in the port in 2004 | Wikipedia (English), "Puerto Banús" (read 2026-12-19); facts only, no text or images copied | CC BY-SA 4.0 (facts used, nothing copied) |
+| The layout (the order along the shore, sizes, the breakwaters' shapes), the houses, the rhinoceros and the lighthouse drawn for recognition (colours and sizes not measured), the people and their quests, the coach stops and the five-hour trip (not a timetable) | Design fill | n/a |
+
 ## World clock (2026-12-05)
 | Value | Source | Licence |
 | --- | --- | --- |
