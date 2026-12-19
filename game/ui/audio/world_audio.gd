@@ -38,10 +38,8 @@ func _ready() -> void:
 	AudioBuses.ensure()
 	_rng.seed = 13
 	for w: String in SoundDirector.WAVES:
-		_sea.append(_player(load("%s/%s.ogg" % [SoundDirector.AUDIO_DIR, w]), AudioBuses.AMBIENCE))
-	var wind: AudioStream = (load("%s/wind_loop.ogg" % SoundDirector.AUDIO_DIR) as AudioStreamOggVorbis).duplicate()
-	(wind as AudioStreamOggVorbis).loop = true
-	_wind = _player(wind, AudioBuses.AMBIENCE)
+		_sea.append(_player(AudioCache.ogg("%s/%s.ogg" % [SoundDirector.AUDIO_DIR, w], false), AudioBuses.AMBIENCE))
+	_wind = _player(AudioCache.ogg("%s/wind_loop.ogg" % SoundDirector.AUDIO_DIR, true), AudioBuses.AMBIENCE)
 	_city = _player(CueSynth.make("traffic"), AudioBuses.AMBIENCE)
 	for cue: String in ["tram_bell", "ferry_horn", "gull", "step", "step_stone"]:
 		_fx[cue] = _player(CueSynth.make(cue), AudioBuses.EFFECTS)
