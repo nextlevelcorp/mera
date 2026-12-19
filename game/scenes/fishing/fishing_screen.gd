@@ -1285,8 +1285,10 @@ func _step_rod_and_line(delta: float) -> void:
 		return
 	# Breathing: the whole rig rises and falls slowly (pillar 3: oscillation).
 	var breath := Vector2(sin(_time * 0.9) * 1.5, sin(_time * TAU * 0.25) * 3.0)
-	var butt := Vector2(size.x * 0.66, size.y * 0.95) + breath
-	var rest_tip := Vector2(size.x * (0.76 + 0.07 * (_ui.steer if phase == Phase.FIGHT and _ui.pull_pressed else 0.0)), size.y * 0.30)
+	# The rod in the right hand points out over the water, so from the eye it
+	# leans in from the lower right towards the middle.
+	var butt := Vector2(size.x * 0.72, size.y * 0.88) + breath
+	var rest_tip := Vector2(size.x * (0.56 + 0.07 * (_ui.steer if phase == Phase.FIGHT and _ui.pull_pressed else 0.0)), size.y * 0.30)
 	var base := (rest_tip - butt).angle()
 	var length := butt.distance_to(rest_tip) * rod_length_factor()
 	# The cast swing: back over the shoulder while charging, a forward snap on release.
