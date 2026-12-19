@@ -39,15 +39,15 @@ var _reel_target_pitch := 1.0
 func _ready() -> void:
 	AudioBuses.ensure()
 	_rng.seed = 11
-	_wind = _player(_load("wind_loop"), true)
-	_reel = _player(_load("reel_loop"), true)
+	_wind = _player(_load("wind_loop", true))
+	_reel = _player(_load("reel_loop", true))
 	_reel.volume_db = -80.0
-	_drag = _player(_load("drag_click"), true)
+	_drag = _player(_load("drag_click", true))
 	_drag.volume_db = -80.0
 	for w: String in WAVES:
-		_waves.append(_player(_load(w), false))
+		_waves.append(_player(_load(w)))
 	for s: String in ONE_SHOTS:
-		_shots[s] = _player(_load(s), false)
+		_shots[s] = _player(_load(s))
 	for p: AudioStreamPlayer in [_wind] + _waves:
 		p.bus = AudioBuses.AMBIENCE
 	for p: AudioStreamPlayer in [_reel, _drag] + _shots.values():
@@ -128,19 +128,16 @@ func _process(delta: float) -> void:
 		_reel.stop()
 
 
-func _load(name_id: String) -> AudioStream:
+func _load(name_id: String, looping: bool = false) -> AudioStream:
 	var path := "%s/%s.ogg" % [AUDIO_DIR, name_id]
 	if not ResourceLoader.exists(path):
 		push_warning("Missing sound %s" % path)
 		return null
-	return load(path)
+	return AudioCache.ogg(path, looping)
 
 
-func _player(stream: AudioStream, looping: bool) -> AudioStreamPlayer:
+func _player(stream: AudioStream) -> AudioStreamPlayer:
 	var p := AudioStreamPlayer.new()
-	if stream is AudioStreamOggVorbis and looping:
-		stream = stream.duplicate()
-		(stream as AudioStreamOggVorbis).loop = true
 	p.stream = stream
 	add_child(p)
 	return p

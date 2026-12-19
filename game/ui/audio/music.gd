@@ -28,6 +28,11 @@ func _ready() -> void:
 	for i in 2:
 		var p := AudioStreamPlayer.new()
 		p.bus = AudioBuses.MUSIC
+		# Decoded as it plays (2026-12-19). The web's default turns a stream
+		# into a Web Audio sample decoded over its whole length: about 250 MB
+		# of the game's memory and 70 MB of the browser's for each 3 minute
+		# track, enough on its own to get the tab closed on a phone.
+		p.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 		p.volume_db = -80.0
 		add_child(p)
 		_players.append(p)
@@ -39,11 +44,14 @@ func play(track: String) -> void:
 		return
 	_track = track
 	_active = 1 - _active
-	var stream: AudioStreamOggVorbis = (load(TRACKS[track]) as AudioStreamOggVorbis).duplicate()
-	stream.loop = true
-	_players[_active].stream = stream
+	_players[_active].stream = stream_of(track)
 	_players[_active].volume_db = -80.0
 	_players[_active].play()
+
+
+## A track's looping stream: the same resource every time it plays (AudioCache).
+static func stream_of(track: String) -> AudioStream:
+	return AudioCache.ogg(TRACKS[track], true)
 
 
 ## Lowers the score while a fish is on, and raises it again after.

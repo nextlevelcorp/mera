@@ -19,8 +19,18 @@ extends RefCounted
 
 const MIX_RATE := 22050
 
+static var _made := {}
 
+
+## The cue, made the first time it is asked for and the same resource after:
+## on the web each new stream leaves a decoded sample behind (AudioCache).
 static func make(cue: String) -> AudioStreamWAV:
+	if not _made.has(cue):
+		_made[cue] = _build(cue)
+	return _made[cue]
+
+
+static func _build(cue: String) -> AudioStreamWAV:
 	match cue:
 		"nibble":
 			return _to_wav(_tick(0.035, 2600.0, 0.35, 11))

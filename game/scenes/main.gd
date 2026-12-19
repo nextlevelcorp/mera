@@ -29,6 +29,7 @@ var _almanac: Button
 var _streak_chip: Label   # the days fished in a row, top left
 var _event_key: Button   # this week on the water (CalendarEvents), when there is news
 var _home_key: Button   # the shore the title starts from (Homes), to change it
+var _update_key: Button   # a newer version is waiting: the player chooses when to reload
 ## The save the title reads and writes (the screens open the same one); ""
 ## keeps it in memory (tests).
 var profile_path := SaveFile.DEFAULT_PATH
@@ -45,8 +46,19 @@ func _ready() -> void:
 	if Db.ok():
 		Profile.open(profile_path)
 	# The web build is an installable app that plays offline (owner approval
-	# 2026-11-28). Its service worker keeps the last version; a new one is
-	# taken at the title, where nothing is lost by reloading.
+	# 2026-11-28). Its service worker keeps the last version; a new one waits
+	# for the player to tap the key on the title (2026-12-19: reloading on its
+	# own threw the player out of the game the moment they reached the title).
+	_update_key = Button.new()
+	_update_key.text = tr("PWA_UPDATE_READY")
+	_update_key.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_update_key.add_theme_stylebox_override("normal", UiTheme.chip_box())
+	_update_key.add_theme_color_override("font_color", UiTheme.ROPE)
+	_update_key.add_theme_font_size_override("font_size", 20)
+	_update_key.visible = false
+	_update_key.pressed.connect(func() -> void: JavaScriptBridge.pwa_update())
+	$Column.add_child(_update_key)
+	$Column.move_child(_update_key, _promise.get_index() + 1)
 	if OS.has_feature("web"):
 		JavaScriptBridge.pwa_update_available.connect(_on_pwa_update)
 		_on_pwa_update()
@@ -363,11 +375,9 @@ func _open_fishing(request: Dictionary, world: WorldScreen = null) -> void:
 	t.tween_callback(curtain.queue_free)
 
 
-## A newer version of the web app is waiting: reload into it now when the
-## title is showing, else when it shows again.
+## A newer version of the web app is waiting: the title offers it.
 func _on_pwa_update() -> void:
-	if JavaScriptBridge.pwa_needs_update() and $Column.visible:
-		JavaScriptBridge.pwa_update()
+	_update_key.visible = JavaScriptBridge.pwa_needs_update()
 
 
 ## The title's column and background are canvas items and would cover a 3D scene.
