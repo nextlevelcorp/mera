@@ -811,6 +811,88 @@
     0.2
    ],
    "shop": "tackle"
+  },
+  {
+   "id": "erol",
+   "name_key": "NPC_EROL",
+   "role": "angler",
+   "area": "izmir_kordon",
+   "jacket": [
+    0.42,
+    0.3,
+    0.18
+   ],
+   "schedule": {
+    "dawn": {
+     "activity": "fish",
+     "position_id": "izmir_alsancak",
+     "offset_m": -3.0
+    },
+    "day": {
+     "activity": "away"
+    },
+    "evening": {
+     "activity": "fish",
+     "position_id": "izmir_pasaport",
+     "offset_m": -3.0
+    },
+    "night": {
+     "activity": "away"
+    }
+   }
+  },
+  {
+   "id": "sevgi",
+   "name_key": "NPC_SEVGI",
+   "role": "angler",
+   "area": "izmir_kordon",
+   "jacket": [
+    0.66,
+    0.24,
+    0.32
+   ],
+   "schedule": {
+    "dawn": {
+     "activity": "away"
+    },
+    "day": {
+     "activity": "fish",
+     "position_id": "izmir_konak",
+     "offset_m": -3.0
+    },
+    "evening": {
+     "activity": "away"
+    },
+    "night": {
+     "activity": "fish",
+     "position_id": "izmir_pasaport",
+     "offset_m": -3.0
+    }
+   }
+  },
+  {
+   "id": "osman",
+   "name_key": "NPC_OSMAN",
+   "role": "vendor",
+   "area": "izmir_kordon",
+   "jacket": [
+    0.9,
+    0.9,
+    0.88
+   ],
+   "shop": "fishmonger"
+  },
+  {
+   "id": "filiz",
+   "name_key": "NPC_FILIZ",
+   "role": "vendor",
+   "area": "izmir_kordon",
+   "jacket": [
+    0.28,
+    0.4,
+    0.6
+   ],
+   "shop": "tackle"
   }
  ]
 }

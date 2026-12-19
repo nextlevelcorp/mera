@@ -425,6 +425,18 @@
    "kind": "walk",
    "sign_key": "WORLD_SIGN_EMINONU",
    "minutes": 15
+  },
+  {
+   "id": "coach_izmir",
+   "to": "izmir_kordon",
+   "arrive": "coach_istanbul",
+   "pos_m": [
+    28.0,
+    15.5
+   ],
+   "kind": "coach",
+   "sign_key": "WORLD_SIGN_IZMIR",
+   "minutes": 360
   }
  ]
 }

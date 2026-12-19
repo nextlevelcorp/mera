@@ -421,6 +421,46 @@
      "cast": 8
     }
    }
+  },
+  {
+   "id": "erol_izmarit",
+   "giver": "erol",
+   "title_key": "QUEST_EROL_IZMARIT_TITLE",
+   "ask_key": "QUEST_EROL_IZMARIT_ASK",
+   "thanks_key": "QUEST_EROL_IZMARIT_THANKS",
+   "need": {
+    "species": "izmarit",
+    "count": 5
+   },
+   "reward": {
+    "money": 50,
+    "items": {
+     "lrf_soft": 4
+    },
+    "xp": {
+     "cast": 8
+    }
+   }
+  },
+  {
+   "id": "sevgi_cipura",
+   "giver": "sevgi",
+   "title_key": "QUEST_SEVGI_CIPURA_TITLE",
+   "ask_key": "QUEST_SEVGI_CIPURA_ASK",
+   "thanks_key": "QUEST_SEVGI_CIPURA_THANKS",
+   "need": {
+    "species": "cipura",
+    "count": 1
+   },
+   "reward": {
+    "money": 80,
+    "items": {
+     "shrimp": 10
+    },
+    "xp": {
+     "strike": 8
+    }
+   }
   }
  ]
 }

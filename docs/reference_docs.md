@@ -261,6 +261,12 @@ Files in `.claude/skills/`; licences and copyright lines in `.claude/skills/THIR
 | The walkable area's landmarks: the Santa Marta lighthouse, a square masonry tower covered with white tiles with blue horizontal stripes and a red lantern, 20 m, south of the centre, a light for the bay and the marina, on the grounds of the Santa Marta Fort; the citadel, basalt fortifications of the 15th to 17th centuries with three bastions, a backdrop for the marina, its first tower at the southwest of the bay, a hotel and an arts centre inside; Praia da Ribeira de Cascais and Praia da Rainha, a beach in the centre; a marina of 650 berths opened in 1999 | Wikipedia (English): en.wikipedia.org/wiki/Santa_Marta_Lighthouse, /wiki/Citadel_of_Cascais, /wiki/Cascais, read 2026-12-18 | CC BY-SA 4.0 (facts only, no text copied) |
 | The layout (the order along the shore, sizes, the fishing pier), the citadel and the lighthouse drawn for recognition, the people and their quests, the coach stops and trip times | Design fill | n/a |
 
+## İzmir Kordon (2026-12-19)
+| Value | Source | Licence |
+| --- | --- | --- |
+| The walkable area's landmarks: the clock tower on Konak Square, 25 m, octagonal, four floors, four fountains round its base, the bell on the fourth floor under twelve columns (1901); the Konak (Yalı) mosque beside it, octagonal, faced with Kütahya tiles, one dome and one minaret (1755); the Konak pier, a customs building near the square (a fish market from 1960, a shopping centre since 2003-04); the Kordon, a 3.2 km promenade from Konak, Pasaport quay marking its start; the Alsancak ferry pier | Wikipedia (English), "İzmir Clock Tower", "Konak Mosque", "Konak Pier", "Alsancak" (read 2026-12-19); facts only, no text or images copied | CC BY-SA 4.0 (facts used, nothing copied) |
+| The layout (the order along the shore, sizes, the piers), the tower, mosque and hall drawn for recognition (the tower's floors and the tiles' colour not measured), the people and their quests, the coach stops and the six-hour trip (shorter than the real road, not a timetable) | Design fill | n/a |
+
 ## World clock (2026-12-05)
 | Value | Source | Licence |
 | --- | --- | --- |
