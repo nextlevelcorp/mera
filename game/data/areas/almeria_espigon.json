@@ -302,5 +302,19 @@
    57.0
   ]
  ],
- "look_ahead_m": 8.0
+ "look_ahead_m": 8.0,
+ "ways": [
+  {
+   "id": "coach_banus",
+   "to": "puerto_banus",
+   "arrive": "coach_almeria",
+   "pos_m": [
+    94.0,
+    15.5
+   ],
+   "kind": "coach",
+   "sign_key": "WORLD_SIGN_PUERTO_BANUS",
+   "minutes": 300
+  }
+ ]
 }

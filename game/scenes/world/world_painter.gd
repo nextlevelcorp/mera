@@ -428,8 +428,10 @@ static func far_city(ci: CanvasItem, x0: float, x1: float, top_m: float, y_m: fl
 ## tiled roofs with chimneys and a dish, shutters or flower boxes, a balcony
 ## on the wider ones, an air conditioner, striped awnings and a door
 ## (2026-12-18). lit: the windows glow at dusk and night, some of them.
-static func house_row(ci: CanvasItem, footprint: Rect2, seed_value: int, sign_text: String, lit: bool = false) -> void:
+static func house_row(ci: CanvasItem, footprint: Rect2, seed_value: int, sign_text: String, lit: bool = false, palette: Array[Color] = []) -> void:
 	var colours: Array[Color] = [Color(0.86, 0.72, 0.5), Color(0.9, 0.78, 0.74), Color(0.93, 0.9, 0.8), Color(0.66, 0.78, 0.82), Color(0.8, 0.6, 0.45)]
+	if not palette.is_empty():
+		colours = palette
 	var roof := Color(0.62, 0.3, 0.22)
 	var front := footprint.end.y
 	var x := footprint.position.x
@@ -700,7 +702,7 @@ static func lighthouse(ci: CanvasItem, footprint: Rect2, lit: bool, striped: boo
 	else:
 		box(ci, base.x - 0.9, base.y - 4.0, 1.8, 0.6, Color(0.75, 0.2, 0.18))
 	block(ci, base.x - 1.2, base.y - 6.4, 2.4, 0.4, INK)
-	block(ci, base.x - 0.7, base.y - 7.4, 1.4, 1.0, Color(1.0, 0.9, 0.5) if lit else GLASS)
+	block(ci, base.x - 0.7, base.y - 7.4, 1.4, 1.0, LIT_WINDOW if lit else GLASS)
 	block(ci, base.x - 0.9, base.y - 7.9, 1.8, 0.5, Color(0.75, 0.2, 0.18))
 
 
@@ -794,6 +796,58 @@ static func pier_hall(ci: CanvasItem, footprint: Rect2) -> void:
 		box(ci, ax + 0.1, front - 3.1, 0.6, 0.2, GLASS)
 	block(ci, x0, front - 4.5, w, 0.9, Color(0.45, 0.48, 0.52))
 	box(ci, x0 + 0.1, front - 4.45, w - 0.2, 0.15, Color(0.58, 0.62, 0.66))
+
+
+## Puerto Banús's quay (2026-12-19): the port was built to look like a
+## traditional Andalusian village, so its row is whitewashed houses under red
+## tile roofs, with bougainvillea climbing the walls. Drawn for recognition,
+## not survey (en.wikipedia.org/wiki/Puerto_Banús).
+static func white_village(ci: CanvasItem, footprint: Rect2, seed_value: int, lit: bool) -> void:
+	var whites: Array[Color] = [Color(0.95, 0.94, 0.9), Color(0.97, 0.95, 0.9), Color(0.93, 0.91, 0.86), Color(0.96, 0.92, 0.84)]
+	house_row(ci, footprint, seed_value, "", lit, whites)
+	# Bougainvillea: a magenta cluster climbing every other house corner.
+	var x := footprint.position.x + 3.6
+	var i := seed_value
+	while x < footprint.end.x - 1.0:
+		if i % 2 == 0:
+			for k in 5:
+				var fy := footprint.end.y - 2.2 - float(k) * 0.55
+				box(ci, x - 0.35 + float(k % 2) * 0.2, fy, 0.5, 0.45, Color(0.82, 0.2, 0.5) if k % 3 != 1 else Color(0.62, 0.12, 0.38))
+			box(ci, x - 0.05, footprint.end.y - 2.0, 0.1, 1.8, Color(0.36, 0.26, 0.18))
+		x += 4.0 + float(i % 3)
+		i += 1
+
+
+## Dalí's "Rhinoceros dressed in lace" (1956), a bronze cast placed in the
+## port in 2004: a rhinoceros of dark bronze, its flanks pierced like lace,
+## standing on a low stone plinth. Drawn small, for recognition.
+static func rhino_statue(ci: CanvasItem, footprint: Rect2) -> void:
+	var base := Vector2(footprint.get_center().x, footprint.end.y)
+	var bronze := Color(0.45, 0.33, 0.21)
+	shadow(ci, base, 3.6)
+	block(ci, base.x - 1.8, base.y - 0.9, 3.6, 0.9, Color(0.8, 0.78, 0.74))
+	box(ci, base.x - 1.7, base.y - 0.85, 3.4, 0.12, Color(0.9, 0.88, 0.84))
+	# Four short, thick legs under a heavy barrel of a body.
+	for lx: float in [-1.2, -0.7, 0.35, 0.8]:
+		block(ci, base.x + lx - 0.22, base.y - 1.5, 0.44, 0.62, bronze.darkened(0.2))
+	block(ci, base.x - 1.5, base.y - 2.55, 2.6, 1.15, bronze)
+	box(ci, base.x - 1.4, base.y - 1.65, 2.4, 0.2, bronze.darkened(0.25))
+	# The shoulder hump, catching the light.
+	block(ci, base.x + 0.1, base.y - 2.8, 0.9, 0.35, bronze)
+	box(ci, base.x - 1.3, base.y - 2.5, 2.3, 0.12, bronze.lightened(0.3))
+	# The lace: rows of small openings along the flank.
+	for k in 4:
+		box(ci, base.x - 1.25 + float(k) * 0.55, base.y - 2.25, 0.2, 0.2, bronze.darkened(0.55))
+		box(ci, base.x - 1.0 + float(k) * 0.55, base.y - 1.95, 0.16, 0.16, bronze.darkened(0.55))
+	# The head hangs low and forward; the big horn rises off the snout, a
+	# small one behind it, and the ear stands up behind the eye.
+	block(ci, base.x + 0.95, base.y - 2.35, 1.25, 0.75, bronze)
+	box(ci, base.x + 1.25, base.y - 2.15, 0.1, 0.1, INK)
+	block(ci, base.x + 1.9, base.y - 2.85, 0.3, 0.55, bronze.lightened(0.15))
+	box(ci, base.x + 2.0, base.y - 3.15, 0.14, 0.32, bronze.lightened(0.2))
+	block(ci, base.x + 1.55, base.y - 2.6, 0.22, 0.3, bronze.lightened(0.15))
+	block(ci, base.x + 0.98, base.y - 2.65, 0.18, 0.32, bronze.darkened(0.1))
+	box(ci, base.x - 1.65, base.y - 2.4, 0.16, 0.45, bronze.darkened(0.2))
 
 
 ## Cascais's citadel behind the coast road (2026-12-18): a low wall of dark

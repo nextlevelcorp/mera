@@ -893,6 +893,88 @@
     0.6
    ],
    "shop": "tackle"
+  },
+  {
+   "id": "paco",
+   "name_key": "NPC_PACO",
+   "role": "angler",
+   "area": "puerto_banus",
+   "jacket": [
+    0.22,
+    0.42,
+    0.6
+   ],
+   "schedule": {
+    "dawn": {
+     "activity": "fish",
+     "position_id": "banus_t",
+     "offset_m": -3.0
+    },
+    "day": {
+     "activity": "away"
+    },
+    "evening": {
+     "activity": "fish",
+     "position_id": "banus_mouth",
+     "offset_m": -3.0
+    },
+    "night": {
+     "activity": "away"
+    }
+   }
+  },
+  {
+   "id": "lucia",
+   "name_key": "NPC_LUCIA",
+   "role": "angler",
+   "area": "puerto_banus",
+   "jacket": [
+    0.72,
+    0.36,
+    0.2
+   ],
+   "schedule": {
+    "dawn": {
+     "activity": "away"
+    },
+    "day": {
+     "activity": "fish",
+     "position_id": "banus_benabola",
+     "offset_m": -3.0
+    },
+    "evening": {
+     "activity": "fish",
+     "position_id": "banus_benabola",
+     "offset_m": -3.0
+    },
+    "night": {
+     "activity": "away"
+    }
+   }
+  },
+  {
+   "id": "antonio",
+   "name_key": "NPC_ANTONIO",
+   "role": "vendor",
+   "area": "puerto_banus",
+   "jacket": [
+    0.9,
+    0.9,
+    0.88
+   ],
+   "shop": "fishmonger"
+  },
+  {
+   "id": "pepa",
+   "name_key": "NPC_PEPA",
+   "role": "vendor",
+   "area": "puerto_banus",
+   "jacket": [
+    0.55,
+    0.3,
+    0.45
+   ],
+   "shop": "tackle"
   }
  ]
 }
