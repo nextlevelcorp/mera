@@ -71,9 +71,12 @@ func _refresh() -> void:
 		_info.text = ""
 		_act.visible = false
 		return
-	var species := Db.record("species", quest["need"]["species"])
 	_title.text = tr(quest["title_key"])
 	_text.text = tr(quest["ask_key"])
+	if Quests.is_event(quest):
+		_refresh_deed(save)
+		return
+	var species := Db.record("species", quest["need"]["species"])
 	var have := Quests.matching(save, quest, species).size()
 	var need := "%s × %d" % [tr(species["name_key"]), int(quest["need"]["count"])]
 	var least := Quests.min_length(quest, species)
@@ -91,6 +94,49 @@ func _refresh() -> void:
 	else:
 		_act.text = tr("QUEST_ACCEPT")
 		_act.disabled = false
+
+
+## A quest for a deed in one trip: what to do and the reward; once taken
+## there is nothing to hand over, the trip that does it pays.
+func _refresh_deed(save: Dictionary) -> void:
+	var parts: Array[String] = [deed_text(quest)]
+	var active := Quests.is_active(save, quest["id"])
+	if active:
+		parts.append(tr("QUEST_DEED_PENDING"))
+	parts.append(tr("QUEST_REWARD") % reward_text(quest))
+	_info.text = "\n".join(parts)
+	_act.visible = not active
+	_act.text = tr("QUEST_ACCEPT_DEED")
+	_act.disabled = false
+
+
+## The deed a quest asks for, in words: "Land a fish at dawn".
+static func deed_text(q: Dictionary) -> String:
+	var need: Dictionary = q["need"]
+	var key := "QUEST_DEED_%s" % String(need["event"]).to_upper()
+	var text := TranslationServer.translate(key)
+	match String(need["event"]):
+		"clean_unhook":
+			text = text % int(ceilf(float(need["within_s"])))
+		"species_variety":
+			text = text % int(need["count"])
+	if need.has("species"):
+		text += " (%s)" % TranslationServer.translate(Db.record("species", need["species"])["name_key"])
+	return text
+
+
+## A finished deed quest as the trip's summary tells it: the giver's words
+## and the money it paid (the full reward was named when it was taken).
+## entry: one of Quests.complete_events' results.
+static func done_text(entry: Dictionary) -> String:
+	var q: Dictionary = entry["quest"]
+	var money := int((q.get("reward", {}) as Dictionary).get("money", 0))
+	var paid := Plural.text("MONEY_FMT", money) if money > 0 else reward_text(q)
+	var line := TranslationServer.translate("QUEST_DEED_DONE") % [TranslationServer.translate(q["title_key"]), paid]
+	var giver := NpcRoster.name_key(q["giver"])
+	if giver != "":
+		line += "\n" + TranslationServer.translate("QUEST_SAYS") % [TranslationServer.translate(giver), TranslationServer.translate(q["thanks_key"])]
+	return line
 
 
 ## The reward in words: money, items, experience.

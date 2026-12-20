@@ -147,7 +147,7 @@ func test_sesimbra_people_give_their_own_quests_never_below_the_legal_size() -> 
 	var givers := {}
 	for quest: Dictionary in q["quests"]:
 		givers[quest["id"]] = quest["giver"]
-		if quest["giver"] in ["joao", "teresa"]:
+		if quest["giver"] in ["joao", "teresa"] and not Quests.is_event(quest):
 			var sid := String(quest["need"]["species"])
 			assert_true(here.has(sid), "%s asks for a fish of Sesimbra (%s)" % [quest["id"], sid])
 			var legal := float(Regulations.rule(Db.database(), "pt_national", sid).get("min_length_cm", 0.0))

@@ -814,3 +814,38 @@ UNHOOK_RESULT_CLEAN,Unhooked cleanly in %.1f s,%.1f sn'de temiz çıkarıldı,De
 UNHOOK_RESULT,Unhooked in %.1f s,%.1f sn'de çıkarıldı,Desanzuelado en %.1f s,Desferrado em %.1f s
 UNHOOK_RESULT_CUT,The line was cut after %.1f s; the hook stays in,%.1f sn sonra misina kesildi; kanca içinde kaldı,Se cortó el sedal a los %.1f s; el anzuelo se queda dentro,A linha foi cortada aos %.1f s; o anzol fica lá dentro
 DBG_UNHOOK,Unhook screen,Oltadan çıkarma ekranı,Pantalla de desanzuelar,Ecrã de desferrar
+QUEST_CEMIL_DAWN_TITLE,First light,İlk ışık,Primera luz,Primeira luz
+QUEST_CEMIL_DAWN_ASK,"The bridge is best before the city wakes. Land any fish at dawn, then tell me about it.","Köprü şehir uyanmadan güzeldir. Şafakta bir balık çıkar, sonra bana anlat.",El puente es mejor antes de que despierte la ciudad. Saca un pez al amanecer y luego me lo cuentas.,A ponte é melhor antes de a cidade acordar. Apanha um peixe ao amanhecer e depois conta-me.
+QUEST_CEMIL_DAWN_THANKS,Told you. The early cast finds the hungry ones.,Demiştim. Erken atılan olta aç balığı bulur.,Te lo dije. El lance temprano encuentra a los hambrientos.,Eu disse-te. O lançamento cedo encontra os famintos.
+QUEST_HASAN_CLEAN_TITLE,Gentle hands,Yumuşak eller,Manos suaves,Mãos leves
+QUEST_HASAN_CLEAN_ASK,"A fish out of water is drowning. Take one off the hook cleanly, in four seconds or less.",Sudan çıkan balık boğulur. Bir balığı dört saniyede ya da daha kısa sürede temiz çıkar.,Un pez fuera del agua se ahoga. Desanzuela uno limpio en cuatro segundos o menos.,"Um peixe fora de água afoga-se. Tira o anzol a um peixe, limpo, em quatro segundos ou menos."
+QUEST_HASAN_CLEAN_THANKS,Quick and clean. The fish you put back will thank you too.,Hızlı ve temiz. Geri bıraktığın balık da sana teşekkür eder.,Rápido y limpio. El pez que devuelvas también te lo agradecerá.,Rápido e limpo. O peixe que devolveres também te agradece.
+QUEST_NURI_DIVE_TITLE,Turn its head,Başını çevir,Vuélvele la cabeza,Vira-lhe a cabeça
+QUEST_NURI_DIVE_ASK,"Some fish bolt for the rocks. Land one that dives, and keep its head up.","Bazı balıklar kayalara kaçar. Dalan bir balığı karaya al, başını yukarıda tut.","Algunos peces huyen hacia las rocas. Saca uno que se sumerja, con la cabeza arriba.",Alguns peixes fogem para as rochas. Apanha um que mergulhe e mantém-lhe a cabeça em cima.
+QUEST_NURI_DIVE_THANKS,You held it off the bottom. That is the whole trick.,Dipten uzak tuttun. Bütün iş bu.,Lo apartaste del fondo. Ese es todo el truco.,Afastaste-o do fundo. O truque é só esse.
+QUEST_KEMAL_NIGHT_TITLE,Under the lighthouse,Fenerin altında,Bajo el faro,Debaixo do farol
+QUEST_KEMAL_NIGHT_ASK,At night the fish come to the lighthouse's light. Land one after dark.,Gece balık fenerin ışığına gelir. Hava karardıktan sonra bir balık çıkar.,De noche los peces vienen a la luz del faro. Saca uno después de oscurecer.,À noite os peixes vêm à luz do farol. Apanha um depois de escurecer.
+QUEST_KEMAL_NIGHT_THANKS,"Night fishing gets in your blood. Take these, they show under the lamp.","Gece balıkçılığı kana işler. Al bunları, lamba altında iyi görünür.","La pesca nocturna engancha. Toma esto, se ve bien bajo la farola.","A pesca à noite fica no sangue. Toma isto, vê-se bem debaixo do candeeiro."
+QUEST_YUSUF_RELEASE_TITLE,Let the little ones grow,Küçükler büyüsün,Que crezcan los pequeños,Deixa os pequenos crescer
+QUEST_YUSUF_RELEASE_ASK,The small ones are next year's catch. Put an undersize fish back in the sea.,Küçükler seneye avın. Boyu tutmayan bir balığı denize geri bırak.,Los pequeños son la pesca del año que viene. Devuelve al mar un pez por debajo de la talla.,Os pequenos são a pesca do próximo ano. Devolve ao mar um peixe abaixo do tamanho mínimo.
+QUEST_YUSUF_RELEASE_THANKS,That one will be bigger when you meet it again.,O balıkla bir daha karşılaştığında daha büyük olacak.,Será más grande cuando vuelvas a encontrarlo.,Vai estar maior quando o voltares a encontrar.
+QUEST_JOAO_VARIETY_TITLE,Three kinds,Üç çeşit,Tres especies,Três espécies
+QUEST_JOAO_VARIETY_ASK,A good day on the harbour wall brings three kinds of fish. Land three different species in one trip.,Mendirekte iyi bir gün üç çeşit balık getirir. Tek seferde üç farklı tür çıkar.,Un buen día en el espigón trae tres clases de peces. Saca tres especies distintas en una salida.,Um bom dia no molhe traz três tipos de peixe. Apanha três espécies diferentes numa só saída.
+QUEST_JOAO_VARIETY_THANKS,Now you know the wall. Every kind has its corner.,Artık mendireği biliyorsun. Her balığın kendi köşesi var.,Ahora conoces el espigón. Cada especie tiene su rincón.,Agora conheces o molhe. Cada espécie tem o seu canto.
+QUEST_TERESA_DAWN_TITLE,Before the boats,Teknelerden önce,Antes que los barcos,Antes dos barcos
+QUEST_TERESA_DAWN_ASK,The boats leave at first light and the fish are hungry. Land one at dawn.,"Tekneler ilk ışıkta çıkar, balık da açtır. Şafakta bir balık çıkar.",Los barcos salen con la primera luz y los peces tienen hambre. Saca uno al amanecer.,Os barcos saem à primeira luz e o peixe tem fome. Apanha um ao amanhecer.
+QUEST_TERESA_DAWN_THANKS,Up with the fishermen! You will be a local yet.,Balıkçılarla birlikte kalkmışsın! Sen de buralı olacaksın.,¡Madrugas con los pescadores! Acabarás siendo de aquí.,Acordaste com os pescadores! Ainda vais ser de cá.
+QUEST_EROL_CLEAN_TITLE,Mind the fins,Yüzgeçlere dikkat,Cuidado con las aletas,Cuidado com as barbatanas
+QUEST_EROL_CLEAN_ASK,"Hold a fish the right way: wait until it lies still, then free the hook cleanly, in five seconds or less.","Balığı doğru tut: kıpırdamadığı anı bekle, sonra kancayı beş saniyede ya da daha kısa sürede temiz çıkar.",Coge el pez como se debe: espera a que esté quieto y libera el anzuelo limpio en cinco segundos o menos.,"Pega no peixe como deve ser: espera que fique quieto e tira o anzol, limpo, em cinco segundos ou menos."
+QUEST_EROL_CLEAN_THANKS,Steady hands. That is how the old men on the Kordon do it.,Sağlam eller. Kordon'un yaşlı balıkçıları da böyle yapar.,Manos firmes. Así lo hacen los viejos del Kordon.,Mãos firmes. É assim que fazem os velhos do Kordon.
+QUEST_DEED_DAWN_CATCH,Land a fish at dawn,Şafakta bir balık çıkar,Saca un pez al amanecer,Apanha um peixe ao amanhecer
+QUEST_DEED_NIGHT_CATCH,Land a fish at night,Gece bir balık çıkar,Saca un pez de noche,Apanha um peixe à noite
+QUEST_DEED_CLEAN_UNHOOK,Unhook a fish cleanly in %d s or less,Bir balığı %d sn ya da daha kısa sürede temiz çıkar,Desanzuela un pez limpio en %d s o menos,"Tira o anzol a um peixe, limpo, em %d s ou menos"
+QUEST_DEED_TURNED_DIVE,Land a fish that dived,Dalan bir balığı karaya al,Saca un pez que se haya sumergido,Apanha um peixe que tenha mergulhado
+QUEST_DEED_RELEASE_UNDERSIZE,Put an undersize fish back,Boyu tutmayan bir balığı geri bırak,Devuelve un pez por debajo de la talla,Devolve um peixe abaixo do tamanho mínimo
+QUEST_DEED_SPECIES_VARIETY,Land %d different species in one trip,Tek seferde %d farklı tür çıkar,Saca %d especies distintas en una salida,Apanha %d espécies diferentes numa só saída
+QUEST_DEED_PENDING,Do it on a trip; you are paid when you come back,Bir avda yap; dönünce ödülün verilir,Hazlo en una salida; se paga al volver,Faz isto numa saída; recebes ao voltar
+QUEST_ACCEPT_DEED,I will do it,Yaparım,Lo haré,Eu faço
+QUEST_DEED_DONE,Quest done: %s · +%s,Görev tamam: %s · +%s,Misión cumplida: %s · +%s,Missão cumprida: %s · +%s
+QUEST_SAYS,%s: %s,%s: %s,%s: %s,%s: %s
+DBG_LAND,Land the fish now,Balığı hemen karaya al,Sacar el pez ya,Tirar o peixe já

@@ -67,8 +67,9 @@ static func pay_levels(from_level: int) -> Dictionary:
 ## rewards of any level it reached. from_level and parts_before: the level
 ## and experience when the trip began (the trip already saved some of its
 ## experience on the way). Returns pay_levels' result plus "day" (Streak.record's
-## result, or no new day for a trip without a cast) and "xp": what each
-## part gained over the trip.
+## result, or no new day for a trip without a cast), "xp": what each part
+## gained over the trip, and "quests": the deed quests the trip completed
+## (Quests.complete_events).
 static func apply(result: Dictionary, from_level: int, parts_before: Dictionary) -> Dictionary:
 	var date := Time.get_date_string_from_system()
 	SaveGame.apply_result(save, result, date)
@@ -78,8 +79,10 @@ static func apply(result: Dictionary, from_level: int, parts_before: Dictionary)
 	if int(result.get("casts", 0)) > 0:
 		day = Streak.record(save, date, Db.constants())
 		AnglerLevel.give(save, Streak.reward(int(day["milestone"]), Db.constants()))
+	var quests := Quests.complete_events(save, Quests.all(), result, Db.constants())
 	var up := pay_levels(from_level)
 	up["day"] = day
+	up["quests"] = quests
 	up["xp"] = AnglerLevel.gained(parts_before, level_parts())
 	flush()
 	return up

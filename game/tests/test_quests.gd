@@ -20,6 +20,8 @@ func test_quests_are_valid_labelled_and_translated() -> void:
 	for q: Dictionary in quests:
 		for key: String in ["title_key", "ask_key", "thanks_key"]:
 			assert_true(TranslationServer.translate(q[key]) != q[key], "%s: %s is translated" % [q["id"], key])
+		if Quests.is_event(q):
+			continue   # a deed hands nothing over (test_deed_quests.gd)
 		var species := Db.record("species", q["need"]["species"])
 		assert_true(Quests.min_length(q, species) >= float((species["regulation"] as Dictionary).get("min_length_cm", 0.0)), "%s never asks for an undersize fish" % q["id"])
 

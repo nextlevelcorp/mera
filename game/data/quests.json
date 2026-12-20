@@ -44,6 +44,24 @@
    }
   },
   {
+   "id": "hasan_clean",
+   "giver": "hasan",
+   "title_key": "QUEST_HASAN_CLEAN_TITLE",
+   "ask_key": "QUEST_HASAN_CLEAN_ASK",
+   "thanks_key": "QUEST_HASAN_CLEAN_THANKS",
+   "need": {
+    "event": "clean_unhook",
+    "within_s": 4.0
+   },
+   "reward": {
+    "money": 50,
+    "items": {},
+    "xp": {
+     "knots": 12
+    }
+   }
+  },
+  {
    "id": "nuri_bonito",
    "giver": "nuri",
    "title_key": "QUEST_NURI_BONITO_TITLE",
@@ -58,6 +76,25 @@
     "items": {},
     "xp": {
      "strike": 15
+    }
+   }
+  },
+  {
+   "id": "nuri_dive",
+   "giver": "nuri",
+   "title_key": "QUEST_NURI_DIVE_TITLE",
+   "ask_key": "QUEST_NURI_DIVE_ASK",
+   "thanks_key": "QUEST_NURI_DIVE_THANKS",
+   "need": {
+    "event": "turned_dive"
+   },
+   "reward": {
+    "money": 80,
+    "items": {
+     "spin_minnow": 1
+    },
+    "xp": {
+     "strike": 12
     }
    }
   },
@@ -112,6 +149,25 @@
     },
     "xp": {
      "strike": 10
+    }
+   }
+  },
+  {
+   "id": "kemal_night",
+   "giver": "kemal",
+   "title_key": "QUEST_KEMAL_NIGHT_TITLE",
+   "ask_key": "QUEST_KEMAL_NIGHT_ASK",
+   "thanks_key": "QUEST_KEMAL_NIGHT_THANKS",
+   "need": {
+    "event": "night_catch"
+   },
+   "reward": {
+    "money": 70,
+    "items": {
+     "lrf_soft": 4
+    },
+    "xp": {
+     "cast": 8
     }
    }
   },
@@ -282,6 +338,26 @@
    }
   },
   {
+   "id": "joao_variety",
+   "giver": "joao",
+   "title_key": "QUEST_JOAO_VARIETY_TITLE",
+   "ask_key": "QUEST_JOAO_VARIETY_ASK",
+   "thanks_key": "QUEST_JOAO_VARIETY_THANKS",
+   "need": {
+    "event": "species_variety",
+    "count": 3
+   },
+   "reward": {
+    "money": 120,
+    "items": {
+     "shrimp": 10
+    },
+    "xp": {
+     "strike": 10
+    }
+   }
+  },
+  {
    "id": "teresa_carapau",
    "giver": "teresa",
    "title_key": "QUEST_TERESA_CARAPAU_TITLE",
@@ -291,6 +367,25 @@
     "species": "istavrit",
     "count": 3,
     "min_length_cm": 16
+   },
+   "reward": {
+    "money": 60,
+    "items": {
+     "capari_rig": 1
+    },
+    "xp": {
+     "cast": 8
+    }
+   }
+  },
+  {
+   "id": "teresa_dawn",
+   "giver": "teresa",
+   "title_key": "QUEST_TERESA_DAWN_TITLE",
+   "ask_key": "QUEST_TERESA_DAWN_ASK",
+   "thanks_key": "QUEST_TERESA_DAWN_THANKS",
+   "need": {
+    "event": "dawn_catch"
    },
    "reward": {
     "money": 60,
@@ -319,6 +414,25 @@
     },
     "xp": {
      "strike": 8
+    }
+   }
+  },
+  {
+   "id": "yusuf_release",
+   "giver": "yusuf",
+   "title_key": "QUEST_YUSUF_RELEASE_TITLE",
+   "ask_key": "QUEST_YUSUF_RELEASE_ASK",
+   "thanks_key": "QUEST_YUSUF_RELEASE_THANKS",
+   "need": {
+    "event": "release_undersize"
+   },
+   "reward": {
+    "money": 40,
+    "items": {
+     "capari_rig": 1
+    },
+    "xp": {
+     "knots": 8
     }
    }
   },
@@ -443,6 +557,26 @@
    }
   },
   {
+   "id": "erol_clean",
+   "giver": "erol",
+   "title_key": "QUEST_EROL_CLEAN_TITLE",
+   "ask_key": "QUEST_EROL_CLEAN_ASK",
+   "thanks_key": "QUEST_EROL_CLEAN_THANKS",
+   "need": {
+    "event": "clean_unhook",
+    "within_s": 5.0
+   },
+   "reward": {
+    "money": 50,
+    "items": {
+     "lrf_soft": 4
+    },
+    "xp": {
+     "knots": 10
+    }
+   }
+  },
+  {
    "id": "sevgi_cipura",
    "giver": "sevgi",
    "title_key": "QUEST_SEVGI_CIPURA_TITLE",
@@ -499,6 +633,25 @@
     },
     "xp": {
      "strike": 8
+    }
+   }
+  },
+  {
+   "id": "cemil_dawn",
+   "giver": "cemil",
+   "title_key": "QUEST_CEMIL_DAWN_TITLE",
+   "ask_key": "QUEST_CEMIL_DAWN_ASK",
+   "thanks_key": "QUEST_CEMIL_DAWN_THANKS",
+   "need": {
+    "event": "dawn_catch"
+   },
+   "reward": {
+    "money": 60,
+    "items": {
+     "capari_rig": 1
+    },
+    "xp": {
+     "cast": 8
     }
    }
   }

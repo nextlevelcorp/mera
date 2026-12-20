@@ -359,6 +359,8 @@ func _open_fishing(request: Dictionary, world: WorldScreen = null) -> void:
 		else:
 			_show_title(true)
 			_note.text = tr("TRIP_SUMMARY") % [int(result["casts"]), (result["catches"] as Array).size()] + "\n" + Plural.text("BAG_SUMMARY", Inventory.fish_count(Profile.save))
+			for entry: Dictionary in up["quests"]:
+				_note.text += "\n" + TalkPanel.done_text(entry)
 			if (up["day"] as Dictionary).get("new_day", false):
 				_note.text += "\n" + WorldScreen.day_text(up["day"]))
 	if world != null:

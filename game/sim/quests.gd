@@ -7,8 +7,13 @@ extends RefCounted
 ## Each giver offers their quests one after another. Pure functions over the
 ## save (optional key quests: {active: [id], done: [id]}); the quests are
 ## design fills in game/data/quests.json.
+## A quest can instead ask for a deed in one trip (need.event, 2026-12-20):
+## nothing is handed over; the trip that does it completes the quest and
+## pays when it ends (complete_events).
 
 const FILE := "res://data/quests.json"
+## The deeds a quest can ask for, each within one trip (event_met).
+const EVENTS: Array[String] = ["dawn_catch", "night_catch", "clean_unhook", "turned_dive", "release_undersize", "species_variety"]
 
 
 ## Loads and validates the quests against the roster, species and shop.
@@ -42,7 +47,16 @@ static func load_quests(npcs: Array, database: Dictionary, shop: Dictionary) -> 
 			if String(q.get(key, "")) == "":
 				errors.append("quests:%s: missing %s" % [id, key])
 		var need: Dictionary = q.get("need", {})
-		if not species.has(String(need.get("species", ""))) or int(need.get("count", 0)) < 1:
+		if need.has("event"):
+			if not String(need["event"]) in EVENTS:
+				errors.append("quests:%s: unknown event %s" % [id, need["event"]])
+			if need.has("species") and not species.has(String(need["species"])):
+				errors.append("quests:%s: unknown species" % id)
+			if need["event"] == "clean_unhook" and float(need.get("within_s", 0.0)) <= 0.0:
+				errors.append("quests:%s: a clean unhook needs within_s" % id)
+			if need["event"] == "species_variety" and int(need.get("count", 0)) < 2:
+				errors.append("quests:%s: species_variety needs a count of 2 or more" % id)
+		elif not species.has(String(need.get("species", ""))) or int(need.get("count", 0)) < 1:
 			errors.append("quests:%s: needs a known species and a count" % id)
 		var reward: Dictionary = q.get("reward", {})
 		for item: String in (reward.get("items", {}) as Dictionary):
@@ -52,6 +66,14 @@ static func load_quests(npcs: Array, database: Dictionary, shop: Dictionary) -> 
 			if not skill in Progress.SKILLS:
 				errors.append("quests:%s: unknown skill %s" % [id, skill])
 	return {"ok": errors.is_empty(), "errors": errors, "quests": d.get("quests", [])}
+
+
+## Every quest as written, for the end of a trip, wherever it was fished
+## (load_quests checks them against the roster).
+static func all() -> Array:
+	var errors: Array[String] = []
+	var raw: Variant = DataStore.read_json(FILE, errors)
+	return (raw as Dictionary).get("quests", []) if typeof(raw) == TYPE_DICTIONARY else []
 
 
 static func state(save: Dictionary) -> Dictionary:
@@ -103,7 +125,60 @@ static func matching(save: Dictionary, quest: Dictionary, species: Dictionary) -
 
 
 static func can_complete(save: Dictionary, quest: Dictionary, species: Dictionary) -> bool:
+	if is_event(quest):
+		return false   # a deed completes itself at the end of the trip that does it
 	return is_active(save, quest["id"]) and matching(save, quest, species).size() >= int(quest["need"]["count"])
+
+
+static func is_event(quest: Dictionary) -> bool:
+	return (quest.get("need", {}) as Dictionary).has("event")
+
+
+## Whether one trip (a FishingResult) did the quest's deed. Each landed catch
+## carries slot, dives and unhook (FishingSession.record_outcome); a fish put
+## back undersize has kept false. need.species, when given, narrows the deed
+## to that species.
+static func event_met(quest: Dictionary, trip: Dictionary) -> bool:
+	var need: Dictionary = quest.get("need", {})
+	var catches: Array = trip.get("catches", [])
+	var only := String(need.get("species", ""))
+	var kinds := {}
+	for c: Dictionary in catches:
+		if only != "" and String(c["species_id"]) != only:
+			continue
+		kinds[String(c["species_id"])] = true
+		match String(need.get("event", "")):
+			"dawn_catch":
+				if c.get("slot", "") == "dawn":
+					return true
+			"night_catch":
+				if c.get("slot", "") == "night":
+					return true
+			"clean_unhook":
+				var u: Dictionary = c.get("unhook", {})
+				if bool(u.get("clean", false)) and float(u.get("time_s", 1e9)) <= float(need["within_s"]):
+					return true
+			"turned_dive":
+				if int(c.get("dives", 0)) > 0:
+					return true
+			"release_undersize":
+				if not c.get("kept", true):
+					return true
+	return need.get("event", "") == "species_variety" and kinds.size() >= int(need.get("count", 2))
+
+
+## The end of a trip: every active deed quest the trip did is done and paid.
+## Returns the quests completed, in order, each with {quest, level_ups}.
+static func complete_events(save: Dictionary, quests: Array, trip: Dictionary, k: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for q: Dictionary in quests:
+		if is_event(q) and is_active(save, q["id"]) and event_met(q, trip):
+			var ups := give_reward(save, q.get("reward", {}), k)
+			var st := state(save)
+			(st["active"] as Array).erase(q["id"])
+			(st["done"] as Array).append(q["id"])
+			out.append({"quest": q, "level_ups": ups})
+	return out
 
 
 ## Pays a reward {money, items, xp} into the save. Returns the skills that
