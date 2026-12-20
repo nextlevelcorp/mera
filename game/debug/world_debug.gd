@@ -133,6 +133,23 @@ func _ready() -> void:
 				break
 		_panel.visible = false)
 	box.add_child(to_person)
+	# Each person here moves on to their next quest, to reach later quests
+	# (2026-12-20); nothing is paid.
+	var skip := Button.new()
+	skip.text = tr("DBG_SKIP_QUESTS")
+	skip.add_theme_font_size_override("font_size", 20)
+	skip.custom_minimum_size = Vector2(360, 50)
+	skip.pressed.connect(func() -> void:
+		var save := Profile.save
+		for n: Dictionary in _world._npcs:
+			var q := Quests.current(_world._quests, n["id"], save)
+			if not q.is_empty():
+				var st := Quests.state(save)
+				(st["active"] as Array).erase(q["id"])
+				(st["progress"] as Dictionary).erase(q["id"])
+				(st["done"] as Array).append(q["id"])
+		Profile.flush())
+	box.add_child(skip)
 	for entry: Array in [["DBG_GIVE_MONEY", 0], ["DBG_GIVE_FISH", 1], ["DBG_GIVE_LURES", 2]]:
 		var give := Button.new()
 		give.text = tr(entry[0])

@@ -101,7 +101,10 @@ func _refresh() -> void:
 func _refresh_deed(save: Dictionary) -> void:
 	var parts: Array[String] = [deed_text(quest)]
 	var active := Quests.is_active(save, quest["id"])
-	if active:
+	if active and Quests.times(quest) > 1:
+		parts.append(tr("QUEST_DEED_SO_FAR") % [Quests.progress(save, quest["id"]), Quests.times(quest)])
+		parts.append(tr("QUEST_DEED_PENDING_TIMES"))
+	elif active:
 		parts.append(tr("QUEST_DEED_PENDING"))
 	parts.append(tr("QUEST_REWARD") % reward_text(quest))
 	_info.text = "\n".join(parts)
@@ -122,14 +125,19 @@ static func deed_text(q: Dictionary) -> String:
 			text = text % int(need["count"])
 	if need.has("species"):
 		text += " (%s)" % TranslationServer.translate(Db.record("species", need["species"])["name_key"])
+	if Quests.times(q) > 1:
+		text = TranslationServer.translate("QUEST_DEED_TIMES") % [text, Quests.times(q)]
 	return text
 
 
 ## A finished deed quest as the trip's summary tells it: the giver's words
-## and the money it paid (the full reward was named when it was taken).
+## and the money it paid (the full reward was named when it was taken); one
+## the trip moved on but did not finish, as how far it has come.
 ## entry: one of Quests.complete_events' results.
 static func done_text(entry: Dictionary) -> String:
 	var q: Dictionary = entry["quest"]
+	if not entry.get("done", true):
+		return TranslationServer.translate("QUEST_DEED_STEP") % [TranslationServer.translate(q["title_key"]), int(entry["progress"]), int(entry["times"])]
 	var money := int((q.get("reward", {}) as Dictionary).get("money", 0))
 	var paid := Plural.text("MONEY_FMT", money) if money > 0 else reward_text(q)
 	var line := TranslationServer.translate("QUEST_DEED_DONE") % [TranslationServer.translate(q["title_key"]), paid]
