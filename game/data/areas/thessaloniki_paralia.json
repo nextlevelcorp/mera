@@ -428,5 +428,19 @@
     27.5
    ]
   }
+ ],
+ "ways": [
+  {
+   "id": "coach_kavala",
+   "to": "kavala_port",
+   "arrive": "coach_thessaloniki",
+   "pos_m": [
+    97.0,
+    15.5
+   ],
+   "kind": "coach",
+   "sign_key": "WORLD_SIGN_KAVALA",
+   "minutes": 120
+  }
  ]
 }

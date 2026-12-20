@@ -798,6 +798,53 @@ static func pier_hall(ci: CanvasItem, footprint: Rect2) -> void:
 	box(ci, x0 + 0.1, front - 4.45, w - 0.2, 0.15, Color(0.58, 0.62, 0.66))
 
 
+## Kavala's Kamares (2026-12-20): the 16th-century Ottoman aqueduct that
+## divides the old town from the new, a long arcade of pale stone in two
+## tiers, tall arches below and smaller ones above under the water channel,
+## with the green of the hill seen through them. Drawn for recognition, not
+## survey: the number and size of the arches are not measured
+## (en.wikipedia.org/wiki/Aqueduct_of_Kavala).
+static func aqueduct(ci: CanvasItem, footprint: Rect2) -> void:
+	var front := footprint.end.y
+	var x0 := footprint.position.x
+	var w := footprint.size.x
+	var stone := Color(0.8, 0.74, 0.62)
+	var through := Color(0.36, 0.42, 0.32)
+	shadow(ci, Vector2(footprint.get_center().x, front), w)
+	# The hill behind, seen through the arches.
+	box(ci, x0, front - 6.6, w, 6.6, through)
+	var span := 2.0
+	var n := int(w / span)
+	var pad := (w - n * span) * 0.5
+	var pier := 0.8
+	for k in n:
+		var ax := x0 + pad + k * span
+		var ox := ax + pier          # the opening between this pier and the next
+		var ow := span - pier
+		# Lower tier: a heavy pier, the spandrel over the opening, and the
+		# arch's top rounded off in two steps.
+		block(ci, ax, front - 4.2, pier, 4.2, stone)
+		box(ci, ax + pier - 0.1, front - 4.2, 0.1, 4.2, stone.darkened(0.18))
+		box(ci, ox, front - 4.2, ow, 0.8, stone)
+		box(ci, ox, front - 3.4, 0.3, 0.25, stone)
+		box(ci, ox + ow - 0.3, front - 3.4, 0.3, 0.25, stone)
+		box(ci, ox, front - 3.15, 0.12, 0.2, stone)
+		box(ci, ox + ow - 0.12, front - 3.15, 0.12, 0.2, stone)
+		# Upper tier: two small arches over each big one.
+		for h in 2:
+			var ux := ax + h * span * 0.5
+			box(ci, ux, front - 6.0, 0.35, 1.8, stone)
+			box(ci, ux + 0.35, front - 6.0, span * 0.5 - 0.35, 0.45, stone)
+			box(ci, ux + 0.35, front - 5.55, 0.12, 0.15, stone)
+			box(ci, ux + span * 0.5 - 0.12, front - 5.55, 0.12, 0.15, stone)
+	block(ci, x0 + pad + n * span, front - 4.2, pier, 4.2, stone)
+	box(ci, x0 + pad + n * span, front - 6.0, 0.35, 1.8, stone)
+	# The water channel along the top, with its coping.
+	block(ci, x0, front - 6.8, w, 0.8, stone.lightened(0.05))
+	box(ci, x0, front - 6.85, w, 0.12, stone.lightened(0.18))
+	box(ci, x0, front - 6.1, w, 0.1, stone.darkened(0.2))
+
+
 ## Puerto Banús's quay (2026-12-19): the port was built to look like a
 ## traditional Andalusian village, so its row is whitewashed houses under red
 ## tile roofs, with bougainvillea climbing the walls. Drawn for recognition,

@@ -975,6 +975,90 @@
     0.45
    ],
    "shop": "tackle"
+  },
+  {
+   "id": "giorgos",
+   "name_key": "NPC_GIORGOS",
+   "role": "angler",
+   "area": "kavala_port",
+   "jacket": [
+    0.22,
+    0.34,
+    0.5
+   ],
+   "schedule": {
+    "dawn": {
+     "activity": "fish",
+     "position_id": "kavala_mole",
+     "offset_m": -3.0
+    },
+    "day": {
+     "activity": "away"
+    },
+    "evening": {
+     "activity": "fish",
+     "position_id": "kavala_quay",
+     "offset_m": -3.0
+    },
+    "night": {
+     "activity": "away"
+    }
+   }
+  },
+  {
+   "id": "anna",
+   "name_key": "NPC_ANNA",
+   "role": "angler",
+   "area": "kavala_port",
+   "jacket": [
+    0.7,
+    0.32,
+    0.24
+   ],
+   "schedule": {
+    "dawn": {
+     "activity": "away"
+    },
+    "day": {
+     "activity": "fish",
+     "position_id": "kavala_rocks",
+     "offset_m": 3.0
+    },
+    "evening": {
+     "activity": "fish",
+     "position_id": "kavala_mole",
+     "offset_m": -3.0
+    },
+    "night": {
+     "activity": "fish",
+     "position_id": "kavala_quay",
+     "offset_m": 3.0
+    }
+   }
+  },
+  {
+   "id": "thanasis",
+   "name_key": "NPC_THANASIS",
+   "role": "vendor",
+   "area": "kavala_port",
+   "jacket": [
+    0.9,
+    0.9,
+    0.88
+   ],
+   "shop": "fishmonger"
+  },
+  {
+   "id": "katerina",
+   "name_key": "NPC_KATERINA",
+   "role": "vendor",
+   "area": "kavala_port",
+   "jacket": [
+    0.3,
+    0.42,
+    0.56
+   ],
+   "shop": "tackle"
   }
  ]
 }

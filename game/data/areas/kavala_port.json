@@ -1,0 +1,467 @@
+{
+ "id": "kavala_port",
+ "spot_id": "kavala_port",
+ "design_fill": true,
+ "note": "Layout is a design fill, not to scale: Kavala's harbour seen from the sea, looking north across the Bay of Kavala. At the left the new town and the long mole with its armour, then the fishing harbour with the boats moored at the quay; behind the middle the Kamares, the 16th-century Ottoman aqueduct that divides the old town from the new; at the right Panagia, the old town on its peninsula, with the Byzantine fortress at its top and the rocks below it. Placed for recognition in their real order from west to east, not at their real distance (en.wikipedia.org/wiki/Kavala, Wikidata Q187352; Aqueduct of Kavala Q6379042; Kavala Fortress Q58785160; Port of Kavala Q60614830).",
+ "size_m": [
+  110.0,
+  76.0
+ ],
+ "px_per_m": 16.0,
+ "start_m": [
+  55.0,
+  19.0
+ ],
+ "rects": [
+  {
+   "kind": "building",
+   "rect": [
+    0.0,
+    0.0,
+    40.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "houses",
+   "seed": 21
+  },
+  {
+   "kind": "building",
+   "rect": [
+    40.0,
+    0.0,
+    30.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "aqueduct"
+  },
+  {
+   "kind": "building",
+   "rect": [
+    70.0,
+    0.0,
+    40.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "hill_fort",
+   "seed": 9
+  },
+  {
+   "kind": "road",
+   "rect": [
+    0.0,
+    6.0,
+    110.0,
+    6.0
+   ],
+   "blocked": true
+  },
+  {
+   "kind": "plaza",
+   "rect": [
+    0.0,
+    12.0,
+    110.0,
+    14.0
+   ],
+   "blocked": false
+  },
+  {
+   "kind": "water",
+   "rect": [
+    0.0,
+    26.0,
+    110.0,
+    50.0
+   ],
+   "blocked": true
+  },
+  {
+   "kind": "pier",
+   "rect": [
+    10.0,
+    25.0,
+    7.0,
+    43.0
+   ],
+   "blocked": false
+  },
+  {
+   "kind": "building",
+   "rect": [
+    7.5,
+    27.0,
+    2.5,
+    40.0
+   ],
+   "blocked": true,
+   "look": "armour_blocks"
+  },
+  {
+   "kind": "building",
+   "rect": [
+    22.0,
+    30.0,
+    20.0,
+    9.0
+   ],
+   "blocked": true,
+   "look": "moored_boats",
+   "seed": 6
+  },
+  {
+   "kind": "pier",
+   "rect": [
+    46.0,
+    25.0,
+    8.0,
+    14.0
+   ],
+   "blocked": false
+  },
+  {
+   "kind": "rocks",
+   "rect": [
+    80.0,
+    25.0,
+    24.0,
+    20.0
+   ],
+   "blocked": false,
+   "seed": 5
+  }
+ ],
+ "rails": [],
+ "lamps_m": [
+  [
+   5.0,
+   25.0
+  ],
+  [
+   20.0,
+   25.0
+  ],
+  [
+   36.0,
+   25.0
+  ],
+  [
+   58.0,
+   25.0
+  ],
+  [
+   72.0,
+   25.0
+  ],
+  [
+   106.0,
+   25.0
+  ]
+ ],
+ "markers": [
+  {
+   "position_id": "kavala_mole",
+   "pos_m": [
+    16.3,
+    64.0
+   ],
+   "facing": "E"
+  },
+  {
+   "position_id": "kavala_quay",
+   "pos_m": [
+    53.3,
+    34.0
+   ],
+   "facing": "E"
+  },
+  {
+   "position_id": "kavala_rocks",
+   "pos_m": [
+    80.7,
+    40.0
+   ],
+   "facing": "W"
+  }
+ ],
+ "shops": [
+  {
+   "id": "fishmonger",
+   "pos_m": [
+    40.0,
+    18.0
+   ]
+  },
+  {
+   "id": "tackle",
+   "pos_m": [
+    66.0,
+    18.0
+   ]
+  }
+ ],
+ "traffic": {
+  "axis": "x",
+  "trams": false,
+  "car_lanes": [
+   [
+    7.6,
+    1.0
+   ],
+   [
+    10.4,
+    -1.0
+   ]
+  ]
+ },
+ "ferry_lanes": [
+  [
+   70.0,
+   1.0
+  ]
+ ],
+ "signs": [
+  {
+   "pos_m": [
+    13.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_KAVALA_MOLE"
+  },
+  {
+   "pos_m": [
+    32.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_KAVALA_HARBOUR"
+  },
+  {
+   "pos_m": [
+    90.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_PANAGIA"
+  }
+ ],
+ "pigeons_m": [
+  56.0,
+  13.0,
+  8.0,
+  4.0
+ ],
+ "gulls_m": [
+  [
+   25.0,
+   45.0
+  ],
+  [
+   50.0,
+   50.0
+  ],
+  [
+   90.0,
+   55.0
+  ],
+  [
+   35.0,
+   64.0
+  ],
+  [
+   70.0,
+   40.0
+  ]
+ ],
+ "entries_m": [
+  [
+   1.5,
+   19.0
+  ],
+  [
+   108.5,
+   19.0
+  ]
+ ],
+ "lanes_y": [
+  19.0
+ ],
+ "look_ahead_m": 7.0,
+ "ways": [
+  {
+   "id": "coach_thessaloniki",
+   "to": "thessaloniki_paralia",
+   "arrive": "coach_kavala",
+   "pos_m": [
+    96.0,
+    15.5
+   ],
+   "kind": "coach",
+   "sign_key": "WORLD_SIGN_THESSALONIKI",
+   "minutes": 120
+  }
+ ],
+ "props": [
+  {
+   "kind": "planter",
+   "pos_m": [
+    4.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bike",
+   "pos_m": [
+    12.0,
+    13.6
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    20.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "tea_table",
+   "pos_m": [
+    28.0,
+    13.7
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    34.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "tea_table",
+   "pos_m": [
+    48.0,
+    13.7
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    54.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bin",
+   "pos_m": [
+    60.0,
+    13.3
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    74.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bike",
+   "pos_m": [
+    82.0,
+    13.6
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    88.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    104.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    24.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    30.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    42.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bin",
+   "pos_m": [
+    44.5,
+    25.5
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    62.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    66.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bin",
+   "pos_m": [
+    69.0,
+    25.5
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    76.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "crates",
+   "pos_m": [
+    47.5,
+    28.0
+   ]
+  },
+  {
+   "kind": "bollard",
+   "pos_m": [
+    53.0,
+    38.5
+   ]
+  },
+  {
+   "kind": "bollard",
+   "pos_m": [
+    11.0,
+    45.0
+   ]
+  }
+ ]
+}

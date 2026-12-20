@@ -866,3 +866,18 @@ QUEST_DEED_SO_FAR,So far: %d of %d,Şimdiye dek: %d / %d,Hasta ahora: %d de %d,A
 QUEST_DEED_PENDING_TIMES,Any trip counts; you are paid when the last one is done,Her av sayılır; sonuncusu olunca ödülün verilir,Cuenta cualquier salida; se paga al cumplir la última,Conta qualquer saída; recebes quando fizeres a última
 QUEST_DEED_STEP,Quest %s: %d of %d,Görev %s: %d / %d,Misión %s: %d de %d,Missão %s: %d de %d
 DBG_SKIP_QUESTS,Skip a quest of everyone here,Buradakilerin birer görevini geç,Saltar una misión de cada uno aquí,Saltar uma missão de cada um aqui
+NPC_GIORGOS,Giorgos,Yorgos,Giorgos,Giorgos
+NPC_ANNA,Anna,Anna,Anna,Anna
+NPC_THANASIS,Thanasis,Thanasis,Thanasis,Thanasis
+NPC_KATERINA,Katerina,Katerina,Katerina,Katerina
+WORLD_SIGN_KAVALA_MOLE,Mole,Mendirek,Espigón,Molhe
+WORLD_SIGN_KAVALA_HARBOUR,Fishing harbour,Balıkçı limanı,Puerto pesquero,Porto de pesca
+WORLD_SIGN_PANAGIA,Panagia,Panagia,Panagia,Panagia
+WORLD_SIGN_THESSALONIKI,Thessaloniki,Selanik,Salónica,Salónica
+WORLD_SIGN_KAVALA,Kavala,Kavala,Kavala,Cavala
+QUEST_GIORGOS_SARGOS_TITLE,Sargos for the grill,Izgaralık sargoz,Sargos para la parrilla,Sargos para a grelha
+QUEST_GIORGOS_SARGOS_ASK,My brother comes over from Thasos tomorrow and we always grill sargos together. Bring me three from the mole.,"Kardeşim yarın Taşoz'dan geliyor, hep birlikte sargoz ızgara yaparız. Mendirekten bana üç tane getir.",Mi hermano viene mañana de Tasos y siempre asamos sargos juntos. Tráeme tres del espigón.,O meu irmão vem amanhã de Tasos e grelhamos sempre sargos juntos. Traz-me três do molhe.
+QUEST_GIORGOS_SARGOS_THANKS,Three fat ones! Take this rig: at dawn the sargos feed along the mole's blocks.,Üç tane de iri! Al şu takımı: şafakta sargozlar mendirek taşlarının dibinde yemlenir.,¡Tres bien gordos! Toma este aparejo: al alba los sargos comen junto a los bloques del espigón.,Três bem gordos! Leva esta montagem: de madrugada os sargos comem junto aos blocos do molhe.
+QUEST_ANNA_CIPURA_TITLE,A gilthead under Panagia,Panagia'nın altında çipura,Una dorada bajo Panagia,Uma dourada debaixo da Panagia
+QUEST_ANNA_CIPURA_ASK,The gilthead come in to the rocks under the old town. Catch me one of 25 cm or more and I will cook it the way my grandmother did.,"Çipuralar eski şehrin altındaki kayalara gelir. Bana 25 santim ve üstü bir tane tut, babaannemin yaptığı gibi pişireyim.",Las doradas se acercan a las rocas bajo el casco viejo. Péscame una de 25 cm o más y la cocinaré como mi abuela.,As douradas chegam às rochas debaixo da cidade velha. Apanha-me uma de 25 cm ou mais e cozinho-a como a minha avó.
+QUEST_ANNA_CIPURA_THANKS,A beauty! Have this minnow: on a calm evening the gilthead follow it right to the rocks.,Ne güzel! Al şu maketi: sakin bir akşam çipuralar onu kayalara kadar takip eder.,¡Qué preciosa! Toma este minnow: en una tarde tranquila las doradas lo siguen hasta las rocas.,Que beleza! Leva este minnow: numa tarde calma as douradas seguem-no até às rochas.
