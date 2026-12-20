@@ -849,3 +849,20 @@ QUEST_ACCEPT_DEED,I will do it,Yaparım,Lo haré,Eu faço
 QUEST_DEED_DONE,Quest done: %s · +%s,Görev tamam: %s · +%s,Misión cumplida: %s · +%s,Missão cumprida: %s · +%s
 QUEST_SAYS,%s: %s,%s: %s,%s: %s,%s: %s
 DBG_LAND,Land the fish now,Balığı hemen karaya al,Sacar el pez ya,Tirar o peixe já
+QUEST_HASAN_CLEAN5_TITLE,A steady hand,Sağlam el,Pulso firme,Mão firme
+QUEST_HASAN_CLEAN5_ASK,"One clean unhook can be luck. Do it five times, each in six seconds or less, on as many trips as you need.","Bir kere temiz çıkarmak şans olabilir. Beş kez yap, her biri altı saniye ya da daha kısa sürsün; kaç avda istersen.","Desanzuelar limpio una vez puede ser suerte. Hazlo cinco veces, cada una en seis segundos o menos, en las salidas que necesites.","Tirar o anzol bem uma vez pode ser sorte. Faz isso cinco vezes, cada uma em seis segundos ou menos, nas saídas que precisares."
+QUEST_HASAN_CLEAN5_THANKS,"Five fish, every one clean. Now you have the hands for it.","Beş balık, hepsi temiz. Artık eller hazır.","Cinco peces, todos limpios. Ya tienes las manos para esto.","Cinco peixes, todos bem tirados. Já tens as mãos para isto."
+QUEST_KEMAL_NIGHT5_TITLE,Night regular,Gece müdavimi,Habitual de la noche,Habitual da noite
+QUEST_KEMAL_NIGHT5_ASK,"One night fish is a start. Land five after dark, over as many nights as it takes.","Bir gece balığı başlangıçtır. Hava karardıktan sonra beş balık çıkar, kaç gece sürerse sürsün.","Un pez de noche es un comienzo. Saca cinco después del anochecer, en las noches que hagan falta.","Um peixe de noite é um começo. Apanha cinco depois de escurecer, nas noites que forem precisas."
+QUEST_KEMAL_NIGHT5_THANKS,Five under the lamp! The night shift is yours now.,Lambanın altında beş balık! Gece vardiyası artık senin.,¡Cinco bajo la farola! El turno de noche ya es tuyo.,Cinco debaixo do candeeiro! O turno da noite já é teu.
+QUEST_YUSUF_RELEASE3_TITLE,Three for next year,Seneye üç balık,Tres para el año que viene,Três para o ano que vem
+QUEST_YUSUF_RELEASE3_ASK,"Put three undersize fish back, on any trips. Every one is a bigger fish next season.","Boyu tutmayan üç balığı denize geri bırak, hangi avda olursa. Her biri gelecek sezon daha büyük bir balık.","Devuelve tres peces por debajo de la talla, en las salidas que sea. Cada uno será un pez más grande la próxima temporada.","Devolve três peixes abaixo do tamanho, em qualquer saída. Cada um será um peixe maior na próxima época."
+QUEST_YUSUF_RELEASE3_THANKS,Three back in the sea. The point will repay you.,Üçü de denize döndü. Burun bunu sana geri öder.,Tres de vuelta al mar. La punta te lo devolverá.,Três de volta ao mar. A ponta há de pagar-te.
+QUEST_TERESA_DAWN3_TITLE,Up with the boats,Teknelerle birlikte,Con los barcos,Com os barcos
+QUEST_TERESA_DAWN3_ASK,"Three fish at dawn, on any mornings you like, and the harbour will know your face.","Şafakta üç balık, hangi sabah istersen. Liman yüzünü tanır.","Tres peces al amanecer, en las mañanas que quieras, y el puerto conocerá tu cara.","Três peixes ao amanhecer, nas manhãs que quiseres, e o porto vai conhecer a tua cara."
+QUEST_TERESA_DAWN3_THANKS,Three dawns! The fishermen ask about you now.,Üç şafak! Balıkçılar artık seni soruyor.,¡Tres amaneceres! Los pescadores ya preguntan por ti.,Três madrugadas! Os pescadores já perguntam por ti.
+QUEST_DEED_TIMES,"%s, %d times","%s, %d kez","%s, %d veces","%s, %d vezes"
+QUEST_DEED_SO_FAR,So far: %d of %d,Şimdiye dek: %d / %d,Hasta ahora: %d de %d,Até agora: %d de %d
+QUEST_DEED_PENDING_TIMES,Any trip counts; you are paid when the last one is done,Her av sayılır; sonuncusu olunca ödülün verilir,Cuenta cualquier salida; se paga al cumplir la última,Conta qualquer saída; recebes quando fizeres a última
+QUEST_DEED_STEP,Quest %s: %d of %d,Görev %s: %d / %d,Misión %s: %d de %d,Missão %s: %d de %d
+DBG_SKIP_QUESTS,Skip a quest of everyone here,Buradakilerin birer görevini geç,Saltar una misión de cada uno aquí,Saltar uma missão de cada um aqui

@@ -68,8 +68,8 @@ static func pay_levels(from_level: int) -> Dictionary:
 ## and experience when the trip began (the trip already saved some of its
 ## experience on the way). Returns pay_levels' result plus "day" (Streak.record's
 ## result, or no new day for a trip without a cast), "xp": what each part
-## gained over the trip, and "quests": the deed quests the trip completed
-## (Quests.complete_events).
+## gained over the trip, and "quests": the deed quests the trip completed or
+## moved on (Quests.complete_events).
 static func apply(result: Dictionary, from_level: int, parts_before: Dictionary) -> Dictionary:
 	var date := Time.get_date_string_from_system()
 	SaveGame.apply_result(save, result, date)

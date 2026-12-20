@@ -2,6 +2,8 @@ extends "res://tests/test_base.gd"
 ## Quests that ask for a deed in one trip (2026-12-20): land at dawn or at
 ## night, unhook cleanly, land a fish that dived, put an undersize fish back,
 ## several species in one trip. The trip that does it completes and pays.
+## Some ask for the deed several times over any trips (need.times); the
+## count so far is kept in the save (owner approved, 2026-12-20).
 
 
 func _quests() -> Array:
@@ -98,3 +100,58 @@ func test_the_session_keeps_what_the_deeds_need() -> void:
 	assert_true(bool(c["unhook"]["clean"]) and float(c["unhook"]["time_s"]) == 2.4, "how the hook came out")
 	assert_true(Quests.event_met(_quest("hasan_clean"), s.result()), "a real trip meets the deed")
 
+
+
+func _clean(time_s: float) -> Dictionary:
+	return _catch("istavrit", {"unhook": {"clean": true, "time_s": time_s, "cut": false}})
+
+
+func test_a_deed_asked_several_times_counts_over_trips() -> void:
+	var quests := _quests()
+	var save := SaveGame.fresh()
+	var k := Db.constants()
+	var q := _quest("hasan_clean5")
+	assert_eq(Quests.times(q), 5, "five clean unhooks")
+	assert_eq(Quests.times(_quest("hasan_clean")), 1, "a deed without times is asked once")
+	Quests.accept(save, q)
+	var money := Economy.money(save)
+	var step := Quests.complete_events(save, quests, _trip([_clean(3.0), _clean(5.5)]), k)
+	assert_eq(step.size(), 1, "the trip moved the quest on")
+	assert_true(not step[0]["done"], "but did not finish it")
+	assert_eq(int(step[0]["progress"]), 2, "two of them")
+	assert_eq(Quests.progress(save, "hasan_clean5"), 2, "the count is kept")
+	assert_eq(Economy.money(save), money, "nothing is paid yet")
+	assert_true(Quests.is_active(save, "hasan_clean5"), "the quest stays taken")
+	assert_true(Quests.complete_events(save, quests, _trip([_clean(7.0)]), k).is_empty(), "a slow unhook does not count")
+	assert_eq(Quests.progress(save, "hasan_clean5"), 2, "nor change the count")
+	var done := Quests.complete_events(save, quests, _trip([_clean(2.0), _clean(4.0), _clean(4.5)]), k)
+	assert_eq(done.size(), 1, "the third trip finishes it")
+	assert_true(done[0]["done"], "done")
+	assert_true(Quests.is_done(save, "hasan_clean5"), "it is done")
+	assert_eq(Economy.money(save), money + int(q["reward"]["money"]), "and paid once")
+	assert_true(not (Quests.state(save)["progress"] as Dictionary).has("hasan_clean5"), "its count is cleared")
+	assert_true(Quests.complete_events(save, quests, _trip([_clean(2.0)]), k).is_empty(), "never again")
+
+
+func test_a_count_is_kept_by_the_save_and_an_older_save_starts_at_none() -> void:
+	var save := SaveGame.fresh()
+	Quests.accept(save, _quest("kemal_night5"))
+	Quests.complete_events(save, _quests(), _trip([_catch("lufer", {"slot": "night"}), _catch("istavrit", {"slot": "night"})]), Db.constants())
+	var back := SaveGame.from_data(JSON.parse_string(JSON.stringify(save)))
+	assert_eq(back["status"], SaveGame.STATUS_OK, "the save reads back")
+	assert_eq(Quests.progress(back["save"], "kemal_night5"), 2, "with the count")
+	var old := SaveGame.fresh()
+	old["quests"] = {"active": ["kemal_night5"], "done": []}
+	assert_eq(Quests.progress(old, "kemal_night5"), 0, "a save from before the count starts at none")
+	assert_true(typeof(old["quests"]["progress"]) == TYPE_DICTIONARY, "and gets the field on first use")
+
+
+func test_a_deed_asked_several_times_says_so() -> void:
+	var q := _quest("teresa_dawn3")
+	var text := TalkPanel.deed_text(q)
+	assert_true(text.contains("3") and text.contains(tr("QUEST_DEED_DAWN_CATCH")), "what and how many times: %s" % text)
+	var line := TalkPanel.done_text({"quest": q, "done": false, "progress": 1, "times": 3})
+	assert_true(line.contains(tr(q["title_key"])) and line.contains("1") and line.contains("3"), "the summary says how far it has come: %s" % line)
+	for id: String in ["hasan_clean5", "kemal_night5", "yusuf_release3", "teresa_dawn3"]:
+		var each := _quest(id)
+		assert_true(Quests.times(each) >= 2 and each["need"]["event"] != "species_variety", "%s is asked several times" % id)
