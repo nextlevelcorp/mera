@@ -16,6 +16,13 @@ extends Node3D
 ## hand turns the handle's knob. The shapes come from RigParts (made once)
 ## and the rod's tubes are rebuilt each frame along the bending blank. The
 ## line runs from the spool through the guides to the tip. Visual only.
+##
+## Since 2026-12-20 the hands are jointed (Hand3D): the fingers of the right
+## hand wrap the seat as far as they can without passing into it and grip
+## harder as the line tightens; for the cast its index finger picks up the
+## line and lets it go with a flick, and the left hand leaves the knob,
+## flips the bail open and holds the rod's butt, then comes back the same
+## way; while the angler waits a finger taps the rod now and then.
 
 const DEPTH_BUTT := 0.75
 const DEPTH_TIP := 2.6
@@ -38,6 +45,36 @@ const HANDLE := [
 ]
 ## The guides' ring radius and height above the blank, butt to tip (px).
 const GUIDE_SIZES := [[7.0, 13.0], [5.2, 10.0], [4.0, 8.0], [3.2, 6.6], [2.7, 5.6], [2.3, 4.8], [2.0, 4.2]]
+## How the right hand holds the seat (hand space, part units): the rod
+## crosses the palm on a slant (radians from square to the hand), its centre
+## under the knuckles and into the palm; the knuckles sit this far round the
+## rod (degrees; 90 is its right side, 180 underneath).
+const GRIP_TILT := 1.0
+const GRIP_AT := Vector3(0.0, 42.5, -13.0)
+const KNUCKLE_PHI := 145.0
+## The thumb along the top of the rod: its last joint and its tip this far
+## up the rod from the reel's foot.
+const THUMB_IP_X := 10.0
+const THUMB_TIP_X := 22.0
+## Where the index finger holds the line for the cast (seat frame).
+const LINE_HOLD := Vector3(34.0, 12.0, 0.0)
+## The left hand on the knob: the knob's radius, where its axis crosses the
+## hand, how far round it the knuckles sit and how far along it the hand is.
+const KNOB_R := 5.0
+const KNOB_AT := Vector3(9.5, 50.0, -11.8)
+const KNOB_PHI := 275.0
+const KNOB_ALONG := 5.5
+## Where round the knob the thumb presses (degrees, as KNOB_PHI).
+const THUMB_KNOB_PHI := 125.0
+## Ring and little fingers curled loosely into the palm while the index and
+## middle turn the knob.
+const CURLED := [Vector4(0.0, 1.0, 1.3, 0.85), Vector4(-0.05, 1.1, 1.45, 0.95)]
+## The left hand flipping the bail (reel frame) and its open fingers.
+const BAIL_REACH := Vector3(30.0, 24.0, 12.0)
+const OPEN_HAND := [Vector4(0.0, 0.1, 0.15, 0.1), Vector4(0.0, 0.25, 0.4, 0.25), Vector4(0.0, 0.4, 0.6, 0.4), Vector4(0.0, 0.5, 0.7, 0.45), Vector4(0.2, 0.2, 0.15, 0.1)]
+## The left hand holding the butt behind the right (seat frame x).
+const BUTT_X := -46.0
+const BUTT_R := 6.1
 
 var _size := Vector2(1280, 720)
 var _blank: MeshInstance3D
@@ -51,8 +88,20 @@ var _rotor: Node3D
 var _bail: Node3D
 var _spool_spin: Node3D
 var _crank: Node3D
-var _hand_r: MeshInstance3D
-var _hand_l: MeshInstance3D
+var _hand_r: Hand3D
+var _hand_l: Hand3D
+var _grip_r := Transform3D.IDENTITY     ## right hand space to the seat frame
+var _grip_knob := Transform3D.IDENTITY  ## left hand space to the knob's frame
+var _grip_butt := Transform3D.IDENTITY  ## left hand space to the seat frame, on the butt
+var _rod_a: Array[Vector4] = []         ## the right hand's fingers round the seat
+var _knob_a: Array[Vector4] = []        ## the left hand's fingers and thumb on the knob
+var _butt_a: Array[Vector4] = []        ## ... and on the butt
+var _thumb_rod := PackedVector3Array()  ## the right thumb along the seat (hand space)
+var _thumb_knob := PackedVector3Array() ## the left thumb on the knob
+var _thumb_open := PackedVector3Array() ## ... reaching for the bail
+var _thumb_butt := PackedVector3Array() ## ... on the butt
+var _line_hold_h := Vector3.ZERO        ## LINE_HOLD in right hand space
+var _index_tip := Vector3.ZERO          ## the right index's tip (hand space) while it holds the line
 var _blank_mat: StandardMaterial3D
 var _thick := 1.0                ## blank thickness, from the rod's power
 var _reel_scale := 1.0           ## reel body size, from the reel's size class
@@ -67,11 +116,17 @@ func _init() -> void:
 	handle_mat.vertex_color_use_as_albedo = true
 	var sleeve := _mat(Color.WHITE, 0.0, 0.92, 22.0)
 	sleeve.vertex_color_use_as_albedo = true
-	var skin := _mat(Color.WHITE, 0.0, 0.58)
+	var skin := _mat(Color.WHITE, 0.0, 0.62)
 	skin.vertex_color_use_as_albedo = true
+	skin.vertex_color_is_srgb = true
+	skin.metallic_specular = 0.25
+	# A soft sheen at the edges and light passing through thin skin, rather
+	# than the bright plastic rim the hands had.
 	skin.rim_enabled = true
-	skin.rim = 0.35
-	skin.rim_tint = 0.7
+	skin.rim = 0.12
+	skin.rim_tint = 0.4
+	skin.backlight_enabled = true
+	skin.backlight = Color(0.3, 0.1, 0.06)
 	var reel_mat := _mat(Color.WHITE, 0.55, 0.32)
 	reel_mat.vertex_color_use_as_albedo = true
 	var line_mat := _mat(Color(0.86, 0.89, 0.93), 0.0, 0.35)
@@ -107,8 +162,53 @@ func _init() -> void:
 	_crank.position = Vector3(0.0, RigParts.BODY_Y, RigParts.HANDLE_Z)
 	_reel.add_child(_crank)
 	_part(_crank, RigParts.handle(), reel_mat)
-	_hand_r = _part(self, RigParts.right_hand(SEAT_R), skin)
-	_hand_l = _part(self, RigParts.left_hand(), skin)
+	_hand_r = Hand3D.new(1, skin)
+	add_child(_hand_r)
+	_hand_l = Hand3D.new(-1, skin)
+	add_child(_hand_l)
+	_make_grips()
+
+
+## The hands' holds, worked out once: where each hand sits and how far its
+## fingers bend round what it holds.
+func _make_grips() -> void:
+	# Right hand round the reel seat, the index towards the tip.
+	var to_index := Vector3(-cos(GRIP_TILT), sin(GRIP_TILT), 0.0)
+	_grip_r = Hand3D.place(GRIP_AT, to_index, Vector3.BACK, Vector3.ZERO, Vector3.RIGHT, RigParts.round_rod(0.0, KNUCKLE_PHI, 1.0))
+	for c in 4:
+		_rod_a.append(_hand_r.grip_angles(c, GRIP_AT, to_index.normalized(), SEAT_R))
+	var inv := _grip_r.affine_inverse()
+	_line_hold_h = inv * LINE_HOLD
+	_thumb_rod = _hand_r.lay_points(Hand3D.THUMB_ID, inv * RigParts.round_rod(THUMB_IP_X, 14.0, SEAT_R + 4.8),
+			inv * RigParts.round_rod(THUMB_TIP_X, 6.0, SEAT_R + 4.2), inv.basis * RigParts.round_rod(0.0, 60.0, 1.0))
+	# Left hand on the knob (its axis is +z from the crank's arm), the index
+	# nearest the arm; the ring and little fingers curled below.
+	var l_index := Vector3(1.0, 0.0, 0.0)
+	var round_knob := Vector3(cos(deg_to_rad(KNOB_PHI)), sin(deg_to_rad(KNOB_PHI)), 0.0)
+	_grip_knob = Hand3D.place(KNOB_AT, l_index, Vector3.BACK, Vector3(0.0, 0.0, KNOB_ALONG), Vector3(0.0, 0.0, -1.0), round_knob)
+	for c in 2:
+		_knob_a.append(_hand_l.grip_angles(c, KNOB_AT, l_index, KNOB_R))
+	_knob_a.append_array(CURLED)
+	var k_inv := _grip_knob.affine_inverse()
+	var press := Vector3(cos(deg_to_rad(THUMB_KNOB_PHI)), sin(deg_to_rad(THUMB_KNOB_PHI)), 0.0)
+	var tip := press * (KNOB_R + 4.8) + Vector3(0.0, 0.0, KNOB_ALONG + 1.0)
+	# The thumb's last bone lies along the knob's side, not across it: from
+	# the pad, round towards the wrist and a little out.
+	var side_way := Vector3(-press.y, press.x, 0.0)
+	if side_way.dot(_grip_knob.origin - tip) < 0.0:
+		side_way = -side_way
+	var ip := tip + (side_way * 0.85 + press * 0.5).normalized() * 10.0
+	_thumb_knob = _hand_l.lay_points(Hand3D.THUMB_ID, k_inv * ip, k_inv * tip, k_inv.basis * press)
+	_thumb_open = _hand_l.points_for(Hand3D.THUMB_ID, OPEN_HAND[Hand3D.THUMB_ID])
+	# Left hand on the butt, mirroring the right on the seat.
+	var l_to_index := Vector3(cos(GRIP_TILT), sin(GRIP_TILT), 0.0)
+	var l_at := Vector3(-GRIP_AT.x, GRIP_AT.y, GRIP_AT.z)
+	_grip_butt = Hand3D.place(l_at, l_to_index, Vector3.BACK, Vector3(BUTT_X, 0.0, 0.0), Vector3.RIGHT, RigParts.round_rod(0.0, 360.0 - KNUCKLE_PHI, 1.0))
+	for c in 4:
+		_butt_a.append(_hand_l.grip_angles(c, l_at, l_to_index.normalized(), BUTT_R))
+	var b_inv := _grip_butt.affine_inverse()
+	_thumb_butt = _hand_l.lay_points(Hand3D.THUMB_ID, b_inv * RigParts.round_rod(BUTT_X + THUMB_IP_X, 346.0, BUTT_R + 4.8),
+			b_inv * RigParts.round_rod(BUTT_X + THUMB_TIP_X, 354.0, BUTT_R + 4.2), b_inv.basis * RigParts.round_rod(0.0, 300.0, 1.0))
 
 
 ## The rig in hand (R18): the blank's colour, its thickness from the rod's
@@ -142,35 +242,78 @@ func pose(rig: AnglerRig, pts: PackedVector2Array, size: Vector2) -> void:
 	var z_seat := _depth(SEAT_T)
 	var seat := _seat_frame(rig)
 	var mpp := _mpp(z_seat) * NEAR
-	_hand_r.transform = Transform3D(seat * mpp, _lift(seat2, z_seat))
-	_handle.transform = _hand_r.transform
+	var seat_xf := Transform3D(seat * mpp, _lift(seat2, z_seat))
+	_handle.transform = seat_xf
+	_hand_r.transform = seat_xf * _grip_r
+	_pose_right_hand(rig)
 	var reel_xf := Transform3D(seat * (mpp * _reel_scale), _lift(seat2, z_seat))
 	_reel.transform = reel_xf
 	_rotor.rotation.x = rig.crank
 	_spool_spin.rotation.x = rig.spool
-	_bail.rotation.y = -2.5 if rig.bail_open else 0.0
+	_bail.rotation.y = -2.5 if AnglerRig.bail_shown(rig.cast_pose) else 0.0
 	_crank.rotation.z = rig.crank
-	# The left hand on the knob; for the cast it moves to the spool to hold
-	# the line on a finger.
-	var knob := _crank.position + Vector3(cos(rig.crank), sin(rig.crank), 0.0) * RigParts.CRANK_R
-	var at_spool := Vector3(RigParts.SPOOL_X.y + 4.0, RigParts.BODY_Y - 20.0, 2.0)
-	var hand_at := knob.lerp(at_spool, rig.cast_pose)
-	var wobble := Basis(Vector3(0, 0, 1), sin(rig.crank) * 0.18)
-	_hand_l.transform = Transform3D((seat * mpp) * wobble, reel_xf * hand_at)
+	_pose_left_hand(rig, seat, mpp, seat_xf, reel_xf)
 	_pose_guides(rig)
 	_pose_line_in(rig, reel_xf)
 	# Forearms: sleeves from the wrists to elbows below the screen.
 	# The casting forearm comes from the lower right, nearer than the rod's
 	# butt, which it hides; the other comes up from below on the left.
-	var wrist_r := _hand_r.transform * RigParts.round_rod(-30.0, 150.0, SEAT_R + 14.0)
+	var wrist_r := _hand_r.transform * Vector3(0.0, -4.0, 0.0)
 	var elbow_r := _lift(Vector2(size.x * 1.02, size.y * 1.3), 0.45)
-	var wrist_l := _hand_l.transform * Vector3(-12.0, 16.0, RigParts.KNOB_LEN + 16.0)
+	var wrist_l := _hand_l.transform * Vector3(0.0, -4.0, 0.0)
 	if _arms_for != size.y:
 		_arms_for = size.y
-		_arm_shape(_arm_l, 9.5 * mpp, 48.0 * _mpp(0.5))
-		_arm_shape(_arm_r, 10.5 * mpp, 60.0 * _mpp(0.45))
+		_arm_shape(_arm_l, 11.0 * mpp, 48.0 * _mpp(0.5))
+		_arm_shape(_arm_r, 11.5 * mpp, 60.0 * _mpp(0.45))
 	_place_arm(_arm_l, wrist_l, _lift(Vector2(size.x * 0.42, size.y * 1.25), 0.5))
 	_place_arm(_arm_r, wrist_r, elbow_r)
+
+
+## The right hand: fingers round the seat, gripping harder with the line's
+## tension; the index finger taps while the angler waits and holds the line
+## for the cast; the thumb along the top.
+func _pose_right_hand(rig: AnglerRig) -> void:
+	var tight := Vector4(0.0, 0.06, 0.1, 0.07) * rig.squeeze
+	for c in 4:
+		var a: Vector4 = _rod_a[c] + tight
+		if c == Hand3D.INDEX:
+			a.y -= 0.45 * rig.fidget
+			if rig.index_hold > 0.0 or rig.flick > 0.0:
+				var grip := _hand_r.points_for(c, a)
+				var hold := _hand_r.reach_points(c, _line_hold_h, Vector3.BACK, 0.5)
+				var free := _hand_r.points_for(c, Vector4(0.0, -0.15, 0.15, 0.1))
+				var pts := PackedVector3Array()
+				for k in 4:
+					pts.append(grip[k].lerp(hold[k], rig.index_hold).lerp(free[k], rig.flick * 0.85))
+				_hand_r.pose_points(c, pts)
+				_index_tip = pts[3]
+				continue
+		_hand_r.pose_angles(c, a)
+	_hand_r.pose_points(Hand3D.THUMB_ID, _thumb_rod)
+
+
+## The left hand: on the knob, turning with it; for the cast to the bail
+## and down to the butt, its fingers opening on the way.
+func _pose_left_hand(rig: AnglerRig, seat: Basis, mpp: float, seat_xf: Transform3D, reel_xf: Transform3D) -> void:
+	var knob := _crank.position + Vector3(cos(rig.crank), sin(rig.crank), 0.0) * RigParts.CRANK_R
+	# The wrist rolls a little round the knob as the handle goes round.
+	var roll := Basis(Vector3(0, 0, 1), sin(rig.crank + 0.6) * 0.22)
+	var on_knob := Transform3D(seat * mpp, reel_xf * knob) * Transform3D(roll, Vector3.ZERO) * _grip_knob
+	var on_bail := Transform3D(seat * mpp, reel_xf * BAIL_REACH) * _grip_knob
+	var on_butt := seat_xf * _grip_butt
+	var u := AnglerRig.knob_to_bail(rig.cast_pose)
+	var v := AnglerRig.bail_to_butt(rig.cast_pose)
+	_hand_l.transform = on_knob.interpolate_with(on_bail, u) if v <= 0.0 else on_bail.interpolate_with(on_butt, v)
+	var pinch := Vector4(0.0, 0.04, 0.08, 0.05) * clampf(absf(rig.crank_speed) / 10.0, 0.0, 1.0)
+	for c in 4:
+		var a: Vector4 = _knob_a[c] + (pinch if c < 2 else Vector4.ZERO)
+		a = a.lerp(OPEN_HAND[c], u)
+		a = a.lerp(_butt_a[c], v)
+		_hand_l.pose_angles(c, a)
+	var thumb := PackedVector3Array()
+	for k in 4:
+		thumb.append(_thumb_knob[k].lerp(_thumb_open[k], u).lerp(_thumb_butt[k], v))
+	_hand_l.pose_points(Hand3D.THUMB_ID, thumb)
 
 
 ## A screen point at depth z (metres in front of the camera) as a 3D point.
@@ -279,6 +422,10 @@ func _pose_line_in(rig: AnglerRig, reel_xf: Transform3D) -> void:
 	var leave := reel_xf * Vector3(RigParts.SPOOL_X.y - 3.0, RigParts.BODY_Y - 14.5, 0.0)
 	pts.append(leave)
 	radii.append(0.45 * _mpp(_depth(SEAT_T)))
+	# For the cast the line runs over the index finger's tip.
+	if rig.index_hold > 0.5:
+		pts.append(_hand_r.transform * _index_tip)
+		radii.append(0.45 * _mpp(_depth(SEAT_T)))
 	for i in _guides.size():
 		var g := _guides[i].transform
 		var h: float = GUIDE_SIZES[i][1]
@@ -297,7 +444,7 @@ func _pose_line_in(rig: AnglerRig, reel_xf: Transform3D) -> void:
 ## from the wrist (0) to the elbow (1) with radii in metres; _place_arm
 ## stretches it between the two points each frame.
 func _arm_shape(mi: MeshInstance3D, wrist_r: float, er: float) -> void:
-	var skin := RigParts.SKIN
+	var skin := Hand3D.SKIN_BACK.srgb_to_linear()
 	var cuff := Color(0.11, 0.14, 0.2)
 	var cloth := Color(0.17, 0.23, 0.32)
 	var fold := Color(0.13, 0.18, 0.26)

@@ -279,6 +279,12 @@ Files in `.claude/skills/`; licences and copyright lines in `.claude/skills/THIR
 | The black scorpionfish (*Scorpaena porcus*) is venomous: "a venomous scorpionfish" with "poisonous needles located on its dorsal, anal, and ventral fins, and on its operculum" (species field `venomous`) | Wikipedia (English), "Black scorpionfish", en.wikipedia.org/wiki/Black_scorpionfish (read 2026-12-19); facts only, no text copied into the game | CC BY-SA 4.0 (facts used, nothing copied) |
 | Every species' `dive` and `head_shake`, the other species' `venomous: false`, all fight-move and unhooking constants, the hook's place shares, the drawing of the hand and the hook | Design fill | n/a |
 
+## Jointed hands (2026-12-20)
+| Value | Source | Licence |
+| --- | --- | --- |
+| How a spinning rod is held: the reel's stem between the middle and ring fingers (or two fingers in front of it), the thumb on top of the handle pointing towards the tip; the index finger picks the line up off the spool and lets it go as the rod comes forward | Texas Parks and Wildlife, "Casting" (tpwd.texas.gov, pwd_bk_k0700_0639_casting.pdf), Daiwa Australia, "How to cast a spin rod correctly" (daiwafishing.com.au), Battlbox, "How to hold a spinning rod" (battlbox.com), read 2026-12-20; facts only, no text or picture copied | Facts only |
+| The hand's proportions, bone lengths, radii and skin tones, the grip angles, the idle tap, the squeeze with tension and every timing | Design fill | n/a |
+
 ## World clock (2026-12-05)
 | Value | Source | Licence |
 | --- | --- | --- |

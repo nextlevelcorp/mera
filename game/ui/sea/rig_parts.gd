@@ -10,12 +10,9 @@ extends RefCounted
 ## How the hands hold a spinning rod, as anglers are taught: the reel's stem
 ## between the middle and ring fingers of the casting hand, the fingers
 ## wrapped under the rod, the thumb along its top; the other hand turns the
-## handle's knob between thumb and index finger. Visual only.
+## handle's knob between thumb and index finger. Visual only. The hands
+## themselves are jointed meshes since 2026-12-20 (Hand3D, posed by Rig3D).
 
-const SKIN := Color(0.68, 0.46, 0.35)
-const SKIN_KNUCKLE := Color(0.66, 0.40, 0.31)
-const SKIN_PALM := Color(0.76, 0.54, 0.44)
-const NAIL := Color(0.86, 0.70, 0.64)
 const REEL_DARK := Color(0.12, 0.125, 0.14)
 const REEL_METAL := Color(0.55, 0.57, 0.6)
 const REEL_GOLD := Color(0.72, 0.6, 0.38)
@@ -29,104 +26,11 @@ const HANDLE_Z := 15.0        ## the handle's arm turns in the plane z = HANDLE_
 const CRANK_R := 22.0         ## from the handle's axis to the knob
 const KNOB_LEN := 11.0
 
-## Fingers of the casting hand: x along the rod (the stem at x = 0 sits
-## between middle and ring), radius, length of each bone.
-const FINGERS := [
-	{"x": 16.0, "r": 5.6, "bones": [17.0, 11.0, 8.5]},    # index
-	{"x": 5.8, "r": 5.8, "bones": [19.0, 12.0, 9.0]},     # middle
-	{"x": -5.2, "r": 5.6, "bones": [18.0, 11.5, 8.5]},    # ring
-	{"x": -14.6, "r": 4.8, "bones": [15.0, 9.0, 7.5]},    # little
-]
-
-
 ## A point at angle phi round the rod (0 on top, 90 on the right side, 180
 ## underneath, 270 on the left), at x along it and rho from its axis.
 static func round_rod(x: float, phi_deg: float, rho: float) -> Vector3:
 	var p := deg_to_rad(phi_deg)
 	return Vector3(x, -cos(p) * rho, -sin(p) * rho)
-
-
-## The casting hand round the reel seat; grip_r is the seat's radius.
-static func right_hand(grip_r: float) -> ArrayMesh:
-	var kit := MeshKit.new()
-	# Each finger rises from its knuckle on the right of the rod and wraps
-	# under it, its tip coming round on the left, where the angler sees it.
-	for f: Dictionary in FINGERS:
-		var r: float = f["r"]
-		var rho := grip_r + r * 0.85
-		var bones: Array = f["bones"]
-		var total := 0.0
-		for b: float in bones:
-			total += b
-		var pts := PackedVector3Array()
-		var radii := PackedFloat32Array()
-		var cols := PackedColorArray()
-		var start_phi := 98.0
-		var steps := 12
-		for i in steps + 1:
-			var s := float(i) / steps * total
-			var phi := start_phi + rad_to_deg(s / rho)
-			# The knuckle stands off the rod; past it the finger lies close.
-			var lift := 1.6 * maxf(0.0, 1.0 - s / (float(bones[0]) * 0.6))
-			pts.append(round_rod(float(f["x"]) + 0.06 * s, phi, rho + lift))
-			var taper := lerpf(1.0, 0.82, s / total)
-			radii.append(r * taper)
-			# Knuckles a shade darker, the tip a shade lighter.
-			cols.append(SKIN_KNUCKLE if i == 0 else (SKIN_PALM if i == steps else SKIN))
-		kit.tube(pts, radii, 12, cols, Vector3(1, 0, 0), 0.86, true, true)
-		# The nail on the outside of the last bone.
-		var tip_s := total - 4.0
-		var tip_phi := start_phi + rad_to_deg(tip_s / rho)
-		var nail_at := round_rod(float(f["x"]) + 0.06 * tip_s, tip_phi, rho + r * 0.62)
-		var out := round_rod(0.0, tip_phi, 1.0) - round_rod(0.0, tip_phi, 0.0)
-		var along := (round_rod(0.0, tip_phi + 10.0, rho) - round_rod(0.0, tip_phi, rho)).normalized()
-		kit.ellipsoid(nail_at, Basis(along, out.normalized(), along.cross(out.normalized())), Vector3(3.2, 0.9, r * 0.62), NAIL, 10, 5)
-	# The back of the hand: from the knuckle line on the right of the rod
-	# down to the wrist, below and behind the rod (the forearm runs back
-	# under the butt).
-	var back := PackedVector3Array([
-		round_rod(-1.0, 98.0, grip_r + 8.0),
-		round_rod(-8.0, 118.0, grip_r + 13.0),
-		round_rod(-18.0, 135.0, grip_r + 17.0),
-		round_rod(-28.0, 145.0, grip_r + 19.0),
-	])
-	kit.tube(back, PackedFloat32Array([17.0, 17.5, 15.0, 11.5]), 16, PackedColorArray([SKIN_KNUCKLE, SKIN, SKIN, SKIN]), Vector3(0, 0, 1), 0.5, true, false)
-	# The knuckles stand out along the back of the hand.
-	for f: Dictionary in FINGERS:
-		kit.ellipsoid(round_rod(float(f["x"]) - 1.0, 100.0, grip_r + 9.5), Basis.IDENTITY, Vector3(4.6, 3.6, 4.0), SKIN_KNUCKLE, 10, 6)
-	# The heel of the hand against the left side of the grip.
-	kit.ellipsoid(round_rod(-12.0, 215.0, grip_r + 6.0), Basis.IDENTITY, Vector3(13.0, 8.0, 7.0), SKIN_PALM, 14, 8)
-	# The thumb along the top of the rod, pointing up it.
-	var thumb := PackedVector3Array([
-		round_rod(-10.0, 92.0, grip_r + 11.0),
-		round_rod(0.0, 55.0, grip_r + 7.0),
-		round_rod(10.0, 22.0, grip_r + 5.0),
-		round_rod(19.0, 6.0, grip_r + 4.6),
-		round_rod(27.0, 0.0, grip_r + 4.4),
-	])
-	kit.tube(thumb, PackedFloat32Array([7.5, 5.6, 5.0, 4.6, 4.2]), 12, PackedColorArray([SKIN, SKIN, SKIN_KNUCKLE, SKIN, SKIN]), Vector3(0, -1, 0), 0.85, true, true)
-	kit.ellipsoid(round_rod(25.0, 0.0, grip_r + 8.2), Basis.IDENTITY, Vector3(3.6, 0.9, 3.2), NAIL, 10, 5)
-	return kit.commit()
-
-
-## The hand on the handle, in the knob's frame: the knob runs from the
-## origin out along +z; the hand closes on its end from beyond it.
-static func left_hand() -> ArrayMesh:
-	var kit := MeshKit.new()
-	# Palm and back of the hand, beyond the knob and towards the angler.
-	kit.ellipsoid(Vector3(-6.0, 9.0, KNOB_LEN + 9.0), Basis.IDENTITY.rotated(Vector3.UP, 0.35), Vector3(16.0, 13.0, 8.0), SKIN, 16, 10)
-	# Thumb over the knob's top, index under it: a pinch.
-	var thumb := PackedVector3Array([Vector3(-10, -2, KNOB_LEN + 10), Vector3(-6, -8, KNOB_LEN + 4), Vector3(0, -8, KNOB_LEN - 3), Vector3(4, -6, KNOB_LEN - 8)])
-	kit.tube(thumb, PackedFloat32Array([6.2, 5.0, 4.6, 4.2]), 12, PackedColorArray([SKIN, SKIN_KNUCKLE, SKIN, SKIN]), Vector3(0, -1, 0), 0.85, true, true)
-	var index := PackedVector3Array([Vector3(6, 4, KNOB_LEN + 8), Vector3(8, 8, KNOB_LEN + 1), Vector3(5, 8.5, KNOB_LEN - 5), Vector3(0, 6, KNOB_LEN - 8)])
-	kit.tube(index, PackedFloat32Array([4.6, 4.3, 4.0, 3.7]), 12, PackedColorArray([SKIN_KNUCKLE, SKIN, SKIN_KNUCKLE, SKIN]), Vector3(1, 0, 0), 0.86, true, true)
-	# The other three fingers curled into the palm.
-	for k in 3:
-		var y0 := 12.0 + 7.5 * k
-		var curl := PackedVector3Array([Vector3(6, y0, KNOB_LEN + 9), Vector3(12, y0 + 1.5, KNOB_LEN + 3), Vector3(8, y0 + 2.5, KNOB_LEN - 2), Vector3(1, y0 + 2, KNOB_LEN + 1)])
-		kit.tube(curl, PackedFloat32Array([4.3, 4.1, 3.9, 3.6]), 10, PackedColorArray([SKIN_KNUCKLE, SKIN_KNUCKLE, SKIN, SKIN]), Vector3(1, 0, 0), 0.86, true, true)
-	kit.ellipsoid(Vector3(3.5, -9.2, KNOB_LEN - 6.5), Basis.IDENTITY, Vector3(2.6, 0.8, 3.0), NAIL, 10, 5)
-	return kit.commit()
 
 
 ## The reel's still parts: foot on the seat, stem, body, side cover and the

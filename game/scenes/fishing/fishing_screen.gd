@@ -1440,6 +1440,8 @@ func _step_rod_and_line(delta: float) -> void:
 	_rig.tension = clampf(float(_hud.get("tension_ratio", 0.0)), 0.0, 1.2) if phase == Phase.FIGHT else 0.0
 	_rig.bail_open = phase == Phase.FLIGHT or phase == Phase.CHARGE
 	_rig.cast_pose = _cast_pose
+	_rig.charging = phase == Phase.CHARGE
+	_rig.flying = phase == Phase.FLIGHT
 	_rig.update(delta, crank_target, line_out)
 	# Line: taut when tension is high, sagging and wind-blown when slack.
 	if not _has_line:
