@@ -284,13 +284,15 @@ func resume(result: Dictionary, earned: Array = [], up: Dictionary = {}) -> void
 					text += "\n" + tr("WEEK_DONE") % tr(t["title_key"])
 		else:
 			text += "\n" + tr("BADGE_EARNED") % tr(_goal(id)["title_key"])
+	for entry: Dictionary in up.get("quests", []):
+		text += "\n" + TalkPanel.done_text(entry)
 	var day: Dictionary = up.get("day", {})
 	if day.get("new_day", false):
 		text += "\n" + day_text(day)
 	var xp: Dictionary = up.get("xp", {})
 	if not xp.is_empty():
 		text += "\n" + xp_text(xp)
-	show_toast(text, 4.0 + 2.0 * earned.size())
+	show_toast(text, 4.0 + 2.0 * (earned.size() + 2 * (up.get("quests", []) as Array).size()))
 	if int(up.get("to", 0)) > int(up.get("from", 0)):
 		celebrate_level(up)
 
@@ -1005,6 +1007,7 @@ func _build_hud() -> void:
 	_toast.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	_toast.add_theme_constant_override("outline_size", 6)
 	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_toast.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # a long line wraps instead of running off the screen
 	_toast.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_toast.offset_left = -400.0
 	_toast.offset_right = 400.0

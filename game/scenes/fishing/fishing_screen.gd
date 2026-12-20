@@ -927,7 +927,11 @@ func _finish_fight() -> void:
 	# itself only enters the save when the trip ends, so it is added here.
 	var parts_before := AnglerLevel.parts(save, Db.goals(), _k)
 	var best_before := float((save["log"] as Dictionary).get(sp["id"], {}).get("best_length_cm", 0.0))
-	var extra := _session.record_outcome(outcome, _fight_ctx, _controller.sim.weight_kg)
+	var dives := 0
+	for e: Dictionary in _controller.sim.events:
+		if e["event"] == "dive":
+			dives += 1
+	var extra := _session.record_outcome(outcome, _fight_ctx, _controller.sim.weight_kg, dives)
 	_result["extra"] = extra
 	for x: Dictionary in extra:
 		SaveGame.record_catch(save, x["species_id"], x["length_cm"], x["weight_kg"], Time.get_date_string_from_system())
@@ -1026,7 +1030,15 @@ func _open_unhook() -> void:
 func _on_unhooked() -> void:
 	if phase == Phase.LIFT:
 		_result["unhook"] = _unhook.result()
+		_session.note_unhook(_result["unhook"])
 	_unhooked = true
+
+
+## Debug menu: the fish on the line is landed now; the fight ends on its next
+## step as if it had been reeled in.
+func debug_land() -> void:
+	if phase == Phase.FIGHT and _controller != null and not _controller.sim.is_over():
+		_controller.sim.outcome = FightSim.OUTCOME_LANDED
 
 
 ## Debug menu: the unhooking screen for a species without landing one; the

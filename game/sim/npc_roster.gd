@@ -16,6 +16,17 @@ const ENTRY_M := 6.0
 const DEFAULT_AREA := "galata_bridge"
 
 
+## A person's name key by id, wherever they live; "" for nobody.
+static func name_key(id: String) -> String:
+	var errors: Array[String] = []
+	var raw: Variant = DataStore.read_json(FILE, errors)
+	if typeof(raw) == TYPE_DICTIONARY:
+		for n: Dictionary in (raw as Dictionary).get("npcs", []):
+			if n["id"] == id:
+				return String(n["name_key"])
+	return ""
+
+
 ## Loads and validates the roster of an area (each person names theirs in
 ## "area", the Galata Bridge when they do not). Returns {"ok", "errors",
 ## "npcs" (this area's), "all" (everyone, for the quests' givers)}.

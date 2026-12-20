@@ -33,6 +33,7 @@ var rigged := ""
 var anchored := false
 var rig_quality := 1.0
 var _rng := RandomNumberGenerator.new()
+var _fought_i := -1   ## the trip's catch that was fought last (sabiki extras come after it)
 
 
 func _init(database: Dictionary, constants: Dictionary, rig_id: String, position: String, session_conditions: Dictionary, shoal_field: ShoalField = null) -> void:
@@ -176,12 +177,16 @@ func start_unhook(fight_ctx: Dictionary) -> Unhook:
 
 ## Writes the end of a fight into the trip. Returns the extra fish a sabiki
 ## brought up with the one that was fought (also written into the trip).
-func record_outcome(outcome: String, fight_ctx: Dictionary, weight_kg: float) -> Array[Dictionary]:
+## A landed fish keeps the time of day and how often it dived, for the
+## quests that ask for a deed (Quests.event_met).
+func record_outcome(outcome: String, fight_ctx: Dictionary, weight_kg: float, dives: int = 0) -> Array[Dictionary]:
 	var species_id: String = fight_ctx["species"]["id"]
 	(trip["events"] as Array).append({"type": outcome, "species_id": species_id})
 	var extra: Array[Dictionary] = []
 	if outcome == FightSim.OUTCOME_LANDED:
-		(trip["catches"] as Array).append({"species_id": species_id, "length_cm": float(fight_ctx["play"]["fish_length_cm"]), "weight_kg": weight_kg, "kept": true})
+		var slot := String((fight_ctx.get("conditions", {}) as Dictionary).get("slot", ""))
+		(trip["catches"] as Array).append({"species_id": species_id, "length_cm": float(fight_ctx["play"]["fish_length_cm"]), "weight_kg": weight_kg, "kept": true, "slot": slot, "dives": dives})
+		_fought_i = (trip["catches"] as Array).size() - 1
 		extra = sabiki_extras(fight_ctx)
 		for e: Dictionary in extra:
 			(trip["catches"] as Array).append({"species_id": e["species_id"], "length_cm": e["length_cm"], "weight_kg": e["weight_kg"], "kept": true})
@@ -189,6 +194,14 @@ func record_outcome(outcome: String, fight_ctx: Dictionary, weight_kg: float) ->
 		(trip["lost"] as Array).append({"item_id": fight_ctx["lure"]["id"], "reason": outcome})
 		rigged = ""   # the lure went with the line: tie on a new one by hand
 	return extra
+
+
+## How the hook came out of the fish just fought (Unhook.result), kept on
+## its catch for the quests.
+func note_unhook(r: Dictionary) -> void:
+	var catches: Array = trip["catches"]
+	if _fought_i >= 0 and _fought_i < catches.size():
+		(catches[_fought_i] as Dictionary)["unhook"] = {"clean": bool(r.get("clean", false)), "time_s": float(r.get("time_s", 0.0)), "cut": bool(r.get("cut", false))}
 
 
 ## How many of the last n fish in the trip are under their legal size.
