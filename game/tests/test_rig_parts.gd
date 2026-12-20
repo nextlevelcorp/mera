@@ -24,7 +24,6 @@ func _vertices(mesh: Mesh) -> int:
 
 func test_every_part_of_the_rig_is_built() -> void:
 	var parts := {
-		"right hand": RigParts.right_hand(Rig3D.SEAT_R), "left hand": RigParts.left_hand(),
 		"reel body": RigParts.reel_body(Rig3D.SEAT_R), "rotor": RigParts.rotor(), "bail": RigParts.bail(),
 		"spool": RigParts.spool(), "handle": RigParts.handle(), "guide": RigParts.guide(7.0, 13.0, 4.0),
 	}
@@ -44,12 +43,13 @@ func test_the_fingers_wrap_under_the_seat_and_the_thumb_lies_on_top() -> void:
 
 func test_the_reel_hangs_under_the_rod_and_the_hand_holds_the_seat() -> void:
 	var r3 := _posed()
-	var seat := r3._hand_r.transform.origin
+	var seat := r3._handle.transform.origin
 	var reel := r3._reel.transform * Vector3(0.0, RigParts.BODY_Y, 0.0)
 	var cam_down := Vector3.DOWN
 	assert_true((reel - seat).dot(cam_down) > 0.0, "the reel's body is below the seat")
-	assert_near(r3._reel.transform.origin.distance_to(seat), 0.0, "the reel's foot is under the hand", 1e-4)
+	assert_near(r3._reel.transform.origin.distance_to(seat), 0.0, "the reel's foot is on the seat", 1e-4)
 	assert_true(r3._hand_l.transform.origin.x < seat.x, "the left hand is on the left, on the handle")
+	assert_true(r3._hand_r.transform.origin.distance_to(seat) < 60.0 * r3._handle.transform.basis.x.length(), "the right hand is at the seat")
 	r3.free()
 
 
