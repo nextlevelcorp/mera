@@ -2,7 +2,7 @@
  "id": "almeria_espigon",
  "spot_id": "almeria_espigon",
  "design_fill": true,
- "note": "Layout is a design fill, not to scale: Almería's port seen from the sea. The Alcazaba on its hill behind the town at the left, the Puerta del Mar in the middle of the waterfront, the breakwater of concrete blocks running out and turning east, and the Cable Inglés (the El Alquife ore loader) standing in the water at the right. Placed for recognition, not at their real distance (Wikidata Q97265929, Q130281853, Q3199756, Q8254482).",
+ "note": "Layout is a design fill, not to scale: Almer\u00eda's port seen from the sea. The Alcazaba on its hill behind the town at the left, the Puerta del Mar in the middle of the waterfront, the breakwater of concrete blocks running out and turning east, and the Cable Ingl\u00e9s (the El Alquife ore loader) standing in the water at the right. Placed for recognition, not at their real distance (Wikidata Q97265929, Q130281853, Q3199756, Q8254482).",
  "size_m": [
   100.0,
   76.0
@@ -315,6 +315,134 @@
    "kind": "coach",
    "sign_key": "WORLD_SIGN_PUERTO_BANUS",
    "minutes": 300
+  }
+ ],
+ "props": [
+  {
+   "kind": "planter",
+   "pos_m": [
+    4.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bin",
+   "pos_m": [
+    12.0,
+    13.3
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    18.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "tea_table",
+   "pos_m": [
+    38.0,
+    13.7
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    44.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "tea_table",
+   "pos_m": [
+    60.0,
+    13.7
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    68.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bike",
+   "pos_m": [
+    76.0,
+    13.6
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    84.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    13.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    26.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    52.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bin",
+   "pos_m": [
+    55.0,
+    25.5
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    67.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    76.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    84.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "crates",
+   "pos_m": [
+    50.0,
+    54.3
+   ]
+  },
+  {
+   "kind": "bollard",
+   "pos_m": [
+    36.0,
+    59.8
+   ]
   }
  ]
 }
