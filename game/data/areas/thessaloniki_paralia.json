@@ -293,5 +293,140 @@
  "lanes_y": [
   19.0
  ],
- "look_ahead_m": 7.0
+ "look_ahead_m": 7.0,
+ "props": [
+  {
+   "kind": "planter",
+   "pos_m": [
+    6.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bike",
+   "pos_m": [
+    14.0,
+    13.6
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    22.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "tea_table",
+   "pos_m": [
+    30.0,
+    13.7
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    48.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "tea_table",
+   "pos_m": [
+    54.0,
+    13.7
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    60.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bike",
+   "pos_m": [
+    76.0,
+    13.6
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    84.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "tea_table",
+   "pos_m": [
+    90.0,
+    13.7
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    104.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    24.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    30.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bin",
+   "pos_m": [
+    33.0,
+    25.5
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    44.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    48.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    62.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bollard",
+   "pos_m": [
+    13.0,
+    40.0
+   ]
+  },
+  {
+   "kind": "crates",
+   "pos_m": [
+    75.0,
+    27.5
+   ]
+  }
+ ]
 }

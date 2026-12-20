@@ -2,7 +2,7 @@
  "id": "sesimbra_port",
  "spot_id": "sesimbra_port",
  "design_fill": true,
- "note": "Layout is a design fill, not to scale: Sesimbra seen from the sea. At the left the rocks of the Ponta do Cavalo with the Cavalo light, then the fishing harbour with its breakwater, a quay and the boats moored between; the castle on its hill above the town; at the right the town beach, Praia do Ouro, the Fortress of Santiago on the sand, and Praia da Califórnia beyond it. Placed for recognition in their real order from west to east, not at their real distance (Wikidata Q10284070, Q10280187, Q10351944, Q99534496, Q5049828, Q99534461, Q10283914, Q99534449).",
+ "note": "Layout is a design fill, not to scale: Sesimbra seen from the sea. At the left the rocks of the Ponta do Cavalo with the Cavalo light, then the fishing harbour with its breakwater, a quay and the boats moored between; the castle on its hill above the town; at the right the town beach, Praia do Ouro, the Fortress of Santiago on the sand, and Praia da Calif\u00f3rnia beyond it. Placed for recognition in their real order from west to east, not at their real distance (Wikidata Q10284070, Q10280187, Q10351944, Q99534496, Q5049828, Q99534461, Q10283914, Q99534449).",
  "size_m": [
   110.0,
   76.0
@@ -347,6 +347,141 @@
    "kind": "coach",
    "sign_key": "WORLD_SIGN_CASCAIS",
    "minutes": 90
+  }
+ ],
+ "props": [
+  {
+   "kind": "planter",
+   "pos_m": [
+    4.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bin",
+   "pos_m": [
+    12.0,
+    13.3
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    20.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bike",
+   "pos_m": [
+    28.0,
+    13.6
+   ]
+  },
+  {
+   "kind": "tea_table",
+   "pos_m": [
+    50.0,
+    13.7
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    58.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "tea_table",
+   "pos_m": [
+    62.0,
+    13.7
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    78.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bin",
+   "pos_m": [
+    84.0,
+    13.3
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    104.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    17.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    35.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bin",
+   "pos_m": [
+    42.0,
+    25.5
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    54.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    67.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    78.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    89.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "crates",
+   "pos_m": [
+    29.5,
+    32.0
+   ]
+  },
+  {
+   "kind": "bollard",
+   "pos_m": [
+    47.0,
+    36.0
+   ]
   }
  ]
 }

@@ -91,6 +91,34 @@ func test_furniture_never_cuts_off_a_fishing_place_or_a_shop() -> void:
 			assert_true(near, "%s: the place at %s can be walked to" % [file, str(at)])
 
 
+func test_every_street_is_furnished_clear_of_its_places() -> void:
+	for file: String in DirAccess.get_files_at("res://data/areas"):
+		if not file.ends_with(".json"):
+			continue
+		var a: WorldArea = WorldArea.load_area(file.get_basename(), Db.database())["area"]
+		assert_true(a.props.size() >= 10, "%s is furnished (%d props)" % [file, a.props.size()])
+		for pr: Dictionary in a.props:
+			var r: Rect2 = pr["rect"]
+			var what := "%s: the %s at %s" % [file, pr["kind"], str(pr["pos"])]
+			assert_true(WorldArea.PROPS.has(pr["kind"]), "%s is a known kind" % what)
+			for m: Dictionary in a.markers:
+				assert_true(not r.grow(1.0).has_point(m["pos"]), "%s stays a metre clear of %s" % [what, m["position_id"]])
+			for y: float in a.lanes_y:
+				assert_true(absf(r.get_center().y - y) > 1.5, "%s stays off the anglers' lane" % what)
+			for sh: Dictionary in a.shops:
+				assert_true(not r.grow(2.0).has_point(sh["pos"]), "%s keeps the %s's door clear" % [what, sh["id"]])
+			for w: Dictionary in a.ways:
+				# A bench may wait beside a stop, but not stand on it.
+				assert_true(not r.grow(1.0).has_point(w["pos"]), "%s keeps the %s stop clear" % [what, w["id"]])
+			for s: Dictionary in a.signs:
+				assert_true(not r.grow(0.8).has_point(s["pos"]), "%s stands clear of a sign" % what)
+			for l: Vector2 in a.lamps:
+				assert_true(not r.grow(0.6).has_point(l), "%s stands clear of a lamp" % what)
+			for other: Dictionary in a.props:
+				if other != pr:
+					assert_true(not r.intersects(other["rect"]), "%s does not overlap the %s at %s" % [what, other["kind"], str(other["pos"])])
+
+
 func test_a_broken_area_is_reported() -> void:
 	var db := Db.database()
 	assert_true(not WorldArea.load_area("nowhere", db)["ok"], "a missing file is an error")
