@@ -733,6 +733,47 @@
      "cast": 8
     }
    }
+  },
+  {
+   "id": "giorgos_sargos",
+   "giver": "giorgos",
+   "title_key": "QUEST_GIORGOS_SARGOS_TITLE",
+   "ask_key": "QUEST_GIORGOS_SARGOS_ASK",
+   "thanks_key": "QUEST_GIORGOS_SARGOS_THANKS",
+   "need": {
+    "species": "sargoz",
+    "count": 3
+   },
+   "reward": {
+    "money": 90,
+    "items": {
+     "capari_rig": 1
+    },
+    "xp": {
+     "strike": 10
+    }
+   }
+  },
+  {
+   "id": "anna_cipura",
+   "giver": "anna",
+   "title_key": "QUEST_ANNA_CIPURA_TITLE",
+   "ask_key": "QUEST_ANNA_CIPURA_ASK",
+   "thanks_key": "QUEST_ANNA_CIPURA_THANKS",
+   "need": {
+    "species": "cipura",
+    "count": 1,
+    "min_length_cm": 25
+   },
+   "reward": {
+    "money": 120,
+    "items": {
+     "spin_minnow": 1
+    },
+    "xp": {
+     "strike": 12
+    }
+   }
   }
  ]
 }

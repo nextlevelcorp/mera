@@ -900,6 +900,8 @@ func _draw_item(kind: String, data: Variant, lit: bool) -> void:
 					WorldPainter.yali_mosque(self, fp)
 				"pier_hall":
 					WorldPainter.pier_hall(self, fp)
+				"aqueduct":
+					WorldPainter.aqueduct(self, fp)
 				"white_village":
 					WorldPainter.white_village(self, fp, int(data["seed"]), lit)
 				"rhino_statue":
