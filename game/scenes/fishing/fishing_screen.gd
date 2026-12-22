@@ -75,7 +75,7 @@ var _result_panel: Control:
 	get: return _ui.result_panel
 var _result_label: Label:
 	get: return _ui.result_label
-var _log_text: Label:
+var _log_text: RichTextLabel:
 	get: return _ui.log_text
 var _fx := SplashFx.new(9)
 var _rng := RandomNumberGenerator.new()
@@ -319,6 +319,8 @@ func apply_conditions() -> void:
 		if _sound:
 			_sound.set_conditions(float(conditions["wind_ms"]), float(_env["chop"]))
 		_water.set_conditions(conditions["slot"], clampf(float(_env["chop"]), 0.05, 1.0), float(_env["visibility"]), float(_env["light"]))
+	_ui.modulate = UiTheme.NIGHT_DIM if conditions["slot"] == "night" else Color.WHITE
+	_overlay.marks.modulate = _ui.modulate
 	_update_texts()
 
 
@@ -439,6 +441,7 @@ func _set_phase(p: int) -> void:
 	_ui.rig_button.visible = p == Phase.READY and not newcomer and challenge.is_empty()
 	_ui.log_button.visible = p in [Phase.READY, Phase.RESULT] and not newcomer
 	_ui.bait_button.visible = p == Phase.READY and not newcomer
+	_ui.stack_ready_keys()
 	_update_boat_button()
 	_ui.distance_label.visible = p in [Phase.WAIT, Phase.FIGHT]
 	_ui.depth_label.visible = p == Phase.WAIT
@@ -1718,6 +1721,8 @@ func _build_debug() -> void:
 	var script: GDScript = load(DEBUG_MENU)
 	_debug_menu = script.new(self)
 	add_child(_debug_menu)
+	_ui.settings_button.offset_left -= 136.0   # the debug key takes the corner
+	_ui.settings_button.offset_right -= 136.0
 
 
 func _play(cue: String) -> void:
@@ -1948,17 +1953,18 @@ func _update_log() -> void:
 				missing += 1
 	lines.append(tr("LOG_SEASON_GOAL") % [missing, in_season])
 	lines.append("")
+	var soft := UiTheme.INK_SOFT.to_html(false)
 	for entry: Dictionary in spot()["species"]:
 		var id: String = entry["species_id"]
 		var sp: Dictionary = _species_by_id(id)
 		var rare := Almanac.is_rare(_k, sp)
-		var species_name := ("★ " if rare else "") + tr(sp["name_key"])
+		var species_name := ("◊ " if rare else "") + tr(sp["name_key"])
 		var hint := ""
 		if now.has(id):
-			hint = "  (" + tr("LOG_NOW") % [tr("ALMANAC_LEVEL_%s" % String(now[id]["level"]).to_upper()), tr("SLOT_%s" % String(now[id]["best_slot"]).to_upper())] + ")"
+			hint = "\n[color=#%s]%s[/color]" % [soft, tr("LOG_NOW") % [tr("ALMANAC_LEVEL_%s" % String(now[id]["level"]).to_upper()), tr("SLOT_%s" % String(now[id]["best_slot"]).to_upper())]]
 		if save["log"].has(id):
 			var e: Dictionary = save["log"][id]
-			lines.append(tr("LOG_ROW") % [species_name, int(e["count"]), float(e["best_length_cm"]), float(e["best_weight_kg"]), e["first_seen"]] + hint)
+			lines.append(tr("LOG_ROW") % ["[b]%s[/b]" % species_name, int(e["count"]), float(e["best_length_cm"]), float(e["best_weight_kg"]), e["first_seen"]] + hint)
 		elif rare:
 			lines.append(tr("LOG_RARE_UNKNOWN") + hint)   # a secret until it is caught
 		else:
@@ -1966,7 +1972,7 @@ func _update_log() -> void:
 	lines.append("")
 	lines.append(skills_text())
 	lines.append("")
-	lines.append(tr("DATA_NOTE"))
+	lines.append("[color=#%s]%s[/color]" % [soft, tr("DATA_NOTE")])
 	_ui.log_text.text = "\n".join(lines)
 
 
@@ -1976,7 +1982,10 @@ func _update_texts() -> void:
 	_strike_flash = maxf(_strike_flash - get_process_delta_time(), 0.0)
 	_ui.status_label.modulate.a = 0.0 if _ui.settings_panel.visible else 1.0
 	if _ui.mon_label and _ui.settings_panel.visible:
-		if _motion and _motion.available:
+		var live := _motion != null and _motion.available
+		_ui.mon_pull.visible = live
+		_ui.mon_jig.visible = live
+		if live:
 			_ui.mon_label.text = tr("SET_MON_TEXT") % [rad_to_deg(float(_motion_state.get("tilt", 0.0))), _motion.pitch_rate, 100.0 * float(_motion_state.get("pull", 0.0)), 100.0 * float(_motion_state.get("jig", 0.0))]
 			if _strike_flash > 0.0:
 				_ui.mon_label.text += "  " + tr("SET_MON_STRIKE")
@@ -2035,7 +2044,7 @@ func _update_texts() -> void:
 			else:
 				_ui.hint_label.text = tr("FISH_OVERMATCHED")
 			_ui.distance_label.text = "%.1f m" % _hud["distance_m"]
-			_ui.drag_label.text = "%.1f kg" % _hud["drag_set_kg"]
+			_ui.drag_lever.readout = "%.1f kg" % _hud["drag_set_kg"]
 
 
 ## The callout for the fish's move in the fight, "" when it makes none: a

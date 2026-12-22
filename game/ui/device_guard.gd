@@ -12,7 +12,7 @@ static func is_portrait(size: Vector2) -> bool:
 
 func _ready() -> void:
 	_overlay = ColorRect.new()
-	_overlay.color = Color(0.02, 0.06, 0.09, 1.0)
+	_overlay.color = UiTheme.MIST
 	_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_overlay)
 

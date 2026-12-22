@@ -1,5 +1,7 @@
 # Tide Instruments
 
+> Superseded on 2026-12-22 by [Sedef](sedef.md) for colours, keys and panels. Kept as history: the instruments still take the shape of the motion they ask for.
+
 *A design philosophy for controls that live on the water.*
 
 Tide Instruments treats every control as a physical object that has been turned, worn and trusted at the edge of the sea. Nothing is a rectangle by accident. The circle is the native form: the spool, the dial, the porthole, the ripple. A control earns its place by the shape of the motion it asks for. A thumb that winds is given a wheel. A thumb that holds and releases is given a dial that fills. A thumb that slides is given a lever with detents. Form is instruction, so the hand understands the object before the eye reads a word.

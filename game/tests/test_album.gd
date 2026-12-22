@@ -88,7 +88,7 @@ func test_every_species_name_fits_its_card_in_every_language() -> void:
 	for locale: String in ["en", "tr", "es", "pt"]:
 		TranslationServer.set_locale(locale)
 		for sp: Dictionary in Db.database()["species"]:
-			var shown := "★ " + TranslationServer.translate(sp["name_key"])
+			var shown := "◊ " + TranslationServer.translate(sp["name_key"])
 			var size := AlbumPanel.AlbumCard.fit_size(font, shown, w, 20, 14)
 			assert_true(font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x <= w, "%s fits its card in %s" % [shown, locale])
 	TranslationServer.set_locale("en")

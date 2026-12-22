@@ -24,25 +24,24 @@ func _init() -> void:
 	box.custom_minimum_size = Vector2(700, 0)
 	box.add_theme_constant_override("separation", 10)
 	add_child(box)
-	box.add_child(_label(30, tr("BAG_TITLE")))
-	_money = _label(24)
+	box.add_child(UiTheme.header(_label(30, tr("BAG_TITLE")), func() -> void:
+		visible = false
+		closed.emit()))
+	_money = UiTheme.chip(_label(20), UiTheme.BUTTER)
+	_money.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	box.add_child(_money)
 	_skills = _label(18)
+	_skills.add_theme_color_override("font_color", UiTheme.INK_SOFT)
 	_skills.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_skills)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(0, 300)
+	scroll.custom_minimum_size = Vector2(0, 400)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	box.add_child(scroll)
 	_rows = VBoxContainer.new()
 	_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_rows.add_theme_constant_override("separation", 8)
 	scroll.add_child(_rows)
-	var close := _button(tr("FISH_CLOSE"), 24)
-	close.pressed.connect(func() -> void:
-		visible = false
-		closed.emit())
-	box.add_child(close)
 	visible = false
 
 

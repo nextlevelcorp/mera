@@ -3,7 +3,7 @@ extends Control
 ## The map (roadmap R17, owner decision D6): first the countries, as cards
 ## with how many spots each has and whose legal rules hold there (a country
 ## whose rules are read but has no spot yet says it is coming); then a
-## country's chart: a graticule, a compass rose and a brass pin per spot at
+## country's chart: a graticule, a compass rose and a pin per spot at
 ## its real coordinates (MapModel.chart_point). Tapping a pin shows the
 ## spot: its coordinates, the kind of shore, its species and positions, and
 ## "Fish here". No coastline is drawn yet (a coastline needs a licensed
@@ -26,6 +26,9 @@ var _land_key := ""
 var _land_polys: Array[PackedVector2Array] = []
 var _land_tris: Array[PackedInt32Array] = []
 var _land_lines: Array[PackedVector2Array] = []
+## The chart's water and land.
+const SEA := Color("d3e8f2")
+const LAND := Color("f3e7cc")
 const LAND_FILE := "res://data/map/land.json"
 static var _land_cache: Array[PackedVector2Array] = []
 
@@ -39,17 +42,12 @@ func _init() -> void:
 	_title.offset_bottom = 66.0
 	add_child(_title)
 	_hint = _label(20)
+	_hint.add_theme_color_override("font_color", UiTheme.INK_SOFT)
 	_hint.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	_hint.offset_top = 66.0
 	_hint.offset_bottom = 98.0
 	add_child(_hint)
-	_back = Button.new()
-	_back.text = tr("PROTO_BACK")
-	_back.theme_type_variation = UiTheme.GLASS_KEY
-	_back.position = Vector2(16, 16)
-	_back.custom_minimum_size = Vector2(150, 80)
-	_back.add_theme_font_size_override("font_size", 22)
-	_back.pressed.connect(back)
+	_back = Instrument.back_key(back)
 	add_child(_back)
 	_cards = HBoxContainer.new()
 	_cards.set_anchors_preset(Control.PRESET_CENTER)
@@ -73,7 +71,6 @@ func _init() -> void:
 	_info_text.fit_content = true
 	_info_text.scroll_active = false
 	_info_text.add_theme_font_size_override("normal_font_size", 19)
-	_info_text.add_theme_color_override("default_color", UiTheme.ROPE)
 	box.add_child(_info_text)
 	_go = Button.new()
 	_go.text = tr("MAP_FISH_HERE")
@@ -236,14 +233,13 @@ func _true_points(spots: Array) -> Array[Vector2]:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color("0a1a24"))
+	draw_rect(Rect2(Vector2.ZERO, size), UiTheme.MIST)
 	if country == "":
 		return
 	var r := chart_rect()
 	var paper := StyleBoxFlat.new()
-	paper.bg_color = Color("0f2a36")
-	paper.set_corner_radius_all(16)
-	paper.border_color = Color(UiTheme.BRASS, 0.55)
+	paper.bg_color = SEA
+	paper.border_color = UiTheme.LINE
 	paper.set_border_width_all(2)
 	draw_style_box(paper, r)
 	var b := _bounds()
@@ -258,28 +254,30 @@ func _draw() -> void:
 	while lat <= b[3]:
 		var y := MapModel.chart_point(lat, b[0], b, inner).y
 		if y > r.position.y and y < r.end.y:
-			draw_line(Vector2(r.position.x, y), Vector2(r.end.x, y), Color(UiTheme.ROPE, 0.08), 1.0)
-			draw_string(font, Vector2(r.position.x + 8, y - 4), _deg(absf(lat), step) + ("° N" if lat >= 0.0 else "° S"), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(UiTheme.ROPE, 0.4))
+			draw_line(Vector2(r.position.x, y), Vector2(r.end.x, y), Color(UiTheme.INK, 0.08), 1.0)
+			draw_string(font, Vector2(r.position.x + 8, y - 4), _deg(absf(lat), step) + ("° N" if lat >= 0.0 else "° S"), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(UiTheme.INK, 0.6))
 		lat += step
 	var lon := ceilf(b[0] / step) * step
 	while lon <= b[2]:
 		var x := MapModel.chart_point(b[1], lon, b, inner).x
 		if x > r.position.x and x < r.end.x:
-			draw_line(Vector2(x, r.position.y), Vector2(x, r.end.y), Color(UiTheme.ROPE, 0.08), 1.0)
-			draw_string(font, Vector2(x + 4, r.end.y - 8), _deg(absf(lon), step) + ("° E" if lon >= 0.0 else "° W"), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(UiTheme.ROPE, 0.4))
+			draw_line(Vector2(x, r.position.y), Vector2(x, r.end.y), Color(UiTheme.INK, 0.08), 1.0)
+			draw_string(font, Vector2(x + 4, r.end.y - 8), _deg(absf(lon), step) + ("° E" if lon >= 0.0 else "° W"), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(UiTheme.INK, 0.6))
 		lon += step
 	_draw_rose(r.end - Vector2(70, 70), 40.0)
 	for s: Dictionary in MapModel.spots_in(Db.database(), country):
 		var p := pin(s)
 		var real := true_point(s)
 		if p.distance_to(real) > 1.0:
-			draw_line(real, p, Color(UiTheme.BRASS, 0.6), 1.5, true)   # moved aside: a leader to the real place
-			draw_circle(real, 3.0, UiTheme.BRASS)
+			draw_line(real, p, UiTheme.INK_SOFT, 1.5, true)   # moved aside: a leader to the real place
+			draw_circle(real, 3.0, UiTheme.INK_SOFT)
 		var on := String(s["id"]) == selected
 		var pulse := 1.0 + 0.12 * sin(_t * 3.0) if on else 1.0
-		draw_circle(p, 22.0 * pulse, Color(UiTheme.BRASS, 0.18))
-		draw_circle(p, 11.0, UiTheme.BRASS if on else Color(UiTheme.BRASS, 0.75))
-		draw_circle(p, 4.0, Color("0a1a24"))
+		if on:
+			draw_circle(p, 24.0 * pulse, Color(UiTheme.CORAL, 0.35))
+		draw_circle(p, 13.0, UiTheme.INK)
+		draw_circle(p, 11.0, UiTheme.CORAL if on else UiTheme.APRICOT)
+		draw_circle(p, 4.0, UiTheme.PEARL)
 		var name := tr(s["name_key"])
 		var w := font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
 		# A label that would run off the chart goes on the pin's other side;
@@ -289,8 +287,8 @@ func _draw() -> void:
 		if p.distance_to(real) > 1.0 and p.x < real.x - 1.0 and p.x - 18.0 - w > chart_rect().position.x + 8.0:
 			right = false
 		var at := p + (Vector2(18, -14) if right else Vector2(-18.0 - w, -14))
-		draw_string_outline(font, at, name, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 6, Color(0, 0, 0, 0.7))
-		draw_string(font, at, name, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, UiTheme.ROPE)
+		draw_string_outline(font, at, name, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 8, Color(UiTheme.PEARL, 0.9))
+		draw_string(font, at, name, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, UiTheme.INK)
 
 
 ## Land from Natural Earth (public domain, game/data/map/land.json), filled
@@ -319,7 +317,7 @@ func _draw_land(b: Array[float], inner: Rect2, r: Rect2) -> void:
 					pts.append(MapModel.chart_point(v.y, v.x, b, inner))
 				_land_polys.append(pts)
 				_land_tris.append(Geometry2D.triangulate_polygon(pts))
-	var land_c := Color("2c3a2e")
+	var land_c := LAND
 	for i in _land_polys.size():
 		var pts: PackedVector2Array = _land_polys[i]
 		var tris: PackedInt32Array = _land_tris[i]
@@ -329,14 +327,14 @@ func _draw_land(b: Array[float], inner: Rect2, r: Rect2) -> void:
 			cols.fill(land_c)
 			RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), tris, pts, cols)
 	for line: PackedVector2Array in _land_lines:
-		draw_polyline(line, Color(UiTheme.BRASS, 0.45), 1.5, true)   # the coast, not the cut
+		draw_polyline(line, LAND.darkened(0.3), 1.5, true)   # the coast, not the cut
 	# Paint the frame back over anything outside the chart.
-	var bg := Color("0a1a24")
+	var bg := UiTheme.MIST
 	draw_rect(Rect2(0, 0, size.x, r.position.y), bg)
 	draw_rect(Rect2(0, r.end.y, size.x, size.y - r.end.y), bg)
 	draw_rect(Rect2(0, r.position.y, r.position.x, r.size.y), bg)
 	draw_rect(Rect2(r.end.x, r.position.y, size.x - r.end.x, r.size.y), bg)
-	draw_rect(r, Color(UiTheme.BRASS, 0.55), false, 2.0)
+	draw_rect(r, UiTheme.LINE, false, 2.0)
 
 
 ## The land rings, read once.
@@ -367,19 +365,18 @@ static func _grid_step_px(px_per_deg: float) -> float:
 
 ## A compass rose: north up, as on a chart.
 func _draw_rose(c: Vector2, r: float) -> void:
-	draw_arc(c, r, 0.0, TAU, 40, Color(UiTheme.BRASS, 0.5), 1.5, true)
+	draw_arc(c, r, 0.0, TAU, 40, Color(UiTheme.INK, 0.4), 1.5, true)
 	for i in 16:
 		var a := TAU * float(i) / 16.0
 		var reach := r * (1.0 if i % 4 == 0 else 0.55)
-		draw_line(c, c + Vector2(sin(a), -cos(a)) * reach, Color(UiTheme.BRASS, 0.6 if i % 4 == 0 else 0.3), 1.5, true)
-	draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r), c + Vector2(6, 0), c + Vector2(-6, 0)]), UiTheme.BRASS)
-	draw_string(get_theme_default_font(), c + Vector2(-6, -r - 6), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, UiTheme.BRASS)
+		draw_line(c, c + Vector2(sin(a), -cos(a)) * reach, Color(UiTheme.INK, 0.5 if i % 4 == 0 else 0.25), 1.5, true)
+	draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r), c + Vector2(6, 0), c + Vector2(-6, 0)]), UiTheme.CORAL_INK)
+	draw_string(get_theme_default_font(), c + Vector2(-6, -r - 6), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, UiTheme.INK)
 
 
 func _label(font_size: int) -> Label:
 	var l := Label.new()
 	l.add_theme_font_size_override("font_size", font_size)
-	l.add_theme_color_override("font_color", UiTheme.ROPE)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return l

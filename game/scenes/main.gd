@@ -52,8 +52,7 @@ func _ready() -> void:
 	_update_key = Button.new()
 	_update_key.text = tr("PWA_UPDATE_READY")
 	_update_key.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_update_key.add_theme_stylebox_override("normal", UiTheme.chip_box())
-	_update_key.add_theme_color_override("font_color", UiTheme.ROPE)
+	_update_key.add_theme_stylebox_override("normal", UiTheme.chip_box(UiTheme.SEA_GLASS))
 	_update_key.add_theme_font_size_override("font_size", 20)
 	_update_key.visible = false
 	_update_key.pressed.connect(func() -> void: JavaScriptBridge.pwa_update())
@@ -119,10 +118,9 @@ func _ready() -> void:
 	# This week on the water (CalendarEvents), over the home's waters.
 	_event_key = Button.new()
 	_event_key.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_event_key.add_theme_stylebox_override("normal", UiTheme.chip_box())
+	_event_key.add_theme_stylebox_override("normal", UiTheme.chip_box(UiTheme.SKY))
 	_event_key.add_theme_stylebox_override("disabled", UiTheme.chip_box())
-	_event_key.add_theme_color_override("font_color", UiTheme.ROPE)
-	_event_key.add_theme_color_override("font_disabled_color", UiTheme.ROPE)
+	_event_key.add_theme_color_override("font_disabled_color", UiTheme.INK)
 	_event_key.add_theme_font_size_override("font_size", 20)
 	_event_key.pressed.connect(func() -> void: _open_fishing(Game.fishing_request(String(_event_key.get_meta("spot_id", "")))))
 	$Column.add_child(_event_key)
@@ -135,7 +133,7 @@ func _ready() -> void:
 
 
 ## The title as a picture (owner, 2026-12-12: minimal, fun, professional):
-## the drawn evening at the Golden Horn behind, the name over the sky, and
+## the drawn first light at the Golden Horn behind, the name over the sky, and
 ## the keys over the water, one primary key above a grid of the others.
 func _lay_out(primary: Button, keys: Array[Button]) -> void:
 	_scene = TitleScene.new()
@@ -152,12 +150,9 @@ func _lay_out(primary: Button, keys: Array[Button]) -> void:
 	col.add_theme_constant_override("separation", 10)
 	_title.add_theme_font_size_override("font_size", 104)
 	for l: Label in [_title, _note]:
-		l.add_theme_color_override("font_outline_color", Color(UiTheme.SEA_DEEP, 0.55))
-		l.add_theme_constant_override("outline_size", 12 if l == _title else 6)
-	var chip := UiTheme.chip_box()
-	_promise.add_theme_stylebox_override("normal", chip)
-	_promise.add_theme_color_override("font_color", UiTheme.BRASS)
-	_promise.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		l.add_theme_color_override("font_outline_color", Color(UiTheme.PEARL, 0.6))
+		l.add_theme_constant_override("outline_size", 14 if l == _title else 8)
+	UiTheme.chip(_promise)
 	# The version goes to the corner, out of the way.
 	col.remove_child(_version)
 	add_child(_version)
@@ -167,11 +162,9 @@ func _lay_out(primary: Button, keys: Array[Button]) -> void:
 	_version.offset_right = -16.0
 	_version.offset_bottom = -8.0
 	_version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_version.modulate.a = 0.6
 	# The days fished in a row (Streak), top left, once there is one.
 	_streak_chip = Label.new()
-	_streak_chip.add_theme_stylebox_override("normal", UiTheme.chip_box())
-	_streak_chip.add_theme_color_override("font_color", UiTheme.BRASS)
+	_streak_chip.add_theme_stylebox_override("normal", UiTheme.chip_box(UiTheme.BUTTER))
 	_streak_chip.add_theme_font_size_override("font_size", 20)
 	var corner := VBoxContainer.new()
 	corner.position = Vector2(16, 16)
@@ -182,9 +175,8 @@ func _lay_out(primary: Button, keys: Array[Button]) -> void:
 	_update_streak_chip()
 	# The home shore, to change it (Homes).
 	_home_key = Button.new()
-	_home_key.flat = true
+	_home_key.theme_type_variation = UiTheme.QUIET
 	_home_key.add_theme_font_size_override("font_size", 18)
-	_home_key.add_theme_color_override("font_color", UiTheme.ROPE)
 	_home_key.pressed.connect(func() -> void: _pick_home(func(home_id: String) -> void:
 		Profile.set_home(home_id)
 		_apply_home(), "HOME_PICK_CHANGE", String(_home()["id"])))
@@ -192,7 +184,8 @@ func _lay_out(primary: Button, keys: Array[Button]) -> void:
 	# Thanks to the people whose music and sounds the game uses.
 	_credits_key = Button.new()
 	_credits_key.text = tr("CREDITS_KEY")
-	_credits_key.flat = true
+	_credits_key.theme_type_variation = UiTheme.QUIET
+	_credits_key.add_theme_font_size_override("font_size", 18)
 	_credits_key.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_credits_key.offset_left = -200.0
 	_credits_key.offset_top = 12.0
@@ -513,7 +506,7 @@ func _pick_home(then: Callable, title_key := "HOME_PICK_TITLE", first := "") -> 
 	if first == "":
 		first = Homes.suggested(k, OS.get_locale_language())
 	var shade := ColorRect.new()
-	shade.color = Color(0.06, 0.1, 0.14, 0.92)
+	shade.color = UiTheme.SHADE
 	shade.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(shade)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -543,7 +536,7 @@ func _pick_home(then: Callable, title_key := "HOME_PICK_TITLE", first := "") -> 
 	var away := Homes.elsewhere(Db.database(), k)
 	more.text = tr("HOME_PICK_MORE") % [away[0], away[1]]
 	more.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	more.add_theme_color_override("font_color", UiTheme.ROPE)
+	more.add_theme_color_override("font_color", UiTheme.INK_SOFT)
 	more.add_theme_font_size_override("font_size", 20)
 	box.add_child(more)
 	panel.modulate.a = 0.0
@@ -587,10 +580,10 @@ func _home_card(home: Dictionary, suggested: bool, chosen: Callable) -> Button:
 	return card
 
 
-## Short pages over a dark shade; Skip or the last page goes to the rail.
+## Short pages over a shade; Skip or the last page goes to the rail.
 func _play_intro(pages: Array, then: Callable) -> void:
 	var shade := ColorRect.new()
-	shade.color = Color(0.06, 0.1, 0.14, 0.92)
+	shade.color = UiTheme.SHADE
 	shade.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(shade)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -611,7 +604,7 @@ func _play_intro(pages: Array, then: Callable) -> void:
 	box.add_child(text)
 	var dots := Label.new()
 	dots.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	dots.add_theme_color_override("font_color", UiTheme.ROPE)
+	dots.add_theme_color_override("font_color", UiTheme.INK_SOFT)
 	box.add_child(dots)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -619,11 +612,12 @@ func _play_intro(pages: Array, then: Callable) -> void:
 	box.add_child(row)
 	var skip := Button.new()
 	skip.text = tr("INTRO_SKIP")
-	skip.custom_minimum_size = Vector2(200, 64)
+	skip.theme_type_variation = UiTheme.QUIET
+	skip.custom_minimum_size = Vector2(200, 80)
 	row.add_child(skip)
 	var next := Button.new()
 	next.theme_type_variation = UiTheme.PRIMARY
-	next.custom_minimum_size = Vector2(280, 64)
+	next.custom_minimum_size = Vector2(280, 80)
 	row.add_child(next)
 	var state := {"page": 0}   # a lambda keeps a copy of a plain local
 	var show_page := func() -> void:
@@ -658,9 +652,8 @@ func _open_credits() -> void:
 	panel.add_child(box)
 	var head := Label.new()
 	head.text = tr("CREDITS_TITLE")
-	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	head.add_theme_font_size_override("font_size", 34)
-	box.add_child(head)
+	head.add_theme_font_size_override("font_size", 30)
+	box.add_child(UiTheme.header(head, panel.queue_free))
 	var body := Label.new()
 	var lines: Array[String] = []
 	for c: Array in CREDITS:
@@ -669,10 +662,6 @@ func _open_credits() -> void:
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.add_theme_font_size_override("font_size", 20)
 	box.add_child(body)
-	var close := Button.new()
-	close.text = tr("CREDITS_CLOSE")
-	close.pressed.connect(panel.queue_free)
-	box.add_child(close)
 	add_child(panel)
 
 

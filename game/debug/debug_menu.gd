@@ -60,11 +60,20 @@ func _ready() -> void:
 	_panel.offset_left = -548.0
 	_panel.offset_right = -16.0
 	_panel.offset_top = 96.0
+	_panel.anchor_bottom = 1.0
+	_panel.offset_bottom = -8.0
 	_panel.visible = false
+	var tight := UiTheme.panel_box()
+	tight.set_content_margin_all(8.0)
+	_panel.add_theme_stylebox_override("panel", tight)
 	add_child(_panel)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_panel.add_child(scroll)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 6)
-	_panel.add_child(box)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(box)
 	var grid := GridContainer.new()
 	grid.columns = 2
 	box.add_child(grid)
@@ -155,7 +164,7 @@ func _ready() -> void:
 		var b := Button.new()
 		b.text = tr("DBG_FORCE_%s" % kind.to_upper())
 		b.add_theme_font_size_override("font_size", 18)
-		b.custom_minimum_size = Vector2(250, 52)
+		b.custom_minimum_size = Vector2(240, 52)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(func() -> void:
 			_screen.force_foul(kind)
@@ -165,7 +174,7 @@ func _ready() -> void:
 	_info = Label.new()
 	_info.add_theme_font_size_override("font_size", 14)
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_info.custom_minimum_size = Vector2(520, 0)
+	_info.custom_minimum_size = Vector2(480, 0)
 	box.add_child(_info)
 	_refresh()
 
@@ -204,8 +213,9 @@ static func spot_picker(on_pick: Callable) -> PopupMenu:
 func _add(grid: GridContainer, id: String, on_press: Callable) -> void:
 	var b := Button.new()
 	b.add_theme_font_size_override("font_size", 18)
-	b.custom_minimum_size = Vector2(250, 44)
+	b.custom_minimum_size = Vector2(240, 44)
 	b.clip_text = true
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.pressed.connect(func() -> void:
 		on_press.call()
 		_refresh())

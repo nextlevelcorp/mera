@@ -353,7 +353,7 @@ static func draw_spine_fish(ci: CanvasItem, spine: PackedVector2Array, depth: fl
 	var bottom_edge := PackedVector2Array()
 	for i in spine.size():
 		var u := float(i) / float(spine.size() - 1)
-		var w := depth * sin(PI * clampf(u * 1.05 + 0.04, 0.0, 1.0)) * (1.0 - 0.45 * u)
+		var w := depth * maxf(sin(PI * clampf(u * 1.05 + 0.04, 0.0, 1.0)) * (1.0 - 0.45 * u), 0.14 * smoothstep(0.5, 0.9, u))   # the tail's wrist keeps its width
 		var dir := (spine[mini(i + 1, spine.size() - 1)] - spine[maxi(i - 1, 0)]).normalized()
 		var side := Vector2(-dir.y, dir.x)
 		top_edge.append(spine[i] + side * w)
@@ -375,9 +375,13 @@ static func draw_spine_fish(ci: CanvasItem, spine: PackedVector2Array, depth: fl
 	ci.draw_polygon(body, colours)
 	# The flank's sheen along the middle, and the species' mark.
 	var mid := PackedVector2Array()
+	var widths := PackedVector2Array()
 	for i in range(1, spine.size() - 1):
-		mid.append(spine[i].lerp(top_edge[i], 0.15))
-	ci.draw_polyline(mid, (look[1] as Color) * shade, maxf(depth * 0.5, 3.0), true)
+		mid.append(spine[i].lerp(top_edge[i], 0.42))
+		widths.append(spine[i].lerp(bottom_edge[i], 0.12))
+	widths.reverse()
+	mid.append_array(widths)   # it narrows with the body toward the tail
+	ci.draw_colored_polygon(mid, (look[1] as Color) * shade)
 	match String(look[3]):
 		"scutes":
 			for i in range(3, spine.size() - 1):

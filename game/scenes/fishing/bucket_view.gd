@@ -70,20 +70,20 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.03, 0.06, 0.09, 0.78))
+	draw_rect(Rect2(Vector2.ZERO, size), UiTheme.SHADE)
 	var c := centre()
 	var r := radius()
 	# Shadow, rim, inner wall, then the water.
 	draw_circle(c + Vector2(10, 14), r * 1.12, Color(0, 0, 0, 0.35))
-	draw_circle(c, r * 1.1, Color(0.86, 0.88, 0.9))
-	draw_arc(c, r * 1.1, 0.0, TAU, 64, Color(0.62, 0.66, 0.7), 4.0, true)
-	draw_circle(c, r * 1.0, Color(0.62, 0.7, 0.76))
-	draw_circle(c, r * 0.95, Color(0.14, 0.32, 0.38))
+	draw_circle(c, r * 1.1, UiTheme.PEARL)
+	draw_arc(c, r * 1.1, 0.0, TAU, 64, UiTheme.LINE, 4.0, true)
+	draw_circle(c, r * 1.0, UiTheme.SKY)
+	draw_circle(c, r * 0.95, Color("6fa3b8"))
 	# Caustics: soft patches of light drifting over the bottom.
 	for i in 9:
 		var a := float(i) * 2.1 + _t * 0.12 * (1.0 + 0.1 * float(i))
 		var p := c + Vector2(cos(a), sin(a * 1.3)) * r * (0.25 + 0.06 * float(i))
-		draw_circle(p, r * (0.12 + 0.03 * sin(_t * 0.7 + float(i))), Color(0.5, 0.8, 0.8, 0.05))
+		draw_circle(p, r * (0.12 + 0.03 * sin(_t * 0.7 + float(i))), Color(0.85, 1.0, 1.0, 0.09))
 	draw_arc(c + Vector2(-0.3, -0.35) * r, r * 0.5, PI * 1.05, PI * 1.45, 20, Color(1, 1, 1, 0.12), 6.0, true)   # sky glint
 	for f: Dictionary in fish:
 		_draw_fish(f, c, r)

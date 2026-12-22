@@ -2,32 +2,41 @@ class_name FishingOverlay
 extends Control
 ## The 2D layer over the 3D fishing scene: the line, lure, aim marker, water
 ## rings, splashes, gulls, the fish near the surface and on the line, the
-## neighbours' lines and the tension bar (the cast power is on the Cast dial, Instrument). It reads the
-## fishing screen's state and never changes a rule or a simulation; the two
-## exceptions are view-only poses it hands to the 3D scene each frame (the
-## bridge's neighbours and the angler's rig). Split from fishing_screen.gd
-## on 2026-11-17 (roadmap R1) without changing what is drawn.
+## neighbours' lines and the tension bar (the cast power is on the Cast dial,
+## Instrument). It reads the fishing screen's state and never changes a rule
+## or a simulation; the two exceptions are view-only poses it hands to the 3D
+## scene each frame (the bridge's neighbours and the angler's rig). Split from
+## fishing_screen.gd on 2026-11-17 (roadmap R1) without changing what is drawn.
 
 const LINE_STEPS := 4          ## curve pieces between two of the rope's points
 
 var scr: FishingScreen
+## The aim gauge, the tags and the tension bar, on their own layer so the
+## night can dim them with the rest of the interface and leave the line lit.
+var marks := Control.new()
+var _aim_at := Vector2.INF     ## where the target ring's tag goes this frame
+var _aim_m := 0.0
 
 
 func _init(screen: FishingScreen) -> void:
 	scr = screen
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	marks.set_anchors_preset(Control.PRESET_FULL_RECT)
+	marks.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	marks.draw.connect(_draw_marks)
+	add_child(marks)
 
 
 func _draw() -> void:
+	_aim_at = Vector2.INF
+	marks.queue_redraw()
 	match scr.phase:
 		FishingScreen.Phase.READY, FishingScreen.Phase.CHARGE:
 			_draw_line(false)
 			_draw_tackle(1.0)   # what hangs from the tip, by rig and bait (2026-11-21)
 			if scr.phase == FishingScreen.Phase.CHARGE:
 				_draw_aim_marker(size)
-			if not scr.challenge_over():
-				_draw_aim_gauge(size)   # where the cast will go, before and while charging
 		FishingScreen.Phase.FLIGHT:
 			_draw_line(false)
 			_draw_tackle(lerpf(1.0, 0.15, clampf(scr._flight_s / maxf(scr._flight_total_s, 0.01) * 3.0, 0.0, 1.0)))
@@ -49,7 +58,17 @@ func _draw() -> void:
 	if scr._water.stage != null:
 		_draw_stage(size)
 	scr._water.rig3d.pose(scr._rig, scr._rod.points(), size)
-	if scr.phase == FishingScreen.Phase.FIGHT or (scr.phase == FishingScreen.Phase.RESULT and not scr._hud.is_empty()):
+
+
+func _draw_marks() -> void:
+	var p := scr.phase
+	if p in [FishingScreen.Phase.READY, FishingScreen.Phase.CHARGE] and not scr.challenge_over():
+		_draw_aim_gauge(size)   # where the cast will go, before and while charging
+	if _aim_at.is_finite():
+		_tag(_aim_at, tr("FISH_AIM_DIST") % roundi(_aim_m))
+	# After the fight the bar stays while its end is told, and goes when the
+	# bucket takes the screen.
+	if p == FishingScreen.Phase.FIGHT or (p == FishingScreen.Phase.RESULT and not scr._hud.is_empty() and not scr._bucket_view.visible):
 		_draw_tension_bar(size)
 
 
@@ -159,7 +178,7 @@ static func smooth_rope(pts: PackedVector2Array, steps: int) -> PackedVector2Arr
 
 ## While charging: where the lure would land at the current power and aim
 ## (the skill error is not shown; it is added at release). A dashed course
-## on the water from the angler to a brass target ring, with the distance.
+## on the water from the angler to an apricot target ring, with the distance.
 func _draw_aim_marker(size: Vector2) -> void:
 	var c := CatchModel.cast(scr._k, scr._ctx["rod"], scr._ctx["lure"], scr._ctx["angler"], scr._ctx["position"], scr.conditions, maxf(FishingScreen.power_at(scr._charge_s), 0.15))
 	var d := maxf(float(c["cast_m"]), float(scr._k["WAIT_END_M"]) + 2.0)
@@ -172,22 +191,18 @@ func _draw_aim_marker(size: Vector2) -> void:
 		var t1 := t0 + 0.6 / 14.0
 		var a := WaterView.project(start.lerp(world, t0), 0.0, size)
 		var b := WaterView.project(start.lerp(world, t1), 0.0, size)
-		draw_line(a, b, Color(UiTheme.ROPE, 0.75 - 0.35 * t0), lerpf(4.0, 2.0, t0), true)
+		draw_line(a, b, Color(UiTheme.PEARL, 0.75 - 0.35 * t0), lerpf(4.0, 2.0, t0), true)
 	var aspect := size.x / maxf(size.y, 1.0)
 	var rx := maxf(1.2 / (world.y * aspect * WaterView.FOV) * size.x, 22.0)
 	var ry := maxf(WaterView.CAM_HEIGHT * 1.2 / (world.y * world.y * WaterView.FOV) * size.y, 7.0)
 	var pulse := 1.0 + 0.08 * sin(scr._time * 6.0)
-	_ellipse(centre, rx * pulse + 2.0, ry * pulse + 1.0, Color(0, 0, 0, 0.45))
-	_ellipse(centre, rx * pulse, ry * pulse, UiTheme.BRASS)
-	_ellipse(centre, rx * 0.45, ry * 0.45, Color(UiTheme.ROPE, 0.8))
-	draw_line(centre - Vector2(rx * 0.7, 0), centre + Vector2(rx * 0.7, 0), Color(UiTheme.ROPE, 0.8), 1.5, true)
-	draw_line(centre - Vector2(0, ry * 1.6), centre + Vector2(0, ry * 0.6), Color(UiTheme.ROPE, 0.8), 1.5, true)
-	var font := get_theme_default_font()
-	var text := tr("FISH_AIM_DIST") % roundi(d)
-	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
-	var at := centre + Vector2(-w * 0.5, -ry - 14.0)
-	draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 6, Color(0, 0, 0, 0.85))
-	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, UiTheme.ROPE)
+	_ellipse(centre, rx * pulse + 2.0, ry * pulse + 1.0, Color(UiTheme.INK, 0.55))
+	_ellipse(centre, rx * pulse, ry * pulse, UiTheme.APRICOT)
+	_ellipse(centre, rx * 0.45, ry * 0.45, Color(UiTheme.PEARL, 0.8))
+	draw_line(centre - Vector2(rx * 0.7, 0), centre + Vector2(rx * 0.7, 0), Color(UiTheme.PEARL, 0.8), 1.5, true)
+	draw_line(centre - Vector2(0, ry * 1.6), centre + Vector2(0, ry * 0.6), Color(UiTheme.PEARL, 0.8), 1.5, true)
+	_aim_at = centre + Vector2(0.0, -ry - 30.0)
+	_aim_m = d
 
 
 ## The aim gauge at the bottom centre: a shallow arc from full left to full
@@ -197,25 +212,28 @@ func _draw_aim_gauge(size: Vector2) -> void:
 	var r := 220.0
 	var span := asin(CastMotion.GAUGE_HALF_W / r)   # half the arc: its ends sit at the aim's limits
 	var c := Vector2(CastMotion.GAUGE_CENTRE_X, size.y - 30.0)
-	draw_arc(c, r, -PI * 0.5 - span, -PI * 0.5 + span, 40, Color(0, 0, 0, 0.45), 10.0, true)
-	draw_arc(c, r, -PI * 0.5 - span, -PI * 0.5 + span, 40, Color(UiTheme.SEA_MID, 0.9), 6.0, true)
+	marks.draw_arc(c, r, -PI * 0.5 - span - 0.02, -PI * 0.5 + span + 0.02, 40, Color(UiTheme.INK, 0.3), 26.0, true)
+	marks.draw_arc(c, r, -PI * 0.5 - span - 0.015, -PI * 0.5 + span + 0.015, 40, Color(UiTheme.PEARL, 0.95), 22.0, true)
 	for i in 9:
 		var a := -PI * 0.5 - span + span * 2.0 * float(i) / 8.0
-		var long := i % 4 == 0
-		draw_line(c + Vector2.from_angle(a) * (r - (12.0 if long else 7.0)), c + Vector2.from_angle(a) * (r + 3.0), Color(UiTheme.ROPE, 0.8 if long else 0.5), 2.0, true)
+		var half := 7.0 if i % 4 == 0 else 4.0
+		marks.draw_line(c + Vector2.from_angle(a) * (r - half), c + Vector2.from_angle(a) * (r + half), UiTheme.INK_SOFT, 2.0, true)
 	var share := clampf(scr._aim / CastMotion.AIM_MAX, -1.0, 1.0)
-	var na := -PI * 0.5 + span * share
-	var tip := c + Vector2.from_angle(na) * (r + 8.0)
-	draw_line(c + Vector2.from_angle(na) * (r - 26.0), tip, Color(0, 0, 0, 0.5), 7.0, true)
-	draw_line(c + Vector2.from_angle(na) * (r - 26.0), tip, UiTheme.BRASS, 4.0, true)
-	draw_circle(tip, 6.0, UiTheme.BRASS)
-	var font := get_theme_default_font()
+	var at := c + Vector2.from_angle(-PI * 0.5 + span * share) * r
+	marks.draw_circle(at, 15.0, UiTheme.APRICOT_EDGE)
+	marks.draw_circle(at, 13.0, UiTheme.APRICOT)
+	marks.draw_circle(at, 4.0, UiTheme.INK)
 	var deg := roundi(rad_to_deg(scr._aim))
 	var label := tr("FISH_AIM_STRAIGHT") if deg == 0 else (tr("FISH_AIM_LEFT") if deg < 0 else tr("FISH_AIM_RIGHT")) % absi(deg)
-	var w := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
-	var at := c + Vector2(-w * 0.5, -r - 18.0)
-	draw_string_outline(font, at, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 6, Color(0, 0, 0, 0.85))
-	draw_string(font, at, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, UiTheme.ROPE)
+	_tag(c + Vector2(0.0, -r - 40.0), label)
+
+
+## A short line on a chip (UiTheme.chip), its middle at the given place.
+func _tag(middle: Vector2, text: String) -> void:
+	var font := get_theme_default_font()
+	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+	marks.draw_style_box(UiTheme.chip_box(), Rect2(middle - Vector2(w * 0.5 + 14.0, 17.0), Vector2(w + 28.0, 34.0)))
+	marks.draw_string(font, middle + Vector2(-w * 0.5, 7.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, UiTheme.INK)
 
 
 func _ellipse(centre: Vector2, rx: float, ry: float, color: Color) -> void:
@@ -237,41 +255,43 @@ func _draw_tension_bar(size: Vector2) -> void:
 	var x := (size.x - w) * 0.5
 	var y := 26.0
 	var ratio: float = clampf(float(scr._hud["tension_ratio"]), 0.0, 1.0)
-	# A smoked-glass track like the instruments (Tide Instruments); the shapes
-	# that carry the meaning are unchanged.
-	var track := StyleBoxFlat.new()
-	track.bg_color = Color(UiTheme.SEA_DEEP, 0.85)
-	track.border_color = Color(UiTheme.BRASS, 0.5)
-	track.set_border_width_all(2)
-	track.set_corner_radius_all(int(h * 0.5))
-	track.shadow_color = Color(0, 0, 0, 0.35)
-	track.shadow_size = 6
-	track.anti_aliasing = true
-	draw_style_box(track, Rect2(x - 4, y - 4, w + 8, h + 8))
-	var fill := Color("6fb7a0") if ratio < 0.6 else (UiTheme.BRASS if ratio < 0.8 else UiTheme.SIGNAL)
+	# The card, and on it the track; the shapes carry the meaning.
+	var card := UiTheme.panel_box()
+	card.bg_color = Color(UiTheme.PEARL, 0.95)
+	card.shadow_size = 6
+	card.shadow_offset = Vector2(0, 3)
+	marks.draw_style_box(card, Rect2(x - 22, y - 22, w + 44, h + 62))
+	marks.draw_style_box(_bar(UiTheme.MIST, h, UiTheme.LINE), Rect2(x - 3, y - 3, w + 6, h + 6))
+	var fill := UiTheme.SEA_GLASS if ratio < 0.6 else (UiTheme.BUTTER if ratio < 0.8 else UiTheme.CORAL)
 	if ratio > 0.0:
-		var bar := StyleBoxFlat.new()
-		bar.bg_color = fill
-		bar.set_corner_radius_all(int(h * 0.5) - 2)
-		bar.anti_aliasing = true
-		draw_style_box(bar, Rect2(x, y, maxf(w * ratio, h), h))
+		marks.draw_style_box(_bar(fill, h - 4.0, fill.darkened(0.15)), Rect2(x, y, maxf(w * ratio, h), h))
 	for i in range(1, 10):
 		var tx := x + w * float(i) / 10.0
-		draw_line(Vector2(tx, y + h - 8.0), Vector2(tx, y + h), Color(UiTheme.ROPE, 0.35), 1.5)
+		marks.draw_line(Vector2(tx, y + h - 8.0), Vector2(tx, y + h), Color(UiTheme.INK, 0.3), 1.5)
 	var thr := float(scr._hud["strain_threshold_ratio"])
-	draw_line(Vector2(x + w * thr, y - 8), Vector2(x + w * thr, y + h + 8), UiTheme.ROPE, 3.0)
-	draw_rect(Rect2(x + w - 8, y - 8, 8, h + 16), UiTheme.SIGNAL)
+	marks.draw_line(Vector2(x + w * thr, y - 7), Vector2(x + w * thr, y + h + 7), UiTheme.INK, 3.0)
+	marks.draw_rect(Rect2(x + w - 8, y - 8, 8, h + 16), UiTheme.CORAL_INK)
 	var drag_ratio: float = clampf(float(scr._hud["drag_set_kg"]) / float(scr._hud["line_strength_kg"]), 0.0, 1.0)
 	var nx := x + w * drag_ratio
-	draw_colored_polygon(PackedVector2Array([Vector2(nx, y + h + 3), Vector2(nx - 9, y + h + 18), Vector2(nx + 9, y + h + 18)]), UiTheme.BRASS)
+	marks.draw_colored_polygon(PackedVector2Array([Vector2(nx, y + h + 3), Vector2(nx - 9, y + h + 17), Vector2(nx + 9, y + h + 17)]), UiTheme.APRICOT_EDGE)
 	# What each mark is, in words (proof sprint: the panel's realism critics
 	# want to see the drag and the break point, not guess them).
 	var font := get_theme_default_font()
-	var fs := 18
-	draw_string(font, Vector2(nx - 60, y + h + 34), tr("FIGHT_MARK_DRAG"), HORIZONTAL_ALIGNMENT_CENTER, 120, fs, UiTheme.BRASS)
-	draw_string(font, Vector2(x + w - 128, y + h + 34), tr("FIGHT_MARK_BREAK"), HORIZONTAL_ALIGNMENT_RIGHT, 128, fs, UiTheme.SIGNAL)
+	var fs := 17
+	marks.draw_string(font, Vector2(nx - 60, y + h + 33), tr("FIGHT_MARK_DRAG"), HORIZONTAL_ALIGNMENT_CENTER, 120, fs, UiTheme.INK)
+	marks.draw_string(font, Vector2(x + w - 128, y + h + 33), tr("FIGHT_MARK_BREAK"), HORIZONTAL_ALIGNMENT_RIGHT, 128, fs, UiTheme.CORAL_INK)
 	if absf(thr - drag_ratio) > 0.15 and thr < 0.8:   # room for its word between the others
-		draw_string(font, Vector2(x + w * thr - 60, y + h + 34), tr("FIGHT_MARK_STRAIN"), HORIZONTAL_ALIGNMENT_CENTER, 120, fs, UiTheme.ROPE)
+		marks.draw_string(font, Vector2(x + w * thr - 60, y + h + 33), tr("FIGHT_MARK_STRAIN"), HORIZONTAL_ALIGNMENT_CENTER, 120, fs, UiTheme.INK_SOFT)
 	var strain: float = clampf(float(scr._hud["strain_ratio"]), 0.0, 1.0)
 	if strain > 0.0:
-		draw_rect(Rect2(x, y - 14, w * strain, 6), UiTheme.SIGNAL)
+		marks.draw_rect(Rect2(x, y - 14, w * strain, 6), UiTheme.CORAL_INK)
+
+
+static func _bar(fill: Color, h: float, edge: Color) -> StyleBoxFlat:
+	var b := StyleBoxFlat.new()
+	b.bg_color = fill
+	b.border_color = edge
+	b.set_border_width_all(2)
+	b.set_corner_radius_all(int(h * 0.5))
+	b.anti_aliasing = true
+	return b

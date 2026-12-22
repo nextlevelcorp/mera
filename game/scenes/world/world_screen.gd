@@ -351,15 +351,15 @@ func celebrate_level(up: Dictionary) -> void:
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.add_theme_constant_override("separation", 6)
 	banner.add_child(col)
-	var lines: Array = [[tr("LEVEL_UP_BANNER") % to, 44, UiTheme.BRASS]]
+	var lines: Array = [[tr("LEVEL_UP_BANNER") % to, 44, UiTheme.INK]]
 	var title := AnglerLevel.title(levels, to)
 	if title > AnglerLevel.title(levels, from):
-		lines.append([tr("LEVEL_NEW_TITLE") % tr("RANK_%d" % title), 26, UiTheme.ROPE])
+		lines.append([tr("LEVEL_NEW_TITLE") % tr("RANK_%d" % title), 26, UiTheme.INK])
 	var paid := reward_text(up)
 	if paid != "":
-		lines.append([tr("LEVEL_REWARD") % paid, 22, Color.WHITE])
+		lines.append([tr("LEVEL_REWARD") % paid, 22, UiTheme.INK_SOFT])
 	for u: Dictionary in Mastery.opened_between(Db.unlocks(), from, to):
-		lines.append([tr("RANK_UP_OPENS") % tr(u["name_key"]), 22, Color.WHITE])
+		lines.append([tr("RANK_UP_OPENS") % tr(u["name_key"]), 22, UiTheme.INK_SOFT])
 	for l: Array in lines:
 		var label := Label.new()
 		label.text = l[0]
@@ -408,7 +408,7 @@ func _confetti() -> CPUParticles2D:
 	p.scale_amount_max = 9.0
 	var ramp := Gradient.new()
 	ramp.offsets = PackedFloat32Array([0.0, 0.33, 0.66, 1.0])
-	ramp.colors = PackedColorArray([UiTheme.BRASS, UiTheme.ROPE, Color("4fb3a9"), Color("e86f51")])
+	ramp.colors = PackedColorArray([UiTheme.APRICOT, UiTheme.BUTTER, UiTheme.SEA_GLASS, UiTheme.CORAL])
 	p.color_initial_ramp = ramp
 	var fade := Gradient.new()
 	fade.offsets = PackedFloat32Array([0.0, 0.8, 1.0])
@@ -443,20 +443,16 @@ func _card_label(parent: Control, font_size: int, color: Color) -> Label:
 	return l
 
 
-func _card_bar(parent: Control) -> ProgressBar:
+func _card_bar(parent: Control, tint: Color) -> ProgressBar:
 	var b := ProgressBar.new()
 	b.max_value = 1.0
 	b.step = 0.0
 	b.show_percentage = false
-	b.custom_minimum_size = Vector2(0, 8)
+	b.custom_minimum_size = Vector2(0, 10)
 	var fill := StyleBoxFlat.new()
-	fill.bg_color = UiTheme.BRASS
-	fill.set_corner_radius_all(4)
-	var back := StyleBoxFlat.new()
-	back.bg_color = Color(1, 1, 1, 0.15)
-	back.set_corner_radius_all(4)
+	fill.bg_color = tint.darkened(0.08)
+	fill.set_corner_radius_all(5)
 	b.add_theme_stylebox_override("fill", fill)
-	b.add_theme_stylebox_override("background", back)
 	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(b)
 	return b
@@ -467,7 +463,7 @@ func _update_goal_card() -> void:
 	var lp := AnglerLevel.progress(k, AnglerLevel.total(Profile.level_parts()))
 	_rank_label.text = tr("LEVEL_CARD") % [int(lp["level"]), tr("RANK_%d" % AnglerLevel.title(Db.levels(), int(lp["level"])))]
 	if float(lp["share"]) < 1.0:
-		_rank_label.text += " · " + tr("LEVEL_XP") % [int(lp["have"]), int(lp["need"])]
+		_rank_label.text += "\n" + tr("LEVEL_XP") % [int(lp["have"]), int(lp["need"])]
 	_rank_bar.value = float(lp["share"])
 	_next_goal.text = next_goal_text(Profile.save)
 	var g := Mastery.next_goal(Db.goals(), Profile.save, k)
@@ -612,6 +608,7 @@ func _process(delta: float) -> void:
 	_wallet.text = "%s · %s" % [Plural.text("MONEY_FMT", Economy.money(Profile.save)), Plural.text("WORLD_BAG", Inventory.fish_count(Profile.save))]
 	_update_guide()
 	_journal.text = journal_text()
+	_journal.visible = _journal.text != ""
 	_update_goal_card()
 	_toast_s = maxf(_toast_s - delta, 0.0)
 	_toast.visible = _toast_s > 0.0
@@ -634,7 +631,7 @@ func _update_guide() -> void:
 	_guide.position = player_px + dir * 110.0
 	_guide.rotation = dir.angle()
 	_guide_label.text = tr("WORLD_GUIDE_M") % int(round(to.length()))
-	_guide_label.position = _guide.position + Vector2(-20, 26)
+	_guide_label.position = _guide.position + Vector2(-_guide_label.size.x * 0.5, 26)
 
 
 ## Where the camera looks: at the player, and towards the landmarks at the
@@ -685,6 +682,7 @@ const GULLS := 5
 const BACKDROP_M := 8.0
 
 var _canvas_tint: CanvasModulate
+var _hud_tint: CanvasModulate   ## the interface at night (UiTheme.NIGHT_DIM)
 var _tiles := {}                     ## kind -> TextureRect
 var _water_mats: Array[ShaderMaterial] = []
 var _boats: Node2D                   ## ferries, drawn under the bridge deck
@@ -785,6 +783,8 @@ func _apply_art_light() -> void:
 	var slot := String(conditions.get("slot", "day"))
 	if _canvas_tint:
 		_canvas_tint.color = TINT.get(slot, Color.WHITE)
+	if _hud_tint:
+		_hud_tint.color = UiTheme.NIGHT_DIM if slot == "night" else Color.WHITE
 	for gl: Sprite2D in _glows:
 		gl.modulate = Color(1, 1, 1, GLOW.get(slot, 0.0))
 		gl.visible = float(GLOW.get(slot, 0.0)) > 0.01
@@ -1006,81 +1006,65 @@ func _draw_item(kind: String, data: Variant, lit: bool) -> void:
 
 # ------------------------------------------------------------------ controls
 
+const TILE_W := 104.0
+
+
 func _build_hud() -> void:
 	_hud = CanvasLayer.new()
 	_hud.layer = 5
 	add_child(_hud)
-	var back := _button(tr("PROTO_BACK"), 22)
-	back.custom_minimum_size = Vector2(160, 96)
-	back.position = Vector2(16, 16)
+	_hud_tint = CanvasModulate.new()
+	_hud.add_child(_hud_tint)
+	var back := _tile(tr("PROTO_BACK"), 0, "back", UiTheme.MIST)
 	back.pressed.connect(func() -> void: closed.emit())
-	_hud.add_child(back)
-	var bag := _button(tr("BAG_TITLE"), 22)
-	bag.custom_minimum_size = Vector2(160, 80)
-	bag.position = Vector2(16, 124)
+	var bag := _tile(tr("BAG_TITLE"), 1, "bag", UiTheme.APRICOT)
 	bag.pressed.connect(func() -> void:
 		_shop.visible = false
 		_talk.visible = false
 		_wait.visible = false
 		_album.visible = false
 		_bag.open())
-	_hud.add_child(bag)
-	var album := _button(tr("ALBUM_TITLE"), 22)
-	album.custom_minimum_size = Vector2(148, 80)
-	album.position = Vector2(188, 124)
+	var album := _tile(tr("ALBUM_TITLE"), 2, "album", UiTheme.BUTTER)
 	album.pressed.connect(func() -> void:
 		_shop.visible = false
 		_talk.visible = false
 		_wait.visible = false
 		_bag.visible = false
 		_album.open())
-	_hud.add_child(album)
-	_prompt = Label.new()
-	_prompt.add_theme_font_size_override("font_size", 24)
-	_prompt.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	_prompt.add_theme_constant_override("outline_size", 6)
-	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_prompt.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_prompt.offset_left = -300.0
-	_prompt.offset_right = 300.0
-	_prompt.offset_top = 24.0
-	_prompt.offset_bottom = 60.0
-	_hud.add_child(_prompt)
-	_toast = Label.new()
-	_toast.add_theme_font_size_override("font_size", 28)
-	_toast.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	_toast.add_theme_constant_override("outline_size", 6)
-	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# What is here, the wallet and the news, on chips from the top down.
+	var column := UiTheme.chip_column(16.0)
+	_hud.add_child(column)
+	_prompt = UiTheme.chip(_label(24))
+	column.add_child(_prompt)
+	_wallet = UiTheme.chip(_label(20))
+	column.add_child(_wallet)
+	_toast = UiTheme.chip(_label(24), UiTheme.BUTTER)
+	_toast.custom_minimum_size = Vector2(560, 0)
 	_toast.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # a long line wraps instead of running off the screen
-	_toast.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_toast.offset_left = -400.0
-	_toast.offset_right = 400.0
-	_toast.offset_top = 124.0
-	_toast.offset_bottom = 164.0
 	_toast.visible = false
-	_hud.add_child(_toast)
+	column.add_child(_toast)
 	# The arrow to the closest fishing place.
 	_guide = Control.new()
 	_guide.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var arrow := Polygon2D.new()
 	arrow.polygon = PackedVector2Array([Vector2(26, 0), Vector2(-12, -18), Vector2(-4, 0), Vector2(-12, 18)])
-	arrow.color = UiTheme.BRASS
+	arrow.color = UiTheme.APRICOT
 	_guide.add_child(arrow)
 	var rim := Line2D.new()
 	rim.points = PackedVector2Array([Vector2(26, 0), Vector2(-12, -18), Vector2(-4, 0), Vector2(-12, 18), Vector2(26, 0)])
 	rim.width = 3.0
-	rim.default_color = Color(0.1, 0.14, 0.2, 0.9)
+	rim.default_color = UiTheme.INK
 	_guide.add_child(rim)
-	_guide_label = Label.new()
-	_guide_label.add_theme_font_size_override("font_size", 20)
-	_guide_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	_guide_label.add_theme_constant_override("outline_size", 5)
-	_guide_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_guide_label = UiTheme.chip(_label(18))
 	_hud.add_child(_guide)
 	_hud.add_child(_guide_label)
 	# The stick pad under the left thumb.
 	_pad = Panel.new()
-	_pad.self_modulate = Color(1, 1, 1, 0.35)
+	var ring := UiTheme.chip_box(Color(UiTheme.PEARL, 0.45))
+	ring.border_color = Color(UiTheme.PEARL, 0.9)
+	ring.set_border_width_all(4)
+	ring.set_corner_radius_all(140)
+	_pad.add_theme_stylebox_override("panel", ring)
 	_pad.anchor_top = 1.0
 	_pad.anchor_bottom = 1.0
 	_pad.offset_left = 16.0
@@ -1091,7 +1075,9 @@ func _build_hud() -> void:
 	_hud.add_child(_pad)
 	_knob = Panel.new()
 	var round := StyleBoxFlat.new()
-	round.bg_color = Color(1, 1, 1, 0.7)
+	round.bg_color = UiTheme.PEARL
+	round.border_color = UiTheme.SKY.darkened(0.15)
+	round.set_border_width_all(4)
 	round.set_corner_radius_all(40)
 	_knob.add_theme_stylebox_override("panel", round)
 	_knob.size = Vector2(80, 80)
@@ -1113,45 +1099,29 @@ func _build_hud() -> void:
 	_action.visible = false
 	_action.pressed.connect(act)
 	_hud.add_child(_action)
-	_wallet = Label.new()
-	_wallet.add_theme_font_size_override("font_size", 22)
-	_wallet.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	_wallet.add_theme_constant_override("outline_size", 6)
-	_wallet.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_wallet.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_wallet.offset_left = -300.0
-	_wallet.offset_right = 300.0
-	_wallet.offset_top = 60.0
-	_wallet.offset_bottom = 90.0
-	_hud.add_child(_wallet)
-	_journal = Label.new()
-	_journal.add_theme_font_size_override("font_size", 20)
-	_journal.add_theme_color_override("font_color", Color(1.0, 0.88, 0.5))
-	_journal.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	_journal.add_theme_constant_override("outline_size", 6)
-	_journal.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_journal.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_journal.offset_left = -400.0
-	_journal.offset_right = 400.0
-	_journal.offset_top = 92.0
-	_journal.offset_bottom = 120.0
-	_hud.add_child(_journal)
 	# The goal card under the Bag (R22; 2026-12-13): the level, its title and
-	# the experience to the next, the next goal and how far to it, and what
-	# opens next (by level since 2026-12-18).
+	# the experience to the next, the next goal and how far to it, what opens
+	# next (by level since 2026-12-18) and the quests taken.
 	var card := PanelContainer.new()
-	card.position = Vector2(16, 212)
-	card.custom_minimum_size = Vector2(320, 0)
+	card.position = Vector2(16, 124)
+	card.custom_minimum_size = Vector2(3.0 * TILE_W + 2.0 * 8.0, 0)
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	card.self_modulate = Color(1, 1, 1, 0.88)
+	var face := UiTheme.panel_box()
+	face.bg_color = Color(UiTheme.PEARL, 0.93)
+	face.set_content_margin_all(16.0)
+	face.set_corner_radius_all(18)
+	face.shadow_size = 6
+	face.shadow_offset = Vector2(0, 3)
+	card.add_theme_stylebox_override("panel", face)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 4)
 	card.add_child(col)
-	_rank_label = _card_label(col, 18, UiTheme.BRASS)
-	_rank_bar = _card_bar(col)
-	_next_goal = _card_label(col, 17, UiTheme.ROPE)
-	_goal_bar = _card_bar(col)
-	_unlock_label = _card_label(col, 15, Color(1, 1, 1, 0.75))
+	_rank_label = _card_label(col, 18, UiTheme.INK)
+	_rank_bar = _card_bar(col, UiTheme.APRICOT)
+	_next_goal = _card_label(col, 17, UiTheme.INK)
+	_goal_bar = _card_bar(col, UiTheme.SEA_GLASS)
+	_unlock_label = _card_label(col, 15, UiTheme.INK_SOFT)
+	_journal = _card_label(col, 15, UiTheme.INK_SOFT)
 	_hud.add_child(card)
 	_shop = ShopPanel.new()
 	_hud.add_child(_shop)
@@ -1179,9 +1149,11 @@ func _build_hud() -> void:
 	_clock.offset_left = -276.0
 	_clock.offset_right = -16.0
 	_clock.offset_top = 16.0
-	_clock.offset_bottom = 88.0
+	_clock.offset_bottom = 96.0
+	Instrument.dress(_clock, "clock", UiTheme.LILAC, false)
 	_clock.pressed.connect(open_wait)
 	_hud.add_child(_clock)
+	_hud.move_child(_clock, _shop.get_index())   # under the panels, so it never covers their close key
 	_wait = WaitPanel.new()
 	_wait.chosen.connect(wait_for)
 	_hud.add_child(_wait)
@@ -1204,6 +1176,21 @@ func _on_pad_input(event: InputEvent) -> void:
 	var offset: Vector2 = event.position - _pad.size * 0.5
 	_stick = (offset / STICK_RADIUS).limit_length(1.0)
 	_knob.position = _pad.size * 0.5 + _stick * STICK_RADIUS * 0.7 - _knob.size * 0.5
+
+
+## A square key in the top left row: its sign over its word.
+func _tile(text: String, place: int, glyph: String, tint: Color) -> Button:
+	var b := Instrument.dress(_button(text, UiTheme.fit_size(text, TILE_W - 10.0, 18)), glyph, tint, true)
+	b.position = Vector2(16.0 + place * (TILE_W + 8.0), 16.0)
+	b.custom_minimum_size = Vector2(TILE_W, 96.0)
+	_hud.add_child(b)
+	return b
+
+
+func _label(font_size: int) -> Label:
+	var l := Label.new()
+	l.add_theme_font_size_override("font_size", font_size)
+	return l
 
 
 func _button(text: String, font_size: int) -> Button:

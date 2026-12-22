@@ -1,5 +1,5 @@
 extends "res://tests/test_base.gd"
-## The fishing controls drawn as instruments (owner, 2026-11-20; docs/design/tide_instruments.md).
+## The fishing controls drawn as instruments (owner, 2026-11-20; docs/design/sedef.md).
 
 
 func _cond() -> Dictionary:
@@ -24,8 +24,36 @@ func test_every_fight_and_cast_control_wears_its_instrument() -> void:
 	assert_eq(ui.drag_lever.get_parent(), ui.drag_slider, "the drag is a lever")
 	assert_eq(ui.pull_well.get_parent(), ui.pull_button, "pull is a thumb well")
 	for b: Button in [ui.rig_button, ui.log_button, ui.reel_in_button, ui.speed_button, ui.settings_button]:
-		assert_eq(b.theme_type_variation, UiTheme.GLASS_KEY, "%s is a glass key" % b.name)
+		assert_eq(b.theme_type_variation, UiTheme.HUD_TILE, "%s is a tile" % b.name)
 	assert_eq(ui.main_button.size.x, ui.main_button.size.y, "the dial's control is square")
+	scr.free()
+
+
+func test_the_ready_keys_stand_without_gaps() -> void:
+	var scr := FishingScreen.new()
+	scr.request = Game.fishing_request("", "", "lrf", _cond())
+	scr.setup("")
+	var ui: FishingHud = scr._ui
+	for b: Button in [ui.rig_button, ui.log_button, ui.bait_button]:
+		b.visible = true
+	ui.stack_ready_keys()
+	assert_true(ui.rig_button.position.y < ui.log_button.position.y and ui.log_button.position.y < ui.bait_button.position.y, "tackle, log, bait")
+	var first := ui.rig_button.position.y
+	ui.rig_button.visible = false
+	ui.stack_ready_keys()
+	assert_eq(ui.log_button.position.y, first, "the log moves up when the tackle key is hidden")
+	scr.free()
+
+
+func test_the_night_dims_the_interface_not_the_line() -> void:
+	var scr := FishingScreen.new()
+	var night := _cond()
+	night["slot"] = "night"
+	scr.request = Game.fishing_request("", "", "lrf", night)
+	scr.setup("")
+	assert_eq(scr._ui.modulate, UiTheme.NIGHT_DIM, "the keys dim")
+	assert_eq(scr._overlay.marks.modulate, UiTheme.NIGHT_DIM, "and the gauges")
+	assert_eq(scr._overlay.modulate, Color.WHITE, "the line keeps its light")
 	scr.free()
 
 

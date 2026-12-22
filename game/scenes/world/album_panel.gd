@@ -9,9 +9,9 @@ signal closed
 
 const CARD := Vector2(260, 190)
 const MEDAL_COLOURS := {
-	"bronze": Color("c8803f"),
-	"silver": Color("c9d0d8"),
-	"gold": Color("f2c14e"),
+	"bronze": Color("d9a27c"),
+	"silver": Color("b7c4d3"),
+	"gold": Color("f0c961"),
 }
 
 var _summary: Label
@@ -26,11 +26,13 @@ func _init() -> void:
 	box.custom_minimum_size = Vector2(4 * CARD.x + 3 * 12, 0)
 	box.add_theme_constant_override("separation", 8)
 	add_child(box)
-	box.add_child(_label(30, tr("ALBUM_TITLE")))
+	box.add_child(UiTheme.header(_label(30, tr("ALBUM_TITLE")), func() -> void:
+		visible = false
+		closed.emit()))
 	_summary = _label(22)
 	box.add_child(_summary)
 	var rule := _label(16, tr("ALBUM_RULE"))
-	rule.modulate = Color(1, 1, 1, 0.75)
+	rule.add_theme_color_override("font_color", UiTheme.INK_SOFT)
 	box.add_child(rule)
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(0, 410)
@@ -41,13 +43,6 @@ func _init() -> void:
 	_grid.add_theme_constant_override("h_separation", 12)
 	_grid.add_theme_constant_override("v_separation", 12)
 	scroll.add_child(_grid)
-	var close := Button.new()
-	close.text = tr("FISH_CLOSE")
-	close.add_theme_font_size_override("font_size", 24)
-	close.pressed.connect(func() -> void:
-		visible = false
-		closed.emit())
-	box.add_child(close)
 	visible = false
 
 
@@ -79,7 +74,7 @@ static func cards(save: Dictionary) -> Array[Dictionary]:
 			var home := Album.home_spot(Db.database()["spot"], sp["id"])
 			if not home.is_empty():
 				detail = TranslationServer.translate("ALBUM_WHERE") % TranslationServer.translate(home["name_key"])
-		var shown := ("★ " if rare else "") + species_name
+		var shown := ("◊ " if rare else "") + species_name
 		if rare and not caught:
 			shown = TranslationServer.translate("ALBUM_RARE_UNKNOWN")   # a secret until it is caught
 		out.append({"species_id": String(sp["id"]), "caught": caught, "medal": medal, "name": shown, "detail": detail})
@@ -116,16 +111,16 @@ class AlbumCard extends Control:
 	func _draw() -> void:
 		var medal := String(card["medal"])
 		var box := StyleBoxFlat.new()
-		box.bg_color = UiTheme.SEA_MID.darkened(0.25) if card["caught"] else UiTheme.SEA_DEEP
+		box.bg_color = UiTheme.SKY.lerp(UiTheme.PEARL, 0.6) if card["caught"] else UiTheme.MIST
 		box.set_corner_radius_all(16)
-		box.set_border_width_all(3 if medal in ["silver", "gold"] else 1)
-		box.border_color = AlbumPanel.MEDAL_COLOURS.get(medal, Color(1, 1, 1, 0.15))
+		box.set_border_width_all(4 if medal in ["silver", "gold"] else 2)
+		box.border_color = AlbumPanel.MEDAL_COLOURS.get(medal, UiTheme.LINE)
 		draw_style_box(box, Rect2(Vector2.ZERO, AlbumPanel.CARD))
 		var c := Vector2(AlbumPanel.CARD.x * 0.46, 78)
 		if card["caught"]:
 			CatchCard.draw_fish(self, String(card["species_id"]), c, 170.0)
 		else:
-			CatchCard.draw_fish(self, String(card["species_id"]), c, 170.0, Color(0.03, 0.08, 0.12, 0.85))
+			CatchCard.draw_fish(self, String(card["species_id"]), c, 170.0, Color(UiTheme.INK_SOFT, 0.45))
 		# The medal: a disc with a rim and a glint; an empty ring before a catch.
 		var m := Vector2(AlbumPanel.CARD.x - 30, 30)
 		if AlbumPanel.MEDAL_COLOURS.has(medal):
@@ -134,12 +129,11 @@ class AlbumCard extends Control:
 			draw_circle(m, 14.0, col)
 			draw_arc(m, 9.0, PI * 1.05, PI * 1.6, 8, col.lightened(0.6), 3.0, true)
 		else:
-			draw_arc(m, 15.0, 0.0, TAU, 24, Color(1, 1, 1, 0.25), 2.0, true)
+			draw_arc(m, 15.0, 0.0, TAU, 24, UiTheme.LINE.darkened(0.15), 2.0, true)
 		var font := get_theme_default_font()
-		var cream := UiTheme.ROPE
 		var w := AlbumPanel.CARD.x - 28
-		draw_string(font, Vector2(14, 152), String(card["name"]), HORIZONTAL_ALIGNMENT_LEFT, w, fit_size(font, String(card["name"]), w, 20, 14), cream if card["caught"] else Color(cream, 0.6))
-		draw_string(font, Vector2(14, 176), String(card["detail"]), HORIZONTAL_ALIGNMENT_LEFT, w, fit_size(font, String(card["detail"]), w, 15, 11), UiTheme.BRASS if card["caught"] else Color(cream, 0.55))
+		draw_string(font, Vector2(14, 152), String(card["name"]), HORIZONTAL_ALIGNMENT_LEFT, w, fit_size(font, String(card["name"]), w, 20, 14), UiTheme.INK if card["caught"] else UiTheme.INK_SOFT)
+		draw_string(font, Vector2(14, 176), String(card["detail"]), HORIZONTAL_ALIGNMENT_LEFT, w, fit_size(font, String(card["detail"]), w, 15, 11), UiTheme.INK_SOFT)
 
 	## The largest font size, down to the smallest, at which the text fits the
 	## width: a long name ("Carapau-do-Mediterrâneo") shrinks instead of being cut.

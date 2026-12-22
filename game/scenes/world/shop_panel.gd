@@ -26,11 +26,14 @@ func _init() -> void:
 	box.add_theme_constant_override("separation", 10)
 	add_child(box)
 	_title = _label(30)
-	box.add_child(_title)
-	_money = _label(24)
+	box.add_child(UiTheme.header(_title, func() -> void:
+		visible = false
+		closed.emit()))
+	_money = UiTheme.chip(_label(22), UiTheme.BUTTER)
+	_money.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	box.add_child(_money)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(0, 260)
+	scroll.custom_minimum_size = Vector2(0, 340)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	box.add_child(scroll)
 	_rows = VBoxContainer.new()
@@ -39,11 +42,6 @@ func _init() -> void:
 	scroll.add_child(_rows)
 	_note = _label(20)
 	box.add_child(_note)
-	var close := _button(tr("FISH_CLOSE"), 24)
-	close.pressed.connect(func() -> void:
-		visible = false
-		closed.emit())
-	box.add_child(close)
 	visible = false
 
 
@@ -98,6 +96,7 @@ func _fill_fishmonger(save: Dictionary) -> void:
 		_rows.add_child(line)
 	if sellable > 1:
 		var all := _button(tr("SHOP_SELL_ALL"), 24)
+		all.theme_type_variation = UiTheme.PRIMARY
 		all.pressed.connect(func() -> void:
 			var r := Economy.sell_all(Profile.save, Db.shop(), Db.database()["species"])
 			_after(tr(Plural.key("SHOP_SOLD", int(r["count"]))) % [int(r["count"]), Plural.text("MONEY_FMT", int(r["money"]))]))
@@ -144,5 +143,5 @@ func _button(text: String, size: int) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.add_theme_font_size_override("font_size", size)
-	b.custom_minimum_size = Vector2(0, 64)
+	b.custom_minimum_size = Vector2(0, 72)
 	return b
