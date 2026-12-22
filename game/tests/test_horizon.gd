@@ -40,3 +40,15 @@ func test_moda_looks_across_at_the_old_city() -> void:
 	var prof := Horizon.profile("moda_inciburnu")
 	assert_true(Horizon.elevation(prof, 300.0) > 0.005, "the historic peninsula across the water (%.3f rad)" % Horizon.elevation(prof, 300.0))
 	assert_eq(int((prof["urban"] as Array)[300]), 1, "and it is town")
+
+
+func test_a_near_hill_meets_a_far_range_without_an_upright_edge() -> void:
+	# The Gulf of Patras: the profile's distance jumps by tens of km between
+	# neighbouring degrees; the texture's haze must not (2026-12-22).
+	for id: String in ["patras_beach", "kavala_mole", "trieste_tip"]:
+		var prof := Horizon.profile(id)
+		var worst := 0.0
+		for b in 360:
+			if Horizon.elevation(prof, b) > 0.0 and Horizon.elevation(prof, b + 1) > 0.0:
+				worst = maxf(worst, absf(Horizon.soft_dist(prof, b) - Horizon.soft_dist(prof, posmod(b + 1, 360))))
+		assert_true(worst < 9.0, "%s: at most a slow change per degree (%.1f km)" % [id, worst])
