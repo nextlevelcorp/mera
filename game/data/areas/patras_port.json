@@ -1,0 +1,574 @@
+{
+ "id": "patras_port",
+ "spot_id": "patras_port",
+ "design_fill": true,
+ "note": "Layout is a design fill, not to scale: Patras seen from the gulf, looking south-east, so north-east is at the left and the open west at the right. At the left the harbour mole with its blocks; the castle over the upper town with the St Nicholas stairs climbing to it, and below them the old harbour quay (St Nicholas pier, where the first lighthouse stood until 1972); at the right the Cathedral of St Andrew, and opposite it on the waterfront the Faros, the lighthouse built again in 1999 as a landmark; then a beach with its groyne. Placed for recognition in their order along the shore, not at their real distance (en.wikipedia.org/wiki/Patras, Patras_Lighthouse, Cathedral_of_Saint_Andrew,_Patras). The beach's place, the houses, the boats, the people and the coach time are design fills.",
+ "size_m": [
+  110.0,
+  76.0
+ ],
+ "px_per_m": 16.0,
+ "start_m": [
+  56.0,
+  19.0
+ ],
+ "rects": [
+  {
+   "kind": "building",
+   "rect": [
+    0.0,
+    0.0,
+    24.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "palazzi",
+   "seed": 2
+  },
+  {
+   "kind": "building",
+   "rect": [
+    24.0,
+    0.0,
+    32.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "castle_stairs"
+  },
+  {
+   "kind": "building",
+   "rect": [
+    56.0,
+    0.0,
+    16.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "palazzi",
+   "seed": 7
+  },
+  {
+   "kind": "building",
+   "rect": [
+    72.0,
+    0.0,
+    24.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "st_andrew"
+  },
+  {
+   "kind": "building",
+   "rect": [
+    96.0,
+    0.0,
+    14.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "palazzi",
+   "seed": 5
+  },
+  {
+   "kind": "road",
+   "rect": [
+    0.0,
+    6.0,
+    110.0,
+    6.0
+   ],
+   "blocked": true
+  },
+  {
+   "kind": "plaza",
+   "rect": [
+    0.0,
+    12.0,
+    110.0,
+    14.0
+   ],
+   "blocked": false
+  },
+  {
+   "kind": "water",
+   "rect": [
+    0.0,
+    26.0,
+    110.0,
+    50.0
+   ],
+   "blocked": true
+  },
+  {
+   "kind": "pier",
+   "rect": [
+    10.0,
+    25.0,
+    7.0,
+    44.0
+   ],
+   "blocked": false
+  },
+  {
+   "kind": "building",
+   "rect": [
+    7.5,
+    27.0,
+    2.5,
+    41.0
+   ],
+   "blocked": true,
+   "look": "armour_blocks"
+  },
+  {
+   "kind": "building",
+   "rect": [
+    20.0,
+    31.0,
+    18.0,
+    9.0
+   ],
+   "blocked": true,
+   "look": "moored_boats",
+   "seed": 17
+  },
+  {
+   "kind": "pier",
+   "rect": [
+    41.0,
+    25.0,
+    9.0,
+    24.0
+   ],
+   "blocked": false
+  },
+  {
+   "kind": "pier",
+   "rect": [
+    72.0,
+    25.0,
+    12.0,
+    9.0
+   ],
+   "blocked": false
+  },
+  {
+   "kind": "building",
+   "rect": [
+    76.0,
+    30.6,
+    4.0,
+    1.2
+   ],
+   "blocked": true,
+   "look": "faros"
+  },
+  {
+   "kind": "beach",
+   "rect": [
+    86.0,
+    25.0,
+    14.0,
+    9.0
+   ],
+   "blocked": false
+  },
+  {
+   "kind": "rocks",
+   "rect": [
+    100.0,
+    25.0,
+    8.0,
+    26.0
+   ],
+   "blocked": false,
+   "seed": 31
+  }
+ ],
+ "rails": [],
+ "lamps_m": [
+  [
+   4.0,
+   25.0
+  ],
+  [
+   20.0,
+   25.0
+  ],
+  [
+   34.0,
+   25.0
+  ],
+  [
+   54.0,
+   25.0
+  ],
+  [
+   69.0,
+   25.0
+  ],
+  [
+   85.0,
+   25.0
+  ],
+  [
+   97.0,
+   25.0
+  ]
+ ],
+ "markers": [
+  {
+   "position_id": "patras_mole",
+   "pos_m": [
+    16.3,
+    60.0
+   ],
+   "facing": "E"
+  },
+  {
+   "position_id": "patras_quay",
+   "pos_m": [
+    49.3,
+    42.0
+   ],
+   "facing": "E"
+  },
+  {
+   "position_id": "patras_beach",
+   "pos_m": [
+    107.3,
+    45.0
+   ],
+   "facing": "E"
+  }
+ ],
+ "shops": [
+  {
+   "id": "fishmonger",
+   "pos_m": [
+    34.0,
+    18.0
+   ]
+  },
+  {
+   "id": "tackle",
+   "pos_m": [
+    66.0,
+    18.0
+   ]
+  }
+ ],
+ "traffic": {
+  "axis": "x",
+  "trams": false,
+  "car_lanes": [
+   [
+    7.6,
+    1.0
+   ],
+   [
+    10.4,
+    -1.0
+   ]
+  ]
+ },
+ "ferry_lanes": [
+  [
+   73.0,
+   1.0
+  ]
+ ],
+ "signs": [
+  {
+   "pos_m": [
+    13.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_PATRAS_PORT"
+  },
+  {
+   "pos_m": [
+    39.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_ST_NICHOLAS"
+  },
+  {
+   "pos_m": [
+    78.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_FAROS"
+  },
+  {
+   "pos_m": [
+    91.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_ST_ANDREW"
+  }
+ ],
+ "pigeons_m": [
+  80.0,
+  13.0,
+  8.0,
+  4.0
+ ],
+ "gulls_m": [
+  [
+   28.0,
+   50.0
+  ],
+  [
+   46.0,
+   56.0
+  ],
+  [
+   66.0,
+   44.0
+  ],
+  [
+   84.0,
+   48.0
+  ],
+  [
+   14.0,
+   72.0
+  ]
+ ],
+ "entries_m": [
+  [
+   1.5,
+   19.0
+  ],
+  [
+   108.5,
+   19.0
+  ]
+ ],
+ "lanes_y": [
+  19.0
+ ],
+ "look_ahead_m": 7.0,
+ "ways": [
+  {
+   "id": "coach_thessaloniki",
+   "to": "thessaloniki_paralia",
+   "arrive": "coach_patras",
+   "pos_m": [
+    22.0,
+    15.5
+   ],
+   "kind": "coach",
+   "sign_key": "WORLD_SIGN_THESSALONIKI",
+   "minutes": 360
+  }
+ ],
+ "props": [
+  {
+   "kind": "planter",
+   "pos_m": [
+    4.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    10.0,
+    13.5
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    16.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    28.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "tea_table",
+   "pos_m": [
+    38.0,
+    13.7
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    44.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "tea_table",
+   "pos_m": [
+    50.0,
+    13.7
+   ]
+  },
+  {
+   "kind": "bike",
+   "pos_m": [
+    56.0,
+    13.6
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    60.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "tea_table",
+   "pos_m": [
+    72.0,
+    13.7
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    77.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    91.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bike",
+   "pos_m": [
+    97.0,
+    13.6
+   ]
+  },
+  {
+   "kind": "bin",
+   "pos_m": [
+    101.0,
+    13.3
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    105.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    24.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    29.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bin",
+   "pos_m": [
+    32.0,
+    25.5
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    58.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    63.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bin",
+   "pos_m": [
+    66.0,
+    25.5
+   ]
+  },
+  {
+   "kind": "bollard",
+   "pos_m": [
+    16.4,
+    34.0
+   ]
+  },
+  {
+   "kind": "bollard",
+   "pos_m": [
+    16.4,
+    50.0
+   ]
+  },
+  {
+   "kind": "crates",
+   "pos_m": [
+    12.0,
+    45.0
+   ]
+  },
+  {
+   "kind": "bollard",
+   "pos_m": [
+    49.4,
+    32.0
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    44.0,
+    36.0
+   ]
+  },
+  {
+   "kind": "crates",
+   "pos_m": [
+    43.0,
+    46.5
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    73.6,
+    32.6
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    82.2,
+    32.6
+   ]
+  }
+ ]
+}

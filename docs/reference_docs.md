@@ -302,6 +302,14 @@ Files in `.claude/skills/`; licences and copyright lines in `.claude/skills/THIR
 | Boccadasse: an old fishing village at the promenade's eastern end, houses in ochre, coral and sage green round a small pebble beach, gozzi still hauled up on it, a church on a higher level | Wikipedia (English), "Boccadasse"; dolcevia.com and visititaly.eu (search extracts read 2026-12-22) | CC BY-SA 4.0 (facts used, nothing copied); facts only |
 | The layout (the order of the fort and the Lido, sizes), the fort's outline, the lighthouse's look, the sea wall and its steps, the cabins' colours, the bell tower's shape, the people and their quests, the coach stops and the eight and six-hour trips (not a timetable) | Design fill | n/a |
 
+## Patras (2026-12-22)
+| Value | Source | Licence |
+| --- | --- | --- |
+| The Faros: the city's first lighthouse stood on the St Nicholas pier, the stone tower that followed was demolished in 1972; the present one was built in 1999 on the waterfront opposite St Andrew's, as a landmark with no maritime use | Wikipedia (English), "Patras Lighthouse"; patrasinfo.com (search extracts read 2026-12-22) | CC BY-SA 4.0 (facts used, nothing copied); facts only |
+| The Cathedral of St Andrew: a Greek cross, a central dome under a gold-plated cross of about 5 m, twelve smaller domes for the Apostles, close to the sea; one of the largest churches of Greece | Wikipedia (English), "Cathedral of Saint Andrew, Patras"; visitgreece.gr; agiosandreas.gr (search extracts read 2026-12-22) | CC BY-SA 4.0 (facts used, nothing copied); facts only |
+| The castle on the highest point of the city and the St Nicholas stairs that climb to it | Wikipedia (English), "Patras"; patrasinfo.com (search extracts read 2026-12-22) | CC BY-SA 4.0 (facts used, nothing copied); facts only |
+| The layout (the beach's place, sizes), the walls' outline, the number of flights, the houses, the Faros's details, the boats, the people and their quests, the coach stops and the six-hour trip (not a timetable) | Design fill | n/a |
+
 ## Fight moves and unhooking (2026-12-19)
 | Value | Source | Licence |
 | --- | --- | --- |

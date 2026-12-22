@@ -924,3 +924,18 @@ QUEST_GINO_DIVES_THANKS,"Two out of two! Here, coffee money and shrimp. A firm r
 QUEST_BIANCA_ORATA_TITLE,A gilthead for Boccadasse,Boccadasse'ye bir çipura,Una dorada para Boccadasse,Uma dourada para Boccadasse
 QUEST_BIANCA_ORATA_ASK,"My grandfather sold his catch on this beach. Bring me a gilthead of 28 cm or more, one he would have been proud of.","Dedem tuttuğunu bu plajda satardı. Bana 28 santim ve üstü bir çipura getir, onun gurur duyacağı gibi bir tane.","Mi abuelo vendía su pesca en esta playa. Tráeme una dorada de 28 cm o más, de las que le habrían enorgullecido.","O meu avô vendia o peixe nesta praia. Traz-me uma dourada de 28 cm ou mais, uma de que ele se orgulhasse."
 QUEST_BIANCA_ORATA_THANKS,"He would have shown it to the whole village. Take his favourite minnow, it still swims straight.","Bütün köye gösterirdi. En sevdiği maketi al, hâlâ düzgün yüzer.","Se la habría enseñado a todo el pueblo. Toma su minnow favorito, todavía nada recto.","Ele tê-la-ia mostrado à aldeia toda. Leva o minnow preferido dele, ainda nada direito."
+NPC_FOTIS,Fotis,Fotis,Fotis,Fotis
+NPC_DIMITRA,Dimitra,Dimitra,Dimitra,Dimitra
+NPC_PANOS,Panos,Panos,Panos,Panos
+NPC_VOULA,Voula,Voula,Voula,Voula
+WORLD_SIGN_PATRAS_PORT,Port,Liman,Puerto,Porto
+WORLD_SIGN_ST_NICHOLAS,St Nicholas,Aya Nikola,S. Nicolás,S. Nicolau
+WORLD_SIGN_FAROS,Faros,Faros,Faros,Faros
+WORLD_SIGN_ST_ANDREW,St Andrew,Aya Andrea,San Andrés,Sto. André
+WORLD_SIGN_PATRAS,Patras,Patras,Patras,Patras
+QUEST_FOTIS_LAVRAKI_TITLE,Two for the name day,İsim günü için iki levrek,Dos para el santo,Dois para o dia do santo
+QUEST_FOTIS_LAVRAKI_ASK,"My brother is called Andreas, and on St Andrew's day the whole street comes to eat. Bring me two sea bass.",Kardeşimin adı Andreas; Aziz Andreas gününde bütün sokak yemeğe gelir. Bana iki levrek getir.,Mi hermano se llama Andreas y el día de San Andrés viene a comer toda la calle. Tráeme dos lubinas.,O meu irmão chama-se Andreas e no dia de Santo André vem comer a rua toda. Traz-me dois robalos.
+QUEST_FOTIS_LAVRAKI_THANKS,Two! Now they can bring the cousins too. This minnow is yours: sea bass like it slow along the mole.,İki tane! Kuzenleri de getirsinler artık. Bu maket senin: levrek onu mendirek boyunca yavaş sever.,"¡Dos! Ya pueden traer también a los primos. Este minnow es tuyo: a la lubina le gusta lento, pegado al dique.","Dois! Já podem trazer também os primos. Este minnow é teu: o robalo gosta dele devagar, junto ao molhe."
+QUEST_DIMITRA_NIGHT2_TITLE,When the ferries sleep,Vapurlar uyurken,Cuando duermen los ferris,Quando os ferries dormem
+QUEST_DIMITRA_NIGHT2_ASK,"By day the engines keep the fish away. Land two after dark, on any nights you like, and tell me I am right.","Gündüz motorlar balığı kaçırır. Karanlıkta iki balık çıkar, istediğin gecelerde olsun; sonra haklıymışsın de.","De día los motores espantan a los peces. Saca dos de noche, las noches que quieras, y dime que tengo razón.","De dia os motores afastam o peixe. Tira dois de noite, nas noites que quiseres, e diz-me que tenho razão."
+QUEST_DIMITRA_NIGHT2_THANKS,I knew it! Take these shrimp. At night they smell further than any lure can swim.,"Biliyordum! Al şu karidesleri. Gece kokusu, bir maketin yüzdüğünden uzağa gider.",¡Lo sabía! Toma estas gambas. De noche su olor llega más lejos que cualquier señuelo.,Eu sabia! Leva estes camarões. De noite o cheiro chega mais longe do que qualquer amostra.
