@@ -815,6 +815,47 @@
      "cast": 10
     }
    }
+  },
+  {
+   "id": "livio_palamita",
+   "giver": "livio",
+   "title_key": "QUEST_LIVIO_PALAMITA_TITLE",
+   "ask_key": "QUEST_LIVIO_PALAMITA_ASK",
+   "thanks_key": "QUEST_LIVIO_PALAMITA_THANKS",
+   "need": {
+    "species": "palamut",
+    "count": 1,
+    "min_length_cm": 30
+   },
+   "reward": {
+    "money": 130,
+    "items": {
+     "spin_minnow": 1
+    },
+    "xp": {
+     "strike": 12
+    }
+   }
+  },
+  {
+   "id": "nevia_menole",
+   "giver": "nevia",
+   "title_key": "QUEST_NEVIA_MENOLE_TITLE",
+   "ask_key": "QUEST_NEVIA_MENOLE_ASK",
+   "thanks_key": "QUEST_NEVIA_MENOLE_THANKS",
+   "need": {
+    "species": "izmarit",
+    "count": 6
+   },
+   "reward": {
+    "money": 70,
+    "items": {
+     "lrf_soft": 6
+    },
+    "xp": {
+     "cast": 10
+    }
+   }
   }
  ]
 }

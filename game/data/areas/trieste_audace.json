@@ -1,0 +1,501 @@
+{
+ "id": "trieste_audace",
+ "spot_id": "trieste_audace",
+ "design_fill": true,
+ "note": "Layout is a design fill, not to scale: Trieste seen from the sea, so north is at the left. At the left the Canal Grande with Sant'Antonio Nuovo at its end, in the middle the Molo Audace (246 m in fact) with the bronze compass rose at its head, the San Giorgio basin on its left and the San Giusto basin on its right; at the right the Piazza Unità d'Italia, open to the sea, with the town hall and its clock tower, and the castle hill of San Giusto beside it. Placed for recognition in their order along the shore, not at their real distance (en.wikipedia.org/wiki/Molo_Audace, Canal_Grande_(Trieste), Piazza_Unità_d'Italia). The boats, the people and the coach times are design fills.",
+ "size_m": [
+  110.0,
+  76.0
+ ],
+ "px_per_m": 16.0,
+ "start_m": [
+  52.0,
+  20.0
+ ],
+ "rects": [
+  {
+   "kind": "building",
+   "rect": [
+    0.0,
+    0.0,
+    10.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "houses",
+   "seed": 12
+  },
+  {
+   "kind": "building",
+   "rect": [
+    10.0,
+    0.0,
+    30.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "canal_grande"
+  },
+  {
+   "kind": "building",
+   "rect": [
+    40.0,
+    0.0,
+    16.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "houses",
+   "seed": 15
+  },
+  {
+   "kind": "building",
+   "rect": [
+    56.0,
+    0.0,
+    34.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "piazza_unita"
+  },
+  {
+   "kind": "building",
+   "rect": [
+    90.0,
+    0.0,
+    20.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "hill_fort",
+   "seed": 6
+  },
+  {
+   "kind": "road",
+   "rect": [
+    0.0,
+    6.0,
+    110.0,
+    6.0
+   ],
+   "blocked": true
+  },
+  {
+   "kind": "plaza",
+   "rect": [
+    0.0,
+    12.0,
+    110.0,
+    14.0
+   ],
+   "blocked": false
+  },
+  {
+   "kind": "water",
+   "rect": [
+    0.0,
+    26.0,
+    110.0,
+    50.0
+   ],
+   "blocked": true
+  },
+  {
+   "kind": "pier",
+   "rect": [
+    48.0,
+    25.0,
+    9.0,
+    46.0
+   ],
+   "blocked": false
+  },
+  {
+   "kind": "building",
+   "rect": [
+    51.6,
+    67.0,
+    1.8,
+    1.0
+   ],
+   "blocked": true,
+   "look": "wind_rose"
+  },
+  {
+   "kind": "building",
+   "rect": [
+    74.0,
+    31.0,
+    24.0,
+    9.0
+   ],
+   "blocked": true,
+   "look": "moored_boats",
+   "seed": 13
+  }
+ ],
+ "rails": [],
+ "lamps_m": [
+  [
+   6.0,
+   25.0
+  ],
+  [
+   22.0,
+   25.0
+  ],
+  [
+   36.0,
+   25.0
+  ],
+  [
+   62.0,
+   25.0
+  ],
+  [
+   76.0,
+   25.0
+  ],
+  [
+   92.0,
+   25.0
+  ],
+  [
+   106.0,
+   25.0
+  ]
+ ],
+ "markers": [
+  {
+   "position_id": "trieste_san_giorgio",
+   "pos_m": [
+    48.7,
+    40.0
+   ],
+   "facing": "W"
+  },
+  {
+   "position_id": "trieste_san_giusto",
+   "pos_m": [
+    56.3,
+    48.0
+   ],
+   "facing": "E"
+  },
+  {
+   "position_id": "trieste_tip",
+   "pos_m": [
+    48.7,
+    65.0
+   ],
+   "facing": "W"
+  }
+ ],
+ "shops": [
+  {
+   "id": "fishmonger",
+   "pos_m": [
+    38.0,
+    18.0
+   ]
+  },
+  {
+   "id": "tackle",
+   "pos_m": [
+    68.0,
+    18.0
+   ]
+  }
+ ],
+ "traffic": {
+  "axis": "x",
+  "trams": false,
+  "car_lanes": [
+   [
+    7.6,
+    1.0
+   ],
+   [
+    10.4,
+    -1.0
+   ]
+  ]
+ },
+ "ferry_lanes": [
+  [
+   73.5,
+   -1.0
+  ]
+ ],
+ "signs": [
+  {
+   "pos_m": [
+    14.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_CANAL_GRANDE"
+  },
+  {
+   "pos_m": [
+    44.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_MOLO_AUDACE"
+  },
+  {
+   "pos_m": [
+    83.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_PIAZZA_UNITA"
+  }
+ ],
+ "pigeons_m": [
+  74.0,
+  13.0,
+  8.0,
+  4.0
+ ],
+ "gulls_m": [
+  [
+   25.0,
+   45.0
+  ],
+  [
+   42.0,
+   58.0
+  ],
+  [
+   64.0,
+   52.0
+  ],
+  [
+   90.0,
+   56.0
+  ],
+  [
+   52.0,
+   72.0
+  ]
+ ],
+ "entries_m": [
+  [
+   1.5,
+   19.0
+  ],
+  [
+   108.5,
+   19.0
+  ]
+ ],
+ "lanes_y": [
+  19.0
+ ],
+ "look_ahead_m": 7.0,
+ "ways": [
+  {
+   "id": "coach_napoli",
+   "to": "napoli_moli",
+   "arrive": "coach_trieste",
+   "pos_m": [
+    26.0,
+    15.5
+   ],
+   "kind": "coach",
+   "sign_key": "WORLD_SIGN_NAPLES",
+   "minutes": 600
+  }
+ ],
+ "props": [
+  {
+   "kind": "planter",
+   "pos_m": [
+    4.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    10.0,
+    13.5
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    18.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "tea_table",
+   "pos_m": [
+    34.0,
+    13.7
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    42.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "tea_table",
+   "pos_m": [
+    48.0,
+    13.7
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    54.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "tea_table",
+   "pos_m": [
+    62.0,
+    13.7
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    68.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    86.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bike",
+   "pos_m": [
+    92.0,
+    13.6
+   ]
+  },
+  {
+   "kind": "bin",
+   "pos_m": [
+    97.0,
+    13.3
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    104.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    11.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    28.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bin",
+   "pos_m": [
+    31.0,
+    25.5
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    41.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    67.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    71.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bin",
+   "pos_m": [
+    79.0,
+    25.5
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    88.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    99.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bollard",
+   "pos_m": [
+    56.4,
+    34.0
+   ]
+  },
+  {
+   "kind": "bollard",
+   "pos_m": [
+    48.6,
+    53.0
+   ]
+  },
+  {
+   "kind": "bollard",
+   "pos_m": [
+    56.4,
+    62.0
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    52.5,
+    44.0
+   ]
+  },
+  {
+   "kind": "crates",
+   "pos_m": [
+    54.8,
+    57.0
+   ]
+  }
+ ]
+}

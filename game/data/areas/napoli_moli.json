@@ -424,5 +424,19 @@
     50.0
    ]
   }
+ ],
+ "ways": [
+  {
+   "id": "coach_trieste",
+   "to": "trieste_audace",
+   "arrive": "coach_napoli",
+   "pos_m": [
+    94.0,
+    15.5
+   ],
+   "kind": "coach",
+   "sign_key": "WORLD_SIGN_TRIESTE",
+   "minutes": 600
+  }
  ]
 }
