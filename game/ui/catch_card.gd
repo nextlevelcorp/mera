@@ -146,6 +146,23 @@ static func draw_fish(ci: CanvasItem, species_id: String, c: Vector2, length_px:
 				var x := -length_px * 0.2 + float(i) * length_px * 0.13
 				ci.draw_line(c + Vector2(x, -h * 0.45), c + Vector2(x, h * 0.4), back.darkened(0.3), 10.0 * w, true)
 			ci.draw_circle(c + Vector2(-length_px * 0.32, 0), h * 0.09, Color(0.1, 0.1, 0.1))
+		"two_bands":
+			ci.draw_line(c + Vector2(length_px * 0.24, -h * 0.42), c + Vector2(length_px * 0.24, h * 0.12), Color(0.1, 0.1, 0.12), 26.0 * w, true)
+			ci.draw_line(c + Vector2(-length_px * 0.28, -h * 0.17), c + Vector2(-length_px * 0.28, h * 0.15), Color(0.1, 0.1, 0.12), 28.0 * w, true)
+		"fine_bands":
+			for i in 11:
+				var x := -length_px * 0.26 + float(i) * length_px * 0.047
+				var top := h * 0.44 * _depth((x + length_px * 0.36) / (length_px * 0.86))
+				ci.draw_line(c + Vector2(x, -top), c + Vector2(x, top * 0.55), back.darkened(0.25), (7.0 if i % 2 == 0 else 4.0) * w, true)
+		"tail_spot":
+			for row: Array in [[Color(0.95, 0.96, 0.97), 52.0], [Color(0.08, 0.08, 0.1), 28.0]]:
+				ci.draw_line(c + Vector2(-length_px * 0.27, -h * 0.2), c + Vector2(-length_px * 0.27, h * 0.12), row[0], float(row[1]) * w, true)
+		"zigzag":
+			var zig := PackedVector2Array()
+			for i in 15:
+				zig.append(c + Vector2(lerpf(-length_px * 0.32, length_px * 0.24, float(i) / 14.0), -h * (0.17 if i % 2 == 0 else 0.03)))
+			ci.draw_polyline(zig, LandingView.ORANGE, 14.0 * w, true)
+			ci.draw_circle(c + Vector2(length_px * 0.18, h * 0.1), h * 0.07, Color(0.1, 0.14, 0.28))
 	if shadow.a > 0.0:
 		return
 	ci.draw_circle(head - Vector2(length_px * 0.1, h * 0.06), h * 0.08, Color(0.95, 0.9, 0.7))

@@ -9,7 +9,10 @@
   "kalamar": 420,
   "cipura": 250,
   "levrek": 280,
-  "sargoz": 200
+  "sargoz": 200,
+  "karagoz": 180,
+  "mirmir": 200,
+  "melanur": 120
  },
  "default_price_per_kg": 80,
  "lures": [

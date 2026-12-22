@@ -1707,6 +1707,57 @@
      0.75,
      0.75
     ]
+   },
+   {
+    "species_id": "karagoz",
+    "abundance_by_month": [
+     0.45,
+     0.45,
+     0.45,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.55,
+     0.55,
+     0.5,
+     0.45
+    ]
+   },
+   {
+    "species_id": "mirmir",
+    "abundance_by_month": [
+     0.15,
+     0.15,
+     0.2,
+     0.3,
+     0.4,
+     0.45,
+     0.45,
+     0.45,
+     0.45,
+     0.35,
+     0.25,
+     0.15
+    ]
+   },
+   {
+    "species_id": "mercan",
+    "abundance_by_month": [
+     0.05,
+     0.05,
+     0.05,
+     0.06,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.08,
+     0.06,
+     0.05,
+     0.05
+    ]
    }
   ],
   "positions": [
@@ -1863,7 +1914,7 @@
      "accessed": "2026-11-22"
     },
     "species": {
-     "source": "Main species at the breakwaters: dorada (gilthead), breca, herrera, mojarra, sargo (white sea bream) and pargo; medium-size gilthead on the Benabola breakwater, the one sheltered in a storm; float fishing ('a boya'): Junta de Andalucía, 'La pesca marítima de recreo en Andalucía' (Consejería de Agricultura y Pesca, 2008): https://juntadeandalucia.es/sites/default/files/2020-04/1337161077Pesca_marxtima_de_recreo.pdf. Monthly abundances are design fills.",
+     "source": "Main species at the breakwaters: dorada (gilthead), breca, herrera, mojarra, sargo (white sea bream) and pargo; medium-size gilthead on the Benabola breakwater, the one sheltered in a storm; float fishing ('a boya'): Junta de Andalucía, 'La pesca marítima de recreo en Andalucía' (Consejería de Agricultura y Pesca, 2008): https://juntadeandalucia.es/sites/default/files/2020-04/1337161077Pesca_marxtima_de_recreo.pdf. Monthly abundances are design fills. Added 2026-12-22 from the same list: mojarra (Diplodus vulgaris), herrera (Lithognathus mormyrus) and breca (Pagellus erythrinus).",
      "accessed": "2026-11-22"
     }
    }
@@ -2168,6 +2219,40 @@
      0.5,
      0.45
     ]
+   },
+   {
+    "species_id": "mirmir",
+    "abundance_by_month": [
+     0.15,
+     0.15,
+     0.2,
+     0.3,
+     0.4,
+     0.45,
+     0.45,
+     0.45,
+     0.45,
+     0.35,
+     0.25,
+     0.15
+    ]
+   },
+   {
+    "species_id": "hani",
+    "abundance_by_month": [
+     0.15,
+     0.15,
+     0.2,
+     0.25,
+     0.3,
+     0.35,
+     0.35,
+     0.35,
+     0.3,
+     0.25,
+     0.2,
+     0.15
+    ]
    }
   ],
   "positions": [
@@ -2370,7 +2455,7 @@
      "accessed": "2026-11-22"
     },
     "species": {
-     "source": "Main species on the Espigón de Almería: herrera, sargo (white sea bream), tordo, vaquita, robalo (sea bass), dorada (gilthead) and pargo; about a hundred concrete fishing platforms on the open-sea side, some lost to a recent infill: Junta de Andalucía, 'La pesca marítima de recreo en Andalucía' (Consejería de Agricultura y Pesca, 2008): https://juntadeandalucia.es/sites/default/files/2020-04/1337161077Pesca_marxtima_de_recreo.pdf. Monthly abundances are design fills.",
+     "source": "Main species on the Espigón de Almería: herrera, sargo (white sea bream), tordo, vaquita, robalo (sea bass), dorada (gilthead) and pargo; about a hundred concrete fishing platforms on the open-sea side, some lost to a recent infill: Junta de Andalucía, 'La pesca marítima de recreo en Andalucía' (Consejería de Agricultura y Pesca, 2008): https://juntadeandalucia.es/sites/default/files/2020-04/1337161077Pesca_marxtima_de_recreo.pdf. Monthly abundances are design fills. Added 2026-12-22: herrera (Lithognathus mormyrus) from the same list, and painted comber (Serranus scriba) from GBIF: 52 records in the box 36.70-36.90 N, 2.60-2.30 W.",
      "accessed": "2026-11-22"
     }
    }
@@ -2486,6 +2571,23 @@
      0.2,
      0.3,
      0.3
+    ]
+   },
+   {
+    "species_id": "mirmir",
+    "abundance_by_month": [
+     0.15,
+     0.15,
+     0.2,
+     0.3,
+     0.4,
+     0.45,
+     0.45,
+     0.45,
+     0.45,
+     0.35,
+     0.25,
+     0.15
     ]
    }
   ],
@@ -2643,7 +2745,7 @@
      "accessed": "2026-11-22"
     },
     "species": {
-     "source": "Fishing from the Naples piers (Beverello to San Vincenzo, the latter for competitions): mullet, sea bass, some bream and striped sea bream, per Visit Naples (Comune di Napoli tourism site), read as a search summary only: https://www.visitnaples.eu/en/neapolitanity/discover-naples/fishing-in-naples-the-best-places-for-fans. GBIF.org occurrence search (api.gbif.org, accessed 2026-11-22), records in the box 40.70-40.95 N, 14.00-14.45 E: Diplodus sargus 25, Spicara smaris 6, Loligo vulgaris 5, Sparus aurata 4, Dicentrarchus labrax 3, Sarda sarda 3, Trachurus trachurus 1, Pomatomus saltatrix 1. A species is listed with at least 3 records. Monthly abundances are design fills.",
+     "source": "Fishing from the Naples piers (Beverello to San Vincenzo, the latter for competitions): mullet, sea bass, some bream and striped sea bream, per Visit Naples (Comune di Napoli tourism site), read as a search summary only: https://www.visitnaples.eu/en/neapolitanity/discover-naples/fishing-in-naples-the-best-places-for-fans. GBIF.org occurrence search (api.gbif.org, accessed 2026-11-22), records in the box 40.70-40.95 N, 14.00-14.45 E: Diplodus sargus 25, Spicara smaris 6, Loligo vulgaris 5, Sparus aurata 4, Dicentrarchus labrax 3, Sarda sarda 3, Trachurus trachurus 1, Pomatomus saltatrix 1. A species is listed with at least 3 records. Monthly abundances are design fills. Striped sea bream (Lithognathus mormyrus), named by the first source, added 2026-12-22.",
      "accessed": "2026-11-22"
     }
    }
@@ -3079,6 +3181,142 @@
      0.45,
      0.5
     ]
+   },
+   {
+    "species_id": "gunbaligi",
+    "abundance_by_month": [
+     0.2,
+     0.2,
+     0.25,
+     0.35,
+     0.5,
+     0.6,
+     0.6,
+     0.6,
+     0.55,
+     0.4,
+     0.3,
+     0.2
+    ]
+   },
+   {
+    "species_id": "karagoz",
+    "abundance_by_month": [
+     0.45,
+     0.45,
+     0.45,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.55,
+     0.55,
+     0.5,
+     0.45
+    ]
+   },
+   {
+    "species_id": "melanur",
+    "abundance_by_month": [
+     0.2,
+     0.2,
+     0.25,
+     0.35,
+     0.5,
+     0.55,
+     0.6,
+     0.6,
+     0.55,
+     0.45,
+     0.3,
+     0.2
+    ]
+   },
+   {
+    "species_id": "mirmir",
+    "abundance_by_month": [
+     0.15,
+     0.15,
+     0.2,
+     0.3,
+     0.4,
+     0.45,
+     0.45,
+     0.45,
+     0.45,
+     0.35,
+     0.25,
+     0.15
+    ]
+   },
+   {
+    "species_id": "isparoz",
+    "abundance_by_month": [
+     0.2,
+     0.2,
+     0.25,
+     0.35,
+     0.4,
+     0.45,
+     0.45,
+     0.45,
+     0.4,
+     0.35,
+     0.25,
+     0.2
+    ]
+   },
+   {
+    "species_id": "iskorpit",
+    "abundance_by_month": [
+     0.25,
+     0.25,
+     0.25,
+     0.25,
+     0.25,
+     0.25,
+     0.25,
+     0.25,
+     0.25,
+     0.25,
+     0.25,
+     0.25
+    ]
+   },
+   {
+    "species_id": "hani",
+    "abundance_by_month": [
+     0.15,
+     0.15,
+     0.2,
+     0.25,
+     0.3,
+     0.35,
+     0.35,
+     0.35,
+     0.3,
+     0.25,
+     0.2,
+     0.15
+    ]
+   },
+   {
+    "species_id": "eskina",
+    "abundance_by_month": [
+     0.05,
+     0.05,
+     0.05,
+     0.05,
+     0.05,
+     0.05,
+     0.05,
+     0.05,
+     0.05,
+     0.05,
+     0.05,
+     0.05
+    ]
    }
   ],
   "positions": [
@@ -3236,7 +3474,7 @@
      "accessed": "2026-11-22"
     },
     "species": {
-     "source": "GBIF.org occurrence search (api.gbif.org, accessed 2026-11-22), records in the box 44.30-44.45 N, 8.70-9.10 E: Diplodus sargus 13, Sparus aurata 9, Dicentrarchus labrax 3, Loligo vulgaris 2, Sarda sarda 2, Pomatomus saltatrix 1, Trachurus trachurus 0. A species is listed with at least 3 records. Monthly abundances are design fills.",
+     "source": "GBIF.org occurrence search (api.gbif.org, accessed 2026-11-22), records in the box 44.30-44.45 N, 8.70-9.10 E: Diplodus sargus 13, Sparus aurata 9, Dicentrarchus labrax 3, Loligo vulgaris 2, Sarda sarda 2, Pomatomus saltatrix 1, Trachurus trachurus 0. A species is listed with at least 3 records. Monthly abundances are design fills. Added 2026-12-22, same box and rule, counted again on that day: Coris julis 14, Diplodus vulgaris 7, Lithognathus mormyrus 6, Scorpaena porcus 6, Diplodus annularis 5, Sciaena umbra 5, Serranus scriba 4, Oblada melanurus 3. Also at 3 or more and left out: Engraulis encrasicolus 5 and Spicara maena 4 (fish of open water), Mullus barbatus 3 (a fish of mud).",
      "accessed": "2026-11-22"
     }
    }
@@ -3842,6 +4080,74 @@
      0.45,
      0.5
     ]
+   },
+   {
+    "species_id": "kefal",
+    "abundance_by_month": [
+     0.3,
+     0.3,
+     0.35,
+     0.4,
+     0.45,
+     0.45,
+     0.4,
+     0.4,
+     0.45,
+     0.5,
+     0.4,
+     0.3
+    ]
+   },
+   {
+    "species_id": "karagoz",
+    "abundance_by_month": [
+     0.45,
+     0.45,
+     0.45,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.55,
+     0.55,
+     0.5,
+     0.45
+    ]
+   },
+   {
+    "species_id": "melanur",
+    "abundance_by_month": [
+     0.2,
+     0.2,
+     0.25,
+     0.35,
+     0.5,
+     0.55,
+     0.6,
+     0.6,
+     0.55,
+     0.45,
+     0.3,
+     0.2
+    ]
+   },
+   {
+    "species_id": "isparoz",
+    "abundance_by_month": [
+     0.2,
+     0.2,
+     0.25,
+     0.35,
+     0.4,
+     0.45,
+     0.45,
+     0.45,
+     0.4,
+     0.35,
+     0.25,
+     0.2
+    ]
    }
   ],
   "positions": [
@@ -3997,7 +4303,7 @@
      "accessed": "2026-11-22"
     },
     "species": {
-     "source": "Shore anglers in the Ionian and the northern and central Aegean (406 surveyed, 2008-2012): gilthead sea bream, mullets and Diplodus species were more than 48% of the catch, sea bass prominent; Moutopoulos, Katselis and Kios, 'Estimation and reconstruction of shore-based recreational angling fisheries catches in the Greek Seas (1950-2010)', read as a search summary only: https://ir.lib.uth.gr/xmlui/handle/11615/31176. GBIF.org occurrence search (api.gbif.org, accessed 2026-11-22), records in the box 38.20-38.32 N, 21.65-21.80 E: Sparus aurata 3, Dicentrarchus labrax 1, Diplodus sargus 1. A species is listed with at least 3 records. Monthly abundances are design fills.",
+     "source": "Shore anglers in the Ionian and the northern and central Aegean (406 surveyed, 2008-2012): gilthead sea bream, mullets and Diplodus species were more than 48% of the catch, sea bass prominent; Moutopoulos, Katselis and Kios, 'Estimation and reconstruction of shore-based recreational angling fisheries catches in the Greek Seas (1950-2010)', read as a search summary only: https://ir.lib.uth.gr/xmlui/handle/11615/31176. GBIF.org occurrence search (api.gbif.org, accessed 2026-11-22), records in the box 38.20-38.32 N, 21.65-21.80 E: Sparus aurata 3, Dicentrarchus labrax 1, Diplodus sargus 1. A species is listed with at least 3 records. Monthly abundances are design fills. Added 2026-12-22: GBIF records in the Gulf of Patras up to the Rio strait (38.10-38.45 N, 21.10-21.77 E): Chelon auratus 20, Dicentrarchus labrax 8, Diplodus vulgaris 3, Oblada melanurus 3. Diplodus annularis has 2 records there and rests on the same survey, whose summary covers the Patraikos Gulf and puts annular sea bream with sea bass, white and gilthead sea bream at more than 40% of the catch (read as a search summary only).",
      "accessed": "2026-11-22"
     }
    }

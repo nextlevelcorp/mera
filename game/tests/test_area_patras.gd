@@ -46,6 +46,8 @@ func test_patras_has_its_castle_church_lighthouse_people_and_quests() -> void:
 		givers[quest["id"]] = quest["giver"]
 	assert_eq(String(givers.get("fotis_lavraki", "")), "fotis", "Fotis asks for two sea bass")
 	assert_eq(String(givers.get("dimitra_night2", "")), "dimitra", "Dimitra for two fish at night")
+	assert_eq(String(givers.get("fotis_kefalos", "")), "fotis", "then Fotis for a mullet")
+	assert_eq(String(givers.get("dimitra_soup", "")), "dimitra", "and Dimitra for three annular seabream")
 
 
 func test_the_coach_joins_patras_and_thessaloniki_both_ways() -> void:

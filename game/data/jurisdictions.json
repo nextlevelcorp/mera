@@ -138,6 +138,30 @@
     "no_minimum": true,
     "status": "read",
     "note": "Neogobius melanostomus is not in Çizelge 7: 'Diğer türler', no size limit"
+   },
+   {
+    "species_id": "karagoz",
+    "min_length_cm": 18,
+    "status": "read",
+    "note": "Çizelge 7: Karagöz (Diplodus vulgaris), 18 cm"
+   },
+   {
+    "species_id": "mirmir",
+    "no_minimum": true,
+    "status": "read",
+    "note": "Lithognathus mormyrus is not in Çizelge 7: 'Diğer türler', no size limit"
+   },
+   {
+    "species_id": "melanur",
+    "no_minimum": true,
+    "status": "read",
+    "note": "Oblada melanurus is not in Çizelge 7: 'Diğer türler', no size limit"
+   },
+   {
+    "species_id": "gunbaligi",
+    "no_minimum": true,
+    "status": "read",
+    "note": "Coris julis is not in Çizelge 7: 'Diğer türler', no size limit"
    }
   ],
   "provenance": {
@@ -208,6 +232,30 @@
     "min_length_cm": 23,
     "status": "read",
     "note": "Annex IX Part A: Diplodus sargus 23 cm"
+   },
+   {
+    "species_id": "karagoz",
+    "min_length_cm": 18,
+    "status": "read",
+    "note": "Annex IX Part A: Diplodus vulgaris 18 cm"
+   },
+   {
+    "species_id": "mirmir",
+    "min_length_cm": 20,
+    "status": "read",
+    "note": "Annex IX Part A: Lithognathus mormyrus 20 cm"
+   },
+   {
+    "species_id": "mercan",
+    "min_length_cm": 15,
+    "status": "read",
+    "note": "Annex IX Part A: Pagellus erythrinus 15 cm"
+   },
+   {
+    "species_id": "hani",
+    "no_minimum": true,
+    "status": "read",
+    "note": "Serranus scriba is not in Annex IX"
    }
   ],
   "provenance": {
@@ -278,6 +326,54 @@
     "min_length_cm": 23,
     "status": "applied_by_design",
     "note": "Not in Article 87: the stricter EU Annex IX size (23 cm) is applied by design (D11)"
+   },
+   {
+    "species_id": "karagoz",
+    "min_length_cm": 18,
+    "status": "applied_by_design",
+    "note": "Not in Article 87: the stricter EU Annex IX size (Diplodus vulgaris 18 cm) is applied by design (D11)"
+   },
+   {
+    "species_id": "mirmir",
+    "min_length_cm": 20,
+    "status": "applied_by_design",
+    "note": "Not in Article 87: the stricter EU Annex IX size (Lithognathus mormyrus 20 cm) is applied by design (D11)"
+   },
+   {
+    "species_id": "isparoz",
+    "min_length_cm": 12,
+    "status": "applied_by_design",
+    "note": "Not in Article 87: the stricter EU Annex IX size (Diplodus annularis 12 cm) is applied by design (D11)"
+   },
+   {
+    "species_id": "melanur",
+    "min_length_cm": 7,
+    "status": "read",
+    "note": "Not listed; the 7 cm juvenile rule"
+   },
+   {
+    "species_id": "gunbaligi",
+    "min_length_cm": 7,
+    "status": "read",
+    "note": "Not listed; the 7 cm juvenile rule"
+   },
+   {
+    "species_id": "hani",
+    "min_length_cm": 7,
+    "status": "read",
+    "note": "Not listed; the 7 cm juvenile rule"
+   },
+   {
+    "species_id": "iskorpit",
+    "min_length_cm": 7,
+    "status": "read",
+    "note": "Not listed; the 7 cm juvenile rule"
+   },
+   {
+    "species_id": "eskina",
+    "min_length_cm": 7,
+    "status": "read",
+    "note": "Not listed; the 7 cm juvenile rule"
    }
   ],
   "provenance": {
@@ -405,6 +501,30 @@
     "min_length_cm": 23,
     "status": "unofficial",
     "note": "Not in the guide's table: the EU Annex IX size (23 cm) by design"
+   },
+   {
+    "species_id": "karagoz",
+    "min_length_cm": 18,
+    "status": "unofficial",
+    "note": "Not in the guide's table: the EU Annex IX size (Diplodus vulgaris 18 cm) by design"
+   },
+   {
+    "species_id": "isparoz",
+    "min_length_cm": 12,
+    "status": "unofficial",
+    "note": "Not in the guide's table: the EU Annex IX size (Diplodus annularis 12 cm) by design"
+   },
+   {
+    "species_id": "melanur",
+    "min_length_cm": 23,
+    "status": "unofficial",
+    "note": "No size in the guide or in Annex IX: the guide's rule that other fish under 150 g go back, turned into a length with the species' length-weight relation"
+   },
+   {
+    "species_id": "kefal",
+    "min_length_cm": 28,
+    "status": "unofficial",
+    "note": "No size in the guide or in Annex IX: the guide's rule that other fish under 150 g go back, turned into a length with the species' length-weight relation"
    }
   ],
   "provenance": {
