@@ -30,11 +30,25 @@ func test_genoa_and_patras_no_longer_share_one_short_list() -> void:
 	for id: String in ["karagoz", "mirmir", "mercan"]:
 		assert_true(_species_at("puerto_banus").has(id), "%s is on the Junta's list for Puerto Banús" % id)
 	assert_true(_species_at("almeria_espigon").has("mirmir"), "herrera is on its list for Almería")
+	for id: String in ["iskorpit", "melanur", "isparoz", "gunbaligi", "karagoz", "zargana", "mercan"]:
+		assert_true(_species_at("almeria_espigon").has(id), "%s lives at Almería" % id)
+	assert_true(not _species_at("almeria_espigon").has("barbunya"), "a mullet of the mud is not caught off the blocks")
+	for id: String in ["sargoz", "levrek", "cipura", "karagoz", "gunbaligi", "melanur", "hani", "iskorpit", "mirmir"]:
+		assert_true(_species_at("maro").has(id), "%s lives at Maro" % id)
 	assert_true(_species_at("napoli_moli").has("mirmir"), "and Visit Naples names striped seabream on the piers")
 
 
+func test_the_white_seabream_stays_the_fish_of_maro() -> void:
+	var by := {}
+	for s: Dictionary in Db.record("spot", "maro")["species"]:
+		by[s["species_id"]] = s["abundance_by_month"]
+	for id: String in by:
+		for m in 12:
+			assert_true(float(by["sargoz"][m]) >= float(by[id][m]), "the Junta's guide names sargos first: %s in month %d" % [id, m + 1])
+
+
 func test_every_fish_of_a_spot_has_its_country_s_rule() -> void:
-	for spot_id: String in ["genova_corso_italia", "patras_port", "puerto_banus", "almeria_espigon"]:
+	for spot_id: String in ["genova_corso_italia", "patras_port", "puerto_banus", "almeria_espigon", "maro"]:
 		var jur := String(Db.record("spot", spot_id)["jurisdiction"])
 		for id: String in _species_at(spot_id):
 			var r := Regulations.rule(Db.database(), jur, id)
@@ -43,6 +57,7 @@ func test_every_fish_of_a_spot_has_its_country_s_rule() -> void:
 	assert_eq(_size("es_andalusia", "karagoz"), 18.0, "Annex IX: Diplodus vulgaris 18 cm")
 	assert_eq(_size("es_andalusia", "mirmir"), 20.0, "Annex IX: Lithognathus mormyrus 20 cm")
 	assert_eq(_size("es_andalusia", "mercan"), 15.0, "Annex IX: Pagellus erythrinus 15 cm")
+	assert_eq(_size("es_andalusia", "isparoz"), 12.0, "Annex IX: Diplodus annularis 12 cm")
 	assert_eq(_size("tr_national", "karagoz"), 18.0, "Çizelge 7: Karagöz 18 cm")
 	assert_eq(_size("it_national", "gunbaligi"), 7.0, "Italy: the 7 cm juvenile rule for a fish on no list")
 
@@ -87,9 +102,9 @@ func test_weights_follow_their_studies() -> void:
 	assert_near(_kg(Db.record("species", "gunbaligi"), 23.0), 0.116, "rainbow wrasse, 116 g", 0.03)
 
 
-func test_the_new_fish_bite_at_genoa_and_patras() -> void:
+func test_the_new_fish_bite_at_their_shores() -> void:
 	var cond := {"slot": "day", "month": 6, "wind_dir": "SW", "wind_ms": 3}
-	for row: Array in [["genova_scogliera", ["gunbaligi", "karagoz", "melanur"]], ["patras_mole", ["kefal", "karagoz", "melanur"]]]:
+	for row: Array in [["genova_scogliera", ["gunbaligi", "karagoz", "melanur"]], ["patras_mole", ["kefal", "karagoz", "melanur"]], ["maro_rocks", ["gunbaligi", "karagoz", "hani"]], ["almeria_sea", ["gunbaligi", "karagoz", "melanur"]]]:
 		var ctx := FightSetup.build(Db.database(), "sargoz", "float", row[0], 0.5, cond)
 		var w := WaitSim.new(ctx, Db.constants(), Db.database()["species"], 20.0, 1)
 		for id: String in row[1]:

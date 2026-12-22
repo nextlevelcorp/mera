@@ -1980,6 +1980,125 @@
      0.35,
      0.4
     ]
+   },
+   {
+    "species_id": "cipura",
+    "abundance_by_month": [
+     0.14,
+     0.14,
+     0.16,
+     0.17,
+     0.19,
+     0.21,
+     0.21,
+     0.21,
+     0.23,
+     0.21,
+     0.17,
+     0.16
+    ]
+   },
+   {
+    "species_id": "karagoz",
+    "abundance_by_month": [
+     0.16,
+     0.16,
+     0.16,
+     0.17,
+     0.17,
+     0.17,
+     0.17,
+     0.17,
+     0.19,
+     0.19,
+     0.17,
+     0.16
+    ]
+   },
+   {
+    "species_id": "gunbaligi",
+    "abundance_by_month": [
+     0.07,
+     0.07,
+     0.09,
+     0.12,
+     0.17,
+     0.21,
+     0.21,
+     0.21,
+     0.19,
+     0.14,
+     0.1,
+     0.07
+    ]
+   },
+   {
+    "species_id": "melanur",
+    "abundance_by_month": [
+     0.02,
+     0.02,
+     0.03,
+     0.04,
+     0.06,
+     0.07,
+     0.07,
+     0.07,
+     0.07,
+     0.05,
+     0.04,
+     0.02
+    ]
+   },
+   {
+    "species_id": "hani",
+    "abundance_by_month": [
+     0.2,
+     0.2,
+     0.26,
+     0.33,
+     0.39,
+     0.45,
+     0.45,
+     0.45,
+     0.39,
+     0.33,
+     0.26,
+     0.2
+    ]
+   },
+   {
+    "species_id": "iskorpit",
+    "abundance_by_month": [
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5
+    ]
+   },
+   {
+    "species_id": "mirmir",
+    "abundance_by_month": [
+     0.15,
+     0.15,
+     0.2,
+     0.3,
+     0.4,
+     0.45,
+     0.45,
+     0.45,
+     0.45,
+     0.35,
+     0.25,
+     0.15
+    ]
    }
   ],
   "positions": [
@@ -2136,7 +2255,7 @@
      "accessed": "2026-11-22"
     },
     "species": {
-     "source": "Rockfishing on Málaga's eastern coast: good-size white sea bream (sargos) and some sea bass (robalo) as the commonest catches: Junta de Andalucía, 'La pesca marítima de recreo en Andalucía' (Consejería de Agricultura y Pesca, 2008): https://juntadeandalucia.es/sites/default/files/2020-04/1337161077Pesca_marxtima_de_recreo.pdf. Monthly abundances are design fills.",
+     "source": "Rockfishing on Málaga's eastern coast: good-size white sea bream (sargos) and some sea bass (robalo) as the commonest catches: Junta de Andalucía, 'La pesca marítima de recreo en Andalucía' (Consejería de Agricultura y Pesca, 2008): https://juntadeandalucia.es/sites/default/files/2020-04/1337161077Pesca_marxtima_de_recreo.pdf. Monthly abundances are design fills. Added 2026-12-22 from GBIF records in the box 36.70-36.80 N, 3.95-3.72 W (3 or more, and a fish anglers can meet from this shore): Coris julis 59, Oblada melanurus 54, Serranus scriba 54, Diplodus vulgaris 53, Scorpaena porcus 37, Lithognathus mormyrus 20, Sparus aurata 16. Counts only, no record copied (api.gbif.org). Their abundances are kept low, so the white sea bream and sea bass of the guide stay the usual catch.",
      "accessed": "2026-11-22"
     }
    }
@@ -2252,6 +2371,125 @@
      0.25,
      0.2,
      0.15
+    ]
+   },
+   {
+    "species_id": "iskorpit",
+    "abundance_by_month": [
+     0.25,
+     0.25,
+     0.25,
+     0.25,
+     0.25,
+     0.25,
+     0.25,
+     0.25,
+     0.25,
+     0.25,
+     0.25,
+     0.25
+    ]
+   },
+   {
+    "species_id": "melanur",
+    "abundance_by_month": [
+     0.2,
+     0.2,
+     0.25,
+     0.35,
+     0.5,
+     0.55,
+     0.6,
+     0.6,
+     0.55,
+     0.45,
+     0.3,
+     0.2
+    ]
+   },
+   {
+    "species_id": "isparoz",
+    "abundance_by_month": [
+     0.2,
+     0.2,
+     0.25,
+     0.35,
+     0.4,
+     0.45,
+     0.45,
+     0.45,
+     0.4,
+     0.35,
+     0.25,
+     0.2
+    ]
+   },
+   {
+    "species_id": "gunbaligi",
+    "abundance_by_month": [
+     0.2,
+     0.2,
+     0.25,
+     0.35,
+     0.5,
+     0.6,
+     0.6,
+     0.6,
+     0.55,
+     0.4,
+     0.3,
+     0.2
+    ]
+   },
+   {
+    "species_id": "karagoz",
+    "abundance_by_month": [
+     0.45,
+     0.45,
+     0.45,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.55,
+     0.55,
+     0.5,
+     0.45
+    ]
+   },
+   {
+    "species_id": "zargana",
+    "abundance_by_month": [
+     0.05,
+     0.05,
+     0.15,
+     0.3,
+     0.35,
+     0.2,
+     0.1,
+     0.1,
+     0.25,
+     0.3,
+     0.15,
+     0.05
+    ]
+   },
+   {
+    "species_id": "mercan",
+    "abundance_by_month": [
+     0.04,
+     0.04,
+     0.04,
+     0.05,
+     0.06,
+     0.06,
+     0.06,
+     0.06,
+     0.06,
+     0.05,
+     0.04,
+     0.04
     ]
    }
   ],
@@ -2455,7 +2693,7 @@
      "accessed": "2026-11-22"
     },
     "species": {
-     "source": "Main species on the Espigón de Almería: herrera, sargo (white sea bream), tordo, vaquita, robalo (sea bass), dorada (gilthead) and pargo; about a hundred concrete fishing platforms on the open-sea side, some lost to a recent infill: Junta de Andalucía, 'La pesca marítima de recreo en Andalucía' (Consejería de Agricultura y Pesca, 2008): https://juntadeandalucia.es/sites/default/files/2020-04/1337161077Pesca_marxtima_de_recreo.pdf. Monthly abundances are design fills. Added 2026-12-22: herrera (Lithognathus mormyrus) from the same list, and painted comber (Serranus scriba) from GBIF: 52 records in the box 36.70-36.90 N, 2.60-2.30 W.",
+     "source": "Main species on the Espigón de Almería: herrera, sargo (white sea bream), tordo, vaquita, robalo (sea bass), dorada (gilthead) and pargo; about a hundred concrete fishing platforms on the open-sea side, some lost to a recent infill: Junta de Andalucía, 'La pesca marítima de recreo en Andalucía' (Consejería de Agricultura y Pesca, 2008): https://juntadeandalucia.es/sites/default/files/2020-04/1337161077Pesca_marxtima_de_recreo.pdf. Monthly abundances are design fills. Added 2026-12-22: herrera (Lithognathus mormyrus) from the same list, and painted comber (Serranus scriba) from GBIF: 52 records in the box 36.70-36.90 N, 2.60-2.30 W. Same box, added the same day: Scorpaena porcus 30, Oblada melanurus 26, Diplodus annularis 25, Coris julis 24, Diplodus vulgaris 23, Belone belone 8, Pagellus erythrinus 5. Also at 3 or more and left out: Mullus barbatus 12 (a fish of mud) and Sciaena umbra 6 (its protection in Spain was not checked). Counts only, no record copied (api.gbif.org).",
      "accessed": "2026-11-22"
     }
    }

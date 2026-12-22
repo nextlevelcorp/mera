@@ -256,6 +256,36 @@
     "no_minimum": true,
     "status": "read",
     "note": "Serranus scriba is not in Annex IX"
+   },
+   {
+    "species_id": "isparoz",
+    "min_length_cm": 12,
+    "status": "read",
+    "note": "Annex IX Part A: Diplodus annularis 12 cm"
+   },
+   {
+    "species_id": "melanur",
+    "no_minimum": true,
+    "status": "read",
+    "note": "Oblada melanurus is not in Annex IX"
+   },
+   {
+    "species_id": "gunbaligi",
+    "no_minimum": true,
+    "status": "read",
+    "note": "Coris julis is not in Annex IX"
+   },
+   {
+    "species_id": "iskorpit",
+    "no_minimum": true,
+    "status": "read",
+    "note": "Scorpaena porcus is not in Annex IX"
+   },
+   {
+    "species_id": "zargana",
+    "no_minimum": true,
+    "status": "read",
+    "note": "Belone belone is not in Annex IX"
    }
   ],
   "provenance": {

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Maro and Almería have their own fish too (2026-12-22): nine kinds at Maro instead of two, twelve at Almería instead of five, all from fish we already had, with Andalusia's sizes. White seabream and sea bass stay the usual catch at Maro, as the Junta's guide says. Two new quests: Curro's scorpionfish and Encarna's fish with writing on its head.
 - Fixed: the fishmonger, the bag and the quests of a street now go by their own country's legal size (2026-12-22). They used Turkey's everywhere, so a 29 cm mullet, legal at Patras, could not be sold there. The fishing view already used the place's rule.
 - Each shore has its own fish (2026-12-22). Four new species: the two-banded seabream, the striped seabream, the saddled seabream and the rainbow wrasse, 26 in all. Genoa had the same three fish as everywhere; it now has eleven, with the rainbow wrasse, brown meagre and scorpionfish of its rocks. Patras has seven, with the golden grey mullet of its harbour. Puerto Banús, Almería and Naples gain the fish their own sources name. Every fish comes with its country's size rule, its own colours and mark, and its name in four languages. Lengths and weights are from published studies; character and abundance are game-design fills.
 - Four new quests: Gino wants three rainbow wrasse for his granddaughter to draw, Bianca four kinds in one trip, Fotis the mullet everybody sees and nobody catches, Dimitra three annular seabream for soup.
