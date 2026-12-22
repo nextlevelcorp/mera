@@ -185,3 +185,48 @@ func test_the_reel_hand_goes_knob_bail_butt_for_the_cast() -> void:
 	assert_near(AnglerRig.bail_to_butt(1.0), 1.0, "for the cast it holds the butt")
 	assert_true(not AnglerRig.bail_shown(0.4), "the bail stays shut until the hand reaches it")
 	assert_true(AnglerRig.bail_shown(0.5), "and is open once it has")
+
+
+func test_the_skin_carries_its_rest_shape_for_the_relief() -> void:
+	for side: int in [1, -1]:
+		var h := _hand(side)
+		var arrays := h.mesh_instance.mesh.surface_get_arrays(0)
+		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+		var uv2: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV2]
+		var off := 0
+		for i in verts.size():
+			if Vector3(uv[i].x, uv[i].y, uv2[i].x).distance_to(verts[i]) > 0.01 or uv2[i].y < 0.0 or uv2[i].y > 1.001:
+				off += 1
+		assert_eq(off, 0, "every skin point knows where it lies on the open hand")
+		h.free()
+
+
+func test_the_rig_wears_skin_cloth_and_lacquer() -> void:
+	var r3 := Rig3D.new()
+	var skin := r3._hand_r.mesh_instance.material_override as ShaderMaterial
+	assert_true(skin != null and skin.get_shader_parameter("skin_map") == SeaMaps.skin(), "the hands wear the skin shader and its map")
+	assert_true(r3._hand_l.mesh_instance.material_override == skin, "both hands share it")
+	var sleeve := r3._arm_r.material_override as StandardMaterial3D
+	assert_true(sleeve.roughness >= 0.85 and sleeve.normal_texture == SeaMaps.weave(), "the sleeve is matt woven cloth")
+	assert_true(not sleeve.uv1_world_triplanar, "the weave stays on the sleeve as the arm moves")
+	assert_true(r3._blank_mat.clearcoat_enabled, "the rod is lacquered")
+	var lacquer := Vector3(r3._blank_mat.roughness, r3._blank_mat.clearcoat, r3._blank_mat.clearcoat_roughness)
+	assert_true(lacquer.is_equal_approx(Vector3(0.22, 0.85, 0.15)), "with the owner's values %s" % lacquer)
+	r3.set_look(Color(0.4, 0.1, 0.1), 10, 3000)
+	assert_true(r3._blank_mat.clearcoat_enabled, "and stays so in another colour")
+	r3.free()
+
+
+func test_the_wrist_sways_a_little_at_two_paces() -> void:
+	var most := Vector3.ZERO
+	for i in 2000:
+		most = most.max(AnglerRig.wrist_sway(i * 0.02).abs())
+	assert_true(most.x <= 0.6 and most.y <= 0.6, "under a pixel at the hand")
+	assert_true(most.z > 0.003 and most.z < 0.006, "a third of a degree at the rod at most (%.4f rad)" % most.z)
+	# One breath later the slow part is back where it was; the wrist's is not.
+	var breath := 1.0 / AnglerRig.BREATH_HZ
+	var apart := 0.0
+	for i in 50:
+		apart = maxf(apart, absf(AnglerRig.wrist_sway(i * 0.05).z - AnglerRig.wrist_sway(i * 0.05 + breath).z))
+	assert_true(apart > 0.001 and apart <= 2.0 * AnglerRig.WRIST_TILT + 0.0001, "the wrist keeps its own pace over the breath")

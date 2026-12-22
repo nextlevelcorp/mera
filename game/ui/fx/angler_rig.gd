@@ -36,6 +36,14 @@ var _was_flying := false
 const TAP_EVERY := 6.5
 const TAP_S := 0.45
 
+## The held wrist is never quite still: it follows the breath a little late
+## and trembles faintly over it. Hz, then radians at the rod and pixels.
+const BREATH_HZ := 0.25
+const WRIST_HZ := 1.1
+const BREATH_TILT := 0.0032
+const WRIST_TILT := 0.0016
+const WRIST_PX := 0.5
+
 var _curve := PackedVector2Array()
 var _s := PackedFloat32Array()
 
@@ -72,6 +80,15 @@ static func grip_squeeze(t: float) -> float:
 static func idle_tap(t: float) -> float:
 	var p := fmod(t, TAP_EVERY)
 	return sin(PI * p / TAP_S) if p < TAP_S else 0.0
+
+
+## The wrist's small motion at a time: x and y in screen pixels, z the
+## rod's turn in radians. Laid over every other motion of the rig.
+static func wrist_sway(t: float) -> Vector3:
+	var breath := sin(TAU * BREATH_HZ * t - 0.6)
+	var wrist := sin(TAU * WRIST_HZ * t)
+	return Vector3(WRIST_PX * sin(TAU * WRIST_HZ * t + 0.8), WRIST_PX * 0.7 * wrist,
+			BREATH_TILT * breath + WRIST_TILT * wrist)
 
 
 ## The left hand's way for the cast: from the handle's knob to the bail,

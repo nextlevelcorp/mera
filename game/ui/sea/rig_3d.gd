@@ -76,6 +76,17 @@ const OPEN_HAND := [Vector4(0.0, 0.1, 0.15, 0.1), Vector4(0.0, 0.25, 0.4, 0.25),
 const BUTT_X := -46.0
 const BUTT_R := 6.1
 
+## The materials' tuning (owner, 2026-12-22); the skin's is in skin.gdshader.
+const SKIN_SHADER := preload("res://ui/sea/skin.gdshader")
+const ROD_ROUGHNESS := 0.22
+const ROD_CLEARCOAT := 0.85
+const ROD_CLEARCOAT_ROUGHNESS := 0.15
+const SLEEVE_ROUGHNESS := 0.9
+const SLEEVE_WEAVE := 0.45            ## depth of the weave
+const WEAVE_TILE_M := 0.016          ## metres of cloth the weave map covers (8 threads)
+const SLEEVE_LEN_M := 0.3            ## about how far the wrist is from the elbow
+const HANDLE_TILE := 0.025           ## grain per part unit
+
 var _size := Vector2(1280, 720)
 var _blank: MeshInstance3D
 var _handle: MeshInstance3D
@@ -111,22 +122,22 @@ var _arms_for := -1.0                   ## the screen height the sleeves were ma
 
 
 func _init() -> void:
-	_blank_mat = _mat(Color(0.05, 0.05, 0.06), 0.3, 0.2)
-	var handle_mat := _mat(Color.WHITE, 0.15, 0.7, 40.0)
+	# The blank: painted carbon under a clear lacquer.
+	_blank_mat = _mat(Color(0.05, 0.05, 0.06), 0.3, ROD_ROUGHNESS)
+	_blank_mat.clearcoat_enabled = true
+	_blank_mat.clearcoat = ROD_CLEARCOAT
+	_blank_mat.clearcoat_roughness = ROD_CLEARCOAT_ROUGHNESS
+	var handle_mat := _mat(Color.WHITE, 0.15, 0.7)
 	handle_mat.vertex_color_use_as_albedo = true
-	var sleeve := _mat(Color.WHITE, 0.0, 0.92, 22.0)
+	_relief(handle_mat, SeaMaps.grain_normal(), 0.6, Vector3.ONE * HANDLE_TILE)
+	var sleeve := _mat(Color.WHITE, 0.0, SLEEVE_ROUGHNESS)
 	sleeve.vertex_color_use_as_albedo = true
-	var skin := _mat(Color.WHITE, 0.0, 0.62)
-	skin.vertex_color_use_as_albedo = true
-	skin.vertex_color_is_srgb = true
-	skin.metallic_specular = 0.25
-	# A soft sheen at the edges and light passing through thin skin, rather
-	# than the bright plastic rim the hands had.
-	skin.rim_enabled = true
-	skin.rim = 0.12
-	skin.rim_tint = 0.4
-	skin.backlight_enabled = true
-	skin.backlight = Color(0.3, 0.1, 0.06)
+	sleeve.metallic_specular = 0.1
+	# The sleeve is made one unit long and stretched to the elbow.
+	_relief(sleeve, SeaMaps.weave(), SLEEVE_WEAVE, Vector3(1.0, 1.0, SLEEVE_LEN_M) / WEAVE_TILE_M)
+	var skin := ShaderMaterial.new()
+	skin.shader = SKIN_SHADER
+	skin.set_shader_parameter("skin_map", SeaMaps.skin())
 	var reel_mat := _mat(Color.WHITE, 0.55, 0.32)
 	reel_mat.vertex_color_use_as_albedo = true
 	var line_mat := _mat(Color(0.86, 0.89, 0.93), 0.0, 0.35)
@@ -500,16 +511,20 @@ func _part(parent: Node3D, mesh: Mesh, mat: Material) -> MeshInstance3D:
 	return mi
 
 
-func _mat(colour: Color, metallic: float, roughness: float, tile: float = 0.0) -> StandardMaterial3D:
+func _mat(colour: Color, metallic: float, roughness: float) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = colour
 	mat.metallic = metallic
 	mat.roughness = roughness
-	if tile > 0.0:
-		mat.normal_enabled = true
-		mat.normal_texture = SeaMaps.grain_normal()
-		mat.normal_scale = 0.6
-		mat.uv1_triplanar = true
-		mat.uv1_world_triplanar = true
-		mat.uv1_scale = Vector3.ONE * tile
 	return mat
+
+
+## A fine relief laid on from three sides, fixed to the part (not the world),
+## so it does not slide over it as the hands move.
+func _relief(mat: StandardMaterial3D, map: Texture2D, strength: float, scale_v: Vector3) -> void:
+	mat.normal_enabled = true
+	mat.normal_texture = map
+	mat.normal_scale = strength
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	mat.uv1_triplanar = true
+	mat.uv1_scale = scale_v
