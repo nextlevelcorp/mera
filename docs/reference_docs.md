@@ -287,6 +287,14 @@ Files in `.claude/skills/`; licences and copyright lines in `.claude/skills/THIR
 | The Maro-Cerro Gordo cliffs: some 12 km of protected coast, cliffs up to 250 m high, where the Tejeda, Almijara and Alhama mountains drop into the sea | esnerja.com and Wikipedia (English), "Sierras of Tejeda, Almijara and Alhama Natural Park" (search extracts read 2026-12-22) | Facts only, no text or images copied |
 | The layout (the order from west to east, sizes, the steps), the aqueduct's number of arches and its turret, the tower's round tapering shape (its neighbours in the line are round; no source found for its own), the people and their quests, the coach stops and the trip times (not a timetable) | Design fill | n/a |
 
+## Trieste (2026-12-22)
+| Value | Source | Licence |
+| --- | --- | --- |
+| The Molo Audace: 246 m long, a few steps from the Piazza Unità d'Italia and the Canal Grande; a bronze compass rose at its end since 1925, on a column of white stone | Wikipedia (English), "Molo Audace" (search extract read 2026-12-22) | CC BY-SA 4.0 (facts used, nothing copied) |
+| The Canal Grande: built so that boats could unload in the middle of the city, small boats still moored along it, lined with merchants' palaces; Sant'Antonio Nuovo at its end, by Pietro Nobile, a porch of six Ionic columns and a dome | Wikipedia (English), "Canal Grande (Trieste)" and "Sant'Antonio Taumaturgo, Trieste"; discover-trieste.it (search extracts read 2026-12-22) | CC BY-SA 4.0 (facts used, nothing copied); facts only |
+| The Piazza Unità d'Italia faces the sea at the foot of San Giusto's hill and castle; the town hall (Giuseppe Bruni, 1873-1875) with a clock tower in its middle and two bronze figures, Micheze and Jacheze, by the bell | Wikipedia (English), "Piazza Unità d'Italia"; discover-trieste (search extracts read 2026-12-22) | CC BY-SA 4.0 (facts used, nothing copied); facts only |
+| The layout (the order along the shore, sizes, the pier's drawn length), the palaces' colours, the moored boats, the people and their quests, the coach stops and the ten-hour trip (not a timetable) | Design fill | n/a |
+
 ## Fight moves and unhooking (2026-12-19)
 | Value | Source | Licence |
 | --- | --- | --- |

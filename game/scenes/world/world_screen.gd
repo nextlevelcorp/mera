@@ -673,7 +673,7 @@ const TILES := {"plaza": "cobble", "walkway": "paving", "road": "asphalt", "buil
 ## Looks with no ground tile of their own: they stand in the sea (the water
 ## shows round them), on the sand (the beach shows round them), on rocks or
 ## on a square.
-const NO_TILE := ["ore_loader", "armour_blocks", "moored_boats", "sea_fort", "striped_lighthouse", "clock_tower", "yali_mosque", "pier_hall", "rhino_statue", "lighthouse"]
+const NO_TILE := ["ore_loader", "armour_blocks", "moored_boats", "sea_fort", "striped_lighthouse", "clock_tower", "yali_mosque", "pier_hall", "rhino_statue", "lighthouse", "wind_rose"]
 const WATER_SHADER := preload("res://scenes/world/world_water.gdshader")
 ## Lamps and windows light up from dusk.
 const LIT_SLOTS := ["dawn", "evening", "night"]
@@ -918,6 +918,12 @@ func _draw_item(kind: String, data: Variant, lit: bool) -> void:
 					WorldPainter.eagle_aqueduct(self, fp)
 				"watchtower":
 					WorldPainter.watchtower(self, fp, int(data["seed"]))
+				"canal_grande":
+					WorldPainter.canal_grande(self, fp, lit)
+				"piazza_unita":
+					WorldPainter.piazza_unita(self, fp, lit)
+				"wind_rose":
+					WorldPainter.wind_rose(self, fp)
 				"cliff":
 					WorldPainter.cliff(self, fp, int(data["seed"]))
 				"white_village":

@@ -894,3 +894,18 @@ QUEST_CURRO_LUBINA_THANKS,"There it is! Take this minnow: work it through the fo
 QUEST_CARMEN_BOTH_TITLE,Rock and foam,Kaya ve köpük,Roca y espuma,Rocha e espuma
 QUEST_CARMEN_BOTH_ASK,"The sargo lives by the rock, the bass in the foam. Land two different species in one trip and you have understood this shore.","Sargoz kayanın dibinde yaşar, levrek köpükte. Tek seferde iki farklı tür çıkar, bu kıyıyı anlamışsın demektir.","El sargo vive junto a la roca, la lubina en la espuma. Saca dos especies distintas en una salida y habrás entendido esta costa.","O sargo vive junto à rocha, o robalo na espuma. Tira duas espécies diferentes numa saída e percebeste esta costa."
 QUEST_CARMEN_BOTH_THANKS,Two in one trip! Take these shrimp and come down the steps with me at dawn.,"Tek seferde iki tür! Al şu karidesleri, şafakta benimle merdivenlerden in.",¡Dos en una salida! Toma estas gambas y baja los escalones conmigo al alba.,Duas numa saída! Leva estes camarões e desce os degraus comigo de madrugada.
+NPC_LIVIO,Livio,Livio,Livio,Livio
+NPC_NEVIA,Nevia,Nevia,Nevia,Nevia
+NPC_ONDINA,Ondina,Ondina,Ondina,Ondina
+NPC_DARIO,Dario,Dario,Dario,Dario
+WORLD_SIGN_CANAL_GRANDE,Canal Grande,Canal Grande,Canal Grande,Canal Grande
+WORLD_SIGN_MOLO_AUDACE,Molo Audace,Molo Audace,Molo Audace,Molo Audace
+WORLD_SIGN_PIAZZA_UNITA,Piazza Unità,Piazza Unità,Piazza Unità,Piazza Unità
+WORLD_SIGN_TRIESTE,Trieste,Trieste,Trieste,Trieste
+WORLD_SIGN_NAPLES,Naples,Napoli,Nápoles,Nápoles
+QUEST_LIVIO_PALAMITA_TITLE,Bonito off the pier head,İskele başında palamut,Bonito en la punta del muelle,Sarrajão na cabeça do molhe
+QUEST_LIVIO_PALAMITA_ASK,"When the bonito chase small fish past the pier head, you have a few minutes. Bring me one of 30 cm or more.",Palamut iskele başında küçük balığı kovalarken birkaç dakikan olur. Bana 30 santim ve üstü bir tane getir.,"Cuando los bonitos persiguen peces pequeños frente a la punta, tienes unos minutos. Tráeme uno de 30 cm o más.","Quando os sarrajões perseguem peixe miúdo junto à cabeça do molhe, tens uns minutos. Traz-me um de 30 cm ou mais."
+QUEST_LIVIO_PALAMITA_THANKS,Quick hands! Take this minnow and keep it moving: a bonito never waits.,"Elin çabukmuş! Al şu maketi, hep hareket ettir: palamut hiç beklemez.",¡Manos rápidas! Toma este minnow y no lo pares: el bonito nunca espera.,Mãos rápidas! Leva este minnow e não o pares: o sarrajão nunca espera.
+QUEST_NEVIA_MENOLE_TITLE,A plate for the family,Aileye bir tabak,Un plato para la familia,Um prato para a família
+QUEST_NEVIA_MENOLE_ASK,"Sunday lunch is fried picarel, and six of us sit at the table. Bring me one for each.",Pazar yemeği izmarit tava ve sofrada altı kişiyiz. Herkese birer tane getir.,La comida del domingo es caramel frito y somos seis a la mesa. Tráeme uno para cada uno.,O almoço de domingo é trombeiro frito e somos seis à mesa. Traz-me um para cada um.
+QUEST_NEVIA_MENOLE_THANKS,Six! Nobody goes hungry. Take these soft lures: the smallest one catches the most here.,Altı tane! Kimse aç kalmaz. Al şu silikonları: burada en küçüğü en çok tutar.,¡Seis! Nadie pasa hambre. Toma estos vinilos: aquí el más pequeño es el que más pesca.,Seis! Ninguém passa fome. Leva estas amostras moles: aqui a mais pequena é a que mais pesca.

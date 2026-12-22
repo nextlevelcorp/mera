@@ -959,6 +959,127 @@ static func watchtower(ci: CanvasItem, footprint: Rect2, seed_value: int) -> voi
 	box(ci, cx - 0.25, foot - 2.7, 0.5, 0.75, INK)
 
 
+## A neoclassical town palace: a ground floor of arches, two rows of tall
+## windows, a cornice and a low roof behind it.
+static func _palazzo(ci: CanvasItem, x: float, front: float, w: float, h: float, c: Color, lit: bool) -> void:
+	block(ci, x + 0.3, front - h - 0.5, w - 0.6, 0.6, Color(0.6, 0.34, 0.26))
+	block(ci, x, front - h, w, h, c)
+	box(ci, x - 0.1, front - h, w + 0.2, 0.25, c.lightened(0.25))
+	box(ci, x + w - 0.35, front - h + 0.25, 0.3, h - 0.3, c.darkened(0.12))
+	box(ci, x + 0.06, front - 1.65, w - 0.12, 0.12, c.darkened(0.18))
+	var n := maxi(int((w - 0.4) / 1.15), 1)
+	var step := (w - 0.4) / n
+	for k in n:
+		var wx := x + 0.2 + (k + 0.5) * step
+		box(ci, wx - 0.3, front - 1.3, 0.6, 1.3, c.darkened(0.5))
+		box(ci, wx - 0.2, front - 1.42, 0.4, 0.14, c.darkened(0.5))
+		for row in 2:
+			var wy := front - h + 0.6 + row * (h - 2.5) * 0.5
+			var glow := lit and (k * 3 + row * 5 + int(x)) % 4 != 0
+			box(ci, wx - 0.3, wy - 0.1, 0.6, 0.1, c.lightened(0.3))
+			box(ci, wx - 0.22, wy, 0.44, (h - 2.5) * 0.5 - 0.35, LIT_WINDOW if glow else GLASS)
+
+
+## Trieste's Canal Grande (2026-12-22): the canal that let boats unload in
+## the middle of the city, small boats moored along both quays between rows of
+## merchants' palaces, and at its end Sant'Antonio Nuovo with its porch of six
+## Ionic columns and its dome. Drawn for recognition, not survey
+## (en.wikipedia.org/wiki/Canal_Grande_(Trieste)).
+static func canal_grande(ci: CanvasItem, footprint: Rect2, lit: bool) -> void:
+	var front := footprint.end.y
+	var cx := footprint.get_center().x
+	var stone := Color(0.9, 0.87, 0.8)
+	var half := 3.4
+	box(ci, footprint.position.x, footprint.position.y, footprint.size.x, footprint.size.y, Color(0.7, 0.68, 0.64))
+	# The church across the canal's far end.
+	var foot := front - 2.5
+	block(ci, cx - 3.4, foot - 3.0, 6.8, 3.0, stone.darkened(0.06))
+	for i in 7:
+		var r := 1.5 * sqrt(maxf(1.0 - pow(float(i) / 7.0, 2.0), 0.0))
+		box(ci, cx - r, foot - 3.6 - i * 0.17, 2.0 * r, 0.2, LEAD.lightened(0.14 if i % 2 == 0 else 0.04))
+	block(ci, cx - 1.6, foot - 3.5, 3.2, 0.55, stone)
+	box(ci, cx - 0.05, foot - 5.1, 0.1, 0.35, INK)
+	box(ci, cx - 2.4, foot - 2.2, 4.8, 2.2, stone.darkened(0.45))
+	for k in 6:
+		block(ci, cx - 2.45 + k * 0.92, foot - 2.2, 0.3, 2.1, stone.lightened(0.25))
+	for i in 4:
+		box(ci, cx - 2.6 + i * 0.6, foot - 2.45 - i * 0.16, 5.2 - i * 1.2, 0.2, stone.lightened(0.12))
+	box(ci, cx - 2.7, foot - 0.18, 5.4, 0.18, stone.darkened(0.2))
+	# The canal, its quays, and the boats along them.
+	var water := Color(0.2, 0.42, 0.56)
+	box(ci, cx - half, foot + 0.3, 2.0 * half, front - foot - 0.3, water)
+	box(ci, cx - half, foot + 0.3, 2.0 * half, 0.14, water.darkened(0.35))
+	for k in 6:
+		box(ci, cx - 1.8 + (k % 3) * 1.4, foot + 0.6 + k * 0.32, 0.5, 0.0625, Color(0.75, 0.88, 0.95, 0.8))
+	for side: float in [-1.0, 1.0]:
+		box(ci, cx + side * half - 0.12, foot + 0.2, 0.24, front - foot - 0.2, stone)
+		for k in 2:
+			var by := foot + 0.75 + k * 0.85
+			var bx := cx + side * 2.45 - 0.65
+			block(ci, bx, by, 1.3, 0.45, [Color(0.86, 0.84, 0.78), Color(0.24, 0.42, 0.62)][(k + int(side > 0.0)) % 2])
+			box(ci, bx + 0.25, by + 0.12, 0.7, 0.14, Color(0.5, 0.36, 0.24))
+	var w := footprint.size.x * 0.5 - half - 0.3
+	_palazzo(ci, footprint.position.x, front, w * 0.5, 5.4, Color(0.92, 0.82, 0.6), lit)
+	_palazzo(ci, footprint.position.x + w * 0.5, front, w * 0.5, 4.9, Color(0.86, 0.7, 0.62), lit)
+	_palazzo(ci, footprint.end.x - w, front, w * 0.5, 4.9, Color(0.82, 0.84, 0.78), lit)
+	_palazzo(ci, footprint.end.x - w * 0.5, front, w * 0.5, 5.4, Color(0.93, 0.88, 0.74), lit)
+
+
+## Trieste's Piazza Unità d'Italia (2026-12-22): the square open to the sea,
+## the town hall across its far side with the clock tower rising from its
+## middle, the two bronze figures that strike the hours by the bell on top,
+## and a palace at each side. Drawn for recognition, not survey
+## (en.wikipedia.org/wiki/Piazza_Unità_d'Italia).
+static func piazza_unita(ci: CanvasItem, footprint: Rect2, lit: bool) -> void:
+	var front := footprint.end.y
+	var x0 := footprint.position.x
+	var w := footprint.size.x
+	var cx := footprint.get_center().x
+	var paving := Color(0.78, 0.76, 0.72)
+	box(ci, x0, footprint.position.y, w, footprint.size.y, paving)
+	for k in int(w / 2.0):
+		box(ci, x0 + k * 2.0, front - 2.0, 0.0625, 2.0, paving.darkened(0.15))
+	for k in 3:
+		box(ci, x0, front - 0.5 - k * 0.7, w, 0.0625, paving.darkened(0.15))
+	var hall := Color(0.9, 0.84, 0.72)
+	var foot := front - 1.9
+	var side_w := w * 0.27
+	_palazzo(ci, cx - 8.0, foot, 16.0, 3.9, hall, lit)
+	# The tower: the clock, then the open bell stage with the two figures.
+	block(ci, cx - 1.2, foot - 5.4, 2.4, 5.4, hall.lightened(0.08))
+	box(ci, cx + 0.75, foot - 5.3, 0.4, 5.2, hall.darkened(0.12))
+	box(ci, cx - 0.4, foot - 1.5, 0.8, 1.5, hall.darkened(0.55))
+	block(ci, cx - 0.65, foot - 4.9, 1.3, 1.3, Color(0.97, 0.96, 0.92))
+	box(ci, cx - 0.04, foot - 4.75, 0.08, 0.55, INK)
+	box(ci, cx - 0.04, foot - 4.28, 0.4, 0.08, INK)
+	box(ci, cx - 1.35, foot - 5.5, 2.7, 0.2, hall.lightened(0.3))
+	var bronze := Color(0.34, 0.46, 0.38)
+	box(ci, cx - 0.22, foot - 6.0, 0.44, 0.45, Color(0.78, 0.6, 0.25))
+	for side: float in [-1.0, 1.0]:
+		box(ci, cx + side * 0.7 - 0.12, foot - 6.2, 0.24, 0.7, bronze)
+		box(ci, cx + side * 0.7 - 0.09, foot - 6.38, 0.18, 0.18, bronze.lightened(0.15))
+		box(ci, cx + side * 0.45 - 0.15, foot - 6.0, 0.3, 0.08, bronze)
+	_palazzo(ci, x0, front, side_w, 5.2, Color(0.94, 0.9, 0.82), lit)
+	_palazzo(ci, footprint.end.x - side_w, front, side_w, 5.2, Color(0.88, 0.86, 0.8), lit)
+
+
+## The compass rose at the head of the Molo Audace (2026-12-22): a bronze disc
+## on a short column of white stone, set there in 1925
+## (en.wikipedia.org/wiki/Molo_Audace).
+static func wind_rose(ci: CanvasItem, footprint: Rect2) -> void:
+	var base := Vector2(footprint.get_center().x, footprint.end.y)
+	var stone := Color(0.93, 0.92, 0.88)
+	var bronze := Color(0.5, 0.4, 0.24)
+	shadow(ci, base, 1.8)
+	block(ci, base.x - 0.75, base.y - 0.25, 1.5, 0.25, stone.darkened(0.1))
+	block(ci, base.x - 0.5, base.y - 1.1, 1.0, 0.9, stone)
+	box(ci, base.x + 0.2, base.y - 1.05, 0.22, 0.8, stone.darkened(0.18))
+	block(ci, base.x - 0.8, base.y - 1.6, 1.6, 0.6, bronze)
+	for k in 4:
+		var d: Vector2 = [Vector2(-0.55, 0.0), Vector2(0.55, 0.0), Vector2(0.0, -0.18), Vector2(0.0, 0.18)][k]
+		px_line(ci, Vector2(base.x, base.y - 1.3), Vector2(base.x, base.y - 1.3) + d, bronze.lightened(0.5))
+
+
 ## The cliffs under Maro (2026-12-22): a face of ochre crags from the village
 ## down to the shore, seen from the sea, with scrub on its top edge and ledges.
 static func cliff(ci: CanvasItem, footprint: Rect2, seed_value: int) -> void:
@@ -1119,6 +1240,8 @@ static func hill_fort(ci: CanvasItem, footprint: Rect2, seed_value: int) -> void
 	var wall := Color(0.84, 0.7, 0.48)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
+	# The slopes behind the hill: no street shows round it.
+	box(ci, footprint.position.x, footprint.position.y, footprint.size.x, footprint.size.y, Color(0.54, 0.57, 0.42))
 	var steps := 6
 	for i in steps:
 		var share := float(i) / steps
