@@ -881,3 +881,16 @@ QUEST_GIORGOS_SARGOS_THANKS,Three fat ones! Take this rig: at dawn the sargos fe
 QUEST_ANNA_CIPURA_TITLE,A gilthead under Panagia,Panagia'nın altında çipura,Una dorada bajo Panagia,Uma dourada debaixo da Panagia
 QUEST_ANNA_CIPURA_ASK,The gilthead come in to the rocks under the old town. Catch me one of 25 cm or more and I will cook it the way my grandmother did.,"Çipuralar eski şehrin altındaki kayalara gelir. Bana 25 santim ve üstü bir tane tut, babaannemin yaptığı gibi pişireyim.",Las doradas se acercan a las rocas bajo el casco viejo. Péscame una de 25 cm o más y la cocinaré como mi abuela.,As douradas chegam às rochas debaixo da cidade velha. Apanha-me uma de 25 cm ou mais e cozinho-a como a minha avó.
 QUEST_ANNA_CIPURA_THANKS,A beauty! Have this minnow: on a calm evening the gilthead follow it right to the rocks.,Ne güzel! Al şu maketi: sakin bir akşam çipuralar onu kayalara kadar takip eder.,¡Qué preciosa! Toma este minnow: en una tarde tranquila las doradas lo siguen hasta las rocas.,Que beleza! Leva este minnow: numa tarde calma as douradas seguem-no até às rochas.
+NPC_CURRO,Curro,Curro,Curro,Curro
+NPC_CARMEN,Carmen,Carmen,Carmen,Carmen
+NPC_LOLI,Loli,Loli,Loli,Loli
+NPC_RAFA,Rafa,Rafa,Rafa,Rafa
+WORLD_SIGN_AGUILA,Aqueduct,Su kemeri,Acueducto,Aqueduto
+WORLD_SIGN_MARO,Maro,Maro,Maro,Maro
+WORLD_SIGN_TORRE_MARO,Watchtower,Kule,Torre de Maro,Torre de Maro
+QUEST_CURRO_LUBINA_TITLE,The bass off the point,Burnun levreği,La lubina de la punta,O robalo da ponta
+QUEST_CURRO_LUBINA_ASK,A big bass passes the point when the sea turns white. Bring me one of 32 cm or more and I will believe you can fish these rocks.,"Deniz köpürünce burnun önünden iri levrek geçer. Bana 32 santim ve üstü bir tane getir, bu kayalarda balık tutabildiğine inanayım.","Cuando el mar se pone blanco, una buena lubina pasa por la punta. Tráeme una de 32 cm o más y creeré que sabes pescar en estas rocas.","Quando o mar fica branco, passa um bom robalo pela ponta. Traz-me um de 32 cm ou mais e acredito que sabes pescar nestas rochas."
+QUEST_CURRO_LUBINA_THANKS,"There it is! Take this minnow: work it through the foam, never over calm water.","İşte bu! Al şu maketi: onu köpüğün içinden geçir, durgun sudan değil.","¡Ahí está! Toma este minnow: pásalo por la espuma, nunca por agua en calma.","Cá está ele! Leva este minnow: passa-o pela espuma, nunca por água calma."
+QUEST_CARMEN_BOTH_TITLE,Rock and foam,Kaya ve köpük,Roca y espuma,Rocha e espuma
+QUEST_CARMEN_BOTH_ASK,"The sargo lives by the rock, the bass in the foam. Land two different species in one trip and you have understood this shore.","Sargoz kayanın dibinde yaşar, levrek köpükte. Tek seferde iki farklı tür çıkar, bu kıyıyı anlamışsın demektir.","El sargo vive junto a la roca, la lubina en la espuma. Saca dos especies distintas en una salida y habrás entendido esta costa.","O sargo vive junto à rocha, o robalo na espuma. Tira duas espécies diferentes numa saída e percebeste esta costa."
+QUEST_CARMEN_BOTH_THANKS,Two in one trip! Take these shrimp and come down the steps with me at dawn.,"Tek seferde iki tür! Al şu karidesleri, şafakta benimle merdivenlerden in.",¡Dos en una salida! Toma estas gambas y baja los escalones conmigo al alba.,Duas numa saída! Leva estes camarões e desce os degraus comigo de madrugada.

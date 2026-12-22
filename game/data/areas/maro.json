@@ -1,0 +1,526 @@
+{
+ "id": "maro",
+ "spot_id": "maro",
+ "design_fill": true,
+ "note": "Layout is a design fill, not to scale: Maro seen from the sea, looking north. At the left the 19th-century Águila aqueduct, four tiers of brick arches across a ravine between Nerja and the village; in the middle the village above its cliffs; at the right the headland with the Torre de Maro, a 16th-century watchtower, where the Maro-Cerro Gordo cliffs begin. Stone steps lead down the cliffs to the rocks, the gravel beach and the point. Placed for recognition in their order from west to east, not at their real distance (andalucia.com/nerja/eagle-aqueduct.htm; en.wikipedia.org/wiki/Torre_de_Maro; Wikidata Q3294545). Behind it stand the mountains of the Sierra de Almijara. The steps, the tower's round shape and the coach times are design fills.",
+ "size_m": [
+  110.0,
+  76.0
+ ],
+ "px_per_m": 16.0,
+ "start_m": [
+  55.0,
+  19.0
+ ],
+ "rects": [
+  {
+   "kind": "building",
+   "rect": [
+    0.0,
+    0.0,
+    34.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "eagle_aqueduct"
+  },
+  {
+   "kind": "building",
+   "rect": [
+    34.0,
+    0.0,
+    42.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "white_village",
+   "seed": 31
+  },
+  {
+   "kind": "building",
+   "rect": [
+    76.0,
+    0.0,
+    34.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "watchtower",
+   "seed": 4
+  },
+  {
+   "kind": "road",
+   "rect": [
+    0.0,
+    6.0,
+    110.0,
+    6.0
+   ],
+   "blocked": true
+  },
+  {
+   "kind": "plaza",
+   "rect": [
+    0.0,
+    12.0,
+    110.0,
+    14.0
+   ],
+   "blocked": false
+  },
+  {
+   "kind": "water",
+   "rect": [
+    0.0,
+    26.0,
+    110.0,
+    50.0
+   ],
+   "blocked": true
+  },
+  {
+   "kind": "rocks",
+   "rect": [
+    8.0,
+    29.0,
+    18.0,
+    19.0
+   ],
+   "blocked": false,
+   "seed": 14
+  },
+  {
+   "kind": "beach",
+   "rect": [
+    36.0,
+    29.0,
+    44.0,
+    10.0
+   ],
+   "blocked": false,
+   "look": "gravel"
+  },
+  {
+   "kind": "rocks",
+   "rect": [
+    92.0,
+    29.0,
+    14.0,
+    25.0
+   ],
+   "blocked": false,
+   "seed": 17
+  },
+  {
+   "kind": "pier",
+   "rect": [
+    8.0,
+    25.0,
+    5.0,
+    6.0
+   ],
+   "blocked": false,
+   "look": "steps"
+  },
+  {
+   "kind": "pier",
+   "rect": [
+    75.0,
+    25.0,
+    5.0,
+    6.0
+   ],
+   "blocked": false,
+   "look": "steps"
+  },
+  {
+   "kind": "pier",
+   "rect": [
+    101.0,
+    25.0,
+    5.0,
+    6.0
+   ],
+   "blocked": false,
+   "look": "steps"
+  },
+  {
+   "kind": "building",
+   "rect": [
+    0.0,
+    26.0,
+    8.0,
+    4.0
+   ],
+   "blocked": true,
+   "look": "cliff",
+   "seed": 3
+  },
+  {
+   "kind": "building",
+   "rect": [
+    13.0,
+    26.0,
+    62.0,
+    4.0
+   ],
+   "blocked": true,
+   "look": "cliff",
+   "seed": 5
+  },
+  {
+   "kind": "building",
+   "rect": [
+    80.0,
+    26.0,
+    21.0,
+    4.0
+   ],
+   "blocked": true,
+   "look": "cliff",
+   "seed": 8
+  },
+  {
+   "kind": "building",
+   "rect": [
+    106.0,
+    26.0,
+    4.0,
+    4.0
+   ],
+   "blocked": true,
+   "look": "cliff",
+   "seed": 9
+  }
+ ],
+ "rails": [],
+ "lamps_m": [
+  [
+   4.0,
+   25.0
+  ],
+  [
+   20.0,
+   25.0
+  ],
+  [
+   36.0,
+   25.0
+  ],
+  [
+   52.0,
+   25.0
+  ],
+  [
+   68.0,
+   25.0
+  ],
+  [
+   88.0,
+   25.0
+  ]
+ ],
+ "markers": [
+  {
+   "position_id": "maro_rocks",
+   "pos_m": [
+    8.7,
+    42.0
+   ],
+   "facing": "W"
+  },
+  {
+   "position_id": "maro_beach",
+   "pos_m": [
+    79.3,
+    35.0
+   ],
+   "facing": "E"
+  },
+  {
+   "position_id": "maro_point",
+   "pos_m": [
+    105.3,
+    48.0
+   ],
+   "facing": "E"
+  }
+ ],
+ "shops": [
+  {
+   "id": "fishmonger",
+   "pos_m": [
+    40.0,
+    18.0
+   ]
+  },
+  {
+   "id": "tackle",
+   "pos_m": [
+    66.0,
+    18.0
+   ]
+  }
+ ],
+ "traffic": {
+  "axis": "x",
+  "trams": false,
+  "car_lanes": [
+   [
+    7.6,
+    1.0
+   ],
+   [
+    10.4,
+    -1.0
+   ]
+  ]
+ },
+ "ferry_lanes": [
+  [
+   72.0,
+   1.0
+  ]
+ ],
+ "signs": [
+  {
+   "pos_m": [
+    17.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_AGUILA"
+  },
+  {
+   "pos_m": [
+    55.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_MARO"
+  },
+  {
+   "pos_m": [
+    93.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_TORRE_MARO"
+  }
+ ],
+ "pigeons_m": [
+  50.0,
+  13.0,
+  8.0,
+  4.0
+ ],
+ "gulls_m": [
+  [
+   20.0,
+   52.0
+  ],
+  [
+   45.0,
+   46.0
+  ],
+  [
+   62.0,
+   56.0
+  ],
+  [
+   88.0,
+   40.0
+  ],
+  [
+   100.0,
+   62.0
+  ]
+ ],
+ "entries_m": [
+  [
+   1.5,
+   19.0
+  ],
+  [
+   108.5,
+   19.0
+  ]
+ ],
+ "lanes_y": [
+  19.0
+ ],
+ "look_ahead_m": 7.0,
+ "backdrop": "mountains",
+ "ways": [
+  {
+   "id": "coach_banus",
+   "to": "puerto_banus",
+   "arrive": "coach_maro",
+   "pos_m": [
+    24.0,
+    15.5
+   ],
+   "kind": "coach",
+   "sign_key": "WORLD_SIGN_PUERTO_BANUS",
+   "minutes": 120
+  },
+  {
+   "id": "coach_almeria",
+   "to": "almeria_espigon",
+   "arrive": "coach_maro",
+   "pos_m": [
+    94.0,
+    15.5
+   ],
+   "kind": "coach",
+   "sign_key": "WORLD_SIGN_ALMERIA",
+   "minutes": 180
+  }
+ ],
+ "props": [
+  {
+   "kind": "planter",
+   "pos_m": [
+    4.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    12.0,
+    13.5
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    18.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    30.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "tea_table",
+   "pos_m": [
+    36.0,
+    13.7
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    44.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "tea_table",
+   "pos_m": [
+    60.0,
+    13.7
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    66.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bike",
+   "pos_m": [
+    72.0,
+    13.6
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    78.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bin",
+   "pos_m": [
+    84.0,
+    13.3
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    102.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    26.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    31.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    44.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bin",
+   "pos_m": [
+    47.0,
+    25.5
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    61.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    84.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bin",
+   "pos_m": [
+    97.0,
+    25.5
+   ]
+  },
+  {
+   "kind": "crates",
+   "pos_m": [
+    42.0,
+    33.0
+   ]
+  },
+  {
+   "kind": "crates",
+   "pos_m": [
+    56.0,
+    32.0
+   ]
+  }
+ ]
+}

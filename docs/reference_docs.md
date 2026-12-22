@@ -279,6 +279,14 @@ Files in `.claude/skills/`; licences and copyright lines in `.claude/skills/THIR
 | The walkable area's landmarks: Kavala on the Bay of Kavala across from Thasos, a one-and-a-half-hour drive (160 km) from Thessaloniki; fishing was the town's traditional occupation; Panagia, the old town, on the peninsula, with the Byzantine fortress at its highest point, extended by the Ottomans; the Kamares, a 16th-century Ottoman aqueduct dividing the old and new parts of the town | Wikipedia (English), "Kavala" (Q187352) and "Aqueduct of Kavala" (Q6379042), read 2026-12-20; Wikidata, Kavala Fortress (Q58785160); facts only, no text or images copied | CC BY-SA 4.0 (facts used, nothing copied); Wikidata CC0 |
 | The layout (the order along the shore, sizes, the mole and quay), the aqueduct and fortress drawn for recognition (the arches' number and size, the fortress's colour not measured), the people and their quests, the coach stops and the two-hour trip (not a timetable) | Design fill | n/a |
 
+## Maro (2026-12-22)
+| Value | Source | Licence |
+| --- | --- | --- |
+| The Águila aqueduct: 19th century, about 40 m high, four tiers of brick arches one on top of another over the Barranco de la Coladilla between Nerja and Maro | andalucia.com, "Eagle Aqueduct", andalucia.com/nerja/eagle-aqueduct.htm, and the same facts on other pages of one web search (search extracts read 2026-12-22, the pages themselves were not opened); its building date differs between sources, so only the century is used | Facts only, no text or images copied |
+| The Torre de Maro (Torre de Calaturcos): a 16th-century coastal watchtower in Nerja's municipality, one of a line of towers from Maro to Cerro Gordo; views west to Maro and Nerja | Wikipedia (English), "Torre de Maro", and the Junta de Andalucía's (IAPH) sheet on the coastal defence landscape Maro-Cerro Gordo (search extracts read 2026-12-22) | CC BY-SA 4.0 (facts used, nothing copied); facts only |
+| The Maro-Cerro Gordo cliffs: some 12 km of protected coast, cliffs up to 250 m high, where the Tejeda, Almijara and Alhama mountains drop into the sea | esnerja.com and Wikipedia (English), "Sierras of Tejeda, Almijara and Alhama Natural Park" (search extracts read 2026-12-22) | Facts only, no text or images copied |
+| The layout (the order from west to east, sizes, the steps), the aqueduct's number of arches and its turret, the tower's round tapering shape (its neighbours in the line are round; no source found for its own), the people and their quests, the coach stops and the trip times (not a timetable) | Design fill | n/a |
+
 ## Fight moves and unhooking (2026-12-19)
 | Value | Source | Licence |
 | --- | --- | --- |

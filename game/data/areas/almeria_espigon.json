@@ -2,7 +2,7 @@
  "id": "almeria_espigon",
  "spot_id": "almeria_espigon",
  "design_fill": true,
- "note": "Layout is a design fill, not to scale: Almer\u00eda's port seen from the sea. The Alcazaba on its hill behind the town at the left, the Puerta del Mar in the middle of the waterfront, the breakwater of concrete blocks running out and turning east, and the Cable Ingl\u00e9s (the El Alquife ore loader) standing in the water at the right. Placed for recognition, not at their real distance (Wikidata Q97265929, Q130281853, Q3199756, Q8254482).",
+ "note": "Layout is a design fill, not to scale: Almería's port seen from the sea. The Alcazaba on its hill behind the town at the left, the Puerta del Mar in the middle of the waterfront, the breakwater of concrete blocks running out and turning east, and the Cable Inglés (the El Alquife ore loader) standing in the water at the right. Placed for recognition, not at their real distance (Wikidata Q97265929, Q130281853, Q3199756, Q8254482).",
  "size_m": [
   100.0,
   76.0
@@ -315,6 +315,18 @@
    "kind": "coach",
    "sign_key": "WORLD_SIGN_PUERTO_BANUS",
    "minutes": 300
+  },
+  {
+   "id": "coach_maro",
+   "to": "maro",
+   "arrive": "coach_almeria",
+   "pos_m": [
+    80.0,
+    15.5
+   ],
+   "kind": "coach",
+   "sign_key": "WORLD_SIGN_MARO",
+   "minutes": 180
   }
  ],
  "props": [

@@ -127,13 +127,15 @@ static func pier_edge(ci: CanvasItem, r: Rect2) -> void:
 
 
 ## Where a beach meets the sea: a band of wet sand and the foam of small
-## waves lapping at it (along the bottom, and down the side that ends in the
+## waves lapping at it (along the bottom, and down the sides that end in the
 ## water), moving with time.
-static func beach_edge(ci: CanvasItem, r: Rect2, t: float) -> void:
+static func beach_edge(ci: CanvasItem, r: Rect2, t: float, sea_right: bool = false) -> void:
 	var wet := Color(0.74, 0.65, 0.47)
 	var foam := Color(0.95, 0.97, 1.0, 0.85)
 	box(ci, r.position.x, r.end.y - 0.7, r.size.x, 0.7, wet)
 	box(ci, r.position.x, r.position.y + 1.0, 0.5, r.size.y - 1.0, wet)
+	if sea_right:
+		box(ci, r.end.x - 0.5, r.position.y + 1.0, 0.5, r.size.y - 1.0, wet)
 	var x := r.position.x + 0.3
 	while x < r.end.x - 0.6:
 		var lap := sin(t * 0.9 + x * 0.35) * 0.25
@@ -144,6 +146,8 @@ static func beach_edge(ci: CanvasItem, r: Rect2, t: float) -> void:
 	while y < r.end.y - 0.6:
 		var lap := sin(t * 0.9 + y * 0.35) * 0.25
 		box(ci, r.position.x - 0.12 - lap, y, 0.24, 0.8, foam)
+		if sea_right:
+			box(ci, r.end.x - 0.12 + lap, y, 0.24, 0.8, foam)
 		y += 1.2
 
 
@@ -422,6 +426,25 @@ static func far_city(ci: CanvasItem, x0: float, x1: float, top_m: float, y_m: fl
 				wx += 0.7
 			wy += 0.9
 		x += w
+
+
+## Mountains behind a village (2026-12-22): sky, two pale ranges and the green
+## foothills in front of them, down to the line y_m.
+static func far_mountains(ci: CanvasItem, x0: float, x1: float, top_m: float, y_m: float, seed_value: int) -> void:
+	box(ci, x0, top_m, x1 - x0, y_m - top_m, Color(0.66, 0.82, 0.92))
+	var phase := float(seed_value % 100)
+	for layer in 3:
+		var c: Color = [Color(0.68, 0.75, 0.84), Color(0.58, 0.66, 0.72), Color(0.5, 0.58, 0.44)][layer]
+		var high: float = [5.6, 4.0, 1.9][layer]
+		var rough: float = [1.5, 1.1, 0.5][layer]
+		var x := x0
+		while x < x1:
+			var k := x * (0.11 + 0.05 * layer) + phase + layer * 7.0
+			var h := high + rough * (sin(k) + 0.45 * sin(k * 2.7 + 1.0) + 0.2 * sin(k * 7.1))
+			box(ci, x, y_m - h, 0.25, h, c)
+			box(ci, x, y_m - h, 0.25, 0.2, c.lightened(0.18))
+			x += 0.25
+
 
 ## A row of Karaköy waterfront houses on a footprint, facades facing the
 ## bridge, shops on the ground floor. Each house is told apart by its seed:
@@ -843,6 +866,159 @@ static func aqueduct(ci: CanvasItem, footprint: Rect2) -> void:
 	block(ci, x0, front - 6.8, w, 0.8, stone.lightened(0.05))
 	box(ci, x0, front - 6.85, w, 0.12, stone.lightened(0.18))
 	box(ci, x0, front - 6.1, w, 0.1, stone.darkened(0.2))
+
+
+## Maro's Águila aqueduct (2026-12-22): a 19th-century aqueduct of red brick,
+## four tiers of arches one on top of another across a ravine between Nerja
+## and Maro, so each tier up is longer than the one below. The number of
+## arches and the small turret are drawn for recognition, not survey
+## (andalucia.com/nerja/eagle-aqueduct.htm).
+static func eagle_aqueduct(ci: CanvasItem, footprint: Rect2) -> void:
+	var front := footprint.end.y
+	var x0 := footprint.position.x
+	var w := footprint.size.x
+	var brick := Color(0.72, 0.42, 0.29)
+	var through := Color(0.3, 0.38, 0.26)
+	var slope := Color(0.52, 0.52, 0.32)
+	var tier_h := 1.4
+	var span := 1.6
+	var pier := 0.55
+	shadow(ci, Vector2(footprint.get_center().x, front), w)
+	# The ravine behind, seen through the arches.
+	box(ci, x0, front - 4.0 * tier_h, w, 4.0 * tier_h, through)
+	for tier in 4:
+		var inset := (3 - tier) * 2.0 * span
+		var y := front - (tier + 1) * tier_h
+		# The ravine's two sides, stepping in towards its floor.
+		for side: float in [x0, x0 + w - inset]:
+			if inset > 0.0:
+				box(ci, side, y, inset, tier_h, slope.darkened(0.06 * (3 - tier)))
+				box(ci, side, y, inset, 0.12, slope.lightened(0.15))
+				var bx := side + 0.4
+				while bx < side + inset - 0.6:
+					box(ci, bx, y + 0.35 + fmod(bx, 0.5), 0.5, 0.35, Color(0.3, 0.42, 0.22))
+					bx += 1.7
+		var from := x0 + inset
+		var n := int((w - 2.0 * inset - pier) / span)
+		var pad := (w - 2.0 * inset - n * span - pier) * 0.5
+		box(ci, from, y, w - 2.0 * inset, 0.35, brick)
+		box(ci, from, y, w - 2.0 * inset, 0.1, brick.lightened(0.2))
+		box(ci, from, y + 0.35, pad, tier_h - 0.35, brick)
+		box(ci, x0 + w - inset - pad, y + 0.35, pad, tier_h - 0.35, brick)
+		for k in n + 1:
+			var ax := from + pad + k * span
+			box(ci, ax, y + 0.35, pier, tier_h - 0.35, brick)
+			box(ci, ax + pier - 0.12, y + 0.35, 0.12, tier_h - 0.35, brick.darkened(0.22))
+			box(ci, ax, y + 0.85, pier, 0.0625, brick.darkened(0.15))
+			if k < n:
+				# The arch's top, rounded off in one step at each side.
+				box(ci, ax + pier, y + 0.35, 0.2, 0.2, brick)
+				box(ci, ax + span - 0.2, y + 0.35, 0.2, 0.2, brick)
+	# The water channel along the top, and the turret in its middle.
+	var top := front - 4.0 * tier_h
+	block(ci, x0, top - 0.4, w, 0.45, brick.lightened(0.08))
+	var cx := footprint.get_center().x
+	block(ci, cx - 0.6, top - 1.0, 1.2, 0.65, brick.lightened(0.05))
+	box(ci, cx - 0.15, top - 0.85, 0.3, 0.45, through)
+	block(ci, cx - 0.3, top - 1.35, 0.6, 0.4, brick)
+
+
+## Maro's watchtower (2026-12-22): one of the 16th-century towers that watched
+## this coast, alone on its headland east of the village. Its round, tapering
+## shape is a design fill after its neighbours in the same line
+## (en.wikipedia.org/wiki/Torre_de_Maro).
+static func watchtower(ci: CanvasItem, footprint: Rect2, seed_value: int) -> void:
+	var front := footprint.end.y
+	var rock := Color(0.64, 0.55, 0.4)
+	var stone := Color(0.8, 0.68, 0.48)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	# The slopes behind the headland, then the headland in four steps.
+	box(ci, footprint.position.x, footprint.position.y, footprint.size.x, footprint.size.y, Color(0.5, 0.58, 0.44))
+	for i in 4:
+		var hw := footprint.size.x * (1.0 - i * 0.2)
+		var hx := footprint.get_center().x - hw * 0.5
+		var hy := front - (i + 1) * 0.65
+		box(ci, hx, hy, hw, 0.67, rock.darkened(0.05 * (3 - i)))
+		box(ci, hx, hy, hw, 0.12, Color(0.5, 0.54, 0.32))
+		for k in int(hw / 2.0):
+			box(ci, hx + rng.randf_range(0.2, hw - 0.7), hy + rng.randf_range(0.15, 0.35), 0.5, 0.3, Color(0.36, 0.46, 0.26))
+	var cx := footprint.get_center().x
+	var foot := front - 2.5
+	# Four rings, each a little narrower, lit from the left.
+	for i in 4:
+		var tw := 3.2 - i * 0.2
+		var y := foot - (i + 1) * 0.95
+		block(ci, cx - tw * 0.5, y, tw, 1.0, stone)
+		box(ci, cx - tw * 0.5 + 0.1, y + 0.06, 0.5, 0.88, stone.lightened(0.18))
+		box(ci, cx + tw * 0.5 - 0.9, y + 0.06, 0.8, 0.88, stone.darkened(0.2))
+		for k in 3:
+			box(ci, cx - 0.6 + k * 0.5, y + 0.3 + (k % 2) * 0.3, 0.3, 0.12, stone.darkened(0.12))
+	block(ci, cx - 1.5, foot - 4.1, 3.0, 0.35, stone.lightened(0.1))
+	# The door stands high above the ground: it was reached by a ladder.
+	box(ci, cx - 0.25, foot - 2.7, 0.5, 0.75, INK)
+
+
+## The cliffs under Maro (2026-12-22): a face of ochre crags from the village
+## down to the shore, seen from the sea, with scrub on its top edge and ledges.
+static func cliff(ci: CanvasItem, footprint: Rect2, seed_value: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var rock := Color(0.74, 0.62, 0.45)
+	var scrub := Color(0.4, 0.5, 0.26)
+	var top := footprint.position.y
+	var h := footprint.size.y
+	var x0 := footprint.position.x
+	var x1 := footprint.end.x
+	box(ci, x0, top, footprint.size.x, h, rock.darkened(0.42))
+	# Rows of crags, each standing a little in front of the one above it.
+	var rows := 4
+	for row in rows:
+		var y := top + float(row) * h / rows
+		var x := x0
+		while x < x1:
+			var w := rng.randf_range(1.3, 3.4)
+			var left := maxf(x - rng.randf_range(0.1, 0.4), x0)
+			var right := minf(x + w, x1)
+			var rise := rng.randf_range(-0.3, 0.35) if row > 0 else 0.0
+			if right - left > 0.7:
+				_crag(ci, Rect2(left, y + rise, right - left, footprint.end.y - y - rise), rock.darkened(0.05 * (rows - 1 - row)).lightened(rng.randf_range(0.0, 0.1)), rng)
+				if row > 0 and rng.randf() < 0.22:
+					box(ci, left + 0.4, y + rise - 0.1, 0.8, 0.35, scrub.darkened(0.15))
+					box(ci, left + 0.55, y + rise - 0.22, 0.45, 0.2, scrub.lightened(0.12))
+			x += w
+	var gx := x0
+	while gx < x1:
+		var gw := minf(rng.randf_range(0.4, 1.1), x1 - gx)
+		box(ci, gx, top, gw, rng.randf_range(0.2, 0.6), scrub.lightened(rng.randf_range(0.0, 0.14)))
+		gx += gw
+
+
+## One crag of a cliff: its upper corners worn off, the top edge in the light,
+## the right side in shade, a crack or two in its face.
+static func _crag(ci: CanvasItem, r: Rect2, c: Color, rng: RandomNumberGenerator) -> void:
+	var x := r.position.x
+	var y := r.position.y
+	var w := r.size.x
+	box(ci, x + 0.3, y, w - 0.6, 0.2, c.lightened(0.2))
+	box(ci, x + 0.12, y + 0.2, w - 0.24, 0.2, c.lightened(0.08))
+	box(ci, x, y + 0.4, w, r.size.y - 0.4, c)
+	box(ci, x + w - 0.3, y + 0.35, 0.3, r.size.y - 0.35, c.darkened(0.26))
+	box(ci, x, y + 0.5, 0.12, r.size.y - 0.5, c.lightened(0.12))
+	for k in 2:
+		var cx := x + rng.randf_range(0.3, maxf(w - 0.7, 0.35))
+		box(ci, cx, y + 0.45 + k * 0.3, 0.0625, 0.3, c.darkened(0.3))
+		box(ci, cx + 0.0625, y + 0.7 + k * 0.3, 0.25, 0.0625, c.darkened(0.3))
+
+
+## Stone steps down a cliff (2026-12-22): treads across a path of kind "pier"
+## whose look is "steps".
+static func steps(ci: CanvasItem, r: Rect2) -> void:
+	var y := r.position.y + 1.2
+	while y < r.end.y - 0.4:
+		box(ci, r.position.x + 0.3, y, r.size.x - 0.6, 0.12, Color(0.92, 0.89, 0.82))
+		box(ci, r.position.x + 0.3, y + 0.12, r.size.x - 0.6, 0.16, Color(0.36, 0.34, 0.32, 0.7))
+		y += 0.65
 
 
 ## Puerto Banús's quay (2026-12-19): the port was built to look like a
@@ -1426,7 +1602,15 @@ static func ground_details(ci: CanvasItem, area: WorldArea, crossings: Array[Rec
 					# Shade along the foot of the front.
 					box(ci, rect.position.x, rect.end.y, rect.size.x, 0.25, Color(0.05, 0.05, 0.12, 0.22))
 					box(ci, rect.position.x, rect.end.y + 0.25, rect.size.x, 0.25, Color(0.05, 0.05, 0.12, 0.1))
+			"beach":
+				if r["look"] == "gravel":
+					for i in int(rect.get_area() * 1.6):
+						var grey := rng.randf_range(0.5, 0.78)
+						box(ci, rng.randf_range(rect.position.x, rect.end.x - 0.3), rng.randf_range(rect.position.y, rect.end.y - 0.9),
+							0.125 * (1 + i % 2), 0.125, Color(grey, grey * 0.97, grey * 0.9))
 			"plaza", "walkway", "pier":
+				if r["look"] == "steps":
+					continue
 				var n := maxi(int(rect.get_area() / 90.0), 1)
 				for i in n:
 					var at := Vector2(rng.randf_range(rect.position.x + 1.0, rect.end.x - 1.0), rng.randf_range(rect.position.y + 1.0, rect.end.y - 1.0))
