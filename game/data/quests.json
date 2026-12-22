@@ -314,6 +314,26 @@
    }
   },
   {
+   "id": "encarna_serrano",
+   "giver": "encarna",
+   "title_key": "QUEST_ENCARNA_SERRANO_TITLE",
+   "ask_key": "QUEST_ENCARNA_SERRANO_ASK",
+   "thanks_key": "QUEST_ENCARNA_SERRANO_THANKS",
+   "need": {
+    "species": "hani",
+    "count": 2
+   },
+   "reward": {
+    "money": 80,
+    "items": {
+     "lrf_soft": 3
+    },
+    "xp": {
+     "strike": 10
+    }
+   }
+  },
+  {
    "id": "stavros_tsipoura",
    "giver": "stavros",
    "title_key": "QUEST_STAVROS_TSIPOURA_TITLE",
@@ -790,6 +810,26 @@
     "money": 140,
     "items": {
      "spin_minnow": 1
+    },
+    "xp": {
+     "strike": 12
+    }
+   }
+  },
+  {
+   "id": "curro_rascacio",
+   "giver": "curro",
+   "title_key": "QUEST_CURRO_RASCACIO_TITLE",
+   "ask_key": "QUEST_CURRO_RASCACIO_ASK",
+   "thanks_key": "QUEST_CURRO_RASCACIO_THANKS",
+   "need": {
+    "species": "iskorpit",
+    "count": 1
+   },
+   "reward": {
+    "money": 90,
+    "items": {
+     "shrimp": 12
     },
     "xp": {
      "strike": 12
