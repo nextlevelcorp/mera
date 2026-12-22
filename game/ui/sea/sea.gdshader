@@ -29,6 +29,12 @@ uniform int shadow_count = 0;
 uniform vec4 fish_shadow[MAX_SHADOWS];
 uniform sampler2D ripple_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 
+// Columns of the far shore's lamps on the water at night.
+uniform vec2 column_break = vec2(1.0, 0.8);   // how much the wave normal's x and z bend them
+uniform float column_reach = 0.10;            // how far down they are drawn out (sine of the angle)
+uniform float column_power = 1.1;
+uniform float moon_sheen = 0.0;               // the moon's wide silver path on the waves
+
 #ifdef SHORE
 // Over a beach (WaterView.sea_shader): the sand's height is
 // dot(vec3(x, z, 1), shore_plane), and the sea clears and lightens as it
@@ -158,6 +164,7 @@ void fragment() {
 	// Sun glitter: a sharp highlight and a broad sheen on the facets.
 	float rs = max(dot(r, sun), 0.0);
 	col += sun_color * sun_power * (pow(rs, 2400.0) * 70.0 + pow(rs, 500.0) * 1.3) * step(0.0, sun.y);
+	col += sun_color * moon_sheen * pow(rs, 14.0);
 
 	// Whitecaps on the crests when it blows, broken up by texture.
 	float crest = v_crest + (texture(cloud_tex, p * 0.21 + TIME * 0.01).r - 0.5) * 0.7;
@@ -167,13 +174,15 @@ void fragment() {
 	}
 	col = mix(col, vec3(0.92, 0.95, 1.0) * (0.2 + 0.8 * light), foam * 0.8);
 
-	// Shore lights reflected as long vertical streaks broken by the waves.
+	// Shore lights as trembling columns: each facet shows the lamp its mirrored
+	// ray points at. The wave normal's x throws the ray sideways and breaks the
+	// column across; its z tips the ray up or down and draws it out.
 	float night = smoothstep(0.4, 1.0, city_lights);
 	if (night > 0.0) {
-		vec3 rr = normalize(vec3(r.x + n.x * 0.04, max(abs(r.y) * 0.15, 0.0005), r.z));
-		float streak = far_shore(rr).y * smoothstep(30.0, 140.0, dist);
-		float broken = smoothstep(0.4, 0.7, texture(cloud_tex, vec2(p.x * 0.6, p.y * 0.05) + TIME * 0.02).r);
-		col += vec3(1.0, 0.75, 0.45) * streak * broken * night * 2.5;
+		vec3 rr = reflect(-v, normalize(vec3(n.x * column_break.x, n.y, n.z * column_break.y)));
+		vec2 lamp = shore_columns(atan(rr.x, -rr.z));
+		float reach = rr.y / (column_reach * (0.45 + 0.9 * lamp.y));
+		col += vec3(1.0, 0.72, 0.40) * lamp.x * exp(-reach * reach) * night * column_power * mix(0.4, 1.0, fresnel);
 	}
 
 	// Air between the angler and far water.
