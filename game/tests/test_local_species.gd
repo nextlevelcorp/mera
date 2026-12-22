@@ -55,6 +55,32 @@ func test_greece_s_150_g_rule_is_turned_into_a_length() -> void:
 		assert_true(_kg(sp, cm - 1.0) < 0.15, "and one centimetre less does not")
 
 
+func test_the_street_goes_by_its_own_country_s_sizes() -> void:
+	Profile.open("")
+	var mullet := func(spot_id: String, cm: float) -> Dictionary:
+		var save := SaveGame.fresh()
+		Inventory.add_fish(save, "kefal", cm, 0.17, "2026-12-22")
+		var list := Regulations.species_at(Db.database(), String(Db.record("spot", spot_id)["jurisdiction"]))
+		return Economy.bag_fish(save, Db.shop(), list)[0]
+	assert_true(not mullet.call("patras_port", 29.0)["undersize"], "a 29 cm mullet can be sold at Patras")
+	assert_true(mullet.call("galata_bridge", 29.0)["undersize"], "and not at Galata, where the size is 30 cm")
+	assert_true(mullet.call("patras_port", 27.0)["undersize"], "27 cm goes back at Patras too")
+	var world := WorldScreen.new()
+	world.area_id = "patras_port"
+	world.profile_path = ""
+	world.conditions = {"slot": "day", "month": 9, "wind_dir": "N", "wind_ms": 3}
+	world.setup()
+	(Quests.state(Profile.save)["done"] as Array).append("fotis_lavraki")
+	Inventory.add_fish(Profile.save, "kefal", 29.0, 0.17, "2026-12-22")
+	world._talk.open({"id": "fotis", "name_key": "NPC_FOTIS"})
+	assert_eq(String(world._talk.quest.get("id", "")), "fotis_kefalos", "Fotis asks for his mullet")
+	assert_true(world._talk._info.text.contains("28"), "28 cm or more, as at Patras: %s" % world._talk._info.text)
+	var sp := world._talk._wanted()
+	assert_true(Quests.matching(Profile.save, world._talk.quest, sp).size() == 1, "and a 29 cm one counts")
+	world.free()
+	Profile.open("")
+
+
 func test_weights_follow_their_studies() -> void:
 	assert_near(_kg(Db.record("species", "karagoz"), 32.0), 0.57, "the heaviest two-banded seabream in Soldo (2020), 570 g", 0.06)
 	assert_near(_kg(Db.record("species", "mirmir"), 32.7), 0.488, "striped seabream, 488 g", 0.05)

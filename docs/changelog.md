@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Fixed: the fishmonger, the bag and the quests of a street now go by their own country's legal size (2026-12-22). They used Turkey's everywhere, so a 29 cm mullet, legal at Patras, could not be sold there. The fishing view already used the place's rule.
 - Each shore has its own fish (2026-12-22). Four new species: the two-banded seabream, the striped seabream, the saddled seabream and the rainbow wrasse, 26 in all. Genoa had the same three fish as everywhere; it now has eleven, with the rainbow wrasse, brown meagre and scorpionfish of its rocks. Patras has seven, with the golden grey mullet of its harbour. Puerto Banús, Almería and Naples gain the fish their own sources name. Every fish comes with its country's size rule, its own colours and mark, and its name in four languages. Lengths and weights are from published studies; character and abundance are game-design fills.
 - Four new quests: Gino wants three rainbow wrasse for his granddaughter to draw, Bianca four kinds in one trip, Fotis the mullet everybody sees and nobody catches, Dimitra three annular seabream for soup.
 - Fixed: Bianca's quest in Genoa could not be finished. She asked for a gilthead of 28 cm, and the game's gilthead end at 26.5 cm; it is 23 cm now. Anna's in Kavala asked for 25 cm, which one gilthead in nineteen reaches; it is 24 cm. A test now checks that at least one fish in twelve is long enough for every quest.

@@ -23,6 +23,20 @@ static func rule(database: Dictionary, jurisdiction_id: String, species_id: Stri
 	return {}
 
 
+## The species as they count in a place: each one's `regulation` is that
+## country's rule (a species without a rule there keeps its own), for the
+## counters, the bag and the quests of its street.
+static func species_at(database: Dictionary, jurisdiction_id: String) -> Array:
+	var out: Array = []
+	for sp: Dictionary in database["species"]:
+		var here := sp.duplicate()
+		var r := rule(database, jurisdiction_id, String(sp["id"]))
+		if not r.is_empty():
+			here["regulation"] = r
+		out.append(here)
+	return out
+
+
 ## True when a fish of this length must go back under that jurisdiction.
 static func is_undersize(database: Dictionary, jurisdiction_id: String, species_id: String, length_cm: float) -> bool:
 	var r := rule(database, jurisdiction_id, species_id)

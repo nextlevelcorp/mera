@@ -11,6 +11,7 @@ signal changed
 ## A claimed weekly task raised the level: Profile.pay_levels' result.
 signal levelled(up: Dictionary)
 
+var species: Array = Db.database()["species"]   ## with the size rules of the place (Regulations.species_at)
 var _money: Label
 var _skills: Label
 var _rows: VBoxContainer
@@ -53,14 +54,14 @@ func open() -> void:
 
 
 ## The rows as text, for the tests and the screen alike.
-static func lines(save: Dictionary) -> Dictionary:
+static func lines(save: Dictionary, species_list: Array = Db.database()["species"]) -> Dictionary:
 	var k := Db.constants()
 	var skills: Array[String] = []
 	for skill: String in Progress.SKILLS:
 		skills.append(TranslationServer.translate("SKILL_LINE") % [TranslationServer.translate("SKILL_%s" % skill.to_upper()), Progress.level(k, Progress.xp(save, skill)), Progress.xp(save, skill)])
 	var fish: Array[Dictionary] = []
 	var total := 0
-	for row: Dictionary in Economy.bag_fish(save, Db.shop(), Db.database()["species"]):
+	for row: Dictionary in Economy.bag_fish(save, Db.shop(), species_list):
 		var text := "%s · %.0f cm · %.2f kg" % [TranslationServer.translate(Db.record("species", row["species_id"])["name_key"]), row["length_cm"], row["weight_kg"]]
 		text += " · " + (TranslationServer.translate("SHOP_UNDERSIZE") if row["undersize"] else Plural.text("MONEY_FMT", int(row["value"])))
 		total += int(row["value"])
@@ -97,7 +98,7 @@ static func lines(save: Dictionary) -> Dictionary:
 func refresh() -> void:
 	for c in _rows.get_children():
 		c.queue_free()
-	var l := lines(Profile.save)
+	var l := lines(Profile.save, species)
 	_money.text = "%s · %s" % [l["money"], l["rank"]]
 	_skills.text = l["skills"] + ("\n" + l["next_unlock"] if l["next_unlock"] != "" else "")
 	_rows.add_child(_label(22, tr("BAG_FISH") % [(l["fish"] as Array).size(), Plural.text("MONEY_FMT", int(l["fish_value"]))]))
