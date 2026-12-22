@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- The fish your neighbours lift are drawn as fish (2026-12-22): a silver body with a dark back and forked tail, beating on the line, where grey bars hung before.
 - Nights at the harbour (2026-12-22). The night is navy and slate instead of black, everywhere. A cool silver moon draws the edges of rocks, rod and wave crests. The lights of the far shore stand on the water as long columns that break and tremble with the waves, under the lamps they belong to. The straight thin lines that ran down the water at night are gone.
 - Where the sea meets the sand (2026-12-22). At Maro and Patras the water turns clear and light as it gets shallow, so it fades into the beach with no hard line. The foam is a drifting lace, the same on the water and on the sand. The band the wash wets is 1.5 to 2 m wide, shines as the water leaves it and slowly dries. In the evening, sand, rock and quay are lit a natural warm colour instead of brick red.
 - Hands, sleeves and rod (2026-12-22). The skin has fine pores and creases, an uneven soft sheen instead of the plastic one, and catches a warm orange light along the fingers and wrist when the sun is low; by day the edge is soft. The sleeves are matt woven cloth and the rod blank is lacquered. The held wrist now moves a little at two paces over the breathing.
