@@ -46,3 +46,14 @@ func test_a_hitch_does_not_skip_the_whole_bite() -> void:
 		# Either a step of at most 0.25 s, or a new state that started from 0.
 		ticks += 1 if t - before[i] <= 0.25 + 1e-6 or t <= 0.25 + 1e-6 else 0
 	assert_eq(ticks, NeighborAnglers.COUNT, "one frame never advances more than 0.25 s")
+
+
+func test_a_caught_fish_is_drawn_as_a_fish_on_the_line() -> void:
+	var mouth := Vector2(100.0, 50.0)
+	for length: float in [7.0, 14.0, 22.0]:
+		for beat: float in [-1.0, 0.0, 1.0]:
+			for back: bool in [false, true]:
+				var shape := NeighborAnglers.fish_shape(mouth, length, beat, back)
+				assert_true(not Geometry2D.triangulate_polygon(shape).is_empty(), "a polygon the renderer can fill (%.0f px, beat %.0f)" % [length, beat])
+				for q: Vector2 in shape:
+					assert_true(q.y >= mouth.y - 0.01 and q.y <= mouth.y + length + 0.01, "it hangs below the mouth, no longer than itself")

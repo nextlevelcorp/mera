@@ -186,14 +186,38 @@ func draw_lines(ci: CanvasItem, size: Vector2, light: float, tips: PackedVector2
 		if state == S.FIGHT:
 			_ring(ci, lure, 5.0 + 3.0 * sin(float(p["t"]) * 7.0), Color(1, 1, 1, 0.35))
 		if state == S.LIFT or state == S.RECAST and float(p["t"]) < 0.5:
-			var fish_col := Color(0.82, 0.86, 0.9, 0.95).darkened(0.5 * (1.0 - light))
-			var r := clampf(hang * 0.06, 2.0, 7.0)
+			var dark := 0.6 * (1.0 - light)
+			var length := clampf(hang * 0.17, 7.0, 22.0)
 			for k in int(p["fish"]):
+				# Hooked by the mouth on the line, the body beating below it.
 				var at := tip.lerp(lure, 0.45 + 0.25 * k)
-				var wag := sin(float(p["t"]) * 14.0 + k) * r * 0.6
-				ci.draw_line(at + Vector2(wag, -r * 1.4), at + Vector2(-wag, r * 1.4), fish_col, r, true)
+				var beat := sin(float(p["t"]) * 14.0 + k * 2.1)
+				ci.draw_colored_polygon(fish_shape(at, length, beat, false), Color(0.84, 0.88, 0.91).darkened(dark))
+				ci.draw_colored_polygon(fish_shape(at, length, beat, true), Color(0.30, 0.42, 0.48).darkened(dark))
 		elif state == S.IDLE or state == S.NIBBLE:
 			ci.draw_circle(lure, 1.6, Color(0.95, 0.75, 0.3, 0.7))
+
+
+## A small fish hanging by its mouth, as a polygon in screen points: the body
+## and forked tail, or only the dark back along one side. beat (-1..1) swings
+## the tail.
+static func fish_shape(mouth: Vector2, length: float, beat: float, back: bool) -> PackedVector2Array:
+	var left := PackedVector2Array()
+	var right := PackedVector2Array()
+	for i in 6:
+		var s := float(i) / 5.0 * 0.82   # mouth to the root of the tail
+		var spine := mouth + Vector2(beat * 0.35 * s * s, s) * length
+		var half := 1.3 * FishBody.half_width(s) * length
+		left.append(spine - Vector2(half, 0.0))
+		right.append(spine + Vector2(half * (-0.25 if back else 1.0), 0.0))
+	if not back:
+		var root := mouth + Vector2(beat * 0.35, 1.0) * length
+		left.append(root - Vector2(0.17 * length, 0.0))
+		left.append(root - Vector2(0.0, 0.07 * length))
+		left.append(root + Vector2(0.17 * length, 0.0))
+	right.reverse()
+	left.append_array(right)
+	return left
 
 
 func _ring(ci: CanvasItem, centre: Vector2, r: float, color: Color) -> void:
