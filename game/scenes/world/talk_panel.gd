@@ -12,6 +12,7 @@ signal completed(quest: Dictionary, up: Dictionary)
 var npc := {}
 var quest := {}
 var quests: Array = []
+var local_species: Array = Db.database()["species"]   ## with the size rules of the place (Regulations.species_at)
 
 var _name: Label
 var _title: Label
@@ -79,7 +80,7 @@ func _refresh() -> void:
 	if Quests.is_event(quest):
 		_refresh_deed(save)
 		return
-	var species := Db.record("species", quest["need"]["species"])
+	var species := _wanted()
 	var have := Quests.matching(save, quest, species).size()
 	var need := "%s × %d" % [tr(species["name_key"]), int(quest["need"]["count"])]
 	var least := Quests.min_length(quest, species)
@@ -168,12 +169,20 @@ static func reward_text(q: Dictionary) -> String:
 	return ", ".join(parts)
 
 
+## The species the quest asks for, under the rules of this place.
+func _wanted() -> Dictionary:
+	for sp: Dictionary in local_species:
+		if sp["id"] == quest["need"]["species"]:
+			return sp
+	return {}
+
+
 func _on_act() -> void:
 	var save := Profile.save
 	if quest.is_empty():
 		return
 	if Quests.is_active(save, quest["id"]):
-		var species := Db.record("species", quest["need"]["species"])
+		var species := _wanted()
 		var from := Profile.level()
 		var done := Quests.complete(save, quest, species, Db.constants())
 		if done["ok"]:

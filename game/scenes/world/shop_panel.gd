@@ -10,6 +10,7 @@ signal closed
 signal changed   ## money or bag changed, so a HUD can refresh
 
 var kind := ""
+var species: Array = Db.database()["species"]   ## with the size rules of the place (Regulations.species_at)
 
 var _title: Label
 var _money: Label
@@ -67,7 +68,7 @@ func _refresh() -> void:
 
 
 func _fill_fishmonger(save: Dictionary) -> void:
-	var rows := Economy.bag_fish(save, Db.shop(), Db.database()["species"])
+	var rows := Economy.bag_fish(save, Db.shop(), species)
 	if rows.is_empty():
 		_rows.add_child(_label(22, tr("SHOP_NO_FISH")))
 		return
@@ -90,7 +91,7 @@ func _fill_fishmonger(save: Dictionary) -> void:
 			sellable += 1
 			var sell := _button("%s · %s" % [tr("SHOP_SELL"), Plural.text("MONEY_FMT", int(row["value"]))], 20)
 			sell.pressed.connect(func() -> void:
-				Economy.sell(Profile.save, Db.shop(), Db.database()["species"], index)
+				Economy.sell(Profile.save, Db.shop(), species, index)
 				_after())
 			line.add_child(sell)
 		_rows.add_child(line)
@@ -98,7 +99,7 @@ func _fill_fishmonger(save: Dictionary) -> void:
 		var all := _button(tr("SHOP_SELL_ALL"), 24)
 		all.theme_type_variation = UiTheme.PRIMARY
 		all.pressed.connect(func() -> void:
-			var r := Economy.sell_all(Profile.save, Db.shop(), Db.database()["species"])
+			var r := Economy.sell_all(Profile.save, Db.shop(), species)
 			_after(tr(Plural.key("SHOP_SOLD", int(r["count"]))) % [int(r["count"]), Plural.text("MONEY_FMT", int(r["money"]))]))
 		_rows.add_child(all)
 

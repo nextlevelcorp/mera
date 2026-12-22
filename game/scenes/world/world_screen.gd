@@ -1123,9 +1123,12 @@ func _build_hud() -> void:
 	_unlock_label = _card_label(col, 15, UiTheme.INK_SOFT)
 	_journal = _card_label(col, 15, UiTheme.INK_SOFT)
 	_hud.add_child(card)
+	var local := Regulations.species_at(Db.database(), String(Db.record("spot", area.spot_id).get("jurisdiction", "")))
 	_shop = ShopPanel.new()
+	_shop.species = local
 	_hud.add_child(_shop)
 	_talk = TalkPanel.new()
+	_talk.local_species = local
 	_talk.quests = _quests
 	_talk.completed.connect(func(q: Dictionary, up: Dictionary) -> void:
 		show_toast(tr("QUEST_DONE_TOAST") % tr(q["title_key"]), 4.0)
@@ -1133,6 +1136,7 @@ func _build_hud() -> void:
 			celebrate_level(up))
 	_hud.add_child(_talk)
 	_bag = BagPanel.new()
+	_bag.species = local
 	_bag.levelled.connect(celebrate_level)
 	_hud.add_child(_bag)
 	_album = AlbumPanel.new()

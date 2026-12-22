@@ -27,10 +27,17 @@ func test_quests_are_valid_labelled_and_translated() -> void:
 
 
 func test_every_quest_fish_can_really_be_caught() -> void:
+	var law := {}   # each giver's country
+	for n: Dictionary in NpcRoster.load_roster(WorldArea.load_area("galata_bridge", Db.database())["area"])["all"]:
+		var place: WorldArea = WorldArea.load_area(String(n.get("area", "galata_bridge")), Db.database())["area"]
+		law[n["id"]] = String(Db.record("spot", place.spot_id)["jurisdiction"])
 	for q: Dictionary in _quests():
 		if Quests.is_event(q):
 			continue
-		var species := Db.record("species", q["need"]["species"])
+		var species := {}
+		for sp: Dictionary in Regulations.species_at(Db.database(), law[q["giver"]]):
+			if sp["id"] == q["need"]["species"]:
+				species = sp
 		var least := Quests.min_length(q, species)
 		var big := 0
 		for i in 1000:
