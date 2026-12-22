@@ -45,3 +45,17 @@ func test_the_landing_view_shows_sand_on_a_beach() -> void:
 	v.open("levrek", 40.0, 5.0, "bridge")
 	assert_true(not v.beach and not v.quay, "a bridge")
 	v.free()
+
+
+func test_the_sand_follows_the_sea_and_the_hour() -> void:
+	var beach := Stage3D.make("beach") as Beach3D
+	var mat := beach._sand_mat as ShaderMaterial
+	assert_true(mat != null, "the sand and the wash are one shader on the slab")
+	beach.set_sea(0.7)
+	assert_true(absf(float(mat.get_shader_parameter("chop")) - 0.7) < 0.001, "the foam at the edge moves with the sea's waves")
+	beach.set_light(1.0)
+	assert_eq(float(mat.get_shader_parameter("night")), 0.0, "no starlight by day")
+	beach.set_light(0.1)
+	assert_true(float(mat.get_shader_parameter("night")) > 0.8, "the shore is made out in the dark")
+	assert_eq(float(mat.get_shader_parameter("slope")), Beach3D.SLOPE, "the wash runs up the slope the slab has")
+	beach.free()
