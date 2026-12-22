@@ -1896,5 +1896,362 @@
     }
    }
   }
+ },
+ {
+  "id": "karagoz",
+  "name_key": "SPECIES_TWO_BANDED_BREAM",
+  "scientific_name": "Diplodus vulgaris",
+  "strength": 10,
+  "stamina": 10,
+  "speed": 10,
+  "caution": 12,
+  "aggression": 9,
+  "schooling": 10,
+  "feeding_depth_min_m": 1,
+  "feeding_depth_max_m": 30,
+  "temp_min_c": 11,
+  "temp_max_c": 27,
+  "activity_by_slot": {
+   "dawn": 0.9,
+   "day": 0.7,
+   "evening": 0.9,
+   "night": 0.5
+  },
+  "salinity": [
+   "marine",
+   "brackish"
+  ],
+  "mouth_gape_mm": 11,
+  "diet_tags": [
+   "crustacean",
+   "worm",
+   "mollusc"
+  ],
+  "surface_thrash": 4,
+  "teeth": 3,
+  "dive": 15,
+  "head_shake": 8,
+  "venomous": false,
+  "length_min_cm": 8.5,
+  "length_max_cm": 32.0,
+  "length_record_cm": 32.0,
+  "weight_record_kg": 0.57,
+  "rarity": 6,
+  "lw_a": 0.0118,
+  "lw_b": 3.0926,
+  "regulation": {
+   "min_length_cm": 18,
+   "as_of": "2026-09-16",
+   "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7 row 'Karagöz', 18 cm; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm"
+  },
+  "provenance": {
+   "default": {
+    "design_fill": true,
+    "note": "Strength, stamina, speed, caution, aggression, schooling, depths, temperatures, activity, mouth, thrash, teeth and rarity are design fills; lengths and the length-weight relation are sourced."
+   },
+   "fields": {
+    "scientific_name": {
+     "source": "WoRMS AphiaID 127054: https://www.marinespecies.org/aphia.php?p=taxdetails&id=127054",
+     "accessed": "2026-12-22"
+    },
+    "regulation": {
+     "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7 row 'Karagöz', 18 cm; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm",
+     "accessed": "2026-12-22"
+    },
+    "length_min_cm": {
+     "source": "Soldo, A. (2020) Length-weight relationships for the fifty littoral and coastal marine fish species from the Eastern Adriatic, Acta Adriatica 61(2): 205-210, Table 1: https://hrcak.srce.hr/file/364281 (row: Diplodus vulgaris, n=740, TL 8.5-32.0 cm, W 8-570 g)",
+     "accessed": "2026-12-22"
+    },
+    "length_max_cm": {
+     "source": "Soldo, A. (2020) Length-weight relationships for the fifty littoral and coastal marine fish species from the Eastern Adriatic, Acta Adriatica 61(2): 205-210, Table 1: https://hrcak.srce.hr/file/364281 (row: Diplodus vulgaris, n=740, TL 8.5-32.0 cm, W 8-570 g)",
+     "accessed": "2026-12-22"
+    },
+    "length_record_cm": {
+     "source": "Soldo, A. (2020) Length-weight relationships for the fifty littoral and coastal marine fish species from the Eastern Adriatic, Acta Adriatica 61(2): 205-210, Table 1: https://hrcak.srce.hr/file/364281 (row: Diplodus vulgaris, n=740, TL 8.5-32.0 cm, W 8-570 g)",
+     "accessed": "2026-12-22",
+     "note": "The largest in the sample, not a world record."
+    },
+    "weight_record_kg": {
+     "source": "Soldo, A. (2020) Length-weight relationships for the fifty littoral and coastal marine fish species from the Eastern Adriatic, Acta Adriatica 61(2): 205-210, Table 1: https://hrcak.srce.hr/file/364281 (row: Diplodus vulgaris, n=740, TL 8.5-32.0 cm, W 8-570 g)",
+     "accessed": "2026-12-22",
+     "note": "The heaviest in the sample, not a world record."
+    },
+    "lw_a": {
+     "source": "Soldo, A. (2020) Length-weight relationships for the fifty littoral and coastal marine fish species from the Eastern Adriatic, Acta Adriatica 61(2): 205-210, Table 1: https://hrcak.srce.hr/file/364281 (row: Diplodus vulgaris, n=740, TL 8.5-32.0 cm, W 8-570 g)",
+     "accessed": "2026-12-22"
+    },
+    "lw_b": {
+     "source": "Soldo, A. (2020) Length-weight relationships for the fifty littoral and coastal marine fish species from the Eastern Adriatic, Acta Adriatica 61(2): 205-210, Table 1: https://hrcak.srce.hr/file/364281 (row: Diplodus vulgaris, n=740, TL 8.5-32.0 cm, W 8-570 g)",
+     "accessed": "2026-12-22"
+    }
+   }
+  }
+ },
+ {
+  "id": "mirmir",
+  "name_key": "SPECIES_STRIPED_BREAM",
+  "scientific_name": "Lithognathus mormyrus",
+  "strength": 10,
+  "stamina": 11,
+  "speed": 11,
+  "caution": 13,
+  "aggression": 7,
+  "schooling": 9,
+  "feeding_depth_min_m": 0.5,
+  "feeding_depth_max_m": 20,
+  "temp_min_c": 12,
+  "temp_max_c": 28,
+  "activity_by_slot": {
+   "dawn": 0.9,
+   "day": 0.5,
+   "evening": 0.9,
+   "night": 0.7
+  },
+  "salinity": [
+   "marine",
+   "brackish"
+  ],
+  "mouth_gape_mm": 12,
+  "diet_tags": [
+   "worm",
+   "crustacean",
+   "mollusc"
+  ],
+  "surface_thrash": 5,
+  "teeth": 2,
+  "dive": 4,
+  "head_shake": 9,
+  "venomous": false,
+  "length_min_cm": 15.0,
+  "length_max_cm": 32.7,
+  "length_record_cm": 32.7,
+  "weight_record_kg": 0.488,
+  "rarity": 9,
+  "lw_a": 0.008,
+  "lw_b": 3.1393,
+  "regulation": {
+   "no_minimum": true,
+   "as_of": "2026-09-16",
+   "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Lithognathus mormyrus is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm"
+  },
+  "provenance": {
+   "default": {
+    "design_fill": true,
+    "note": "Strength, stamina, speed, caution, aggression, schooling, depths, temperatures, activity, mouth, thrash, teeth and rarity are design fills; lengths and the length-weight relation are sourced."
+   },
+   "fields": {
+    "scientific_name": {
+     "source": "WoRMS AphiaID 127055: https://www.marinespecies.org/aphia.php?p=taxdetails&id=127055",
+     "accessed": "2026-12-22"
+    },
+    "regulation": {
+     "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Lithognathus mormyrus is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm",
+     "accessed": "2026-12-22"
+    },
+    "length_min_cm": {
+     "source": "Soldo, A. (2020) Length-weight relationships for the fifty littoral and coastal marine fish species from the Eastern Adriatic, Acta Adriatica 61(2): 205-210, Table 1: https://hrcak.srce.hr/file/364281 (row: Lithognathus mormyrus, n=74, TL 15.0-32.7 cm, W 41-488 g)",
+     "accessed": "2026-12-22"
+    },
+    "length_max_cm": {
+     "source": "Soldo, A. (2020) Length-weight relationships for the fifty littoral and coastal marine fish species from the Eastern Adriatic, Acta Adriatica 61(2): 205-210, Table 1: https://hrcak.srce.hr/file/364281 (row: Lithognathus mormyrus, n=74, TL 15.0-32.7 cm, W 41-488 g)",
+     "accessed": "2026-12-22"
+    },
+    "length_record_cm": {
+     "source": "Soldo, A. (2020) Length-weight relationships for the fifty littoral and coastal marine fish species from the Eastern Adriatic, Acta Adriatica 61(2): 205-210, Table 1: https://hrcak.srce.hr/file/364281 (row: Lithognathus mormyrus, n=74, TL 15.0-32.7 cm, W 41-488 g)",
+     "accessed": "2026-12-22",
+     "note": "The largest in the sample, not a world record."
+    },
+    "weight_record_kg": {
+     "source": "Soldo, A. (2020) Length-weight relationships for the fifty littoral and coastal marine fish species from the Eastern Adriatic, Acta Adriatica 61(2): 205-210, Table 1: https://hrcak.srce.hr/file/364281 (row: Lithognathus mormyrus, n=74, TL 15.0-32.7 cm, W 41-488 g)",
+     "accessed": "2026-12-22",
+     "note": "The heaviest in the sample, not a world record."
+    },
+    "lw_a": {
+     "source": "Soldo, A. (2020) Length-weight relationships for the fifty littoral and coastal marine fish species from the Eastern Adriatic, Acta Adriatica 61(2): 205-210, Table 1: https://hrcak.srce.hr/file/364281 (row: Lithognathus mormyrus, n=74, TL 15.0-32.7 cm, W 41-488 g)",
+     "accessed": "2026-12-22"
+    },
+    "lw_b": {
+     "source": "Soldo, A. (2020) Length-weight relationships for the fifty littoral and coastal marine fish species from the Eastern Adriatic, Acta Adriatica 61(2): 205-210, Table 1: https://hrcak.srce.hr/file/364281 (row: Lithognathus mormyrus, n=74, TL 15.0-32.7 cm, W 41-488 g)",
+     "accessed": "2026-12-22"
+    }
+   }
+  }
+ },
+ {
+  "id": "melanur",
+  "name_key": "SPECIES_SADDLED_BREAM",
+  "scientific_name": "Oblada melanurus",
+  "strength": 7,
+  "stamina": 7,
+  "speed": 14,
+  "caution": 11,
+  "aggression": 12,
+  "schooling": 15,
+  "feeding_depth_min_m": 0.3,
+  "feeding_depth_max_m": 10,
+  "temp_min_c": 12,
+  "temp_max_c": 27,
+  "activity_by_slot": {
+   "dawn": 0.9,
+   "day": 0.6,
+   "evening": 1.0,
+   "night": 0.7
+  },
+  "salinity": [
+   "marine"
+  ],
+  "mouth_gape_mm": 10,
+  "diet_tags": [
+   "plankton",
+   "crustacean",
+   "small_fish"
+  ],
+  "surface_thrash": 9,
+  "teeth": 2,
+  "dive": 5,
+  "head_shake": 7,
+  "venomous": false,
+  "length_min_cm": 14.2,
+  "length_max_cm": 28.9,
+  "length_record_cm": 28.9,
+  "weight_record_kg": 0.299,
+  "rarity": 5,
+  "lw_a": 0.02185,
+  "lw_b": 2.831,
+  "regulation": {
+   "no_minimum": true,
+   "as_of": "2026-09-16",
+   "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Oblada melanura is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm"
+  },
+  "provenance": {
+   "default": {
+    "design_fill": true,
+    "note": "Strength, stamina, speed, caution, aggression, schooling, depths, temperatures, activity, mouth, thrash, teeth and rarity are design fills; lengths and the length-weight relation are sourced."
+   },
+   "fields": {
+    "scientific_name": {
+     "source": "WoRMS AphiaID 1577363: https://www.marinespecies.org/aphia.php?p=taxdetails&id=1577363",
+     "accessed": "2026-12-22"
+    },
+    "regulation": {
+     "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Oblada melanura is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm",
+     "accessed": "2026-12-22"
+    },
+    "length_min_cm": {
+     "source": "Akyol, O., Demir Sağlam, Y. & Ceyhan, T. (2017) A collected work on length-weight relationships of fish species in the Aegean Sea, Ege J. Fish. Aquat. Sci. 34(2): 235-247, doi:10.12714/egejfas.2017.34.2.16: https://dergipark.org.tr/en/download/article-file/316185 (row: Oblada melanura, Moutopoulos & Stergiou 2002, Aegean, n=90, TL 14.2-28.9 cm, a 0.02185, b 2.831)",
+     "accessed": "2026-12-22"
+    },
+    "length_max_cm": {
+     "source": "Akyol, O., Demir Sağlam, Y. & Ceyhan, T. (2017) A collected work on length-weight relationships of fish species in the Aegean Sea, Ege J. Fish. Aquat. Sci. 34(2): 235-247, doi:10.12714/egejfas.2017.34.2.16: https://dergipark.org.tr/en/download/article-file/316185 (row: Oblada melanura, Moutopoulos & Stergiou 2002, Aegean, n=90, TL 14.2-28.9 cm, a 0.02185, b 2.831)",
+     "accessed": "2026-12-22"
+    },
+    "length_record_cm": {
+     "source": "Akyol, O., Demir Sağlam, Y. & Ceyhan, T. (2017) A collected work on length-weight relationships of fish species in the Aegean Sea, Ege J. Fish. Aquat. Sci. 34(2): 235-247, doi:10.12714/egejfas.2017.34.2.16: https://dergipark.org.tr/en/download/article-file/316185 (row: Oblada melanura, Moutopoulos & Stergiou 2002, Aegean, n=90, TL 14.2-28.9 cm, a 0.02185, b 2.831)",
+     "accessed": "2026-12-22",
+     "note": "The largest in the sample, not a world record."
+    },
+    "weight_record_kg": {
+     "design_fill": true,
+     "note": "Computed from the length-weight relation at 28.9 cm; the table gives no weights."
+    },
+    "lw_a": {
+     "source": "Akyol, O., Demir Sağlam, Y. & Ceyhan, T. (2017) A collected work on length-weight relationships of fish species in the Aegean Sea, Ege J. Fish. Aquat. Sci. 34(2): 235-247, doi:10.12714/egejfas.2017.34.2.16: https://dergipark.org.tr/en/download/article-file/316185 (row: Oblada melanura, Moutopoulos & Stergiou 2002, Aegean, n=90, TL 14.2-28.9 cm, a 0.02185, b 2.831)",
+     "accessed": "2026-12-22"
+    },
+    "lw_b": {
+     "source": "Akyol, O., Demir Sağlam, Y. & Ceyhan, T. (2017) A collected work on length-weight relationships of fish species in the Aegean Sea, Ege J. Fish. Aquat. Sci. 34(2): 235-247, doi:10.12714/egejfas.2017.34.2.16: https://dergipark.org.tr/en/download/article-file/316185 (row: Oblada melanura, Moutopoulos & Stergiou 2002, Aegean, n=90, TL 14.2-28.9 cm, a 0.02185, b 2.831)",
+     "accessed": "2026-12-22"
+    }
+   }
+  }
+ },
+ {
+  "id": "gunbaligi",
+  "name_key": "SPECIES_RAINBOW_WRASSE",
+  "scientific_name": "Coris julis",
+  "strength": 3,
+  "stamina": 4,
+  "speed": 10,
+  "caution": 4,
+  "aggression": 14,
+  "schooling": 8,
+  "feeding_depth_min_m": 1,
+  "feeding_depth_max_m": 25,
+  "temp_min_c": 12,
+  "temp_max_c": 27,
+  "activity_by_slot": {
+   "dawn": 0.6,
+   "day": 1.0,
+   "evening": 0.5,
+   "night": 0.0
+  },
+  "salinity": [
+   "marine"
+  ],
+  "mouth_gape_mm": 8,
+  "diet_tags": [
+   "crustacean",
+   "mollusc",
+   "worm"
+  ],
+  "surface_thrash": 3,
+  "teeth": 2,
+  "dive": 8,
+  "head_shake": 5,
+  "venomous": false,
+  "length_min_cm": 8.5,
+  "length_max_cm": 23.0,
+  "length_record_cm": 23.0,
+  "weight_record_kg": 0.116,
+  "rarity": 3,
+  "lw_a": 0.0035,
+  "lw_b": 3.3611,
+  "regulation": {
+   "no_minimum": true,
+   "as_of": "2026-09-16",
+   "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Coris julis is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm"
+  },
+  "provenance": {
+   "default": {
+    "design_fill": true,
+    "note": "Strength, stamina, speed, caution, aggression, schooling, depths, temperatures, activity, mouth, thrash, teeth and rarity are design fills; lengths and the length-weight relation are sourced."
+   },
+   "fields": {
+    "scientific_name": {
+     "source": "WoRMS AphiaID 126963: https://www.marinespecies.org/aphia.php?p=taxdetails&id=126963",
+     "accessed": "2026-12-22"
+    },
+    "regulation": {
+     "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Coris julis is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm",
+     "accessed": "2026-12-22"
+    },
+    "length_min_cm": {
+     "source": "Soldo, A. (2020) Length-weight relationships for the fifty littoral and coastal marine fish species from the Eastern Adriatic, Acta Adriatica 61(2): 205-210, Table 1: https://hrcak.srce.hr/file/364281 (row: Coris julis, n=1472, TL 8.5-23.0 cm, W 4-116 g)",
+     "accessed": "2026-12-22"
+    },
+    "length_max_cm": {
+     "source": "Soldo, A. (2020) Length-weight relationships for the fifty littoral and coastal marine fish species from the Eastern Adriatic, Acta Adriatica 61(2): 205-210, Table 1: https://hrcak.srce.hr/file/364281 (row: Coris julis, n=1472, TL 8.5-23.0 cm, W 4-116 g)",
+     "accessed": "2026-12-22"
+    },
+    "length_record_cm": {
+     "source": "Soldo, A. (2020) Length-weight relationships for the fifty littoral and coastal marine fish species from the Eastern Adriatic, Acta Adriatica 61(2): 205-210, Table 1: https://hrcak.srce.hr/file/364281 (row: Coris julis, n=1472, TL 8.5-23.0 cm, W 4-116 g)",
+     "accessed": "2026-12-22",
+     "note": "The largest in the sample, not a world record."
+    },
+    "weight_record_kg": {
+     "source": "Soldo, A. (2020) Length-weight relationships for the fifty littoral and coastal marine fish species from the Eastern Adriatic, Acta Adriatica 61(2): 205-210, Table 1: https://hrcak.srce.hr/file/364281 (row: Coris julis, n=1472, TL 8.5-23.0 cm, W 4-116 g)",
+     "accessed": "2026-12-22",
+     "note": "The heaviest in the sample, not a world record."
+    },
+    "lw_a": {
+     "source": "Soldo, A. (2020) Length-weight relationships for the fifty littoral and coastal marine fish species from the Eastern Adriatic, Acta Adriatica 61(2): 205-210, Table 1: https://hrcak.srce.hr/file/364281 (row: Coris julis, n=1472, TL 8.5-23.0 cm, W 4-116 g)",
+     "accessed": "2026-12-22"
+    },
+    "lw_b": {
+     "source": "Soldo, A. (2020) Length-weight relationships for the fifty littoral and coastal marine fish species from the Eastern Adriatic, Acta Adriatica 61(2): 205-210, Table 1: https://hrcak.srce.hr/file/364281 (row: Coris julis, n=1472, TL 8.5-23.0 cm, W 4-116 g)",
+     "accessed": "2026-12-22"
+    }
+   }
+  }
  }
 ]

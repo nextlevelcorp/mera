@@ -313,6 +313,21 @@ Files in `.claude/skills/`; licences and copyright lines in `.claude/skills/THIR
 | The castle on the highest point of the city and the St Nicholas stairs that climb to it | Wikipedia (English), "Patras"; patrasinfo.com (search extracts read 2026-12-22) | CC BY-SA 4.0 (facts used, nothing copied); facts only |
 | The layout (the beach's place, sizes), the walls' outline, the number of flights, the houses, the Faros's details, the boats, the people and their quests, the coach stops and the six-hour trip (not a timetable) | Design fill | n/a |
 
+## Local species of the later shores (2026-12-22)
+| Value | Source | Licence |
+| --- | --- | --- |
+| Lengths, weights and the length-weight relation of *Diplodus vulgaris* (n=740), *Lithognathus mormyrus* (n=74) and *Coris julis* (n=1472) | Soldo, A. (2020), "Length-weight relationships for the fifty littoral and coastal marine fish species from the Eastern Adriatic", Acta Adriatica 61(2): 205-210, https://hrcak.srce.hr/file/364281 | Published paper; numbers (facts) only |
+| The same for *Oblada melanurus* (n=90, 14.2-28.9 cm; the weight of the longest is computed, the table gives none) | Akyol, Demir Sağlam and Ceyhan (2017), Ege J. Fish. Aquat. Sci. 34(2): 235-247, doi:10.12714/egejfas.2017.34.2.16, row Moutopoulos and Stergiou 2002 | Published paper; numbers (facts) only |
+| Accepted scientific names (Oblada melanurus, AphiaID 1577363, replaces O. melanura) and the Turkish name of *Coris julis* | WoRMS, https://www.marinespecies.org (AphiaID 127054, 127055, 1577363, 126963) | CC BY 4.0; facts only |
+| Minimum sizes in the Mediterranean: D. vulgaris 18, L. mormyrus 20, D. annularis 12, P. erythrinus 15 cm | Regulation (EU) 2019/1241, Annex IX Part A, Official Journal L 198, 25.7.2019, p. 178, Spanish edition, https://www.boe.es/doue/2019/198/L00105-00201.pdf | Official text; facts only |
+| Turkey: Karagöz 18 cm; the other three are not in Çizelge 7 | Tebliğ 6/2 (2024/21), Resmî Gazete 32629 | Official text; facts only |
+| Greece: 23 cm for the saddled seabream and 28 cm for the golden grey mullet | The unofficial guide's rule that other fish under 150 g go back (vgo.gr), turned into a length with each species' length-weight relation; status `unofficial` | Facts; the conversion is ours |
+| Which fish live at Genoa, Patras and Almería | GBIF occurrence counts (api.gbif.org, read 2026-12-22); boxes and counts in `spots.json` | Counts only; GBIF terms, no record copied |
+| Which fish live at Puerto Banús, Almería and Naples | Junta de Andalucía, "La pesca marítima de recreo en Andalucía" (2008); Visit Naples (search summary) | Facts only |
+| Portuguese names Safia, Ferreira, Dobradiça, Judia | DGRM list (see the Portuguese names above) | Facts only |
+| Turkish name Melanur | Species list of the İzmir fish market, E.Ü. Su Ürünleri Dergisi 2005 (search extract) | Facts only |
+| Strength, caution, depths, activity, months of abundance, prices, colours, marks and shapes; the four quests | Design fill | n/a |
+
 ## Fight moves and unhooking (2026-12-19)
 | Value | Source | Licence |
 | --- | --- | --- |

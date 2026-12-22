@@ -25,7 +25,8 @@ const SHAPES := {
 	"isparoz": [1.75, "fork", 0.0], "kefal": [0.95, "fork", 0.0], "zargana": [0.45, "fork", 0.14],
 	"iskorpit": [1.3, "round", 0.0], "eskina": [1.35, "round", 0.0], "minekop": [1.25, "square", 0.0],
 	"istrongilos": [1.05, "fork", 0.0], "mercan": [1.45, "fork", 0.0], "hani": [1.2, "square", 0.0],
-	"kayabaligi": [1.0, "round", 0.0],
+	"kayabaligi": [1.0, "round", 0.0], "karagoz": [1.55, "fork", 0.0], "mirmir": [1.25, "fork", 0.0],
+	"melanur": [1.25, "fork", 0.0], "gunbaligi": [0.85, "round", 0.0],
 }
 const GOLD := Color(0.9, 0.75, 0.3)
 
@@ -186,6 +187,17 @@ func colour_at(s: float, up: float, k: int) -> Color:
 			c = c.lerp(back.darkened(0.4), smoothstep(0.2, 0.9, sin(TAU * (s * 7.0 + up * 1.2))) * smoothstep(0.1, 0.4, up) * _window(s, 0.15, 0.9))
 		"bands":
 			c = c.lerp(c.darkened(0.4), smoothstep(0.1, 0.8, sin(TAU * s * 6.0)) * smoothstep(-0.7, -0.3, up) * _window(s, 0.15, 0.88))
+		"two_bands":
+			c = c.lerp(Color(0.08, 0.08, 0.1), maxf(_window(s, 0.2, 0.28), _window(s, 0.8, 0.88)) * smoothstep(-0.6, -0.2, up) * 0.85)
+		"fine_bands":
+			c = c.lerp(c.darkened(0.45), float(int(round(s * (RINGS - 1))) % 2 == 0) * smoothstep(-0.6, -0.2, up) * _window(s, 0.18, 0.9))
+		"tail_spot":
+			var from_wrist := absf(s - 0.87)
+			c = c.lerp(Color(0.95, 0.96, 0.97), (1.0 - smoothstep(0.06, 0.1, from_wrist)) * smoothstep(-0.5, 0.0, up))
+			c = c.lerp(Color(0.06, 0.06, 0.08), (1.0 - smoothstep(0.02, 0.05, from_wrist)) * smoothstep(-0.5, 0.0, up))
+		"zigzag":
+			var off := absf(up - 0.25 - 0.25 * sin(TAU * s * 6.0))
+			c = c.lerp(LandingView.ORANGE, (1.0 - smoothstep(0.2, 0.45, off)) * _window(s, 0.1, 0.92))
 		"spot":
 			c = c.lerp(back.darkened(0.5), 1.0 - smoothstep(0.25, 0.6, Vector2((s - 0.38) * 4.0, up - 0.15).length()))
 		"gold_brow":

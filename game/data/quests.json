@@ -763,7 +763,7 @@
    "need": {
     "species": "cipura",
     "count": 1,
-    "min_length_cm": 25
+    "min_length_cm": 24
    },
    "reward": {
     "money": 120,
@@ -886,7 +886,7 @@
    "need": {
     "species": "cipura",
     "count": 1,
-    "min_length_cm": 28
+    "min_length_cm": 23
    },
    "reward": {
     "money": 130,
@@ -932,6 +932,86 @@
     "money": 90,
     "items": {
      "shrimp": 10
+    },
+    "xp": {
+     "strike": 12
+    }
+   }
+  },
+  {
+   "id": "gino_girelle",
+   "giver": "gino",
+   "title_key": "QUEST_GINO_GIRELLE_TITLE",
+   "ask_key": "QUEST_GINO_GIRELLE_ASK",
+   "thanks_key": "QUEST_GINO_GIRELLE_THANKS",
+   "need": {
+    "species": "gunbaligi",
+    "count": 3
+   },
+   "reward": {
+    "money": 70,
+    "items": {
+     "shrimp": 10
+    },
+    "xp": {
+     "strike": 12
+    }
+   }
+  },
+  {
+   "id": "bianca_four",
+   "giver": "bianca",
+   "title_key": "QUEST_BIANCA_FOUR_TITLE",
+   "ask_key": "QUEST_BIANCA_FOUR_ASK",
+   "thanks_key": "QUEST_BIANCA_FOUR_THANKS",
+   "need": {
+    "event": "species_variety",
+    "count": 4
+   },
+   "reward": {
+    "money": 130,
+    "items": {
+     "lrf_soft": 3
+    },
+    "xp": {
+     "knots": 14
+    }
+   }
+  },
+  {
+   "id": "fotis_kefalos",
+   "giver": "fotis",
+   "title_key": "QUEST_FOTIS_KEFALOS_TITLE",
+   "ask_key": "QUEST_FOTIS_KEFALOS_ASK",
+   "thanks_key": "QUEST_FOTIS_KEFALOS_THANKS",
+   "need": {
+    "species": "kefal",
+    "count": 1
+   },
+   "reward": {
+    "money": 120,
+    "items": {
+     "shrimp": 10
+    },
+    "xp": {
+     "cast": 14
+    }
+   }
+  },
+  {
+   "id": "dimitra_soup",
+   "giver": "dimitra",
+   "title_key": "QUEST_DIMITRA_SOUP_TITLE",
+   "ask_key": "QUEST_DIMITRA_SOUP_ASK",
+   "thanks_key": "QUEST_DIMITRA_SOUP_THANKS",
+   "need": {
+    "species": "isparoz",
+    "count": 3
+   },
+   "reward": {
+    "money": 80,
+    "items": {
+     "lrf_soft": 2
     },
     "xp": {
      "strike": 12

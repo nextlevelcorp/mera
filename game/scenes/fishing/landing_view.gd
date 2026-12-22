@@ -17,8 +17,11 @@ const FALL_S := 0.9   ## a lost fish falls back into the water
 const OVER_S := 0.7   ## a landed fish is swung over the rail
 const ROCK_ROWS := 6  ## rows of boulders down to the sea on the rocks
 
+## The rainbow wrasse's zigzag.
+const ORANGE := Color(0.93, 0.5, 0.16)
 ## Per-species look, side on: back, flank, belly, and a mark ("scutes",
-## "stripes", "spot" or "").
+## "stripes", "spot", "bands", "two_bands", "fine_bands", "tail_spot",
+## "zigzag", "gold_brow", "squid" or "").
 const LOOKS := {
 	"istavrit": [Color(0.22, 0.42, 0.5), Color(0.72, 0.8, 0.84), Color(0.92, 0.93, 0.92), "scutes"],
 	"lufer": [Color(0.2, 0.42, 0.42), Color(0.55, 0.68, 0.66), Color(0.88, 0.9, 0.88), ""],
@@ -42,6 +45,10 @@ const LOOKS := {
 	"mercan": [Color(0.82, 0.45, 0.45), Color(0.94, 0.7, 0.68), Color(0.97, 0.9, 0.88), ""],
 	"kayabaligi": [Color(0.3, 0.27, 0.2), Color(0.5, 0.46, 0.36), Color(0.74, 0.7, 0.6), "spot"],
 	"hani": [Color(0.55, 0.38, 0.26), Color(0.8, 0.62, 0.44), Color(0.92, 0.84, 0.7), "bands"],
+	"karagoz": [Color(0.46, 0.47, 0.42), Color(0.8, 0.79, 0.72), Color(0.94, 0.93, 0.9), "two_bands"],
+	"mirmir": [Color(0.5, 0.52, 0.5), Color(0.83, 0.84, 0.82), Color(0.95, 0.95, 0.93), "fine_bands"],
+	"melanur": [Color(0.26, 0.35, 0.47), Color(0.68, 0.74, 0.8), Color(0.91, 0.93, 0.94), "tail_spot"],
+	"gunbaligi": [Color(0.18, 0.4, 0.42), Color(0.62, 0.74, 0.7), Color(0.96, 0.93, 0.86), "zigzag"],
 }
 
 var lift := 0.0            ## 0 at the water, 1 at the rail
@@ -399,6 +406,25 @@ static func draw_spine_fish(ci: CanvasItem, spine: PackedVector2Array, depth: fl
 			for i in range(3, spine.size() - 3, 2):
 				ci.draw_line(top_edge[i], spine[i].lerp(bottom_edge[i], 0.4), Color(0.25, 0.27, 0.3, 0.5), maxf(depth * 0.12, 2.0), true)
 			ci.draw_circle(spine[spine.size() - 2], maxf(depth * 0.35, 3.0), Color(0.08, 0.08, 0.1, 0.85))
+		"two_bands":
+			# A black band over the nape and another round the tail's wrist.
+			for i: int in [3, spine.size() - 3]:
+				ci.draw_line(top_edge[i], spine[i].lerp(bottom_edge[i], 0.55), Color(0.08, 0.08, 0.1, 0.8), maxf(depth * 0.26, 3.0), true)
+		"fine_bands":
+			for i in range(3, spine.size() - 2):
+				ci.draw_line(top_edge[i], spine[i].lerp(bottom_edge[i], 0.45), Color(0.25, 0.27, 0.28, 0.55), maxf(depth * 0.06, 1.5), true)
+		"tail_spot":
+			# The black saddle before the tail, between two white edges.
+			var wi := spine.size() - 3
+			var under := spine[wi].lerp(bottom_edge[wi], 0.5)
+			ci.draw_line(top_edge[wi], under, Color(0.96, 0.97, 0.97, 0.9), maxf(depth * 0.5, 5.0), true)
+			ci.draw_line(top_edge[wi], under, Color(0.06, 0.06, 0.08, 0.95), maxf(depth * 0.28, 3.0), true)
+		"zigzag":
+			var zig := PackedVector2Array()
+			for i in range(2, spine.size() - 1):
+				zig.append(spine[i].lerp(top_edge[i], 0.4 if i % 2 == 0 else 0.0))
+			ci.draw_polyline(zig, ORANGE * shade, maxf(depth * 0.2, 2.5), true)
+			ci.draw_circle(spine[4].lerp(bottom_edge[4], 0.25), maxf(depth * 0.14, 2.0), Color(0.08, 0.1, 0.2, 0.85))
 		"squid":
 			# Arms wrapped round the jig at the top, the fins' diamond at the mantle's tip.
 			var up := (spine[0] - spine[1]).normalized()

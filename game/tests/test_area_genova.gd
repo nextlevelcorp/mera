@@ -55,6 +55,8 @@ func test_genoa_has_its_fort_lido_village_people_and_quests() -> void:
 		givers[quest["id"]] = quest["giver"]
 	assert_eq(String(givers.get("gino_dives", "")), "gino", "Gino asks for two turned dives")
 	assert_eq(String(givers.get("bianca_orata", "")), "bianca", "Bianca for a gilthead")
+	assert_eq(String(givers.get("gino_girelle", "")), "gino", "then Gino for three rainbow wrasse")
+	assert_eq(String(givers.get("bianca_four", "")), "bianca", "and Bianca for four kinds in one trip")
 
 
 func test_coaches_join_genoa_to_naples_and_trieste_both_ways() -> void:

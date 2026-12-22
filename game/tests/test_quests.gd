@@ -26,6 +26,19 @@ func test_quests_are_valid_labelled_and_translated() -> void:
 		assert_true(Quests.min_length(q, species) >= float((species["regulation"] as Dictionary).get("min_length_cm", 0.0)), "%s never asks for an undersize fish" % q["id"])
 
 
+func test_every_quest_fish_can_really_be_caught() -> void:
+	for q: Dictionary in _quests():
+		if Quests.is_event(q):
+			continue
+		var species := Db.record("species", q["need"]["species"])
+		var least := Quests.min_length(q, species)
+		var big := 0
+		for i in 1000:
+			if FightController.draw_length_cm(species, (i + 0.5) / 1000.0) >= least:
+				big += 1
+		assert_true(big >= 80, "%s: at least one %s in twelve is long enough (%d in 1000 reach %.0f cm)" % [q["id"], species["id"], big, least])
+
+
 func test_a_giver_offers_quests_one_after_another() -> void:
 	var quests := _quests()
 	var save := _save()
