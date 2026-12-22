@@ -23,7 +23,10 @@ const PALETTES := {
 	"dawn": [Color(0.25, 0.32, 0.5), Color(0.95, 0.65, 0.5), Color(0.07, 0.16, 0.25), Color(0.16, 0.33, 0.4)],
 	"day": [Color(0.25, 0.5, 0.85), Color(0.7, 0.85, 0.95), Color(0.02, 0.12, 0.2), Color(0.05, 0.26, 0.33)],
 	"evening": [Color(0.2, 0.2, 0.42), Color(0.98, 0.55, 0.3), Color(0.06, 0.12, 0.22), Color(0.2, 0.28, 0.35)],
-	"night": [Color(0.02, 0.03, 0.08), Color(0.08, 0.1, 0.18), Color(0.01, 0.03, 0.06), Color(0.03, 0.07, 0.1)],
+	# Solved back through the ACES curve at EXPOSURE's 1.2 (the horizon less the
+	# moon's halo), so the screen shows navy #081221 overhead and slate #102038
+	# at the horizon, never black.
+	"night": [Color(0.084, 0.121, 0.174), Color(0.102, 0.146, 0.21), Color(0.15, 0.205, 0.28), Color(0.22, 0.32, 0.40)],
 }
 ## Sun (moon at night) direction in world space (x right, y up, -z away),
 ## colour, and how bright its disc and glitter are.
@@ -31,14 +34,25 @@ const SUNS := {
 	"dawn": [Vector3(0.3, 0.12, -1.0), Color(1.0, 0.72, 0.5), 1.0],
 	"day": [Vector3(0.2, 0.75, -0.6), Color(1.0, 0.93, 0.8), 1.0],
 	"evening": [Vector3(-0.25, 0.10, -1.0), Color(1.0, 0.55, 0.3), 1.0],
-	"night": [Vector3(0.15, 0.45, -0.9), Color(0.35, 0.4, 0.55), 0.035],
+	"night": [Vector3(0.15, 0.45, -0.9), Color(0.68, 0.78, 0.95), 0.03],
 }
 ## The colour of the light that falls on the shore and the angler, where it is
 ## not the sun's own in SUNS: at sunset the whole sky lights things too, and
 ## the disc's orange alone turned sand and rock brick red.
 const LIGHT_COLOURS := {"evening": Color(1.0, 0.69, 0.47)}
+## The moon's light on shore, rod and hands: low, cool and silver (SUNS has its
+## colour), from ahead, so it draws edges.
+const MOON_ENERGY := 0.45
+## How much of it the waves throw back in a wide silver path, so crests read.
+const MOON_SHEEN := 0.20
+## Fill from the open night sky, as a hemisphere light: colour from above,
+## colour from below, strength (owner, 2026-12-22).
+const NIGHT_FILL := [Color(0x284066ff), Color(0x0b1018ff), 0.55]
 ## Tonemap exposure per slot (design fill, tuned by eye on screenshots).
 const EXPOSURE := {"dawn": 1.05, "day": 1.0, "evening": 1.05, "night": 1.2}
+## Bloom per slot: [brightness it starts at, strength]. At night only lamps,
+## the moon and their light on the water are bright, so it starts lower.
+const BLOOM := {"dawn": [1.2, 0.7], "day": [1.2, 0.7], "evening": [1.2, 0.7], "night": [0.9, 0.85]}
 
 ## Far-shore lights by time of slot (generic city lights, design fill).
 const CITY_LIGHTS := {"dawn": 0.3, "day": 0.0, "evening": 0.35, "night": 1.0}
@@ -99,9 +113,7 @@ func _init() -> void:
 	_env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	_env.tonemap_white = 6.0
 	_env.glow_enabled = true
-	_env.glow_intensity = 0.7
 	_env.glow_bloom = 0.0
-	_env.glow_hdr_threshold = 1.2
 	_env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
 	var world_env := WorldEnvironment.new()
 	world_env.environment = _env
@@ -167,6 +179,7 @@ func set_conditions(slot: String, chop: float, visibility: float, light: float) 
 		m.set_shader_parameter("cloud_cover", 0.25 + 0.45 * chop)
 		m.set_shader_parameter("light", light)
 		m.set_shader_parameter("city_lights", CITY_LIGHTS[slot])
+	_sea.set_shader_parameter("moon_sheen", MOON_SHEEN if slot == "night" else 0.0)
 	_sea.set_shader_parameter("chop", chop)
 	_chop = chop
 	if stage != null:
@@ -176,8 +189,13 @@ func set_conditions(slot: String, chop: float, visibility: float, light: float) 
 	_sea.set_shader_parameter("water_shallow", palette[3])
 	_sea.set_shader_parameter("detail", 1.0 if detail else 0.0)
 	_env.tonemap_exposure = EXPOSURE[slot]
+	_env.glow_hdr_threshold = BLOOM[slot][0]
+	_env.glow_intensity = BLOOM[slot][1]
+	_sky.set_shader_parameter("fill_sky", NIGHT_FILL[0])
+	_sky.set_shader_parameter("fill_ground", NIGHT_FILL[1])
+	_sky.set_shader_parameter("fill", NIGHT_FILL[2] if slot == "night" else 0.0)
 	_sun.light_color = LIGHT_COLOURS.get(slot, sun[1])
-	_sun.light_energy = (0.25 + 1.6 * light) * (0.25 if slot == "night" else 1.0)
+	_sun.light_energy = MOON_ENERGY if slot == "night" else 0.25 + 1.6 * light
 	_light = light
 	_apply_quality()
 	if sun_dir.y > 0.0:

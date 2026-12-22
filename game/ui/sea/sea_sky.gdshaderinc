@@ -11,6 +11,7 @@ uniform float cloud_cover = 0.35;
 uniform float light = 1.0;
 // 0..1: lights of the far shore at dusk and night (generic, not a mapped skyline).
 uniform float city_lights = 0.0;
+uniform float city_glow = 0.035;    // the towns' warm light in the air along the horizon
 uniform sampler2D cloud_tex : filter_linear_mipmap, repeat_enable;
 // The place's own skyline (Horizon, game/data/map/horizons.json): by bearing
 // round the texture, R the land's top in units of HORIZON_MAX rad, G how much
@@ -73,8 +74,36 @@ vec3 far_shore(vec3 d) {
 	return vec3(land, lights, haze);
 }
 
+// The far shore's brighter lamps by bearing alone, for their columns on the
+// water: x the light, y how far down the water it reaches (0..1). The same
+// cells as in far_shore, so a column stands under its lamp.
+uniform float column_width = 0.9;   // half width of a lamp's column, in lamp cells (1/260 rad)
+
+vec2 shore_columns(float az) {
+	float town;
+	if (horizon_on > 0.5) {
+		vec3 h = texture(horizon_tex, vec2(fract((horizon_bearing + az) / 6.2831853), 0.5)).rgb;
+		town = smoothstep(0.2, 0.8, h.g) * step(0.0005, h.r);
+	} else {
+		town = smoothstep(0.35, 0.65, texture(cloud_tex, vec2(az * 1.7, 0.13)).r);
+	}
+	if (town <= 0.0) {
+		return vec2(0.0);
+	}
+	float x = az * 260.0;
+	vec2 sum = vec2(0.0);
+	for (int i = -2; i <= 2; i++) {
+		float cell = floor(x) + float(i);
+		float power = smoothstep(0.62, 1.0, sea_hash(vec2(cell, 9.1))) * step(0.55, sea_hash(vec2(cell, 3.7)));
+		float dx = (x - cell - 0.5) / column_width;
+		float k = power * exp(-dx * dx);
+		sum += vec2(k, k * sea_hash(vec2(cell, 6.7)));
+	}
+	return vec2(sum.x * town, sum.x > 0.0 ? sum.y / sum.x : 0.0);
+}
+
 // Linear-light HDR colour of the sky in direction d (normalised); land_k
-// scales the far shore (0: the open sky behind it).
+// scales the far shore and its lamps (0: the open sky behind it).
 vec3 sky_radiance_k(vec3 d, float land_k) {
 	float up = clamp(d.y, 0.0, 1.0);
 	vec3 sun = normalize(sun_dir);
@@ -96,8 +125,8 @@ vec3 sky_radiance_k(vec3 d, float land_k) {
 	vec3 land_col = mix(mix(sky_top, sky_horizon, 0.55) * 0.42, sky_horizon * 0.7, smoothstep(0.012, 0.0, d.y) * 0.6);
 	land_col = mix(land_col, sky_horizon * 0.85, smoothstep(0.05, 0.6, shore.z) * 0.6);
 	c = mix(c, land_col, shore.x * 0.92 * land_k);
-	c += vec3(1.0, 0.62, 0.32) * city_lights * 0.10 * exp(-max(d.y, 0.0) * 40.0);
-	c += vec3(1.0, 0.82, 0.5) * shore.y * city_lights * 3.0;
+	c += vec3(1.0, 0.62, 0.32) * city_lights * city_glow * exp(-max(d.y, 0.0) * 40.0);
+	c += vec3(1.0, 0.82, 0.5) * shore.y * city_lights * 3.0 * land_k;
 	return c;
 }
 
