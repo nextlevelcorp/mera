@@ -305,6 +305,18 @@
    "kind": "coach",
    "sign_key": "WORLD_SIGN_NAPLES",
    "minutes": 600
+  },
+  {
+   "id": "coach_genova",
+   "to": "genova_corso_italia",
+   "arrive": "coach_trieste",
+   "pos_m": [
+    94.0,
+    15.5
+   ],
+   "kind": "coach",
+   "sign_key": "WORLD_SIGN_GENOA",
+   "minutes": 360
   }
  ],
  "props": [

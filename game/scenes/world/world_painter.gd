@@ -1080,6 +1080,153 @@ static func wind_rose(ci: CanvasItem, footprint: Rect2) -> void:
 		px_line(ci, Vector2(base.x, base.y - 1.3), Vector2(base.x, base.y - 1.3) + d, bronze.lightened(0.5))
 
 
+## A row of town palaces (2026-12-22), widths, heights and colours by seed.
+static func palazzi(ci: CanvasItem, footprint: Rect2, seed_value: int, lit: bool) -> void:
+	var colours: Array[Color] = [Color(0.9, 0.74, 0.46), Color(0.86, 0.6, 0.48), Color(0.93, 0.86, 0.7), Color(0.8, 0.5, 0.42), Color(0.84, 0.82, 0.68)]
+	box(ci, footprint.position.x, footprint.position.y, footprint.size.x, footprint.size.y, Color(0.5, 0.54, 0.4))
+	var x := footprint.position.x
+	var i := seed_value
+	while x < footprint.end.x - 0.5:
+		var w := minf(5.0 + float(i * 2 % 3), footprint.end.x - x)
+		if footprint.end.x - x - w < 3.0:
+			w = footprint.end.x - x
+		_palazzo(ci, x, footprint.end.y, w, 4.7 + float(i % 3) * 0.45, colours[i % colours.size()], lit)
+		x += w
+		i += 1
+
+
+## Genoa's San Giuliano fort above the Corso Italia (2026-12-22), one of the
+## forts of the city's walls, built 1826-1836: a long low wall that leans back,
+## a row of gun openings and a higher block behind it. Its outline is a design
+## fill (en.wikipedia.org/wiki/Corso_Italia_(Genoa)).
+static func coast_fort(ci: CanvasItem, footprint: Rect2) -> void:
+	var front := footprint.end.y
+	var x := footprint.position.x
+	var w := footprint.size.x
+	var stone := Color(0.7, 0.62, 0.52)
+	box(ci, x, footprint.position.y, w, footprint.size.y, Color(0.5, 0.56, 0.4))
+	block(ci, x + w * 0.28, front - 5.6, w * 0.44, 2.6, stone.lightened(0.08))
+	for k in 5:
+		box(ci, x + w * 0.28 + 0.8 + k * (w * 0.44 - 1.6) / 4.6, front - 4.8, 0.5, 0.7, INK)
+	block(ci, x + 0.6, front - 3.4, w - 1.2, 3.4, stone)
+	box(ci, x + 0.7, front - 3.3, w - 1.4, 0.3, stone.lightened(0.22))
+	for k in 3:
+		box(ci, x + 0.7, front - 2.3 + k * 0.75, w - 1.4, 0.0625, stone.darkened(0.16))
+	var gx := x + 1.8
+	while gx < x + w - 2.0:
+		box(ci, gx, front - 2.75, 0.9, 0.45, INK)
+		box(ci, gx - 0.12, front - 2.87, 1.14, 0.12, stone.lightened(0.25))
+		gx += 2.6
+	# The corner bastions stand forward, in the light.
+	for bx: float in [x, x + w - 3.0]:
+		block(ci, bx, front - 3.8, 3.0, 3.8, stone.lightened(0.06))
+		box(ci, bx + 2.55, front - 3.7, 0.36, 3.6, stone.darkened(0.16))
+		box(ci, bx - 0.1, front - 3.9, 3.2, 0.25, stone.lightened(0.25))
+
+
+## Boccadasse (2026-12-22), the old fishing village at the end of the Corso
+## Italia: tall narrow houses in ochre, coral and sage green packed one behind
+## another, green shutters, and the church's bell tower over the roofs. Drawn
+## for recognition, not survey (en.wikipedia.org/wiki/Boccadasse).
+static func boccadasse(ci: CanvasItem, footprint: Rect2, seed_value: int, lit: bool) -> void:
+	var colours: Array[Color] = [Color(0.9, 0.7, 0.36), Color(0.88, 0.5, 0.4), Color(0.66, 0.72, 0.52), Color(0.95, 0.84, 0.58), Color(0.9, 0.62, 0.58), Color(0.78, 0.4, 0.34)]
+	var slate := Color(0.42, 0.44, 0.48)
+	var shutter := Color(0.2, 0.42, 0.32)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	box(ci, footprint.position.x, footprint.position.y, footprint.size.x, footprint.size.y, Color(0.5, 0.52, 0.4))
+	var tx := footprint.position.x + footprint.size.x * 0.62
+	block(ci, tx, footprint.end.y - 8.4, 1.5, 6.0, Color(0.93, 0.88, 0.74))
+	box(ci, tx + 0.5, footprint.end.y - 8.0, 0.5, 0.8, INK)
+	block(ci, tx - 0.1, footprint.end.y - 8.7, 1.7, 0.4, slate)
+	block(ci, tx + 0.35, footprint.end.y - 9.1, 0.8, 0.5, slate)
+	for row in 2:
+		var front := footprint.end.y - (1.6 if row == 0 else 0.0)
+		var x := footprint.position.x
+		var i := seed_value + row * 2
+		while x < footprint.end.x - 0.3:
+			var w := rng.randf_range(1.9, 3.0)
+			if footprint.end.x - x - w < 1.4:
+				w = footprint.end.x - x
+			var h := rng.randf_range(3.7, 4.6) if row == 0 else rng.randf_range(3.2, 4.9)
+			var c := colours[i % colours.size()]
+			block(ci, x - 0.1, front - h - 0.3, w + 0.2, 0.4, slate)
+			block(ci, x, front - h, w, h, c)
+			box(ci, x + w - 0.3, front - h + 0.06, 0.24, h - 0.12, c.darkened(0.16))
+			var cols := 2 if w > 2.3 else 1
+			for col in cols:
+				var wx := x + w * (col + 1.0) / (cols + 1.0)
+				var wy := front - h + 0.45
+				while wy < front - 1.5:
+					var glow := lit and rng.randf() < 0.6
+					box(ci, wx - 0.38, wy, 0.2, 0.6, shutter)
+					box(ci, wx + 0.18, wy, 0.2, 0.6, shutter)
+					box(ci, wx - 0.18, wy, 0.36, 0.6, LIT_WINDOW if glow else GLASS)
+					wy += 1.0
+			if row == 1:
+				box(ci, x + 0.35, front - 1.05, 0.55, 1.05, c.darkened(0.55))
+			x += w
+			i += 1
+
+
+## The stone wall under a promenade that stands above the shore (2026-12-22):
+## courses of pale stone, blind arches along it, a coping on top.
+static func sea_wall(ci: CanvasItem, footprint: Rect2) -> void:
+	var x := footprint.position.x
+	var y := footprint.position.y
+	var w := footprint.size.x
+	var h := footprint.size.y
+	var stone := Color(0.74, 0.7, 0.62)
+	box(ci, x, y, w, h, stone)
+	for k in int(h / 0.5):
+		box(ci, x, y + 0.5 + k * 0.5, w, 0.0625, stone.darkened(0.14))
+	var ax := x + 0.7
+	while ax < x + w - 1.6:
+		box(ci, ax, y + 0.95, 1.2, h - 0.95, stone.darkened(0.42))
+		box(ci, ax + 0.2, y + 0.75, 0.8, 0.22, stone.darkened(0.42))
+		box(ci, ax, y + 0.95, 0.15, h - 0.95, stone.darkened(0.55))
+		ax += 2.4
+	box(ci, x, y, w, 0.3, stone.lightened(0.25))
+	box(ci, x, y + 0.3, w, 0.1, stone.darkened(0.3))
+
+
+## The Lido's bathing cabins (2026-12-22): a row of small striped huts, each
+## with a pointed roof and a door.
+static func lido(ci: CanvasItem, footprint: Rect2) -> void:
+	var front := footprint.end.y
+	var hut := 1.5
+	for k in int(footprint.size.x / hut):
+		var x := footprint.position.x + k * hut
+		var c: Color = [Color(0.2, 0.46, 0.7), Color(0.84, 0.32, 0.28), Color(0.94, 0.72, 0.26)][k % 3]
+		shadow(ci, Vector2(x + 0.7, front), 1.3)
+		for i in 3:
+			block(ci, x + 0.1 + i * 0.2, front - 2.2 - i * 0.2, 1.2 - i * 0.4, 0.3, c)
+		block(ci, x + 0.1, front - 2.0, 1.2, 2.0, Color(0.96, 0.95, 0.92))
+		for i in 3:
+			box(ci, x + 0.2 + i * 0.4, front - 1.94, 0.18, 1.88, c)
+		box(ci, x + 0.45, front - 1.4, 0.5, 1.4, c.darkened(0.25))
+		box(ci, x + 0.82, front - 0.75, 0.0625, 0.12, Color(0.95, 0.9, 0.7))
+
+
+## Gozzi, the small wooden fishing boats of Liguria, hauled up on the beach
+## (2026-12-22): side by side, bows to the sea, a blue or white band along the
+## planking and the thwarts showing inside.
+static func gozzi(ci: CanvasItem, footprint: Rect2) -> void:
+	var n := maxi(int(footprint.size.x / 2.2), 1)
+	for k in n:
+		var cx := footprint.position.x + (k + 0.5) * footprint.size.x / n
+		var front := footprint.end.y - float(k % 2) * 0.3
+		var h := footprint.size.y - 0.3
+		var hull: Color = [Color(0.22, 0.46, 0.68), Color(0.93, 0.92, 0.86), Color(0.8, 0.34, 0.28), Color(0.3, 0.56, 0.42)][k % 4]
+		shadow(ci, Vector2(cx, front), 1.7)
+		block(ci, cx - 0.75, front - h, 1.5, h * 0.7, hull)
+		block(ci, cx - 0.55, front - h * 0.36, 1.1, h * 0.2, hull)
+		block(ci, cx - 0.3, front - h * 0.2, 0.6, h * 0.17, hull)
+		box(ci, cx - 0.5, front - h + 0.2, 1.0, h * 0.55, Color(0.6, 0.44, 0.28))
+		for i in 2:
+			box(ci, cx - 0.5, front - h + 0.5 + i * 0.75, 1.0, 0.2, Color(0.78, 0.62, 0.42))
+
+
 ## The cliffs under Maro (2026-12-22): a face of ochre crags from the village
 ## down to the shore, seen from the sea, with scrub on its top edge and ledges.
 static func cliff(ci: CanvasItem, footprint: Rect2, seed_value: int) -> void:

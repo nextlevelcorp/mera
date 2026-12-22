@@ -295,6 +295,13 @@ Files in `.claude/skills/`; licences and copyright lines in `.claude/skills/THIR
 | The Piazza Unità d'Italia faces the sea at the foot of San Giusto's hill and castle; the town hall (Giuseppe Bruni, 1873-1875) with a clock tower in its middle and two bronze figures, Micheze and Jacheze, by the bell | Wikipedia (English), "Piazza Unità d'Italia"; discover-trieste (search extracts read 2026-12-22) | CC BY-SA 4.0 (facts used, nothing copied); facts only |
 | The layout (the order along the shore, sizes, the pier's drawn length), the palaces' colours, the moored boats, the people and their quests, the coach stops and the ten-hour trip (not a timetable) | Design fill | n/a |
 
+## Genoa (2026-12-22)
+| Value | Source | Licence |
+| --- | --- | --- |
+| The Corso Italia: a seafront promenade of about 2.5 km from the Foce to Boccadasse; the Punta Vagno lighthouse (1931), the San Giuliano fort (1826-1836), the Lido | Wikipedia (English), "Corso Italia (Genoa)"; visitgenoa.it (search extracts read 2026-12-22) | CC BY-SA 4.0 (facts used, nothing copied); facts only |
+| Boccadasse: an old fishing village at the promenade's eastern end, houses in ochre, coral and sage green round a small pebble beach, gozzi still hauled up on it, a church on a higher level | Wikipedia (English), "Boccadasse"; dolcevia.com and visititaly.eu (search extracts read 2026-12-22) | CC BY-SA 4.0 (facts used, nothing copied); facts only |
+| The layout (the order of the fort and the Lido, sizes), the fort's outline, the lighthouse's look, the sea wall and its steps, the cabins' colours, the bell tower's shape, the people and their quests, the coach stops and the eight and six-hour trips (not a timetable) | Design fill | n/a |
+
 ## Fight moves and unhooking (2026-12-19)
 | Value | Source | Licence |
 | --- | --- | --- |

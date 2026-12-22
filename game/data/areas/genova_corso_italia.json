@@ -1,0 +1,667 @@
+{
+ "id": "genova_corso_italia",
+ "spot_id": "genova_corso_italia",
+ "design_fill": true,
+ "note": "Layout is a design fill, not to scale: Genoa's Corso Italia seen from the sea, looking north, so west is at the left. At the left the rocks of Punta Vagno with its lighthouse (1931), then the San Giuliano fort, one of the forts of the city's walls (1826-1836), and the Lido with its bathing cabins; at the right Boccadasse, the old fishing village at the promenade's eastern end, its houses round a pebble beach with the gozzi hauled up on it. The promenade (2.5 km in fact) stands on a stone wall above the shore, with steps down. Placed for recognition (en.wikipedia.org/wiki/Corso_Italia_(Genoa), en.wikipedia.org/wiki/Boccadasse). The order of the fort and the Lido, the fort's outline, the wall, the steps, the cabins' colours and the coach times are design fills.",
+ "size_m": [
+  110.0,
+  76.0
+ ],
+ "px_per_m": 16.0,
+ "start_m": [
+  55.0,
+  19.0
+ ],
+ "rects": [
+  {
+   "kind": "building",
+   "rect": [
+    0.0,
+    0.0,
+    28.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "palazzi",
+   "seed": 4
+  },
+  {
+   "kind": "building",
+   "rect": [
+    28.0,
+    0.0,
+    24.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "coast_fort"
+  },
+  {
+   "kind": "building",
+   "rect": [
+    52.0,
+    0.0,
+    26.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "palazzi",
+   "seed": 9
+  },
+  {
+   "kind": "building",
+   "rect": [
+    78.0,
+    0.0,
+    32.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "boccadasse",
+   "seed": 7
+  },
+  {
+   "kind": "road",
+   "rect": [
+    0.0,
+    6.0,
+    110.0,
+    6.0
+   ],
+   "blocked": true
+  },
+  {
+   "kind": "plaza",
+   "rect": [
+    0.0,
+    12.0,
+    110.0,
+    14.0
+   ],
+   "blocked": false
+  },
+  {
+   "kind": "water",
+   "rect": [
+    0.0,
+    26.0,
+    110.0,
+    50.0
+   ],
+   "blocked": true
+  },
+  {
+   "kind": "rocks",
+   "rect": [
+    6.0,
+    28.0,
+    16.0,
+    20.0
+   ],
+   "blocked": false,
+   "seed": 21
+  },
+  {
+   "kind": "rocks",
+   "rect": [
+    33.0,
+    28.0,
+    15.0,
+    18.0
+   ],
+   "blocked": false,
+   "seed": 24
+  },
+  {
+   "kind": "pier",
+   "rect": [
+    58.0,
+    28.0,
+    17.0,
+    8.0
+   ],
+   "blocked": false
+  },
+  {
+   "kind": "beach",
+   "rect": [
+    80.0,
+    28.0,
+    18.0,
+    8.0
+   ],
+   "blocked": false,
+   "look": "gravel"
+  },
+  {
+   "kind": "rocks",
+   "rect": [
+    98.0,
+    28.0,
+    10.0,
+    20.0
+   ],
+   "blocked": false,
+   "seed": 27
+  },
+  {
+   "kind": "pier",
+   "rect": [
+    6.0,
+    25.0,
+    5.0,
+    4.5
+   ],
+   "blocked": false,
+   "look": "steps"
+  },
+  {
+   "kind": "pier",
+   "rect": [
+    43.0,
+    25.0,
+    5.0,
+    4.5
+   ],
+   "blocked": false,
+   "look": "steps"
+  },
+  {
+   "kind": "pier",
+   "rect": [
+    60.0,
+    25.0,
+    5.0,
+    4.5
+   ],
+   "blocked": false,
+   "look": "steps"
+  },
+  {
+   "kind": "pier",
+   "rect": [
+    84.0,
+    25.0,
+    5.0,
+    4.5
+   ],
+   "blocked": false,
+   "look": "steps"
+  },
+  {
+   "kind": "pier",
+   "rect": [
+    103.0,
+    25.0,
+    5.0,
+    4.5
+   ],
+   "blocked": false,
+   "look": "steps"
+  },
+  {
+   "kind": "building",
+   "rect": [
+    0.0,
+    26.0,
+    6.0,
+    2.5
+   ],
+   "blocked": true,
+   "look": "sea_wall"
+  },
+  {
+   "kind": "building",
+   "rect": [
+    11.0,
+    26.0,
+    32.0,
+    2.5
+   ],
+   "blocked": true,
+   "look": "sea_wall"
+  },
+  {
+   "kind": "building",
+   "rect": [
+    48.0,
+    26.0,
+    12.0,
+    2.5
+   ],
+   "blocked": true,
+   "look": "sea_wall"
+  },
+  {
+   "kind": "building",
+   "rect": [
+    65.0,
+    26.0,
+    19.0,
+    2.5
+   ],
+   "blocked": true,
+   "look": "sea_wall"
+  },
+  {
+   "kind": "building",
+   "rect": [
+    89.0,
+    26.0,
+    14.0,
+    2.5
+   ],
+   "blocked": true,
+   "look": "sea_wall"
+  },
+  {
+   "kind": "building",
+   "rect": [
+    108.0,
+    26.0,
+    2.0,
+    2.5
+   ],
+   "blocked": true,
+   "look": "sea_wall"
+  },
+  {
+   "kind": "building",
+   "rect": [
+    14.0,
+    43.0,
+    3.2,
+    1.0
+   ],
+   "blocked": true,
+   "look": "lighthouse"
+  },
+  {
+   "kind": "building",
+   "rect": [
+    66.5,
+    30.0,
+    7.5,
+    1.2
+   ],
+   "blocked": true,
+   "look": "lido"
+  },
+  {
+   "kind": "building",
+   "rect": [
+    91.0,
+    30.0,
+    6.6,
+    3.0
+   ],
+   "blocked": true,
+   "look": "gozzi"
+  }
+ ],
+ "rails": [],
+ "lamps_m": [
+  [
+   3.0,
+   25.0
+  ],
+  [
+   16.0,
+   25.0
+  ],
+  [
+   29.0,
+   25.0
+  ],
+  [
+   41.0,
+   25.0
+  ],
+  [
+   55.0,
+   25.0
+  ],
+  [
+   70.0,
+   25.0
+  ],
+  [
+   81.0,
+   25.0
+  ],
+  [
+   99.0,
+   25.0
+  ]
+ ],
+ "markers": [
+  {
+   "position_id": "genova_punta_vagno",
+   "pos_m": [
+    6.7,
+    40.0
+   ],
+   "facing": "W"
+  },
+  {
+   "position_id": "genova_scogliera",
+   "pos_m": [
+    47.3,
+    40.0
+   ],
+   "facing": "E"
+  },
+  {
+   "position_id": "genova_boccadasse",
+   "pos_m": [
+    107.3,
+    42.0
+   ],
+   "facing": "E"
+  }
+ ],
+ "shops": [
+  {
+   "id": "fishmonger",
+   "pos_m": [
+    34.0,
+    18.0
+   ]
+  },
+  {
+   "id": "tackle",
+   "pos_m": [
+    72.0,
+    18.0
+   ]
+  }
+ ],
+ "traffic": {
+  "axis": "x",
+  "trams": false,
+  "car_lanes": [
+   [
+    7.6,
+    1.0
+   ],
+   [
+    10.4,
+    -1.0
+   ]
+  ]
+ },
+ "ferry_lanes": [
+  [
+   72.0,
+   1.0
+  ]
+ ],
+ "signs": [
+  {
+   "pos_m": [
+    13.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_PUNTA_VAGNO"
+  },
+  {
+   "pos_m": [
+    37.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_SAN_GIULIANO"
+  },
+  {
+   "pos_m": [
+    67.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_LIDO"
+  },
+  {
+   "pos_m": [
+    93.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_BOCCADASSE"
+  }
+ ],
+ "pigeons_m": [
+  50.0,
+  13.0,
+  8.0,
+  4.0
+ ],
+ "gulls_m": [
+  [
+   16.0,
+   54.0
+  ],
+  [
+   40.0,
+   52.0
+  ],
+  [
+   66.0,
+   46.0
+  ],
+  [
+   90.0,
+   44.0
+  ],
+  [
+   102.0,
+   58.0
+  ]
+ ],
+ "entries_m": [
+  [
+   1.5,
+   19.0
+  ],
+  [
+   108.5,
+   19.0
+  ]
+ ],
+ "lanes_y": [
+  19.0
+ ],
+ "look_ahead_m": 7.0,
+ "ways": [
+  {
+   "id": "coach_napoli",
+   "to": "napoli_moli",
+   "arrive": "coach_genova",
+   "pos_m": [
+    22.0,
+    15.5
+   ],
+   "kind": "coach",
+   "sign_key": "WORLD_SIGN_NAPLES",
+   "minutes": 480
+  },
+  {
+   "id": "coach_trieste",
+   "to": "trieste_audace",
+   "arrive": "coach_genova",
+   "pos_m": [
+    94.0,
+    15.5
+   ],
+   "kind": "coach",
+   "sign_key": "WORLD_SIGN_TRIESTE",
+   "minutes": 360
+  }
+ ],
+ "props": [
+  {
+   "kind": "planter",
+   "pos_m": [
+    4.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    10.0,
+    13.5
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    16.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    28.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "tea_table",
+   "pos_m": [
+    38.0,
+    13.7
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    44.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "tea_table",
+   "pos_m": [
+    60.0,
+    13.7
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    66.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "tea_table",
+   "pos_m": [
+    78.0,
+    13.7
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    84.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bike",
+   "pos_m": [
+    88.0,
+    13.6
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    100.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bin",
+   "pos_m": [
+    105.0,
+    13.3
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    19.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    24.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bin",
+   "pos_m": [
+    27.0,
+    25.5
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    32.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    51.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    74.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bin",
+   "pos_m": [
+    77.0,
+    25.5
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    96.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    62.0,
+    34.6
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    70.0,
+    34.6
+   ]
+  },
+  {
+   "kind": "crates",
+   "pos_m": [
+    86.0,
+    33.5
+   ]
+  }
+ ]
+}
