@@ -16,7 +16,7 @@ const OPENS := ["crossing"]
 const OVER_WATER := ["pier", "beach", "rocks"]
 const SHOPS := ["fishmonger", "tackle"]
 ## How a building is drawn (WorldPainter): a row of houses, or a landmark.
-const LOOKS := ["houses", "galata_tower", "mosque", "bazaar", "castle", "lighthouse", "hill_fort", "ore_loader", "armour_blocks", "white_tower", "arcades", "port_cranes", "sea_fort", "moored_boats", "palace", "striped_lighthouse", "citadel", "clock_tower", "yali_mosque", "pier_hall", "white_village", "rhino_statue", "aqueduct", "eagle_aqueduct", "watchtower", "cliff", "canal_grande", "piazza_unita", "wind_rose", "palazzi", "coast_fort", "boccadasse", "sea_wall", "lido", "gozzi"]
+const LOOKS := ["houses", "galata_tower", "mosque", "bazaar", "castle", "lighthouse", "hill_fort", "ore_loader", "armour_blocks", "white_tower", "arcades", "port_cranes", "sea_fort", "moored_boats", "palace", "striped_lighthouse", "citadel", "clock_tower", "yali_mosque", "pier_hall", "white_village", "rhino_statue", "aqueduct", "eagle_aqueduct", "watchtower", "cliff", "canal_grande", "piazza_unita", "wind_rose", "palazzi", "coast_fort", "boccadasse", "sea_wall", "lido", "gozzi", "castle_stairs", "st_andrew", "faros"]
 const ROAD_AXES := ["x", "y"]
 ## What stands on the skyline behind an area (2026-12-22).
 const BACKDROPS := ["city", "mountains"]

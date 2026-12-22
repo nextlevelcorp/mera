@@ -1317,6 +1317,92 @@
     0.46
    ],
    "shop": "tackle"
+  },
+  {
+   "id": "fotis",
+   "name_key": "NPC_FOTIS",
+   "role": "angler",
+   "area": "patras_port",
+   "jacket": [
+    0.24,
+    0.36,
+    0.3
+   ],
+   "schedule": {
+    "dawn": {
+     "activity": "fish",
+     "position_id": "patras_mole",
+     "offset_m": -3.0
+    },
+    "day": {
+     "activity": "away"
+    },
+    "evening": {
+     "activity": "fish",
+     "position_id": "patras_quay",
+     "offset_m": -3.0
+    },
+    "night": {
+     "activity": "fish",
+     "position_id": "patras_beach",
+     "offset_m": -3.0
+    }
+   }
+  },
+  {
+   "id": "dimitra",
+   "name_key": "NPC_DIMITRA",
+   "role": "angler",
+   "area": "patras_port",
+   "jacket": [
+    0.72,
+    0.36,
+    0.44
+   ],
+   "schedule": {
+    "dawn": {
+     "activity": "away"
+    },
+    "day": {
+     "activity": "fish",
+     "position_id": "patras_quay",
+     "offset_m": -3.0
+    },
+    "evening": {
+     "activity": "fish",
+     "position_id": "patras_beach",
+     "offset_m": -3.0
+    },
+    "night": {
+     "activity": "fish",
+     "position_id": "patras_mole",
+     "offset_m": 3.0
+    }
+   }
+  },
+  {
+   "id": "panos",
+   "name_key": "NPC_PANOS",
+   "role": "vendor",
+   "area": "patras_port",
+   "jacket": [
+    0.9,
+    0.9,
+    0.86
+   ],
+   "shop": "fishmonger"
+  },
+  {
+   "id": "voula",
+   "name_key": "NPC_VOULA",
+   "role": "vendor",
+   "area": "patras_port",
+   "jacket": [
+    0.4,
+    0.32,
+    0.52
+   ],
+   "shop": "tackle"
   }
  ]
 }

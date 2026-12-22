@@ -441,6 +441,18 @@
    "kind": "coach",
    "sign_key": "WORLD_SIGN_KAVALA",
    "minutes": 120
+  },
+  {
+   "id": "coach_patras",
+   "to": "patras_port",
+   "arrive": "coach_thessaloniki",
+   "pos_m": [
+    18.0,
+    15.5
+   ],
+   "kind": "coach",
+   "sign_key": "WORLD_SIGN_PATRAS",
+   "minutes": 360
   }
  ]
 }

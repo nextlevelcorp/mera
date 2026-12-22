@@ -897,6 +897,46 @@
      "knots": 12
     }
    }
+  },
+  {
+   "id": "fotis_lavraki",
+   "giver": "fotis",
+   "title_key": "QUEST_FOTIS_LAVRAKI_TITLE",
+   "ask_key": "QUEST_FOTIS_LAVRAKI_ASK",
+   "thanks_key": "QUEST_FOTIS_LAVRAKI_THANKS",
+   "need": {
+    "species": "levrek",
+    "count": 2
+   },
+   "reward": {
+    "money": 140,
+    "items": {
+     "spin_minnow": 1
+    },
+    "xp": {
+     "cast": 12
+    }
+   }
+  },
+  {
+   "id": "dimitra_night2",
+   "giver": "dimitra",
+   "title_key": "QUEST_DIMITRA_NIGHT2_TITLE",
+   "ask_key": "QUEST_DIMITRA_NIGHT2_ASK",
+   "thanks_key": "QUEST_DIMITRA_NIGHT2_THANKS",
+   "need": {
+    "event": "night_catch",
+    "times": 2
+   },
+   "reward": {
+    "money": 90,
+    "items": {
+     "shrimp": 10
+    },
+    "xp": {
+     "strike": 12
+    }
+   }
   }
  ]
 }

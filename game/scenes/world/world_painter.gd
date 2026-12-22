@@ -1227,6 +1227,150 @@ static func gozzi(ci: CanvasItem, footprint: Rect2) -> void:
 			box(ci, cx - 0.5, front - h + 0.5 + i * 0.75, 1.0, 0.2, Color(0.78, 0.62, 0.42))
 
 
+## Patras's castle over the upper town (2026-12-22) and the long St Nicholas
+## stairs that climb to it between the houses. The number of flights, the
+## houses and the walls' outline are design fills
+## (en.wikipedia.org/wiki/Patras, Patras_Castle).
+static func castle_stairs(ci: CanvasItem, footprint: Rect2, lit: bool) -> void:
+	var front := footprint.end.y
+	var x := footprint.position.x
+	var w := footprint.size.x
+	var cx := footprint.get_center().x
+	var green := Color(0.48, 0.56, 0.36)
+	var wall := Color(0.76, 0.68, 0.54)
+	box(ci, x, footprint.position.y, w, footprint.size.y, green)
+	# The hilltop: pines, the long wall, its towers and the keep.
+	for k in int(w / 1.6):
+		box(ci, x + 0.4 + k * 1.6, front - 5.6 - float(k % 3) * 0.12, 1.1, 0.7, Color(0.24, 0.4, 0.28))
+	block(ci, cx - w * 0.36, front - 6.6, w * 0.72, 1.7, wall)
+	var bx := cx - w * 0.36
+	while bx < cx + w * 0.36 - 0.3:
+		box(ci, bx, front - 7.0, 0.4, 0.42, wall)
+		bx += 0.8
+	for share: float in [-0.36, -0.16, 0.18]:
+		_fort_tower(ci, cx + w * share, front - 4.9, 1.7, 2.7, wall)
+	_fort_tower(ci, cx + w * 0.35, front - 4.9, 2.6, 3.4, wall)
+	# The upper town on both slopes, row under row.
+	var colours: Array[Color] = [Color(0.95, 0.92, 0.84), Color(0.93, 0.8, 0.6), Color(0.86, 0.7, 0.6), Color(0.84, 0.87, 0.86)]
+	var tile := Color(0.74, 0.4, 0.28)
+	var n := 0
+	for row in 3:
+		var foot := front - 3.4 + row * 1.7
+		for side: float in [-1.0, 1.0]:
+			var hx := x + 0.2 if side < 0.0 else cx + 2.7
+			var limit := cx - 2.7 if side < 0.0 else footprint.end.x - 0.2
+			while hx < limit - 1.8:
+				var hw := minf(2.6 + float((n * 5) % 3) * 0.5, limit - hx)
+				var c := colours[n % colours.size()]
+				block(ci, hx - 0.1, foot - 2.0, hw + 0.1, 0.4, tile)
+				block(ci, hx, foot - 1.6, hw - 0.1, 1.6, c)
+				for k in 2:
+					var glow := lit and (n + k) % 3 != 0
+					box(ci, hx + hw * (0.28 + k * 0.4) - 0.2, foot - 1.2, 0.4, 0.55, LIT_WINDOW if glow else GLASS)
+				hx += hw
+				n += 1
+	# The stairs: flights with a landing between, narrowing as they climb.
+	var stone := Color(0.88, 0.85, 0.78)
+	for i in 14:
+		var y := front - 0.36 * (i + 1)
+		var half := 2.2 - i * 0.07
+		if i % 5 == 4:
+			box(ci, cx - half - 0.25, y, 2.0 * half + 0.5, 0.36, stone.darkened(0.1))
+			continue
+		box(ci, cx - half, y, 2.0 * half, 0.36, stone)
+		box(ci, cx - half, y + 0.24, 2.0 * half, 0.12, stone.darkened(0.28))
+	for side: float in [-1.0, 1.0]:
+		px_line(ci, Vector2(cx + side * 2.3, front), Vector2(cx + side * 1.35, front - 5.0), stone.darkened(0.45))
+
+
+## The Cathedral of St Andrew in Patras (2026-12-22), one of the largest
+## churches of Greece: a cross of pale walls with rows of arched windows, a
+## large dome in the middle under a gold cross, and twelve small domes round
+## it for the Apostles; the seven that face the sea are drawn. For
+## recognition, not survey
+## (en.wikipedia.org/wiki/Cathedral_of_Saint_Andrew,_Patras).
+static func st_andrew(ci: CanvasItem, footprint: Rect2) -> void:
+	var front := footprint.end.y
+	var cx := footprint.get_center().x
+	var w := footprint.size.x
+	var stone := Color(0.93, 0.87, 0.74)
+	var trim := Color(0.78, 0.52, 0.38)
+	var gold := Color(0.95, 0.78, 0.3)
+	box(ci, footprint.position.x, footprint.position.y, w, footprint.size.y, Color(0.74, 0.72, 0.66))
+	for k in 4:
+		var tx := footprint.position.x + 0.9 + (k % 2) * 1.6 + float(int(k / 2.0)) * (w - 3.4)
+		box(ci, tx - 0.6, front - 2.6, 1.2, 1.7, Color(0.28, 0.46, 0.3))
+		box(ci, tx - 0.1, front - 0.9, 0.2, 0.7, Color(0.4, 0.3, 0.2))
+	# Domes at the back and on the arms, then the great one between them.
+	for off: float in [-3.3, 3.3]:
+		_small_dome(ci, cx + off, front - 4.9, gold)
+	block(ci, cx - 2.3, front - 6.3, 4.6, 1.9, stone)
+	for k in 6:
+		box(ci, cx - 2.0 + k * 0.72, front - 6.0, 0.4, 1.0, GLASS)
+	box(ci, cx - 2.45, front - 6.45, 4.9, 0.22, trim)
+	for i in 10:
+		var r := 2.3 * sqrt(maxf(1.0 - pow(float(i) / 10.0, 2.0), 0.0))
+		box(ci, cx - r, front - 6.65 - i * 0.2, 2.0 * r, 0.22, LEAD.lightened(0.16 if i % 2 == 0 else 0.06))
+	box(ci, cx - 0.07, front - 9.5, 0.14, 1.0, gold)
+	box(ci, cx - 0.32, front - 9.2, 0.64, 0.14, gold)
+	# The body: two side wings and the front with its three doors.
+	for side: float in [-1.0, 1.0]:
+		var bx := cx + side * 5.6 - 2.4
+		block(ci, bx, front - 3.5, 4.8, 3.5, stone.darkened(0.05))
+		box(ci, bx - 0.1, front - 3.6, 5.0, 0.2, trim)
+		for k in 3:
+			box(ci, bx + 0.7 + k * 1.3, front - 2.6, 0.6, 1.4, GLASS)
+			box(ci, bx + 0.8 + k * 1.3, front - 2.74, 0.4, 0.16, GLASS)
+		_small_dome(ci, cx + side * 6.9, front - 3.5, gold)
+		_small_dome(ci, cx + side * 4.6, front - 3.5, gold)
+	block(ci, cx - 3.3, front - 4.6, 6.6, 4.6, stone)
+	box(ci, cx - 3.4, front - 4.7, 6.8, 0.22, trim)
+	for i in 4:
+		box(ci, cx - 2.0 + i * 0.5, front - 4.9 - i * 0.18, 4.0 - i, 0.2, stone.lightened(0.15))
+	for k in 5:
+		box(ci, cx - 2.7 + k * 1.2, front - 3.9, 0.6, 1.3, GLASS)
+		box(ci, cx - 2.6 + k * 1.2, front - 4.04, 0.4, 0.16, GLASS)
+	box(ci, cx - 3.2, front - 2.3, 6.4, 0.12, trim)
+	for k in 3:
+		box(ci, cx - 2.35 + k * 1.85, front - 1.7, 1.0, 1.7, Color(0.42, 0.26, 0.18))
+		box(ci, cx - 2.15 + k * 1.85, front - 1.86, 0.6, 0.18, Color(0.42, 0.26, 0.18))
+
+
+static func _small_dome(ci: CanvasItem, cx: float, foot: float, gold: Color) -> void:
+	block(ci, cx - 0.6, foot - 0.9, 1.2, 0.9, Color(0.95, 0.9, 0.78))
+	box(ci, cx - 0.15, foot - 0.7, 0.3, 0.55, INK)
+	for i in 4:
+		var r := 0.65 * sqrt(maxf(1.0 - pow(float(i) / 4.0, 2.0), 0.0))
+		box(ci, cx - r, foot - 1.05 - i * 0.16, 2.0 * r, 0.18, LEAD.lightened(0.12))
+	box(ci, cx - 0.05, foot - 1.95, 0.1, 0.4, gold)
+	box(ci, cx - 0.15, foot - 1.85, 0.3, 0.08, gold)
+
+
+## Patras's Faros (2026-12-22): the harbour's old lighthouse stood on the
+## St Nicholas pier until 1972; this one was built in 1999 on the waterfront
+## opposite St Andrew's and is a landmark only, so no lamp turns in it. A
+## square house with a round stone tower on it; its details are design fills
+## (en.wikipedia.org/wiki/Patras_Lighthouse).
+static func faros(ci: CanvasItem, footprint: Rect2, lit: bool) -> void:
+	var base := Vector2(footprint.get_center().x, footprint.end.y)
+	var stone := Color(0.86, 0.8, 0.68)
+	shadow(ci, base, 4.0)
+	block(ci, base.x - 1.9, base.y - 2.2, 3.8, 2.2, stone)
+	box(ci, base.x - 2.0, base.y - 2.3, 4.0, 0.22, stone.lightened(0.25))
+	box(ci, base.x + 1.45, base.y - 2.0, 0.36, 1.9, stone.darkened(0.16))
+	box(ci, base.x - 0.35, base.y - 1.5, 0.7, 1.5, Color(0.36, 0.26, 0.2))
+	for side: float in [-1.0, 1.0]:
+		box(ci, base.x + side * 1.15 - 0.22, base.y - 1.5, 0.44, 0.6, LIT_WINDOW if lit else GLASS)
+	block(ci, base.x - 0.85, base.y - 6.4, 1.7, 4.2, stone.lightened(0.1))
+	box(ci, base.x + 0.35, base.y - 6.3, 0.4, 4.0, stone.darkened(0.12))
+	for k in 3:
+		box(ci, base.x - 0.12, base.y - 3.1 - k * 1.2, 0.24, 0.45, INK)
+	block(ci, base.x - 1.15, base.y - 6.75, 2.3, 0.35, stone.darkened(0.2))
+	block(ci, base.x - 0.6, base.y - 7.6, 1.2, 0.85, GLASS)
+	block(ci, base.x - 0.8, base.y - 7.95, 1.6, 0.35, Color(0.3, 0.46, 0.44))
+	box(ci, base.x - 0.05, base.y - 8.4, 0.1, 0.45, INK)
+
+
 ## The cliffs under Maro (2026-12-22): a face of ochre crags from the village
 ## down to the shore, seen from the sea, with scrub on its top edge and ledges.
 static func cliff(ci: CanvasItem, footprint: Rect2, seed_value: int) -> void:
