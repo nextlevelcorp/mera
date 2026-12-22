@@ -16,7 +16,7 @@ signal done(quality: float)
 signal cancelled
 
 const HOOK_OFFSET := Vector2(0, -0.05)   ## the point sits above the thumb so the thumb does not hide it
-const CARDS_WIDTH := 1220.0               ## the compartments share this width at most
+const CARDS_WIDTH := 1196.0               ## the compartments share this width at most
 const GOOD_FOR_SHOWN := 3                 ## species named on a compartment; the rest are counted
 
 var stage := ""          ## "choose" or "rig"
@@ -56,13 +56,7 @@ func _init() -> void:
 	_hint.offset_left = 180.0
 	_hint.offset_right = -180.0
 	add_child(_hint)
-	_back = Button.new()
-	_back.text = tr("PROTO_BACK")
-	_back.theme_type_variation = UiTheme.GLASS_KEY
-	_back.position = Vector2(16, 16)
-	_back.custom_minimum_size = Vector2(150, 80)
-	_back.add_theme_font_size_override("font_size", 22)
-	_back.pressed.connect(func() -> void:
+	_back = Instrument.back_key(func() -> void:
 		visible = false
 		cancelled.emit())
 	add_child(_back)
@@ -71,6 +65,8 @@ func _init() -> void:
 	_cards.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_cards.grow_vertical = Control.GROW_DIRECTION_BOTH
 	_cards.add_theme_constant_override("separation", 14)
+	_cards.offset_top = 60.0   # clear of the back key and the title
+	_cards.offset_bottom = 60.0
 	add_child(_cards)
 
 
@@ -115,7 +111,7 @@ func _show_step() -> void:
 func _card(o: Dictionary, current: bool) -> Button:
 	var b := Button.new()
 	# Narrower when there are many, so every compartment fits the 1280 px design width.
-	b.custom_minimum_size = Vector2(minf(180.0, (CARDS_WIDTH - 14.0 * float(options.size() - 1)) / float(maxi(options.size(), 1))), 350)
+	b.custom_minimum_size = Vector2(minf(180.0, (CARDS_WIDTH - 14.0 * float(options.size() - 1)) / float(maxi(options.size(), 1))), 400)
 	b.disabled = int(o["stock"]) <= 0 or o.has("locked")
 	b.focus_mode = Control.FOCUS_NONE
 	for state: String in ["normal", "hover", "pressed", "disabled", "focus"]:
@@ -135,16 +131,16 @@ func _card(o: Dictionary, current: bool) -> Button:
 	words.scroll_active = false
 	words.add_theme_font_size_override("normal_font_size", 15)
 	words.add_theme_font_size_override("bold_font_size", 19)
-	words.add_theme_color_override("default_color", UiTheme.ROPE)
 	var names: Array[String] = []
 	var suited := Baiting.good_for(Db.database(), o)
-	for key: String in suited.slice(0, GOOD_FOR_SHOWN):
+	var shown := GOOD_FOR_SHOWN if options.size() <= 6 else 2   # a narrow card has room for two
+	for key: String in suited.slice(0, shown):
 		names.append(tr(key))
-	if suited.size() > GOOD_FOR_SHOWN:
-		names.append("+%d" % (suited.size() - GOOD_FOR_SHOWN))
-	var status := "[color=#e0b060]%s[/color]" % String(o["locked"]) if o.has("locked") else tr("BAIT_IN_BAG") % int(o["stock"])
-	var suits := "" if names.is_empty() else "\n[font_size=14][color=#9fb4bd]%s[/color][/font_size]" % (tr("BAIT_GOOD_FOR") % ", ".join(names))
-	var on_rig := "" if String(o.get("rig_key", "")) == "" else "\n[font_size=14][color=#e0b060]%s[/color][/font_size]" % tr(String(o["rig_key"]))
+	if suited.size() > shown:
+		names.append("+%d" % (suited.size() - shown))
+	var status := "[color=#%s]%s[/color]" % [UiTheme.CORAL_INK.to_html(false), String(o["locked"])] if o.has("locked") else tr("BAIT_IN_BAG") % int(o["stock"])
+	var suits := "" if names.is_empty() else "\n[font_size=14][color=#%s]%s[/color][/font_size]" % [UiTheme.INK_SOFT.to_html(false), tr("BAIT_GOOD_FOR") % ", ".join(names)]
+	var on_rig := "" if String(o.get("rig_key", "")) == "" else "\n[font_size=14][color=#%s]%s[/color][/font_size]" % [UiTheme.INK_SOFT.to_html(false), tr(String(o["rig_key"]))]
 	words.text = "[center][b]%s[/b]%s\n%s%s[/center]" % [tr(o["name_key"]), on_rig, status, suits]
 	# The words start under the art, so a taller compartment gives them room.
 	words.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -304,23 +300,23 @@ func to_px(v: Vector2) -> Vector2:
 # ------------------------------------------------------------------ drawing
 
 func _draw() -> void:
-	# A wet board on the bridge rail, lit from above.
-	draw_rect(Rect2(Vector2.ZERO, size), Color("0a1a24"))
+	draw_rect(Rect2(Vector2.ZERO, size), UiTheme.MIST)
 	var r := work_rect()
 	if stage == "choose":
 		_draw_tackle_box()
 		return
 	var board := StyleBoxFlat.new()
-	board.bg_color = Color("3a2b20")
+	# A wet board on the bridge rail, lit from above.
+	board.bg_color = Color("8d745f")
 	board.set_corner_radius_all(18)
-	board.border_color = Color(UiTheme.BRASS, 0.35)
+	board.border_color = Color("705a48")
 	board.set_border_width_all(2)
-	board.shadow_color = Color(0, 0, 0, 0.5)
+	board.shadow_color = Color(UiTheme.INK, 0.25)
 	board.shadow_size = 14
 	draw_style_box(board, r.grow(14.0))
 	for i in 7:
 		var y := r.position.y + r.size.y * (float(i) + 0.5) / 7.0
-		draw_line(Vector2(r.position.x - 10, y), Vector2(r.end.x + 10, y), Color(0, 0, 0, 0.18), 2.0)
+		draw_line(Vector2(r.position.x - 10, y), Vector2(r.end.x + 10, y), Color(0, 0, 0, 0.12), 2.0)
 	for i in 40:
 		var x := r.position.x + r.size.x * fmod(float(i) * 0.6180339, 1.0)
 		var y := r.position.y + r.size.y * fmod(float(i) * 0.7548776, 1.0)
@@ -345,52 +341,52 @@ func _draw() -> void:
 		var font := get_theme_default_font()
 		var w := font.get_string_size(_flash, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
 		var at := Vector2(size.x * 0.5 - w * 0.5, r.end.y - 18.0)
-		draw_string_outline(font, at, _flash, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, 8, Color(0, 0, 0, 0.8))
-		draw_string(font, at, _flash, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(UiTheme.ROPE, minf(_flash_s * 2.0, 1.0)))
+		draw_style_box(UiTheme.chip_box(UiTheme.PEARL), Rect2(at + Vector2(-18.0, -34.0), Vector2(w + 36.0, 46.0)))
+		draw_string(font, at, _flash, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, UiTheme.INK)
 
 
 ## The choosing step: an open tackle box, its tray of compartments behind
-## the cards, the chosen one lit in brass, a closed one sunk in shadow.
+## the cards, the chosen one ringed in apricot, a closed one grey.
 func _draw_tackle_box() -> void:
 	if not _cards.visible or _cards.get_child_count() == 0:
 		return
 	var tray := Rect2(_cards.position, _cards.size).grow(26.0)
 	var lid := Rect2(tray.position + Vector2(18, -64), Vector2(tray.size.x - 36, 52))
 	var plastic := StyleBoxFlat.new()
-	plastic.bg_color = Color("1d3b33")
+	plastic.bg_color = UiTheme.SEA_GLASS
 	plastic.set_corner_radius_all(22)
-	plastic.shadow_color = Color(0, 0, 0, 0.55)
+	plastic.shadow_color = Color(UiTheme.INK, 0.25)
 	plastic.shadow_size = 18
 	plastic.shadow_offset = Vector2(0, 8)
 	draw_style_box(plastic, tray)
 	# The lid stands open behind the tray, with its hinges.
 	var lid_box := plastic.duplicate() as StyleBoxFlat
-	lid_box.bg_color = Color("16302a")
+	lid_box.bg_color = UiTheme.SEA_GLASS.darkened(0.1)
 	lid_box.shadow_size = 0
 	lid_box.corner_radius_bottom_left = 4
 	lid_box.corner_radius_bottom_right = 4
 	draw_style_box(lid_box, lid)
 	for hx: float in [0.2, 0.8]:
 		var h := Vector2(lid.position.x + lid.size.x * hx, lid.end.y)
-		draw_rect(Rect2(h + Vector2(-26, -6), Vector2(52, 12)), UiTheme.BRASS.darkened(0.25))
-		draw_circle(h, 5.0, UiTheme.BRASS)
-	draw_line(tray.position + Vector2(24, 2), Vector2(tray.end.x - 24, tray.position.y + 2), Color(1, 1, 1, 0.12), 2.0)   # the rim's light
+		draw_rect(Rect2(h + Vector2(-26, -6), Vector2(52, 12)), UiTheme.INK_SOFT)
+		draw_circle(h, 5.0, UiTheme.PEARL)
+	draw_line(tray.position + Vector2(24, 2), Vector2(tray.end.x - 24, tray.position.y + 2), Color(1, 1, 1, 0.5), 2.0)   # the rim's light
 	for c in _cards.get_children():
 		var b := c as Button
 		if b == null or b.is_queued_for_deletion():
 			continue
 		var cell := Rect2(b.position + _cards.position, b.size)
 		var well := StyleBoxFlat.new()
-		well.bg_color = Color("0f231e") if not b.disabled else Color("0b1916")
+		well.bg_color = UiTheme.PEARL if not b.disabled else UiTheme.MIST
 		well.set_corner_radius_all(14)
-		well.border_color = Color(0, 0, 0, 0.6)
+		well.border_color = UiTheme.SEA_GLASS.darkened(0.25)
 		well.border_width_top = 4   # the inner shadow under the rim
 		well.border_width_left = 2
 		if bool(b.get_meta("current", false)):
-			well.border_color = UiTheme.BRASS
-			well.set_border_width_all(4)
+			well.border_color = UiTheme.APRICOT_EDGE
+			well.set_border_width_all(5)
 		elif b.is_hovered() and not b.disabled:
-			well.border_color = Color(UiTheme.BRASS, 0.5)
+			well.border_color = UiTheme.APRICOT
 			well.set_border_width_all(2)
 		draw_style_box(well, cell)
 
@@ -403,9 +399,9 @@ func _draw_guide(s: float) -> void:
 	if st["type"] == "hold":
 		var c := to_px(st["at"])
 		var grow := clampf(_held / float(st["hold_s"]), 0.0, 1.0)
-		draw_arc(c, float(st["tol"]) * s, 0.0, TAU, 40, Color(UiTheme.ROPE, 0.5), 2.0, true)
+		draw_arc(c, float(st["tol"]) * s, 0.0, TAU, 40, Color(UiTheme.PEARL, 0.7), 2.0, true)
 		if grow > 0.0:
-			draw_arc(c, float(st["tol"]) * s, -PI * 0.5, -PI * 0.5 + TAU * grow, 40, UiTheme.BRASS, 5.0, true)
+			draw_arc(c, float(st["tol"]) * s, -PI * 0.5, -PI * 0.5 + TAU * grow, 40, UiTheme.APRICOT, 5.0, true)
 		return
 	var path: Array = st["path"]
 	for i in range(1, path.size()):
@@ -413,11 +409,11 @@ func _draw_guide(s: float) -> void:
 		var b := to_px(path[i])
 		var n := int(a.distance_to(b) / 12.0) + 1
 		for k in n:
-			draw_circle(a.lerp(b, (float(k) + 0.5) / n), 2.0, Color(UiTheme.ROPE, 0.35))
+			draw_circle(a.lerp(b, (float(k) + 0.5) / n), 2.5, Color(UiTheme.PEARL, 0.7))
 	if not _touching:
 		var pulse := 1.0 + 0.15 * sin(_t * 5.0)
 		var ring: Vector2 = Baiting.resume_point(st, _samples) if _paused else path[0]
-		draw_arc(to_px(ring), float(st["tol"]) * s * 1.4 * pulse, 0.0, TAU, 32, Color(UiTheme.BRASS, 0.8), 2.5, true)
+		draw_arc(to_px(ring), float(st["tol"]) * s * 1.4 * pulse, 0.0, TAU, 32, UiTheme.APRICOT, 3.5, true)
 
 
 ## A forged J hook with its point at the thumb (or resting by the bait), the
@@ -668,7 +664,6 @@ func _along(path: Array, t: float) -> Vector2:
 func _text(font_size: int) -> Label:
 	var l := Label.new()
 	l.add_theme_font_size_override("font_size", font_size)
-	l.add_theme_color_override("font_color", UiTheme.ROPE)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -699,8 +694,8 @@ class _CardArt extends Control:
 			var right := Vector2(size.x * 0.5 + TerminalTackle.extent_cm(look) * k * 0.5, size.y * 0.5)
 			TerminalTackle.draw(self, right, look, k, -PI * 0.5, t)
 		if locked:
-			draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.05, 0.06, 0.55))
+			draw_rect(Rect2(Vector2.ZERO, size), Color(UiTheme.MIST, 0.7))
 			var c := size * 0.5
-			draw_arc(c + Vector2(0, -10), 14.0, PI, TAU, 16, UiTheme.BRASS, 4.0, true)
-			draw_rect(Rect2(c + Vector2(-20, -10), Vector2(40, 32)), UiTheme.BRASS)
-			draw_circle(c + Vector2(0, 4), 4.0, Color(0.1, 0.1, 0.1))
+			draw_arc(c + Vector2(0, -10), 14.0, PI, TAU, 16, UiTheme.INK_SOFT, 4.0, true)
+			draw_rect(Rect2(c + Vector2(-20, -10), Vector2(40, 32)), UiTheme.INK_SOFT)
+			draw_circle(c + Vector2(0, 4), 4.0, UiTheme.PEARL)

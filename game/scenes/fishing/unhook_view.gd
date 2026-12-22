@@ -40,14 +40,20 @@ func _init() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP   # the fight's keys underneath stay untouched
 	visible = false
-	_title = _label(30, 34.0)
-	_prompt = _label(30, 84.0)
-	_feedback = _label(28, 132.0)
-	_timer = _label(22, 0.0)
-	_timer.anchor_top = 1.0
-	_timer.anchor_bottom = 1.0
-	_timer.offset_top = -40.0
-	_timer.offset_bottom = -8.0
+	var column := UiTheme.chip_column(20.0)
+	add_child(column)
+	_title = _label(24)
+	_prompt = _label(28)
+	_feedback = _label(26)
+	for l: Label in [_title, _prompt, _feedback]:
+		column.add_child(l)
+	_timer = _label(20)
+	_timer.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_timer.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_timer.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_timer.offset_top = -10.0
+	_timer.offset_bottom = -10.0
+	add_child(_timer)
 	var bottom := HBoxContainer.new()
 	bottom.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	bottom.anchor_left = 0.5
@@ -60,6 +66,7 @@ func _init() -> void:
 	bottom.add_theme_constant_override("separation", 24)
 	add_child(bottom)
 	_grip_button = _button("UNHOOK_GRIP_BTN", Vector2(320, 96))
+	_grip_button.theme_type_variation = UiTheme.PRIMARY
 	_grip_button.pressed.connect(press_grip)
 	bottom.add_child(_grip_button)
 	_tools = HBoxContainer.new()
@@ -146,7 +153,7 @@ func _react(what: String) -> String:
 	_feedback.text = tr("UNHOOK_EV_CUT_NEEDLESS") if needless else tr("UNHOOK_EV_%s" % what.to_upper())
 	_feedback_t = 2.2
 	var good := what in ["gripped", "out"] or (what == "cut" and not needless)
-	_feedback.add_theme_color_override("font_color", Color(0.65, 0.95, 0.6) if good else Color(1.0, 0.5, 0.42))
+	_feedback.add_theme_stylebox_override("normal", UiTheme.chip_box(UiTheme.SEA_GLASS if good else UiTheme.CORAL))
 	if not good:
 		_flash = 1.0
 		Input.vibrate_handheld(60 if what in ["stung", "bitten"] else 30)
@@ -176,19 +183,10 @@ func _refresh() -> void:
 	_timer.text = tr("UNHOOK_TIME") % unhook.time_s
 
 
-func _label(font_size: int, y: float) -> Label:
+func _label(font_size: int) -> Label:
 	var l := Label.new()
 	l.add_theme_font_size_override("font_size", font_size)
-	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	l.add_theme_constant_override("outline_size", 6)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	l.anchor_left = 0.0
-	l.anchor_right = 1.0
-	l.offset_top = y
-	l.offset_bottom = y + float(font_size) + 12.0
-	add_child(l)
-	return l
+	return UiTheme.chip(l)
 
 
 func _button(key: String, min_size: Vector2) -> Button:

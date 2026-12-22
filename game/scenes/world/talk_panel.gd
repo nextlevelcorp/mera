@@ -31,18 +31,21 @@ func _init() -> void:
 	_name = _label(30)
 	box.add_child(_name)
 	_title = _label(24)
-	_title.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
+	UiTheme.chip(_title, UiTheme.BUTTER)   # the quest's name, a tag under the person's
+	_title.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	box.add_child(_title)
 	_text = _label(22)
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_text)
 	_info = _label(20)
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_info.add_theme_color_override("font_color", UiTheme.INK_SOFT)
 	box.add_child(_info)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	box.add_child(row)
 	_act = _button("", 24)
+	_act.theme_type_variation = UiTheme.PRIMARY
 	_act.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_act.pressed.connect(_on_act)
 	row.add_child(_act)
@@ -198,6 +201,6 @@ func _label(font_size: int) -> Label:
 func _button(text: String, font_size: int) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(0, 72)
+	b.custom_minimum_size = Vector2(0, 80)
 	b.add_theme_font_size_override("font_size", font_size)
 	return b

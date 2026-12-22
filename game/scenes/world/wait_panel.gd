@@ -7,6 +7,9 @@ extends PanelContainer
 
 signal chosen(slot: String)
 
+## The light of each time of day, on its key.
+const SLOT_TINT := {"dawn": UiTheme.CORAL, "day": UiTheme.BUTTER, "evening": UiTheme.APRICOT, "night": UiTheme.LILAC}
+
 var _title: Label
 var _keys: VBoxContainer
 
@@ -21,15 +24,11 @@ func _init() -> void:
 	add_child(box)
 	_title = Label.new()
 	_title.add_theme_font_size_override("font_size", 26)
-	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(_title)
+	box.add_child(UiTheme.header(_title, func() -> void: visible = false))
 	_keys = VBoxContainer.new()
 	_keys.add_theme_constant_override("separation", 10)
 	box.add_child(_keys)
-	var close := _button(tr("FISH_CLOSE"))
-	close.pressed.connect(func() -> void: visible = false)
-	box.add_child(close)
 	visible = false
 
 
@@ -43,6 +42,7 @@ func open(choices: Array, now: String) -> void:
 	for choice: Dictionary in choices:
 		var slot := String(choice["slot"])
 		var key := _button(tr("WAIT_FOR") % [tr("SLOT_%s" % slot.to_upper()), String(choice["at"])])
+		Instrument.dress(key, "clock", SLOT_TINT[slot], false)
 		key.pressed.connect(func() -> void:
 			visible = false
 			chosen.emit(slot))
@@ -70,6 +70,6 @@ func choice_texts() -> Array[String]:
 func _button(text: String) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(0, 72)
+	b.custom_minimum_size = Vector2(0, 80)
 	b.add_theme_font_size_override("font_size", 24)
 	return b

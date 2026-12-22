@@ -1,12 +1,12 @@
 class_name Instrument
 extends Control
 ## The look of a fishing control (owner, 2026-11-20: "the fishing buttons are
-## still not good"; direction in docs/design/tide_instruments.md). It only
+## still not good"; pastel since 2026-12-22, docs/design/sedef.md). It only
 ## draws: the control it sits in keeps every input and rule. Each kind has the
 ## shape of the motion it asks for: the cast dial fills clockwise with power,
 ## the reel shows its speed scale and a turning crank, the drag lever has
-## detents and a red last fifth, the pull well has the steer arrows, and a
-## glyph is the small engraved sign on a secondary key. State is shown by
+## detents and a coral last fifth, the pull well has the steer arrows, and a
+## glyph is the small sign on a secondary key. State is shown by
 ## shape and position as well as colour (PRD F8, F18).
 
 enum Kind { DIAL, REEL, LEVER, WELL, GLYPH }
@@ -21,9 +21,10 @@ var spin := 0.0        ## reel: crank angle (radians)
 var steer := 0.0       ## well: -1..1 while pressed
 var pressed := false
 var alert := false     ## dial: a take is on, strike now
-var glyph := ""        ## GLYPH: back, rig, log, reel_in, speed, settings
+var glyph := ""        ## GLYPH: the sign's name (_draw_glyph)
+var tint := Color(0, 0, 0, 0)   ## GLYPH: the disc behind the sign (clear: none)
+var readout := ""      ## lever: the setting in words, on the knob
 var thumb_y := -1.0    ## reel: where the thumb is, in the control's pixels (-1: none)
-var time_s := 0.0
 
 
 func _init(instrument_kind: Kind, text: String = "") -> void:
@@ -61,112 +62,147 @@ static func power_sweep(power: float) -> float:
 func _draw_dial() -> void:
 	var c := size * 0.5
 	var r := dial_radius(size.x, size.y)
-	var face := UiTheme.SIGNAL if alert else UiTheme.BRASS
-	var rim := face.darkened(0.35)
+	var face := UiTheme.CORAL if alert else UiTheme.APRICOT
+	# A pearl plate, and on it the shell: a face that sinks when pressed.
+	draw_circle(c + Vector2(0, 4), r + 19.0, Color(UiTheme.INK, 0.16))
+	draw_circle(c, r + 19.0, UiTheme.LINE)
+	draw_circle(c, r + 17.0, UiTheme.PEARL)
 	if pressed:
 		c.y += 3.0
-	# Shadow, lip and face: a raised disc that sinks when pressed.
-	draw_circle(c + Vector2(0, 6), r, Color(0, 0, 0, 0.35))
-	draw_circle(c + Vector2(0, 0 if pressed else 4), r, rim)
+	draw_circle(c + Vector2(0, 0 if pressed else 4), r - 2.0, face.darkened(0.16))
 	draw_circle(c, r - 2.0, face)
-	draw_circle(c + Vector2(0, -r * 0.18), r * 0.72, Color(1, 0.96, 0.85, 0.10))
-	# Outer ring of ticks, a major every fourth, and the best-release band.
-	var ring := r + 12.0
-	for i in TICKS_DIAL:
-		var a := -PI * 0.5 + TAU * float(i) / TICKS_DIAL
-		var inner := ring + (2.0 if i % 4 else -2.0)
-		draw_line(c + Vector2.from_angle(a) * inner, c + Vector2.from_angle(a) * (ring + 8.0), Color(UiTheme.BRASS, 0.55), 1.5, true)
-	draw_arc(c, ring + 4.0, -PI * 0.5 + TAU * BEST_RELEASE, PI * 1.5, 24, Color(UiTheme.ROPE, 0.35), 6.0, true)
+	# The ribs of a scallop, from its hinge at the bottom.
+	var hinge := c + Vector2(0, r * 0.98)
+	for i in 13:
+		var dir := Vector2.from_angle(-PI * 0.5 + deg_to_rad(-72.0 + 12.0 * i))
+		var reach := -2.0 * (hinge - c).dot(dir) - 6.0   # to the far side of the face
+		if reach > r * 0.3:
+			draw_line(hinge + dir * r * 0.24, hinge + dir * reach, Color(UiTheme.PEARL, 0.42), 2.0, true)
+	# The ring: ticks, a major every fourth, and the best-release band.
+	c.y = size.y * 0.5
+	var ring := r + 8.0
+	draw_arc(c, ring, 0.0, TAU, 72, UiTheme.MIST, 11.0, true)
+	draw_arc(c, ring, -PI * 0.5 + TAU * BEST_RELEASE, PI * 1.5, 24, UiTheme.SEA_GLASS, 11.0, true)
+	for i in TICKS_DIAL / 4:
+		var a := -PI * 0.5 + TAU * float(i) * 4.0 / TICKS_DIAL
+		draw_line(c + Vector2.from_angle(a) * (ring - 5.0), c + Vector2.from_angle(a) * (ring + 5.0), UiTheme.LINE, 2.0, true)
 	if value > 0.0:
-		var end := -PI * 0.5 + power_sweep(value)
-		draw_arc(c, ring + 4.0, -PI * 0.5, end, 64, UiTheme.ROPE, 5.0, true)
-		draw_circle(c + Vector2.from_angle(end) * (ring + 4.0), 6.0, UiTheme.ROPE)
-	_caption(c + Vector2(0, -4), caption, int(r * 0.34), UiTheme.SEA_DEEP)
+		var sweep := power_sweep(value)
+		var steps := maxi(int(48.0 * value), 1)
+		for i in steps:
+			var t := float(i) / float(steps)
+			draw_arc(c, ring, -PI * 0.5 + sweep * t - 0.01, -PI * 0.5 + sweep * (t + 1.0 / steps), 4, power_colour(value * t), 9.0, true)
+		var end := c + Vector2.from_angle(-PI * 0.5 + sweep) * ring
+		draw_circle(end, 10.0, UiTheme.INK)
+		draw_circle(end, 6.0, UiTheme.PEARL)
+	_caption(c + Vector2(0, 0 if pressed else -3), caption, int(r * 0.36), UiTheme.INK)
+
+
+## The power ring's colour as it fills: sea glass, butter, apricot, coral.
+static func power_colour(power: float) -> Color:
+	var stops: Array[Color] = [UiTheme.SEA_GLASS, UiTheme.BUTTER, UiTheme.APRICOT, UiTheme.CORAL]
+	var at := clampf(power, 0.0, 1.0) * float(stops.size() - 1)
+	var i := mini(int(at), stops.size() - 2)
+	return stops[i].lerp(stops[i + 1], at - float(i)).darkened(0.08)
 
 
 func _draw_reel() -> void:
 	var body := Rect2(Vector2(10, 10), size - Vector2(20, 20))
-	_glass(body, 28.0)
+	_card(body, 22.0)
 	var c := Vector2(size.x * 0.56, size.y * 0.56)
 	var r := minf(size.x * 0.34, size.y * 0.28)
 	# Speed scale on the left: up is faster, as the thumb moves.
-	var x := body.position.x + 22.0
+	var x := body.position.x + 20.0
 	var top := body.position.y + 56.0
 	var bottom := body.end.y - 24.0
 	for i in 11:
 		var y := lerpf(bottom, top, float(i) / 10.0)
-		draw_line(Vector2(x, y), Vector2(x + (18.0 if i % 5 == 0 else 10.0), y), Color(UiTheme.ROPE, 0.55), 2.0, true)
+		draw_line(Vector2(x, y), Vector2(x + (18.0 if i % 5 == 0 else 10.0), y), UiTheme.LINE.darkened(0.2), 2.5, true)
 	if thumb_y >= 0.0:
 		var ty := clampf(thumb_y, top, bottom)
-		draw_line(Vector2(x - 4, ty), Vector2(x + 30, ty), UiTheme.BRASS, 5.0, true)
+		draw_line(Vector2(x - 4, ty), Vector2(x + 28, ty), UiTheme.INK, 6.0, true)
 	# The crank: a wheel that turns at the reel's speed.
-	draw_circle(c, r, Color(UiTheme.SEA_DEEP, 0.55))
-	draw_arc(c, r, 0.0, TAU, 48, Color(UiTheme.BRASS, 0.6), 2.5, true)
+	draw_circle(c, r, UiTheme.SKY.lerp(UiTheme.PEARL, 0.35))
+	draw_arc(c, r, 0.0, TAU, 48, UiTheme.SKY.darkened(0.18), 2.5, true)
 	for i in 16:
 		var a := spin + TAU * float(i) / 16.0
-		draw_line(c + Vector2.from_angle(a) * (r - 10.0), c + Vector2.from_angle(a) * (r - 3.0), Color(UiTheme.ROPE, 0.4), 1.5, true)
+		draw_line(c + Vector2.from_angle(a) * (r - 11.0), c + Vector2.from_angle(a) * (r - 4.0), UiTheme.SKY.darkened(0.25), 2.0, true)
 	var knob := c + Vector2.from_angle(spin) * (r - 26.0)
-	draw_line(c, knob, UiTheme.BRASS, 8.0, true)
-	draw_circle(c, 12.0, UiTheme.BRASS)
-	draw_circle(c, 4.0, UiTheme.SEA_DEEP)
-	draw_circle(knob + Vector2(0, 3), 17.0, Color(0, 0, 0, 0.35))
-	draw_circle(knob, 17.0, UiTheme.BRASS if not pressed else UiTheme.BRASS.lightened(0.2))
-	_caption(Vector2(size.x * 0.5, body.position.y + 26.0), caption, 22, UiTheme.ROPE)
+	draw_line(c, knob, UiTheme.INK, 8.0, true)
+	draw_circle(c, 12.0, UiTheme.INK)
+	draw_circle(c, 4.0, UiTheme.PEARL)
+	draw_circle(knob + Vector2(0, 3), 18.0, Color(UiTheme.INK, 0.25))
+	draw_circle(knob, 18.0, UiTheme.APRICOT_EDGE)
+	draw_circle(knob, 16.0, UiTheme.APRICOT if not pressed else UiTheme.APRICOT.lightened(0.3))
+	_caption(Vector2(size.x * 0.5, body.position.y + 26.0), caption, 22, UiTheme.INK)
 
 
 func _draw_lever() -> void:
-	var track := Rect2(Vector2(size.x * 0.5 - 22.0, 52.0), Vector2(44.0, size.y - 74.0))
-	_glass(track, 22.0)
+	_card(Rect2(Vector2(4, 4), size - Vector2(8, 8)), 22.0)
+	var track := Rect2(Vector2(size.x * 0.5 - 9.0, 52.0), Vector2(18.0, size.y - 74.0))
 	var top := track.position.y + 18.0
 	var bottom := track.end.y - 18.0
-	draw_line(Vector2(track.get_center().x, top), Vector2(track.get_center().x, bottom), Color(UiTheme.ROPE, 0.25), 3.0)
+	# The track, its last fifth in coral, and detents beside it.
+	var groove := StyleBoxFlat.new()
+	groove.bg_color = UiTheme.MIST
+	groove.border_color = UiTheme.LINE
+	groove.set_border_width_all(2)
+	groove.set_corner_radius_all(9)
+	draw_style_box(groove, track)
+	draw_rect(Rect2(Vector2(track.position.x + 4.0, top), Vector2(track.size.x - 8.0, (bottom - top) * 0.2)), UiTheme.CORAL)
 	for i in 11:
 		var y := lerpf(bottom, top, float(i) / 10.0)
-		var col := Color(UiTheme.SIGNAL, 0.9) if i >= 8 else Color(UiTheme.ROPE, 0.55)
-		draw_line(Vector2(track.end.x + 4.0, y), Vector2(track.end.x + (16.0 if i % 5 == 0 else 9.0), y), col, 2.0, true)
-	draw_rect(Rect2(Vector2(track.end.x + 1.0, top), Vector2(3.0, (bottom - top) * 0.2)), Color(UiTheme.SIGNAL, 0.8))
+		var col := UiTheme.CORAL.darkened(0.15) if i >= 8 else UiTheme.LINE.darkened(0.2)
+		draw_line(Vector2(track.end.x + 6.0, y), Vector2(track.end.x + (20.0 if i % 5 == 0 else 13.0), y), col, 2.5, true)
+	# The knob carries the setting, so the number is where the thumb looks.
 	var ky := lerpf(bottom, top, clampf(value, 0.0, 1.0))
-	var knob := Rect2(Vector2(track.position.x - 12.0, ky - 16.0), Vector2(track.size.x + 24.0, 32.0))
-	draw_rect(Rect2(knob.position + Vector2(0, 4), knob.size), Color(0, 0, 0, 0.35))
-	var box := StyleBoxFlat.new()
-	box.bg_color = UiTheme.BRASS
-	box.border_color = UiTheme.BRASS_DARK
-	box.set_border_width_all(2)
-	box.set_corner_radius_all(10)
-	box.anti_aliasing = true
-	draw_style_box(box, knob)
-	for dy: float in [-7.0, 0.0, 7.0]:
-		draw_line(Vector2(knob.position.x + 14.0, ky + dy), Vector2(knob.end.x - 14.0, ky + dy), UiTheme.BRASS_DARK, 2.0)
-	_caption(Vector2(size.x * 0.5, 24.0), caption, 22, UiTheme.ROPE)
+	var knob := StyleBoxFlat.new()
+	knob.bg_color = UiTheme.APRICOT
+	knob.border_color = UiTheme.APRICOT_EDGE
+	knob.set_border_width_all(2)
+	knob.border_width_bottom = 4
+	knob.set_corner_radius_all(12)
+	knob.anti_aliasing = true
+	draw_style_box(knob, Rect2(Vector2(size.x * 0.5 - 42.0, ky - 19.0), Vector2(84.0, 38.0)))
+	_caption(Vector2(size.x * 0.5, ky - 1.0), readout, 19, UiTheme.INK)
+	_caption(Vector2(size.x * 0.5, 28.0), caption, 22, UiTheme.INK)
 
 
 func _draw_well() -> void:
 	var c := size * 0.5
 	var r := minf(size.x, size.y) * 0.5 - 6.0
-	draw_circle(c + Vector2(0, 6), r, Color(0, 0, 0, 0.35))
-	draw_circle(c, r, Color(UiTheme.SEA_MID, 0.88))
-	draw_arc(c, r, 0.0, TAU, 64, Color(UiTheme.BRASS, 0.6 if not pressed else 1.0), 3.0, true)
+	draw_circle(c + Vector2(0, 4), r, Color(UiTheme.INK, 0.16))
+	draw_circle(c, r, UiTheme.LINE)
+	draw_circle(c, r - 2.0, UiTheme.PEARL)
+	# Rings on the water.
 	for k in range(1, 5):
-		draw_arc(c, r - 16.0 * k, 0.0, TAU, 48, Color(UiTheme.ROPE, 0.06 + 0.03 * k), 1.5, true)
+		var ring := r - 16.0 * k
+		draw_arc(c, ring, 0.0, TAU, 48, Color(UiTheme.SKY.darkened(0.1), 0.35 + 0.15 * k), 2.5, true)
 	var hub := c + Vector2(steer * r * 0.45, 0.0)
-	draw_circle(hub, r * 0.26, Color(UiTheme.ROPE, 0.45 if pressed else 0.18))
+	draw_circle(hub, r * 0.27, UiTheme.SKY.darkened(0.15) if pressed else UiTheme.SKY)
 	# Steer arrows at the two outer thirds (FightController.steer_from_pad).
 	for side: float in [-1.0, 1.0]:
 		var tip := c + Vector2(side * (r - 14.0), 0.0)
 		var lit := pressed and signf(steer) == side
-		draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-side * 20.0, -14.0), tip + Vector2(-side * 20.0, 14.0)]), UiTheme.BRASS if lit else Color(UiTheme.BRASS, 0.55))
-	_caption(c + Vector2(0, r * 0.55), caption, 24, UiTheme.ROPE)
+		draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-side * 20.0, -14.0), tip + Vector2(-side * 20.0, 14.0)]), UiTheme.INK if lit else UiTheme.APRICOT_EDGE)
+	_caption(c + Vector2(0, r * 0.56), caption, 24, UiTheme.INK)
 
 
-## The engraved sign of a secondary key, inside a thin ring.
+## The sign of a secondary key: ink lines on a disc in the key's own tint.
 func _draw_glyph(c: Vector2, r: float) -> void:
-	var g := UiTheme.BRASS
-	draw_arc(c, r - 2.0, 0.0, TAU, 40, Color(UiTheme.BRASS, 0.45), 2.0, true)
-	var s := r * 0.42
+	var g := UiTheme.INK
+	if tint.a > 0.0:
+		draw_circle(c, r, tint.darkened(0.12))
+		draw_circle(c, r - 2.0, tint)
+	var s := r * 0.44
 	match glyph:
 		"back":
 			draw_line(c + Vector2(s, 0), c - Vector2(s, 0), g, 3.0, true)
 			draw_polyline(PackedVector2Array([c + Vector2(-s * 0.2, -s * 0.8), c - Vector2(s, 0), c + Vector2(-s * 0.2, s * 0.8)]), g, 3.0, true)
+		"close":
+			s = 11.0
+			draw_line(c - Vector2(s, s), c + Vector2(s, s), g, 3.0, true)
+			draw_line(c + Vector2(-s, s), c + Vector2(s, -s), g, 3.0, true)
 		"rig":
 			draw_line(c + Vector2(-s, s), c + Vector2(s, -s), g, 3.0, true)
 			draw_circle(c + Vector2(-s * 0.45, s * 0.45), s * 0.38, g)
@@ -174,6 +210,38 @@ func _draw_glyph(c: Vector2, r: float) -> void:
 			draw_rect(Rect2(c - Vector2(s * 0.8, s), Vector2(s * 1.6, s * 2.0)), g, false, 2.5)
 			for dy: float in [-0.45, 0.0, 0.45]:
 				draw_line(c + Vector2(-s * 0.45, s * dy), c + Vector2(s * 0.45, s * dy), g, 2.0)
+		"album":
+			# Two pages open, a fish on the right one.
+			draw_polyline(PackedVector2Array([c + Vector2(0, s * 0.85), c + Vector2(-s * 1.1, s * 0.6), c + Vector2(-s * 1.1, -s * 0.85), c + Vector2(0, -s * 0.6), c + Vector2(s * 1.1, -s * 0.85), c + Vector2(s * 1.1, s * 0.6), c + Vector2(0, s * 0.85), c + Vector2(0, -s * 0.6)]), g, 2.5, true)
+			draw_circle(c + Vector2(s * 0.62, 0), s * 0.22, g)
+			draw_line(c + Vector2(s * 0.62, 0), c + Vector2(s * 0.28, 0), g, 2.5, true)
+		"bag":
+			draw_rect(Rect2(c + Vector2(-s * 0.95, -s * 0.35), Vector2(s * 1.9, s * 1.3)), g, false, 2.5)
+			draw_arc(c + Vector2(0, -s * 0.35), s * 0.5, PI, TAU, 14, g, 2.5, true)
+			draw_line(c + Vector2(-s * 0.95, s * 0.15), c + Vector2(s * 0.95, s * 0.15), g, 2.0)
+		"map":
+			# A pin.
+			draw_arc(c + Vector2(0, -s * 0.3), s * 0.65, PI * 0.85, PI * 2.15, 20, g, 3.0, true)
+			draw_polyline(PackedVector2Array([c + Vector2(-s * 0.58, 0), c + Vector2(0, s), c + Vector2(s * 0.58, 0)]), g, 3.0, true)
+			draw_circle(c + Vector2(0, -s * 0.3), s * 0.2, g)
+		"walk":
+			# Two footprints, one ahead of the other.
+			for f: Array in [[-0.45, 0.35], [0.45, -0.4]]:
+				var at := c + Vector2(s * float(f[0]), s * float(f[1]))
+				draw_circle(at + Vector2(0, -s * 0.2), s * 0.34, g)
+				draw_circle(at + Vector2(0, s * 0.42), s * 0.22, g)
+		"boat":
+			draw_polyline(PackedVector2Array([c + Vector2(-s, s * 0.25), c + Vector2(-s * 0.6, s * 0.8), c + Vector2(s * 0.6, s * 0.8), c + Vector2(s, s * 0.25), c + Vector2(-s, s * 0.25)]), g, 3.0, true)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -s), c + Vector2(s * 0.7, s * 0.02), c + Vector2(0, s * 0.02)]), g)
+		"anchor":
+			draw_arc(c + Vector2(0, -s * 0.75), s * 0.22, 0.0, TAU, 14, g, 2.5, true)
+			draw_line(c + Vector2(0, -s * 0.5), c + Vector2(0, s), g, 3.0, true)
+			draw_arc(c + Vector2(0, s * 0.1), s * 0.85, PI * 0.1, PI * 0.9, 18, g, 3.0, true)
+		"sun":
+			draw_circle(c, s * 0.45, g)
+			for i in 8:
+				var a := TAU * float(i) / 8.0
+				draw_line(c + Vector2.from_angle(a) * s * 0.7, c + Vector2.from_angle(a) * s * 1.05, g, 2.5, true)
 		"reel_in":
 			draw_arc(c, s, 0.0, TAU, 32, g, 3.0, true)
 			draw_circle(c, s * 0.3, g)
@@ -205,17 +273,44 @@ func _draw_glyph(c: Vector2, r: float) -> void:
 				draw_line(c + Vector2.from_angle(a) * s * 0.7, c + Vector2.from_angle(a) * s * 1.05, g, 3.0, true)
 
 
-func _glass(rect: Rect2, radius: float) -> void:
-	var shadow := StyleBoxFlat.new()
-	shadow.bg_color = Color(0, 0, 0, 0.3)
-	shadow.set_corner_radius_all(int(radius))
-	draw_style_box(shadow, Rect2(rect.position + Vector2(0, 5), rect.size))
-	var b := StyleBoxFlat.new()
-	b.bg_color = Color(UiTheme.SEA_MID, 0.88)
-	b.border_color = Color(UiTheme.BRASS, 0.75 if pressed else 0.45)
-	b.set_border_width_all(2)
+## Gives a key its glyph on a disc in the key's own tint: before the word in
+## a row, or above it in a square tile.
+static func dress(key: Button, glyph_name: String, own_tint: Color, tile: bool) -> Button:
+	key.theme_type_variation = UiTheme.HUD_TILE if tile else UiTheme.HUD_KEY
+	if not tile:
+		key.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var g := Instrument.new(Kind.GLYPH)
+	g.glyph = glyph_name
+	g.tint = own_tint
+	g.set_anchors_preset(Control.PRESET_CENTER_TOP if tile else Control.PRESET_CENTER_LEFT)
+	g.offset_left = -21.0 if tile else 11.0
+	g.offset_right = 21.0 if tile else 51.0
+	g.offset_top = 10.0 if tile else -21.0
+	g.offset_bottom = 52.0 if tile else 19.0
+	key.add_child(g)
+	return key
+
+
+## The key that leaves a full screen, top left.
+static func back_key(on_press: Callable) -> Button:
+	var b := Button.new()
+	b.text = TranslationServer.translate("PROTO_BACK")
+	b.add_theme_font_size_override("font_size", 18)
+	b.position = Vector2(16, 16)
+	b.custom_minimum_size = Vector2(104, 96)
+	b.pressed.connect(on_press)
+	return dress(b, "back", UiTheme.MIST, true)
+
+
+## The card an instrument is set in.
+func _card(rect: Rect2, radius: float) -> void:
+	var b := UiTheme.panel_box()
 	b.set_corner_radius_all(int(radius))
-	b.anti_aliasing = true
+	b.bg_color = Color(UiTheme.PEARL, 0.95)
+	b.shadow_size = 6
+	b.shadow_offset = Vector2(0, 3)
+	if pressed:
+		b.border_color = UiTheme.SKY.darkened(0.2)
 	draw_style_box(b, rect)
 
 

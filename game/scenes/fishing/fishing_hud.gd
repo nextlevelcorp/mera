@@ -9,6 +9,8 @@ extends Control
 ## 2026-11-17 (roadmap R1) without changing the layout or behaviour.
 
 const TOUCH_MIN := 96.0
+const RESULT_WORDS_H := 350.0   ## the result's words, before they scroll
+const TILE_W := 112.0
 
 var scr: FishingScreen
 var motion_chip: Button
@@ -41,7 +43,6 @@ var hint_label: Label
 var move_label: Label   ## the fish's move in a fight: a jump, a dive, a head shake (2026-12-19)
 var tension_label: Label
 var distance_label: Label
-var drag_label: Label
 var rig_panel: Control
 var rig_label: Label
 var float_row: HBoxContainer
@@ -52,6 +53,7 @@ var position_cycle: Button
 var result_panel: Control
 var release_button: Button
 var card_button: Button
+var result_scroll: ScrollContainer
 var result_label: Label
 var result_detail: Label
 var log_panel: Control
@@ -63,13 +65,13 @@ var settings_button: Button
 var vol_slider: HSlider
 var sens_slider: HSlider
 var flip_check: CheckButton
-var log_text: Label
+var log_text: RichTextLabel
 ## The link challenge's end (Challenge): the score, the rival's and the share key.
 var challenge_panel: Control
 var challenge_label: Label
 var challenge_detail: Label
 var challenge_share: Button
-## The drawn instruments over the fight and cast controls (Tide Instruments).
+## The drawn instruments over the fight and cast controls (docs/design/sedef.md).
 var cast_dial: Instrument
 var reel_gauge: Instrument
 var drag_lever: Instrument
@@ -91,15 +93,12 @@ func _init(screen: FishingScreen) -> void:
 
 func _build_hud() -> void:
 	var back := _button(tr("PROTO_BACK"), 22, func() -> void: scr.leave())
-	back.custom_minimum_size = Vector2(160, TOUCH_MIN)
-	back.position = Vector2(16, 16)
-	_glass_key(back, "back")
+	_tile(back, 16.0, "back", UiTheme.MIST)
 	add_child(back)
 
-	status_label = _label(20)
+	status_label = UiTheme.chip(_label(20))
 	add_child(status_label)
-	status_label.position = Vector2(192, 20)
-	status_label.size = Vector2(700, 30)
+	status_label.position = Vector2(16.0 + TILE_W + 12.0, 16)
 
 	# Motion status: in the settings sheet (2026-12-12: less on the screen),
 	# shown only where the browser can send motion and it is not on yet. A
@@ -117,38 +116,31 @@ func _build_hud() -> void:
 	motion_chip.clip_text = true
 	motion_chip.visible = false
 
-	tension_label = _label(24)
-	add_child(tension_label)
-	_top_center(tension_label, 108.0, 32.0)
-	tension_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	distance_label = _label(30)
-	add_child(distance_label)
-	_top_center(distance_label, 140.0, 40.0)
-	distance_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	depth_label = _label(22)
-	add_child(depth_label)
-	_top_center(depth_label, 172.0, 30.0)
-	depth_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	toast_label = _label(30)
-	add_child(toast_label)
-	_top_center(toast_label, 200.0, 44.0)
-	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	toast_label.visible = false
-	hint_label = _label(22)
-	add_child(hint_label)
-	_top_center(hint_label, 176.0, 32.0)
-	hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# What is happening, from the top down: the numbers, then the words.
+	var column := UiTheme.chip_column(108.0)
+	add_child(column)
+	var numbers := HBoxContainer.new()
+	numbers.alignment = BoxContainer.ALIGNMENT_CENTER
+	numbers.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	numbers.add_theme_constant_override("separation", 8)
+	column.add_child(numbers)
+	distance_label = UiTheme.chip(_label(28))
+	numbers.add_child(distance_label)
+	tension_label = UiTheme.chip(_label(22))
+	tension_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	numbers.add_child(tension_label)
+	depth_label = UiTheme.chip(_label(20))
+	column.add_child(depth_label)
+	hint_label = UiTheme.chip(_label(22), UiTheme.BUTTER)
 	hint_label.text = tr("FISH_OVERMATCHED")
-	hint_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.5))
 	hint_label.visible = false
-	move_label = _label(34)
-	add_child(move_label)
-	_top_center(move_label, 236.0, 48.0)
-	move_label.offset_left = -460.0
-	move_label.offset_right = 460.0
-	move_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	move_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.5))
+	column.add_child(hint_label)
+	move_label = UiTheme.chip(_label(32), UiTheme.CORAL)
 	move_label.visible = false
+	column.add_child(move_label)
+	toast_label = UiTheme.chip(_label(26))
+	toast_label.visible = false
+	column.add_child(toast_label)
 
 	# Fight controls.
 	reel_pad = _pad(tr("FIGHT_REEL"))
@@ -159,14 +151,6 @@ func _build_hud() -> void:
 	_place_bottom(drag_slider, true, Vector2(120, 300), 230.0)
 	drag_slider.gui_input.connect(_on_drag_input)
 	drag_lever = _skin(drag_slider, Instrument.Kind.LEVER, tr("FIGHT_DRAG"))
-	drag_label = _label(20)
-	drag_slider.add_child(drag_label)
-	drag_label.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	drag_label.offset_left = -40.0
-	drag_label.offset_right = 40.0
-	drag_label.offset_top = -30.0
-	drag_label.offset_bottom = -4.0
-	drag_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	pull_button = _button(tr("FIGHT_PULL"), 28, Callable())
 	_place_bottom(pull_button, true, Vector2(210, 210), 16.0)
 	pull_button.button_down.connect(func() -> void: pull_pressed = true)
@@ -193,13 +177,11 @@ func _build_hud() -> void:
 
 	# Wait controls on the left.
 	reel_in_button = _button(tr("FISH_REEL_IN"), 24, scr.reel_in)
-	_top_left(reel_in_button, 128.0)
-	_glass_key(reel_in_button, "reel_in")
+	_tile(reel_in_button, 128.0, "reel_in", UiTheme.SEA_GLASS)
 	add_child(reel_in_button)
 	speed_button = _button(tr("FISH_SPEED"), 24, func() -> void: scr._speed_on = not scr._speed_on)
 	speed_button.toggle_mode = true
-	_top_left(speed_button, 232.0)
-	_glass_key(speed_button, "speed")
+	_tile(speed_button, 232.0, "speed", UiTheme.LILAC)
 	add_child(speed_button)
 
 	# Ready controls on the left.
@@ -207,16 +189,14 @@ func _build_hud() -> void:
 		log_panel.visible = false
 		wait_panel.visible = false
 		rig_panel.visible = not rig_panel.visible)
-	_top_left(rig_button, 128.0)
-	_glass_key(rig_button, "rig")
+	_tile(rig_button, 128.0, "rig", UiTheme.SKY)
 	add_child(rig_button)
 	log_button = _button(tr("FISH_LOG"), 24, func() -> void:
 		rig_panel.visible = false
 		wait_panel.visible = false
 		log_panel.visible = not log_panel.visible
 		scr._update_log())
-	_top_left(log_button, 232.0)
-	_glass_key(log_button, "log")
+	_tile(log_button, 232.0, "log", UiTheme.BUTTER)
 	add_child(log_button)
 	# Choose and put on a bait at any time while getting ready (R20).
 	bait_button = _button(tr("FISH_BAIT"), 24, func() -> void:
@@ -224,8 +204,7 @@ func _build_hud() -> void:
 		log_panel.visible = false
 		wait_panel.visible = false
 		scr.open_baiting())
-	_top_left(bait_button, 336.0)
-	_glass_key(bait_button, "hook")
+	_tile(bait_button, 336.0, "hook", UiTheme.CORAL)
 	add_child(bait_button)
 	# Wait at the water for another time of day (PRD F3); right column, its
 	# height set with the boat key's (FishingScreen._update_boat_button).
@@ -234,7 +213,7 @@ func _build_hud() -> void:
 	wait_button.anchor_right = 1.0
 	wait_button.offset_left = -296.0
 	wait_button.offset_right = -16.0
-	_glass_key(wait_button, "clock")
+	Instrument.dress(wait_button, "clock", UiTheme.LILAC, false)
 	wait_button.visible = false
 	add_child(wait_button)
 	wait_panel = WaitPanel.new()
@@ -249,7 +228,7 @@ func _build_hud() -> void:
 	boat_button.offset_right = -16.0
 	boat_button.offset_top = 262.0   # below the hint line
 	boat_button.offset_bottom = 262.0 + TOUCH_MIN
-	_glass_key(boat_button, "rig")
+	Instrument.dress(boat_button, "boat", UiTheme.SEA_GLASS, false)
 	boat_button.visible = false
 	anchor_button = _button("", 22, func() -> void: scr.toggle_anchor())
 	anchor_button.anchor_left = 1.0
@@ -258,7 +237,7 @@ func _build_hud() -> void:
 	anchor_button.offset_right = -16.0
 	anchor_button.offset_top = 262.0 + TOUCH_MIN + 12.0
 	anchor_button.offset_bottom = 262.0 + 2.0 * TOUCH_MIN + 12.0
-	_glass_key(anchor_button, "rig")
+	Instrument.dress(anchor_button, "anchor", UiTheme.SKY, false)
 	anchor_button.visible = false
 	add_child(boat_button)
 	add_child(anchor_button)
@@ -272,7 +251,7 @@ func _build_hud() -> void:
 	drift_button.offset_right = -16.0
 	drift_button.offset_top = 262.0
 	drift_button.offset_bottom = 262.0 + TOUCH_MIN
-	_glass_key(drift_button, "drift")
+	Instrument.dress(drift_button, "drift", UiTheme.SEA_GLASS, false)
 	drift_button.visible = false
 	add_child(drift_button)
 
@@ -281,8 +260,7 @@ func _build_rig_panel() -> void:
 	var box := _panel(Vector2(560, 0))
 	rig_panel = box.get_parent()
 	rig_panel.visible = false
-	var title := _plain_label(tr("FISH_RIG"), 30)
-	box.add_child(title)
+	box.add_child(UiTheme.header(_plain_label(tr("FISH_RIG"), 30), func() -> void: rig_panel.visible = false))
 	rig_cycle = _button("", 24, func() -> void: scr.next_open_rig())
 	box.add_child(rig_cycle)
 	position_cycle = _button("", 24, func() -> void:
@@ -303,8 +281,8 @@ func _build_rig_panel() -> void:
 	box.add_child(bait_cycle)
 	rig_label = _plain_label("", 18)
 	rig_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	rig_label.add_theme_color_override("font_color", UiTheme.INK_SOFT)
 	box.add_child(rig_label)
-	box.add_child(_button(tr("FISH_CLOSE"), 24, func() -> void: rig_panel.visible = false))
 
 
 func _build_result() -> void:
@@ -313,23 +291,41 @@ func _build_result() -> void:
 	result_panel.visible = false
 	result_label = _plain_label("", 40)
 	box.add_child(result_label)
-	result_detail = _plain_label("", 22)
+	result_detail = _plain_label("", 20)
 	result_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(result_detail)
+	result_detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# A first fish tells a lot: past this height its words scroll, so the keys
+	# below never leave the screen.
+	result_scroll = ScrollContainer.new()
+	result_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	result_scroll.add_child(result_detail)
+	box.add_child(result_scroll)
 	release_button = _button("", 24, scr.release_small)
 	release_button.visible = false
 	box.add_child(release_button)
-	card_button = _button(tr("CARD_SAVE"), 24, scr.save_card)
+	var pair := HBoxContainer.new()
+	pair.add_theme_constant_override("separation", 12)
+	card_button = _button(tr("CARD_SAVE"), 22, scr.save_card)
 	card_button.visible = false
-	box.add_child(card_button)
-	why_button = _button(tr("WHY_BUTTON"), 24, scr._show_why)
-	box.add_child(why_button)
+	pair.add_child(card_button)
+	why_button = _button(tr("WHY_BUTTON"), 22, scr._show_why)
+	pair.add_child(why_button)
+	for b: Button in [card_button, why_button]:
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_child(pair)
+	result_detail.resized.connect(_fit_result)
+	release_button.visibility_changed.connect(_fit_result)
 	var again := _button(tr("FISH_CAST_AGAIN"), 28, func() -> void:
 		scr._hud = {}
 		scr._set_phase(FishingScreen.Phase.READY))
-	again.custom_minimum_size = Vector2(0, 110)
+	again.custom_minimum_size = Vector2(0, 100)
 	again.theme_type_variation = UiTheme.PRIMARY
 	box.add_child(again)
+
+
+func _fit_result() -> void:
+	var room := RESULT_WORDS_H - (90.0 if release_button.visible else 0.0)
+	result_scroll.custom_minimum_size.y = minf(result_detail.size.y, room)
 
 
 func _build_challenge() -> void:
@@ -352,26 +348,33 @@ func _build_log() -> void:
 	var box := _panel(Vector2(700, 0))
 	log_panel = box.get_parent()
 	log_panel.visible = false
-	box.add_child(_plain_label(tr("LOG_TITLE"), 30))
-	log_text = _plain_label("", 20)
-	log_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	log_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(log_text)
-	box.add_child(_button(tr("FISH_CLOSE"), 24, func() -> void: log_panel.visible = false))
+	box.add_child(UiTheme.header(_plain_label(tr("LOG_TITLE"), 30), func() -> void: log_panel.visible = false))
+	# A place has up to a dozen fish: the list scrolls inside the sheet.
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(0, 520)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	box.add_child(scroll)
+	log_text = RichTextLabel.new()
+	log_text.bbcode_enabled = true
+	log_text.fit_content = true
+	log_text.scroll_active = false
+	log_text.mouse_filter = Control.MOUSE_FILTER_PASS   # a drag on the words scrolls the list
+	log_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	log_text.add_theme_font_size_override("normal_font_size", 19)
+	log_text.add_theme_font_size_override("bold_font_size", 21)
+	scroll.add_child(log_text)
 
 
 func _build_why() -> void:
 	var box := _panel(Vector2(780, 0))
 	why_panel = box.get_parent()
 	why_panel.visible = false
-	box.add_child(_plain_label(tr("WHY_TITLE"), 30))
-	why_text = _plain_label("", 18)
-	why_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	why_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(why_text)
-	box.add_child(_button(tr("FISH_CLOSE"), 24, func() -> void:
+	box.add_child(UiTheme.header(_plain_label(tr("WHY_TITLE"), 30), func() -> void:
 		why_panel.visible = false
 		result_panel.visible = true))
+	why_text = _plain_label("", 18)
+	why_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(why_text)
 
 
 func _build_settings() -> void:
@@ -380,20 +383,17 @@ func _build_settings() -> void:
 		log_panel.visible = false
 		wait_panel.visible = false
 		settings_panel.visible = not settings_panel.visible)
-	_glass_key(settings_button, "settings")
+	_tile(settings_button, 16.0, "settings", UiTheme.MIST)
 	settings_button.anchor_left = 1.0
 	settings_button.anchor_right = 1.0
-	settings_button.offset_left = -296.0
-	settings_button.offset_right = -156.0
-	settings_button.offset_top = 16.0
-	settings_button.offset_bottom = 88.0
-	settings_button.custom_minimum_size = Vector2(0, 72)
+	settings_button.offset_left = -16.0 - TILE_W
+	settings_button.offset_right = -16.0
 	add_child(settings_button)
 	var box := _panel(Vector2(640, 0))
 	box.add_theme_constant_override("separation", 8)   # the tallest sheet: it fits a 720 px screen
 	settings_panel = box.get_parent()
 	settings_panel.visible = false
-	box.add_child(_plain_label(tr("SET_TITLE"), 30))
+	box.add_child(UiTheme.header(_plain_label(tr("SET_TITLE"), 30), func() -> void: settings_panel.visible = false))
 	box.add_child(_plain_label(tr("SET_VOLUME"), 20))
 	vol_slider = _slider(0.0, 1.0, 0.05, func(v: float) -> void: scr._change_setting("volume", v))
 	box.add_child(vol_slider)
@@ -403,21 +403,23 @@ func _build_settings() -> void:
 	# Live view of what the phone reports, so a wrong reading can be seen.
 	mon_label = _plain_label("", 16)
 	mon_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	mon_label.add_theme_color_override("font_color", UiTheme.INK_SOFT)
 	box.add_child(mon_label)
 	box.add_child(motion_chip)
 	mon_pull = ProgressBar.new()
 	mon_pull.max_value = 1.0
 	mon_pull.show_percentage = false
-	mon_pull.custom_minimum_size = Vector2(0, 16)
+	mon_pull.custom_minimum_size = Vector2(0, 12)
 	box.add_child(mon_pull)
 	mon_jig = ProgressBar.new()
 	mon_jig.max_value = 1.0
 	mon_jig.show_percentage = false
-	mon_jig.custom_minimum_size = Vector2(0, 16)
+	mon_jig.custom_minimum_size = Vector2(0, 12)
 	box.add_child(mon_jig)
 	box.add_child(_button(tr("SET_RECENTER"), 20, func() -> void: scr._gesture.calibrated = false))
 	var help := _plain_label(tr("SET_MOTION_HELP"), 15)
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	help.add_theme_color_override("font_color", UiTheme.INK_SOFT)
 	box.add_child(help)
 	flip_check = CheckButton.new()
 	flip_check.text = tr("SET_INVERT")
@@ -427,7 +429,16 @@ func _build_settings() -> void:
 		scr._change_setting("motion_flip", on)
 		scr._store())
 	box.add_child(flip_check)
-	box.add_child(_button(tr("FISH_CLOSE"), 24, func() -> void: settings_panel.visible = false))
+
+
+## The tackle, log and bait keys stand under Back without gaps, whichever of
+## them the moment shows.
+func stack_ready_keys() -> void:
+	var y := 128.0
+	for b: Button in [rig_button, log_button, bait_button]:
+		if b.visible:
+			b.position.y = y
+			y += 104.0
 
 
 func _slider(lo: float, hi: float, step: float, on_change: Callable) -> HSlider:
@@ -477,19 +488,6 @@ func _skin(control: Control, instrument_kind: Instrument.Kind, caption: String) 
 	return inst
 
 
-## A secondary key: a smoked-glass pill with an engraved glyph before the word.
-func _glass_key(button: Button, glyph: String) -> void:
-	button.theme_type_variation = UiTheme.GLASS_KEY
-	var g := Instrument.new(Instrument.Kind.GLYPH)
-	g.glyph = glyph
-	g.set_anchors_preset(Control.PRESET_CENTER_LEFT)
-	g.offset_left = 14.0
-	g.offset_right = 58.0
-	g.offset_top = -22.0
-	g.offset_bottom = 22.0
-	button.add_child(g)
-
-
 ## Feeds the instruments from the screen's state each frame.
 func refresh_instruments(delta: float, power: float, striking: bool) -> void:
 	cast_dial.caption = main_button.text
@@ -525,25 +523,14 @@ func _place_bottom(control: Control, right_side: bool, control_size: Vector2, dx
 	control.offset_top = -16.0 - control_size.y
 
 
-## A 200 px wide, 96 px high button at the top left, y px down.
-func _top_left(control: Control, y: float) -> void:
-	control.anchor_left = 0.0
-	control.anchor_right = 0.0
-	control.anchor_top = 0.0
-	control.anchor_bottom = 0.0
-	control.offset_left = 16.0
-	control.offset_right = 216.0
-	control.offset_top = y
-	control.offset_bottom = y + TOUCH_MIN
-
-
-func _top_center(control: Control, y: float, height: float) -> void:
-	control.anchor_left = 0.5
-	control.anchor_right = 0.5
-	control.offset_left = -300.0
-	control.offset_right = 300.0
-	control.offset_top = y
-	control.offset_bottom = y + height
+## A square key in the left column, y px down: its sign over its word.
+func _tile(button: Button, y: float, glyph: String, tint: Color) -> void:
+	Instrument.dress(button, glyph, tint, true)
+	button.add_theme_font_size_override("font_size", UiTheme.fit_size(button.text, TILE_W - 10.0, 18))
+	button.offset_left = 16.0
+	button.offset_right = 16.0 + TILE_W
+	button.offset_top = y
+	button.offset_bottom = y + TOUCH_MIN
 
 
 func _pad(caption: String) -> Control:
@@ -589,14 +576,11 @@ func _plain_label(text: String, font_size: int) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.add_theme_font_size_override("font_size", font_size)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	return l
 
 
 func _label(font_size: int) -> Label:
 	var label := Label.new()
 	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	label.add_theme_constant_override("outline_size", 6)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return label

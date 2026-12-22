@@ -43,29 +43,33 @@ func _init() -> void:
 func _draw() -> void:
 	if info.is_empty():
 		return
-	# Sea at dusk behind, a lighter band where the fish lies.
-	var top := Color(0.1, 0.2, 0.3)
-	var bottom := Color(0.05, 0.1, 0.16)
+	# The title's first light behind, a pearl card where the fish lies.
+	var top := TitleScene.SKY_TOP
+	var bottom := TitleScene.SKY_LOW
 	for i in 36:
 		var t := float(i) / 35.0
 		draw_rect(Rect2(0, SIZE.y * t, SIZE.x, SIZE.y / 35.0 + 1.0), top.lerp(bottom, t))
-	draw_rect(Rect2(60, 300, SIZE.x - 120, 380), Color(1, 1, 1, 0.05))
+	draw_style_box(UiTheme.panel_box(), Rect2(60, 280, SIZE.x - 120, 420))
 	_draw_fish(Vector2(SIZE.x * 0.5, 490), 760.0)
 	var font := get_theme_default_font()
-	var cream := Color(0.96, 0.92, 0.82)
-	var brass := Color(0.86, 0.72, 0.42)
-	draw_string(font, Vector2(80, 150), String(info["name"]), HORIZONTAL_ALIGNMENT_LEFT, SIZE.x - 160, 84, cream)
-	draw_string(font, Vector2(80, 215), String(info["scientific"]), HORIZONTAL_ALIGNMENT_LEFT, SIZE.x - 160, 40, brass)
-	draw_string(font, Vector2(80, 800), String(info["size"]), HORIZONTAL_ALIGNMENT_LEFT, SIZE.x - 160, 64, cream)
-	draw_string(font, Vector2(80, 870), String(info["place"]), HORIZONTAL_ALIGNMENT_LEFT, SIZE.x - 160, 38, cream)
-	draw_string(font, Vector2(80, 920), String(info["when"]), HORIZONTAL_ALIGNMENT_LEFT, SIZE.x - 160, 34, Color(cream, 0.75))
-	draw_line(Vector2(80, 965), Vector2(SIZE.x - 80, 965), Color(brass, 0.6), 2.0)
-	draw_string(font, Vector2(80, 1008), "Mera · %s" % TranslationServer.translate("MAIN_TAGLINE"), HORIZONTAL_ALIGNMENT_LEFT, SIZE.x - 160, 32, brass)
-	draw_string(font, Vector2(80, 1050), ADDRESS, HORIZONTAL_ALIGNMENT_LEFT, SIZE.x - 160, 26, Color(cream, 0.7))
+	draw_string(font, Vector2(80, 150), String(info["name"]), HORIZONTAL_ALIGNMENT_LEFT, SIZE.x - 160, 84, UiTheme.INK)
+	draw_string(font, Vector2(80, 215), String(info["scientific"]), HORIZONTAL_ALIGNMENT_LEFT, SIZE.x - 160, 40, UiTheme.INK)
+	draw_string(font, Vector2(80, 800), String(info["size"]), HORIZONTAL_ALIGNMENT_LEFT, SIZE.x - 160, 64, UiTheme.INK)
+	draw_string(font, Vector2(80, 870), String(info["place"]), HORIZONTAL_ALIGNMENT_LEFT, SIZE.x - 160, 38, UiTheme.INK)
+	draw_string(font, Vector2(80, 920), String(info["when"]), HORIZONTAL_ALIGNMENT_LEFT, SIZE.x - 160, 34, UiTheme.INK)
+	draw_line(Vector2(80, 965), Vector2(SIZE.x - 80, 965), Color(UiTheme.INK, 0.3), 2.0)
+	draw_string(font, Vector2(80, 1008), "Mera · %s" % TranslationServer.translate("MAIN_TAGLINE"), HORIZONTAL_ALIGNMENT_LEFT, SIZE.x - 160, 32, UiTheme.INK)
+	draw_string(font, Vector2(80, 1050), ADDRESS, HORIZONTAL_ALIGNMENT_LEFT, SIZE.x - 160, 26, UiTheme.INK)
 
 
 func _draw_fish(c: Vector2, length_px: float) -> void:
 	draw_fish(self, String(info["species_id"]), c, length_px)
+
+
+## The body's depth along it, tail (0) to snout (1), as a share of its
+## deepest; the tail's wrist keeps some.
+static func _depth(t: float) -> float:
+	return maxf(sin(PI * pow(t, 0.8)), 0.18 * (1.0 - smoothstep(0.05, 0.3, t)))
 
 
 ## The fish side on, head to the right: body, tail, fins, eye and its mark,
@@ -101,23 +105,31 @@ static func draw_fish(ci: CanvasItem, species_id: String, c: Vector2, length_px:
 	var pts := PackedVector2Array()
 	for i in 25:
 		var t := float(i) / 24.0
-		pts.append(c + Vector2(lerpf(-length_px * 0.36, length_px * 0.5, t), -h * 0.5 * sin(PI * pow(t, 0.8))))
+		pts.append(c + Vector2(lerpf(-length_px * 0.36, length_px * 0.5, t), -h * 0.5 * _depth(t)))
 	for i in 25:
 		var t := 1.0 - float(i) / 24.0
-		pts.append(c + Vector2(lerpf(-length_px * 0.36, length_px * 0.5, t), h * 0.5 * sin(PI * pow(t, 0.8))))
+		pts.append(c + Vector2(lerpf(-length_px * 0.36, length_px * 0.5, t), h * 0.5 * _depth(t)))
 	ci.draw_colored_polygon(pts, flank)
 	var top_band := PackedVector2Array()
 	for i in 25:
 		var t := float(i) / 24.0
-		top_band.append(c + Vector2(lerpf(-length_px * 0.36, length_px * 0.5, t), -h * 0.5 * sin(PI * pow(t, 0.8))))
+		top_band.append(c + Vector2(lerpf(-length_px * 0.36, length_px * 0.5, t), -h * 0.5 * _depth(t)))
 	for i in 25:
 		var t := 1.0 - float(i) / 24.0
-		top_band.append(c + Vector2(lerpf(-length_px * 0.36, length_px * 0.5, t), -h * 0.12 * sin(PI * pow(t, 0.8))))
+		top_band.append(c + Vector2(lerpf(-length_px * 0.36, length_px * 0.5, t), -h * 0.12 * _depth(t)))
 	ci.draw_colored_polygon(top_band, back)
-	ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-length_px * 0.1, h * 0.2), c + Vector2(length_px * 0.35, h * 0.12), c + Vector2(length_px * 0.3, h * 0.34), c + Vector2(-length_px * 0.05, h * 0.42)]), Color(belly, 0.7))
+	# The belly, along the body's own lower edge.
+	var under := PackedVector2Array()
+	for i in 25:
+		var t := float(i) / 24.0
+		under.append(c + Vector2(lerpf(-length_px * 0.36, length_px * 0.5, t), h * 0.2 * _depth(t)))
+	for i in 25:
+		var t := 1.0 - float(i) / 24.0
+		under.append(c + Vector2(lerpf(-length_px * 0.36, length_px * 0.5, t), h * 0.5 * _depth(t)))
+	ci.draw_colored_polygon(under, Color(belly, 0.7))
 	# Dorsal fin and the gill line.
 	ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-length_px * 0.05, -h * 0.47), c + Vector2(length_px * 0.15, -h * 0.75), c + Vector2(length_px * 0.22, -h * 0.45)]), back.darkened(0.15))
-	ci.draw_arc(head - Vector2(length_px * 0.15, 0), h * 0.35, -PI * 0.4, PI * 0.4, 12, back.darkened(0.25), 4.0 * w, true)
+	ci.draw_arc(head - Vector2(length_px * 0.24, 0), h * 0.3, -PI * 0.3, PI * 0.3, 12, back.darkened(0.25), 4.0 * w, true)
 	match mark:
 		"scutes":
 			ci.draw_line(c + Vector2(-length_px * 0.33, 0), c + Vector2(length_px * 0.3, -h * 0.05), flank.darkened(0.35), 6.0 * w, true)
@@ -128,7 +140,7 @@ static func draw_fish(ci: CanvasItem, species_id: String, c: Vector2, length_px:
 		"spot":
 			ci.draw_circle(c + Vector2(length_px * 0.05, -h * 0.05), h * 0.1, back.darkened(0.4))
 		"gold_brow":
-			ci.draw_line(head - Vector2(length_px * 0.2, h * 0.25), head - Vector2(length_px * 0.1, h * 0.28), Color(0.9, 0.75, 0.3), 8.0 * w, true)
+			ci.draw_line(head - Vector2(length_px * 0.2, h * 0.21), head - Vector2(length_px * 0.12, h * 0.14), Color(0.9, 0.75, 0.3), 8.0 * w, true)
 		"bands":
 			for i in 4:
 				var x := -length_px * 0.2 + float(i) * length_px * 0.13

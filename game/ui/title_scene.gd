@@ -1,23 +1,24 @@
 class_name TitleScene
 extends Control
 ## The title's backdrop (owner, 2026-12-12: "cuter, minimal, fun but
-## professional"): the Golden Horn at evening, drawn, not painted. A warm
-## sky over a skyline of domes, minarets and the Galata Tower, the sun low
-## on the water with its glitter, a float bobbing in its rings, and now and
-## then a small fish jumping. Motion follows simple oscillation and
+## professional"): the Golden Horn at first light, drawn, not painted, in
+## the interface's pastels (docs/design/sedef.md). A pale sky over a skyline
+## of domes, minarets and the Galata Tower, the sun low on the water with its
+## glitter, a float bobbing in its rings, and now and then a small fish
+## jumping. Motion follows simple oscillation and
 ## projectile paths (pillar 3). An illustration of the place, not a survey.
 ## The skyline is the home shore's (Homes): Istanbul's, or Sesimbra's castle,
 ## white town and fishing boats.
 
-const SKY_TOP := Color("1f4b62")
-const SKY_MID := Color("e98f72")
-const SKY_LOW := Color("ffd59a")
-const SEA_TOP := Color("3c7b8a")
-const SEA_LOW := Color("102a3c")
-const SKYLINE := Color("4a3346")
-const SUN := Color("ffc764")
-const FLOAT_RED := Color("ef5b4c")
-const FISH := Color("9fc7d4")
+const SKY_TOP := Color("b9c4ec")
+const SKY_MID := Color("f1c5d3")
+const SKY_LOW := Color("fde6bf")
+const SEA_TOP := Color("b9dcdc")
+const SEA_LOW := Color("6fa3b8")
+const SKYLINE := Color("877ba5")
+const SUN := Color("fff1c4")
+const FLOAT_RED := Color("ee7f72")
+const FISH := Color("dbe9ee")
 
 ## "istanbul" or "sesimbra" (Homes' look).
 var look := "istanbul":
@@ -111,8 +112,8 @@ func _skyline(w: float, base: float) -> void:
 		draw_rect(Rect2(x, base - rh, u * 34, rh), Color(SKYLINE, 0.85))
 
 
-const TOWN := Color("f0d2bc")   # whitewash in the evening light
-const ROOF := Color("9a5444")
+const TOWN := Color("fff3e6")   # whitewash in the first light
+const ROOF := Color("d99583")
 
 
 ## Sesimbra: the castle's walls and towers on the hill, the town's white
