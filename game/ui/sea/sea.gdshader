@@ -29,6 +29,17 @@ uniform int shadow_count = 0;
 uniform vec4 fish_shadow[MAX_SHADOWS];
 uniform sampler2D ripple_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 
+#ifdef SHORE
+// Over a beach (WaterView.sea_shader): the sand's height is
+// dot(vec3(x, z, 1), shore_plane), and the sea clears and lightens as it
+// gets shallow over it, so no hard line shows where it meets the sand.
+#include "res://ui/sea/shore.gdshaderinc"
+uniform vec3 shore_plane = vec3(0.0, 0.12, 0.672);
+uniform float shore_clear_m = 0.55;    // depth at which the bottom is out of sight
+uniform float shore_edge_m = 0.12;     // depth over which the water's own edge fades in
+uniform float shore_tint_m = 2.2;      // depth at which the shallow colour ends
+#endif
+
 varying vec3 v_world;
 varying vec3 v_normal;
 varying float v_crest;
@@ -130,6 +141,10 @@ void fragment() {
 	}
 	shade = clamp(shade, 0.0, 1.0);
 	body *= 1.0 - 0.8 * shade;
+#ifdef SHORE
+	float depth = v_world.y - dot(vec3(p, 1.0), shore_plane);
+	body = mix(water_shallow * (0.5 + 0.9 * light), body, smoothstep(0.1, shore_tint_m, depth));
+#endif
 	// Light through the crests: thin water lit from behind when facing the sun.
 	vec3 sun = normalize(sun_dir);
 	vec2 sun_h = normalize(sun.xz + vec2(1e-4));
@@ -164,5 +179,11 @@ void fragment() {
 	// Air between the angler and far water.
 	vec3 haze = sky_radiance_k(normalize(vec3(-v.x, 0.004, -v.z)), 0.0);
 	col = mix(col, haze, 1.0 - exp(-dist * 0.0011));
+#ifdef SHORE
+	// Small waves break where it gets shallow, in the sand's foam pattern.
+	float breaking = shore_foam(cloud_tex, p, TIME) * smoothstep(0.02, 0.16, depth) * (1.0 - smoothstep(0.16, 0.6, depth)) * smoothstep(-0.5, 0.6, v_crest);
+	col = mix(col, vec3(0.92, 0.95, 1.0) * mix(vec3(1.0), sky_horizon * 1.15, 0.3 + 0.6 * (1.0 - light)) * (0.1 + 0.9 * light), breaking * 0.8);
+	ALPHA = smoothstep(0.0, shore_edge_m, depth) * max(mix(smoothstep(0.0, shore_clear_m, depth), 1.0, fresnel), breaking);
+#endif
 	ALBEDO = col;
 }
