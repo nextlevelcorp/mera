@@ -16,8 +16,10 @@ const OPENS := ["crossing"]
 const OVER_WATER := ["pier", "beach", "rocks"]
 const SHOPS := ["fishmonger", "tackle"]
 ## How a building is drawn (WorldPainter): a row of houses, or a landmark.
-const LOOKS := ["houses", "galata_tower", "mosque", "bazaar", "castle", "lighthouse", "hill_fort", "ore_loader", "armour_blocks", "white_tower", "arcades", "port_cranes", "sea_fort", "moored_boats", "palace", "striped_lighthouse", "citadel", "clock_tower", "yali_mosque", "pier_hall", "white_village", "rhino_statue", "aqueduct"]
+const LOOKS := ["houses", "galata_tower", "mosque", "bazaar", "castle", "lighthouse", "hill_fort", "ore_loader", "armour_blocks", "white_tower", "arcades", "port_cranes", "sea_fort", "moored_boats", "palace", "striped_lighthouse", "citadel", "clock_tower", "yali_mosque", "pier_hall", "white_village", "rhino_statue", "aqueduct", "eagle_aqueduct", "watchtower", "cliff"]
 const ROAD_AXES := ["x", "y"]
+## What stands on the skyline behind an area (2026-12-22).
+const BACKDROPS := ["city", "mountains"]
 ## How a way leads to another area (2026-12-19): on foot along the shore, on
 ## the city ferry across the water, or by coach to another town of the country
 ## (2026-12-18).
@@ -54,6 +56,7 @@ var entries: Array[Vector2] = []    ## where anglers walk in; empty: the end pla
 var lanes_y: Array[float] = []      ## open lines anglers walk along to get round blocked ground
 var bends: Array[Vector2] = []      ## where a breakwater turns: anglers bound beyond it go by it
 var top_open_y := 0.0               ## the top of the walkable ground: the camera looks above it
+var backdrop := "city"              ## the skyline: far houses, or mountains behind a village
 var look_ahead_m := 4.0             ## how far above it the camera looks near the top
 ## Where the walk leads on to another area (all optional): {id, to (the area),
 ## arrive (the way in that area the player comes out at), pos, kind, sign_key}.
@@ -158,6 +161,9 @@ static func load_area(area_id: String, database: Dictionary) -> Dictionary:
 	for b: Variant in d.get("bends_m", []):
 		area.bends.append(_v(b))
 	area.look_ahead_m = float(d.get("look_ahead_m", 4.0))
+	area.backdrop = String(d.get("backdrop", "city"))
+	if not area.backdrop in BACKDROPS:
+		errors.append("area:%s: unknown backdrop %s" % [area_id, area.backdrop])
 	area.top_open_y = area.size_m.y
 	for r: Dictionary in area.rects:
 		if not r["blocked"]:

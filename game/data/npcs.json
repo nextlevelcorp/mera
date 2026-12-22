@@ -1059,6 +1059,92 @@
     0.56
    ],
    "shop": "tackle"
+  },
+  {
+   "id": "curro",
+   "name_key": "NPC_CURRO",
+   "role": "angler",
+   "area": "maro",
+   "jacket": [
+    0.36,
+    0.44,
+    0.28
+   ],
+   "schedule": {
+    "dawn": {
+     "activity": "fish",
+     "position_id": "maro_point",
+     "offset_m": -3.0
+    },
+    "day": {
+     "activity": "away"
+    },
+    "evening": {
+     "activity": "fish",
+     "position_id": "maro_rocks",
+     "offset_m": -3.0
+    },
+    "night": {
+     "activity": "fish",
+     "position_id": "maro_beach",
+     "offset_m": -3.0
+    }
+   }
+  },
+  {
+   "id": "carmen",
+   "name_key": "NPC_CARMEN",
+   "role": "angler",
+   "area": "maro",
+   "jacket": [
+    0.72,
+    0.26,
+    0.34
+   ],
+   "schedule": {
+    "dawn": {
+     "activity": "fish",
+     "position_id": "maro_rocks",
+     "offset_m": 3.0
+    },
+    "day": {
+     "activity": "fish",
+     "position_id": "maro_beach",
+     "offset_m": -3.0
+    },
+    "evening": {
+     "activity": "fish",
+     "position_id": "maro_point",
+     "offset_m": 3.0
+    },
+    "night": {
+     "activity": "away"
+    }
+   }
+  },
+  {
+   "id": "loli",
+   "name_key": "NPC_LOLI",
+   "role": "vendor",
+   "area": "maro",
+   "jacket": [
+    0.92,
+    0.9,
+    0.84
+   ],
+   "shop": "fishmonger"
+  },
+  {
+   "id": "rafa",
+   "name_key": "NPC_RAFA",
+   "role": "vendor",
+   "area": "maro",
+   "jacket": [
+    0.26,
+    0.38,
+    0.5
+   ],
+   "shop": "tackle"
   }
  ]
 }

@@ -464,6 +464,18 @@
    "kind": "coach",
    "sign_key": "WORLD_SIGN_ALMERIA",
    "minutes": 300
+  },
+  {
+   "id": "coach_maro",
+   "to": "maro",
+   "arrive": "coach_banus",
+   "pos_m": [
+    92.0,
+    15.5
+   ],
+   "kind": "coach",
+   "sign_key": "WORLD_SIGN_MARO",
+   "minutes": 120
   }
  ]
 }

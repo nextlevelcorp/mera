@@ -814,7 +814,10 @@ func _draw() -> void:
 			if area.road_axis == "y":
 				road = road.grow_individual(0.0, BACKDROP_M, 0.0, BACKDROP_M)
 	WorldPainter.road(self, road, _crossings, area)
-	WorldPainter.far_city(self, -1.0, area.size_m.x + 1.0, -BACKDROP_M - 1.0, 0.5, hash(area.id))
+	if area.backdrop == "mountains":
+		WorldPainter.far_mountains(self, -1.0, area.size_m.x + 1.0, -BACKDROP_M - 1.0, 0.5, hash(area.id))
+	else:
+		WorldPainter.far_city(self, -1.0, area.size_m.x + 1.0, -BACKDROP_M - 1.0, 0.5, hash(area.id))
 	for t: Dictionary in Crowd.trams(area, _time, k):
 		WorldPainter.tram(self, t["x"], t["y"], t["dir"])
 	for c: Dictionary in Crowd.cars(area, _time, slot, k):
@@ -828,8 +831,10 @@ func _draw() -> void:
 		match String(r["kind"]):
 			"pier":
 				WorldPainter.pier_edge(self, r["rect"])
+				if r["look"] == "steps":
+					WorldPainter.steps(self, r["rect"])
 			"beach":
-				WorldPainter.beach_edge(self, r["rect"], _time)
+				WorldPainter.beach_edge(self, r["rect"], _time, _sea_right_of(r["rect"]))
 			"rocks":
 				WorldPainter.rock_edge(self, r["rect"], int(r["seed"]))
 	var near := walk.nearest_marker()
@@ -873,6 +878,13 @@ func _draw() -> void:
 		WorldPainter.gull(self, centre + Vector2(cos(a) * 5.0, sin(a) * 3.0), _time + i * 0.4, 3.0)
 
 
+## True when a beach's right side ends in the sea: no other ground touches it there.
+func _sea_right_of(beach: Rect2) -> bool:
+	var probe := Vector2(beach.end.x + 0.5, beach.end.y - 1.0)
+	return probe.x < area.size_m.x and not area.rects.any(func(r: Dictionary) -> bool:
+		return r["kind"] != "water" and (r["rect"] as Rect2).has_point(probe))
+
+
 func _draw_item(kind: String, data: Variant, lit: bool) -> void:
 	match kind:
 		"prop":
@@ -902,6 +914,12 @@ func _draw_item(kind: String, data: Variant, lit: bool) -> void:
 					WorldPainter.pier_hall(self, fp)
 				"aqueduct":
 					WorldPainter.aqueduct(self, fp)
+				"eagle_aqueduct":
+					WorldPainter.eagle_aqueduct(self, fp)
+				"watchtower":
+					WorldPainter.watchtower(self, fp, int(data["seed"]))
+				"cliff":
+					WorldPainter.cliff(self, fp, int(data["seed"]))
 				"white_village":
 					WorldPainter.white_village(self, fp, int(data["seed"]), lit)
 				"rhino_statue":
