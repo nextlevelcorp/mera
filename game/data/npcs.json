@@ -1231,6 +1231,92 @@
     0.3
    ],
    "shop": "tackle"
+  },
+  {
+   "id": "gino",
+   "name_key": "NPC_GINO",
+   "role": "angler",
+   "area": "genova_corso_italia",
+   "jacket": [
+    0.62,
+    0.24,
+    0.2
+   ],
+   "schedule": {
+    "dawn": {
+     "activity": "fish",
+     "position_id": "genova_scogliera",
+     "offset_m": -3.0
+    },
+    "day": {
+     "activity": "away"
+    },
+    "evening": {
+     "activity": "fish",
+     "position_id": "genova_punta_vagno",
+     "offset_m": -3.0
+    },
+    "night": {
+     "activity": "fish",
+     "position_id": "genova_boccadasse",
+     "offset_m": -3.0
+    }
+   }
+  },
+  {
+   "id": "bianca",
+   "name_key": "NPC_BIANCA",
+   "role": "angler",
+   "area": "genova_corso_italia",
+   "jacket": [
+    0.3,
+    0.52,
+    0.56
+   ],
+   "schedule": {
+    "dawn": {
+     "activity": "away"
+    },
+    "day": {
+     "activity": "fish",
+     "position_id": "genova_boccadasse",
+     "offset_m": -3.0
+    },
+    "evening": {
+     "activity": "fish",
+     "position_id": "genova_scogliera",
+     "offset_m": 3.0
+    },
+    "night": {
+     "activity": "fish",
+     "position_id": "genova_punta_vagno",
+     "offset_m": 3.0
+    }
+   }
+  },
+  {
+   "id": "carla",
+   "name_key": "NPC_CARLA",
+   "role": "vendor",
+   "area": "genova_corso_italia",
+   "jacket": [
+    0.92,
+    0.9,
+    0.86
+   ],
+   "shop": "fishmonger"
+  },
+  {
+   "id": "piero",
+   "name_key": "NPC_PIERO",
+   "role": "vendor",
+   "area": "genova_corso_italia",
+   "jacket": [
+    0.28,
+    0.34,
+    0.46
+   ],
+   "shop": "tackle"
   }
  ]
 }

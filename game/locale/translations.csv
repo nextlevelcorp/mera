@@ -909,3 +909,18 @@ QUEST_LIVIO_PALAMITA_THANKS,Quick hands! Take this minnow and keep it moving: a 
 QUEST_NEVIA_MENOLE_TITLE,A plate for the family,Aileye bir tabak,Un plato para la familia,Um prato para a família
 QUEST_NEVIA_MENOLE_ASK,"Sunday lunch is fried picarel, and six of us sit at the table. Bring me one for each.",Pazar yemeği izmarit tava ve sofrada altı kişiyiz. Herkese birer tane getir.,La comida del domingo es caramel frito y somos seis a la mesa. Tráeme uno para cada uno.,O almoço de domingo é trombeiro frito e somos seis à mesa. Traz-me um para cada um.
 QUEST_NEVIA_MENOLE_THANKS,Six! Nobody goes hungry. Take these soft lures: the smallest one catches the most here.,Altı tane! Kimse aç kalmaz. Al şu silikonları: burada en küçüğü en çok tutar.,¡Seis! Nadie pasa hambre. Toma estos vinilos: aquí el más pequeño es el que más pesca.,Seis! Ninguém passa fome. Leva estas amostras moles: aqui a mais pequena é a que mais pesca.
+NPC_GINO,Gino,Gino,Gino,Gino
+NPC_BIANCA,Bianca,Bianca,Bianca,Bianca
+NPC_CARLA,Carla,Carla,Carla,Carla
+NPC_PIERO,Piero,Piero,Piero,Piero
+WORLD_SIGN_PUNTA_VAGNO,Punta Vagno,Punta Vagno,Punta Vagno,Punta Vagno
+WORLD_SIGN_SAN_GIULIANO,San Giuliano,San Giuliano,San Giuliano,San Giuliano
+WORLD_SIGN_LIDO,Lido,Lido,Lido,Lido
+WORLD_SIGN_BOCCADASSE,Boccadasse,Boccadasse,Boccadasse,Boccadasse
+WORLD_SIGN_GENOA,Genoa,Cenova,Génova,Génova
+QUEST_GINO_DIVES_TITLE,Keep them off the rocks,Kayaya sokma,Lejos de las rocas,Longe das rochas
+QUEST_GINO_DIVES_ASK,"Every fish here knows its hole in the rocks. Turn two of them before they dive in and land them, and I will buy you a coffee.","Buradaki her balık kayadaki deliğini bilir. İkisini dalmadan çevirip karaya al, kahveler benden.","Aquí cada pez conoce su agujero en las rocas. Gira a dos antes de que se metan y sácalos, y te invito a un café.","Aqui cada peixe conhece o seu buraco nas rochas. Vira dois antes de entrarem e tira-os, e pago-te um café."
+QUEST_GINO_DIVES_THANKS,"Two out of two! Here, coffee money and shrimp. A firm rod at the right second, that is all it takes.","İkide iki! Al, kahve parası ve karides. Doğru anda sağlam kamış, hepsi bu.","¡Dos de dos! Toma, para el café, y unas gambas. Caña firme en el momento justo, no hace falta más.","Dois em dois! Toma, para o café, e uns camarões. Cana firme no momento certo, não é preciso mais."
+QUEST_BIANCA_ORATA_TITLE,A gilthead for Boccadasse,Boccadasse'ye bir çipura,Una dorada para Boccadasse,Uma dourada para Boccadasse
+QUEST_BIANCA_ORATA_ASK,"My grandfather sold his catch on this beach. Bring me a gilthead of 28 cm or more, one he would have been proud of.","Dedem tuttuğunu bu plajda satardı. Bana 28 santim ve üstü bir çipura getir, onun gurur duyacağı gibi bir tane.","Mi abuelo vendía su pesca en esta playa. Tráeme una dorada de 28 cm o más, de las que le habrían enorgullecido.","O meu avô vendia o peixe nesta praia. Traz-me uma dourada de 28 cm ou mais, uma de que ele se orgulhasse."
+QUEST_BIANCA_ORATA_THANKS,"He would have shown it to the whole village. Take his favourite minnow, it still swims straight.","Bütün köye gösterirdi. En sevdiği maketi al, hâlâ düzgün yüzer.","Se la habría enseñado a todo el pueblo. Toma su minnow favorito, todavía nada recto.","Ele tê-la-ia mostrado à aldeia toda. Leva o minnow preferido dele, ainda nada direito."
