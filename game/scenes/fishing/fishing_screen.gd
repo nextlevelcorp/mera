@@ -1369,7 +1369,9 @@ func _step_rod_and_line(delta: float) -> void:
 	var breath := Vector2(sin(_time * 0.9) * 1.5, sin(_time * TAU * 0.25) * 3.0)
 	# The rod in the right hand points out over the water, so from the eye it
 	# leans in from the lower right towards the middle.
-	var butt := Vector2(size.x * 0.72, size.y * 0.88) + breath
+	# On top of it the held wrist gives a little (AnglerRig.wrist_sway).
+	var sway := AnglerRig.wrist_sway(_time)
+	var butt := Vector2(size.x * 0.72, size.y * 0.88) + breath + Vector2(sway.x, sway.y)
 	var rest_tip := Vector2(size.x * (0.56 + 0.07 * (_ui.steer if phase == Phase.FIGHT and _ui.pull_pressed else 0.0)), size.y * 0.30)
 	var base := (rest_tip - butt).angle()
 	var length := butt.distance_to(rest_tip) * rod_length_factor()
@@ -1397,6 +1399,7 @@ func _step_rod_and_line(delta: float) -> void:
 			back = 0.8 * float(_motion_state.get("pull", 0.0))
 	_rod_back = lerpf(_rod_back, back, minf(delta * 10.0, 1.0))
 	base -= 0.45 * _rod_back
+	base += sway.z
 	var tip := _rod.tip() if _rod.tip() != Vector2.ZERO else rest_tip
 	# Before the cast the lure hangs from the tip and swings like a pendulum.
 	var hang := tip + Vector2(0.0, 52.0)

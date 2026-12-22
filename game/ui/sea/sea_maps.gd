@@ -99,3 +99,76 @@ static func _make_grain() -> void:
 	img.generate_mipmaps()
 	_grain = ImageTexture.create_from_image(img)
 	_grain_n = ImageTexture.create_from_image(bump)
+
+
+static var _skin: ImageTexture
+static var _weave: ImageTexture
+const SKIN_PX := 128
+const WEAVE_PX := 64
+
+
+## Skin close up (skin.gdshader): the small cells between pores with creases
+## running across the fingers. R and G hold the relief's slope along the two
+## axes (0.5 is flat), B the unevenness of its sheen.
+static func skin() -> ImageTexture:
+	if _skin == null:
+		var cells := _noise_bytes(FastNoiseLite.TYPE_CELLULAR, 53, 0.075, 1, SKIN_PX, SKIN_PX)
+		# Drawn narrow and stretched, so the lines run across.
+		var lines := _noise_bytes(FastNoiseLite.TYPE_SIMPLEX_SMOOTH, 67, 0.09, 2, SKIN_PX / 4, SKIN_PX)
+		var patches := _noise_bytes(FastNoiseLite.TYPE_SIMPLEX_SMOOTH, 71, 0.03, 3, SKIN_PX, SKIN_PX)
+		var n := SKIN_PX * SKIN_PX
+		var h := PackedFloat32Array()
+		h.resize(n)
+		for i in n:
+			var line := absf(float(lines[i]) / 127.5 - 1.0)
+			h[i] = 0.6 * minf(float(cells[i]) / 110.0, 1.0) + 0.55 * minf(line * 3.0, 1.0)
+		var out := PackedByteArray()
+		out.resize(n * 3)
+		for y in SKIN_PX:
+			var row := y * SKIN_PX
+			var below := ((y + 1) % SKIN_PX) * SKIN_PX
+			for x in SKIN_PX:
+				var i := row + x
+				out[i * 3] = clampi(int(127.5 + 110.0 * (h[row + (x + 1) % SKIN_PX] - h[i])), 0, 255)
+				out[i * 3 + 1] = clampi(int(127.5 + 110.0 * (h[below + x] - h[i])), 0, 255)
+				out[i * 3 + 2] = clampi(int(float(patches[i]) * 0.6 + h[i] * 88.0), 0, 255)
+		var img := Image.create_from_data(SKIN_PX, SKIN_PX, false, Image.FORMAT_RGB8, out)
+		img.generate_mipmaps()
+		_skin = ImageTexture.create_from_image(img)
+	return _skin
+
+
+## Woven cloth as a normal map: threads passing over and under each other.
+static func weave() -> ImageTexture:
+	if _weave == null:
+		var img := Image.create(WEAVE_PX, WEAVE_PX, false, Image.FORMAT_RGBA8)
+		const THREADS := 8
+		for y in WEAVE_PX:
+			for x in WEAVE_PX:
+				var u := float(x) / WEAVE_PX * THREADS
+				var v := float(y) / WEAVE_PX * THREADS
+				var over := (int(u) + int(v)) % 2 == 0
+				var across := sin(PI * fposmod(v if over else u, 1.0))
+				var along := sin(PI * fposmod(u if over else v, 1.0))
+				var k := sqrt(across) * (0.45 + 0.55 * along)
+				img.set_pixel(x, y, Color(k, k, k))
+		img.bump_map_to_normal_map(3.0)
+		img.generate_mipmaps()
+		_weave = ImageTexture.create_from_image(img)
+	return _weave
+
+
+## Seamless noise as bytes, w x h, stretched to a SKIN_PX square.
+static func _noise_bytes(kind: FastNoiseLite.NoiseType, noise_seed: int, freq: float, octaves: int, w: int, h: int) -> PackedByteArray:
+	var noise := FastNoiseLite.new()
+	noise.seed = noise_seed
+	noise.noise_type = kind
+	noise.frequency = freq
+	noise.fractal_type = FastNoiseLite.FRACTAL_FBM if octaves > 1 else FastNoiseLite.FRACTAL_NONE
+	noise.fractal_octaves = octaves
+	noise.cellular_return_type = FastNoiseLite.RETURN_DISTANCE2_SUB
+	var img := noise.get_seamless_image(w, h)
+	img.convert(Image.FORMAT_L8)
+	if w != SKIN_PX or h != SKIN_PX:
+		img.resize(SKIN_PX, SKIN_PX, Image.INTERPOLATE_BILINEAR)
+	return img.get_data()

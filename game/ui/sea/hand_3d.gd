@@ -326,6 +326,17 @@ func _build_mesh() -> ArrayMesh:
 	arrays[Mesh.ARRAY_VERTEX] = _kit.verts
 	arrays[Mesh.ARRAY_NORMAL] = _kit.normals
 	arrays[Mesh.ARRAY_COLOR] = _kit.colors
+	# The rest shape for the skin's relief (skin.gdshader): x and y in UV; z
+	# and how much the skin faces sideways in UV2.
+	var uv := PackedVector2Array()
+	var uv2 := PackedVector2Array()
+	for i in _kit.verts.size():
+		var p := _kit.verts[i]
+		var n := _kit.normals[i]
+		uv.append(Vector2(p.x, p.y))
+		uv2.append(Vector2(p.z, n.x * n.x / maxf(n.x * n.x + n.z * n.z, 1e-4)))
+	arrays[Mesh.ARRAY_TEX_UV] = uv
+	arrays[Mesh.ARRAY_TEX_UV2] = uv2
 	arrays[Mesh.ARRAY_INDEX] = _kit.indices
 	arrays[Mesh.ARRAY_BONES] = _bone_ids
 	arrays[Mesh.ARRAY_WEIGHTS] = _bone_w
