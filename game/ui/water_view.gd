@@ -33,6 +33,10 @@ const SUNS := {
 	"evening": [Vector3(-0.25, 0.10, -1.0), Color(1.0, 0.55, 0.3), 1.0],
 	"night": [Vector3(0.15, 0.45, -0.9), Color(0.35, 0.4, 0.55), 0.035],
 }
+## The colour of the light that falls on the shore and the angler, where it is
+## not the sun's own in SUNS: at sunset the whole sky lights things too, and
+## the disc's orange alone turned sand and rock brick red.
+const LIGHT_COLOURS := {"evening": Color(1.0, 0.69, 0.47)}
 ## Tonemap exposure per slot (design fill, tuned by eye on screenshots).
 const EXPOSURE := {"dawn": 1.05, "day": 1.0, "evening": 1.05, "night": 1.2}
 
@@ -58,6 +62,7 @@ var lamp_lights := true
 var camera: Camera3D
 var stage: Stage3D
 var rig3d: Rig3D
+static var _shore_shader: Shader
 var _sea: ShaderMaterial
 var _sky: ShaderMaterial
 var _env: Environment
@@ -171,7 +176,7 @@ func set_conditions(slot: String, chop: float, visibility: float, light: float) 
 	_sea.set_shader_parameter("water_shallow", palette[3])
 	_sea.set_shader_parameter("detail", 1.0 if detail else 0.0)
 	_env.tonemap_exposure = EXPOSURE[slot]
-	_sun.light_color = sun[1]
+	_sun.light_color = LIGHT_COLOURS.get(slot, sun[1])
 	_sun.light_energy = (0.25 + 1.6 * light) * (0.25 if slot == "night" else 1.0)
 	_light = light
 	_apply_quality()
@@ -188,11 +193,25 @@ func set_stage(kind: String, look: String = "") -> void:
 		stage.queue_free()
 		stage = null
 	stage = Stage3D.make(kind, look)
+	_sea.shader = sea_shader(stage is Beach3D)
+	if stage is Beach3D:
+		_sea.set_shader_parameter("shore_plane", (stage as Beach3D).shore_plane())
 	if stage != null:
 		_root.add_child(stage)
 		stage.lights_enabled = lamp_lights
 		stage.set_light(_light)
 		stage.set_sea(_chop)
+
+
+## The sea's shader; over a beach a variant that clears in the shallows. Only
+## there is the sea see-through, so only there does it cost blending.
+static func sea_shader(shore: bool) -> Shader:
+	if not shore:
+		return SEA_SHADER
+	if _shore_shader == null:
+		_shore_shader = Shader.new()
+		_shore_shader.code = SEA_SHADER.code.replace("render_mode ", "#define SHORE\nrender_mode depth_draw_always, ")
+	return _shore_shader
 
 
 ## The place's own skyline (Horizon) for a position facing a compass

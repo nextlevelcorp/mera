@@ -59,3 +59,37 @@ func test_the_sand_follows_the_sea_and_the_hour() -> void:
 	assert_true(float(mat.get_shader_parameter("night")) > 0.8, "the shore is made out in the dark")
 	assert_eq(float(mat.get_shader_parameter("slope")), Beach3D.SLOPE, "the wash runs up the slope the slab has")
 	beach.free()
+
+
+func test_the_sea_clears_over_the_sand_only_at_a_beach() -> void:
+	var view := WaterView.new()
+	view.set_conditions("day", 0.3, 0.6, 1.0)
+	view.set_stage("beach")
+	var shore := view._sea.shader
+	assert_true(shore != WaterView.SEA_SHADER and shore.code.contains("#define SHORE"), "a beach gets the see-through shallows")
+	assert_true(absf(float(view.shader_parameter("chop")) - 0.3) < 0.001, "and keeps the sea's conditions")
+	var plane: Vector3 = view.shader_parameter("shore_plane")
+	# The sand meets the sea at rest where Beach3D says the water line is.
+	var beach := view.stage as Beach3D
+	var line := beach.transform * Vector3(0.0, 0.0, beach.waterline_z())
+	assert_true(absf(Vector3(line.x, line.z, 1.0).dot(plane)) < 0.001, "the sand's plane passes through the water line")
+	view.set_stage("quay")
+	assert_true(view._sea.shader == WaterView.SEA_SHADER, "elsewhere the sea stays opaque, at no extra cost")
+	view.free()
+
+
+func test_the_sand_goes_on_until_the_sea_hides_it() -> void:
+	# Deepest trough of the sea at full chop, then the depth it clears at.
+	var trough := 0.3 * 2.06
+	assert_true(Beach3D.SEABED_M * Beach3D.SLOPE - 0.55 > 0.25, "the slab's end lies under opaque water")
+	assert_true(Beach3D.SEABED_M * Beach3D.SLOPE > trough, "and never comes out of the sea")
+
+
+func test_the_evening_light_is_softer_than_the_suns_disc() -> void:
+	var view := WaterView.new()
+	view.set_conditions("evening", 0.3, 0.6, 0.5)
+	var disc: Color = WaterView.SUNS["evening"][1]
+	assert_true(view._sun.light_color.s < disc.s, "the light on the shore is less orange than the disc")
+	view.set_conditions("day", 0.3, 0.6, 1.0)
+	assert_eq(view._sun.light_color, WaterView.SUNS["day"][1], "by day it is the sun's own")
+	view.free()

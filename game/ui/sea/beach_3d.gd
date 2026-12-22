@@ -11,7 +11,8 @@ const EDGE_Z := 0.6
 const LENGTH := 120.0
 const SLOPE := 0.12          ## rise of the sand per metre
 const WASH_S := 7.0          ## seconds for the wash to run up and back
-const WASH_RUN := 1.7        ## how far up the sand the wash runs (m)
+const WASH_RUN := 1.75       ## how far up the sand the wash runs (m)
+const SEABED_M := 7.0        ## how far past the water line the sand goes on, seen through the shallows
 
 var _sand_mat: Material
 
@@ -34,14 +35,20 @@ func waterline_z() -> float:
 
 func _build_surface() -> void:
 	_sand_mat = sand_material()
-	# The slope: one slab through the edge, ending just past the water line
-	# (further out, sand seen under the sea surface flickers on a phone). The
-	# wet sand and the wash are drawn on it (sand.gdshader).
+	# The slope: one slab through the edge, going on under the shallows until
+	# the sea over it is opaque. The wet sand and the wash are drawn on it
+	# (sand.gdshader).
 	var back := -20.0
-	var front := waterline_z() + 1.5
+	var front := waterline_z() + SEABED_M
 	var slab := _box(Vector3(LENGTH, 0.2, front - back), Vector3(LENGTH * 0.5 - 20.0, 0.0, (front + back) * 0.5), _sand_mat)
 	slab.rotation.x = atan(SLOPE)
 	slab.position.y = -SLOPE * slab.position.z - 0.1
+
+
+## The sand's height in the sea's world as (x, z, 1) times this: the sea is
+## clear where it is shallow over it (sea.gdshader, SHORE).
+func shore_plane() -> Vector3:
+	return Vector3(0.0, SLOPE, DECK_Y + SLOPE * EDGE_Z)
 
 
 ## The sand with the wash on it, or plain sand without the texture set.
