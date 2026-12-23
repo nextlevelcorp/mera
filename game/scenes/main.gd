@@ -17,7 +17,8 @@ var _map_button: Button
 ## works and people (not translated) filled in.
 const CREDITS := [
 	["CREDITS_MUSIC", "\"Apple Cider\" (Zane Little Music), \"Another August\" (The Cynic Project, cynicmusic.com)"],
-	["CREDITS_SOUNDS", "jasinski, Bashar3A, remaxim, Memoraphile, You're Perfect Studio, Thimras, angeloyazar, qubodup, BMacZero, AntumDeluge, Department64, XeonFolf"],
+	["CREDITS_SOUNDS", "jasinski, Bashar3A, remaxim, Memoraphile, You're Perfect Studio, Thimras, angeloyazar, qubodup, BMacZero, AntumDeluge, Department64, XeonFolf, Fantozzi, Kerzoven, themightyglider, IgnasD, jcpmcdonald, rubberduck, syncopika, isaiah658"],
+	["CREDITS_SOUNDS_BY", "\"Crickets\" (dklon), \"Flap, Splat, Poo (Yo Frankie!)\" (Blender Foundation)"],
 	["CREDITS_TEXTURES", "Poly Haven"],
 	["CREDITS_CHARACTERS", "MakeHuman (makehumancommunity.org)"],
 	["CREDITS_DATA", "WoRMS, GBIF"],

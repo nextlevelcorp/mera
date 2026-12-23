@@ -627,7 +627,7 @@ func act() -> void:
 		_talk.open(person)
 	elif cat >= 0:
 		life.stroke(cat)
-		_audio.cue("purr", 0.7)
+		_audio.cue("purr", 0.4)
 		Input.vibrate_handheld(60)
 	elif not way.is_empty():
 		take_way(way)
@@ -678,7 +678,7 @@ func _process(delta: float) -> void:
 	_moving = moved > 0.0001
 	life.step(delta, walk.pos, _moving)
 	if life.took_off:
-		_audio.cue("flutter", 0.5)
+		_audio.cue("flutter", 0.3)
 	_pick_up()
 	var stride := int(_walk_phase / 2.0)
 	_walk_phase += moved * 4.5

@@ -9,9 +9,11 @@ extends Control
 ## posed by CloseShot from the state here (2026-12-23).
 
 signal finished
+signal flapped               ## the kicking fish beats on the ground once
 
 const DONE_HOLD_S := 1.2   ## the last word stays this long
 const FLASH_S := 0.4
+const FLAP_S := 0.26       ## between two beats of its tail while it kicks
 const TOOL_S := 0.7        ## a hand with a tool stays at the hook this long
 
 var unhook: Unhook
@@ -26,6 +28,7 @@ var _done_t := 0.0
 var _last := ""             ## the last thing that happened
 var _tool := ""             ## the tool in the right hand
 var _tool_t := 0.0
+var _flap_t := 0.0
 var _slip_t := INF          ## seconds since a grab that slipped
 var _title: Label
 var _prompt: Label
@@ -160,6 +163,10 @@ func advance(delta: float) -> void:
 			return
 	else:
 		unhook.step(delta)
+		_flap_t -= delta
+		if unhook.kicking and _flap_t <= 0.0:
+			_flap_t = FLAP_S
+			flapped.emit()
 	if _feedback_t <= 0.0 and not unhook.is_done():
 		_feedback.text = ""
 	_refresh()

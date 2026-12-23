@@ -5,6 +5,7 @@ extends Node
 ##   wind loop     volume from the wind speed
 ##   rain loop     while it rains
 ##   waves         single waves at random, more often and louder with chop
+##   life          crickets, cicadas or birds, by the hour and season (LifeBed)
 ##   gusts         now and then when the wind is 5 m/s or more
 ##   reel loop     line coming in: slower with less effort
 ##   drag clicker  line going out against the drag: faster and louder with speed
@@ -16,7 +17,7 @@ extends Node
 
 const AUDIO_DIR := "res://audio"
 const WAVES: Array[String] = ["wave_01", "wave_02", "wave_03", "wave_04"]
-const ONE_SHOTS: Array[String] = ["lure_drop", "splash", "splash_heavy", "wind_gust", "cast_swish", "rod_creak", "line_zip", "drag_click"]
+const ONE_SHOTS: Array[String] = ["lure_drop", "splash", "splash_heavy", "wind_gust", "cast_swish", "rod_creak", "line_zip", "drag_click", "slap_1", "slap_2"]
 const CREAK_SHARE := 0.75
 const ZIP_SPEED_M_S := 1.2
 const HUM_FROM := 0.55
@@ -24,6 +25,7 @@ const RAIN_LEVEL := 0.7
 
 var _wind: AudioStreamPlayer
 var _rain: AudioStreamPlayer
+var _life: LifeBed
 var _reel: AudioStreamPlayer
 var _drag: AudioStreamPlayer
 var _hum: AudioStreamPlayer
@@ -63,6 +65,8 @@ func _ready() -> void:
 		p.bus = AudioBuses.AMBIENCE
 	for p: AudioStreamPlayer in [_reel, _drag, _hum] + _shots.values():
 		p.bus = AudioBuses.EFFECTS
+	_life = LifeBed.new()
+	add_child(_life)
 	_wind.play()
 	set_conditions(_wind_ms, _chop)
 
@@ -75,6 +79,17 @@ func set_conditions(wind_ms: float, chop: float, weather := "clear") -> void:
 		_rain.volume_db = linear_to_db(RAIN_LEVEL)
 		if _rain.playing != (weather == "rain"):
 			_rain.playing = weather == "rain"
+
+
+## What sings on the shore behind the angler, by the kind of place.
+func set_shore(conditions: Dictionary, stage: String) -> void:
+	if _life:
+		_life.hear(conditions, float(LifeBed.BY_STAGE.get(stage, 0.5)))
+
+
+## A wet fish slaps about: one of two recordings.
+func slap(volume_db: float) -> void:
+	play("slap_%d" % _rng.randi_range(1, 2), volume_db)
 
 
 ## line_rate_m_s: positive while line goes out, negative while it comes in;

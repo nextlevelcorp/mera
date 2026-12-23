@@ -13,8 +13,6 @@ extends RefCounted
 ##   tram_bell   two bright strikes of a bell, as a tram warns walkers
 ##   ferry_horn  a long low two-tone horn
 ##   gull        a falling cry
-##   step        a short low scuff of a shoe (step_stone is brighter)
-##   traffic     a three-second rumble of distant traffic, looped
 ## Interface (2026-12-12):
 ##   tap         a soft rising pop, like a bubble, when a key is pressed
 
@@ -63,40 +61,6 @@ static func _build(cue: String) -> AudioStreamWAV:
 			return _to_wav(_horn(1.8, [110.0, 138.6], 0.35))
 		"gull":
 			return _to_wav(_chirp(0.45, 2300.0, 1200.0, 0.25))
-		"step":
-			return _to_wav(_tick(0.06, 700.0, 0.5, 31))
-		"step_stone":
-			return _to_wav(_tick(0.05, 1500.0, 0.45, 37))
-		"plop":
-			# Something small into the water: a drop's rising note and a splash.
-			return _to_wav(_mix(_chirp(0.11, 340.0, 980.0, 0.34), _tick(0.05, 1400.0, 0.14, 83)))
-		"shutter":
-			# A camera: the mirror up, and down again.
-			return _to_wav(_mix(_tick(0.030, 4200.0, 0.55, 101), _delay(_tick(0.045, 2600.0, 0.40, 103), 0.075)))
-		"bubbles":
-			# The tank's air stone: small bubbles one after another, looped.
-			var rng := RandomNumberGenerator.new()
-			rng.seed = 89
-			var air := PackedFloat32Array()
-			for i in 44:
-				var from := rng.randf_range(420.0, 1100.0)
-				air = _mix(air, _delay(_chirp(rng.randf_range(0.03, 0.07), from, from * 1.5, rng.randf_range(0.04, 0.13)), 0.065 * i + rng.randf() * 0.05))
-			air.resize(int(3.0 * MIX_RATE))
-			var stone := _to_wav(air)
-			stone.loop_mode = AudioStreamWAV.LOOP_FORWARD
-			stone.loop_end = int(3.0 * MIX_RATE)
-			return stone
-		"flutter":
-			# Wings going up: a run of soft beats that quickens and fades.
-			var beats := PackedFloat32Array()
-			for i in 9:
-				beats = _mix(beats, _delay(_tick(0.045, 900.0, 0.34 * (1.0 - i * 0.09), 61 + i), 0.075 * i - 0.0022 * i * i))
-			return _to_wav(beats)
-		"purr":
-			var purr := PackedFloat32Array()
-			for i in 26:
-				purr = _mix(purr, _delay(_tick(0.034, 170.0, 0.6 * sin(PI * (i + 0.5) / 26.0), 71 + i), 0.042 * i))
-			return _to_wav(purr)
 		"find":
 			return _to_wav(_mix(_tone([1046.5, 2093.0], 0.16, 0.26, 0.003, 0.14), _delay(_tone([1568.0, 3136.0], 0.34, 0.26, 0.003, 0.3), 0.09)))
 		"strain":
@@ -106,11 +70,6 @@ static func _build(cue: String) -> AudioStreamWAV:
 			hum.loop_mode = AudioStreamWAV.LOOP_FORWARD
 			hum.loop_end = int(2.0 * MIX_RATE)
 			return hum
-		"traffic":
-			var wav := _to_wav(_rumble(3.0, 0.5, 41))
-			wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
-			wav.loop_end = int(3.0 * MIX_RATE)
-			return wav
 	return _to_wav(PackedFloat32Array())
 
 
@@ -142,25 +101,6 @@ static func _chirp(seconds: float, f_start: float, f_end: float, gain: float) ->
 		phase += TAU * lerpf(f_start, f_end, s * s) / MIX_RATE
 		var env := minf(t / 0.02, 1.0) * (1.0 - s) * (0.6 + 0.4 * sin(TAU * 18.0 * t))
 		out[i] = (sin(phase) + 0.3 * sin(2.0 * phase)) * env * gain
-	return out
-
-
-## Low rumble: brown noise, faded into its own start over the last 0.3 s so
-## the loop has no seam.
-static func _rumble(seconds: float, gain: float, seed_value: int) -> PackedFloat32Array:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = seed_value
-	var n := int(seconds * MIX_RATE)
-	var out := PackedFloat32Array()
-	out.resize(n)
-	var y := 0.0
-	for i in n:
-		y = clampf(y * 0.995 + rng.randf_range(-1.0, 1.0) * 0.06, -1.0, 1.0)
-		out[i] = y * gain
-	var fade := int(0.3 * MIX_RATE)
-	for i in fade:
-		var k := float(i) / fade
-		out[n - fade + i] = lerpf(out[n - fade + i], out[i], k)
 	return out
 
 
