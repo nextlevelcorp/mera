@@ -54,13 +54,9 @@ func test_a_fish_mesh_follows_its_spine() -> void:
 		spine.append(Vector3(0.0, 1.0, -10.0 - 0.06 * i))
 	fish.show_along(spine, Vector3.UP, 0.5)
 	assert_true(fish.visible, "shown along a spine")
-	var mesh: ArrayMesh = fish._mesh
-	assert_eq(mesh.get_surface_count(), 1, "one surface")
-	var box := mesh.get_aabb()
-	assert_true(box.size.z > 0.5 and box.size.z < 0.9, "about its own length with the tail fin (%.2f m)" % box.size.z)
-	assert_true(box.size.y > 0.1 and box.size.y < 0.3, "and a body that is tall, not flat (%.2f m)" % box.size.y)
-	assert_true(box.size.x < box.size.y, "and compressed from the sides (%.2f against %.2f)" % [box.size.x, box.size.y])
-	assert_true(box.position.y > 0.7 and box.end.y < 1.4, "around the spine's height")
+	var given := PackedVector3Array(fish._mats[FishModel.BODY].get_shader_parameter("spine"))
+	assert_eq(given.size(), Fish3D.POINTS, "the shader bends the body along its own number of points")
+	assert_true(given[0].is_equal_approx(spine[0]) and given[given.size() - 1].is_equal_approx(spine[9]), "from the mouth to the tail")
 	fish.show_along(PackedVector3Array([Vector3.ZERO]), Vector3.UP, 0.5)
 	assert_true(not fish.visible, "too short a spine hides it")
 	fish.free()
@@ -68,76 +64,80 @@ func test_a_fish_mesh_follows_its_spine() -> void:
 
 func test_a_vertical_spine_does_not_break_the_mesh() -> void:
 	# A fish hanging straight down while its back axis points up has no valid
-	# perpendicular; the mesh falls back to the last good axis instead of NaN.
+	# perpendicular; it falls back to the last good axis instead of NaN.
 	var fish := Fish3D.new()
 	var spine := PackedVector3Array()
 	for i in 10:
 		spine.append(Vector3(0.0, 2.0 - 0.05 * i, -3.0))
 	fish.show_along(spine, Vector3.UP, 0.4)
-	var box := (fish._mesh as ArrayMesh).get_aabb()
-	assert_true(is_finite(box.size.x) and is_finite(box.size.y) and is_finite(box.size.z), "every vertex is a number")
+	for b: Vector3 in fish._mats[FishModel.BODY].get_shader_parameter("back"):
+		assert_true(b.is_finite() and b.length() > 0.5, "every back direction is a direction (%s)" % b)
 	fish.free()
-
-
-func _fish_box(id: String) -> AABB:
-	var fish := Fish3D.new()
-	fish.set_species(id)
-	var spine := PackedVector3Array()
-	for i in 10:
-		spine.append(Vector3(0.0, 1.0, -10.0 - 0.06 * i))
-	fish.show_along(spine, Vector3.UP, 0.5)
-	var box := (fish._mesh as ArrayMesh).get_aabb()
-	fish.free()
-	return box
 
 
 func test_each_species_has_its_own_3d_body() -> void:
+	var looks: Dictionary = FishModel.looks()["species"]
 	for sp: Dictionary in Db.database()["species"]:
-		assert_true(Fish3D.SHAPES.has(sp["id"]), "%s has a 3D body" % sp["id"])
-	var bream := _fish_box("sargoz")
-	var garfish := _fish_box("zargana")
-	assert_true(bream.size.y > garfish.size.y * 1.8, "a white bream is deep, a garfish slender, fins included (%.2f against %.2f m)" % [bream.size.y, garfish.size.y])
-	var fish := Fish3D.new()
-	fish.set_species("sargoz")
-	var deep := fish.height(0.4)
-	fish.set_species("zargana")
-	assert_true(deep > fish.height(0.4) * 3.0, "and the bodies alone differ more (%.3f against %.3f)" % [deep, fish.height(0.4)])
-	fish.free()
-	assert_true(garfish.size.z > _fish_box("istavrit").size.z, "and the garfish's beak makes it longer")
+		var id := String(sp["id"])
+		assert_true(looks.has(id), "%s has a look" % id)
+		assert_true(ResourceLoader.exists(FishModel.SKIN_DIR + id + ".webp"), "%s has a skin" % id)
+		for end: String in [".webp", "_top.webp"]:
+			assert_true(ResourceLoader.exists(FishPicture.DIR + id + end), "%s has its picture%s" % [id, end])
+		var m := FishModel.of(id)
+		assert_eq(m.mesh.get_surface_count(), 3, "%s: body, fins and eyes" % id)
+		var box := m.mesh.get_aabb()
+		assert_true(maxf(box.size.x, maxf(box.size.y, box.size.z)) < 1.4 and box.size.is_finite(), "%s is about one length long (%s)" % [id, box.size])
+	assert_eq(looks.size(), Db.database()["species"].size(), "and no look is left over")
+	assert_true(FishModel.of("sargoz").half_height(0.4, 1.0) > FishModel.of("zargana").half_height(0.4, 1.0) * 3.0, "a white bream is deep, a garfish slender")
+	assert_eq(FishModel.of("no_such_fish"), FishModel.of("istavrit"), "an unknown species takes the default body")
 
 
 func test_a_species_colours_its_fish() -> void:
+	var skin := (load(FishModel.SKIN_DIR + "barbunya.webp") as Texture2D).get_image()
+	var red := skin.get_pixel(skin.get_width() / 2, skin.get_height() / 8)
+	assert_true(red.r > red.b + 0.15, "a red mullet's back is red (%s)" % red)
+	skin = (load(FishModel.SKIN_DIR + "palamut.webp") as Texture2D).get_image()
+	var spread := 0.0
+	for row in 8:
+		var lo := 1.0
+		var hi := 0.0
+		for i in 60:
+			var v := skin.get_pixel(int(skin.get_width() * (0.45 + 0.005 * i)), int(skin.get_height() * (0.08 + 0.03 * row))).get_luminance()
+			lo = minf(lo, v)
+			hi = maxf(hi, v)
+		spread = maxf(spread, hi - lo)
+	assert_true(spread > 0.12, "a bonito's back is striped, not plain (%.3f)" % spread)
+
+
+func test_a_drawn_picture_is_kept_by_what_draws_it() -> void:
+	# A draw command holds no reference: a picture nobody keeps is freed before
+	# the frame, and the bucket showed white boxes on the web (2026-12-23).
+	var ci := Node2D.new()
+	var path := FishPicture.DIR + "gelincik_none.webp"
+	assert_true(not ResourceLoader.exists(path), "an unknown species")
+	assert_true(FishPicture.texture_of("gelincik_none") != null, "still has a picture")
+	path = FishPicture.DIR + "eskina_top.webp"
+	FishPicture.held_by(ci, "eskina", true)
+	assert_true(ResourceLoader.has_cached(path), "the picture stays loaded while its canvas item lives")
+	ci.free()
+	assert_true(not ResourceLoader.has_cached(path), "and goes with it")
+
+
+func test_a_fish_opens_its_mouth() -> void:
 	var fish := Fish3D.new()
-	fish.set_species("barbunya")
-	var red := fish.colour_at(0.5, 0.9, 0)
-	assert_true(red.r > red.b + 0.2, "a red mullet's back is red (%s)" % red)
-	fish.set_species("palamut")
-	var lo := 1.0
-	var hi := 0.0
-	for i in 20:
-		var v := fish.colour_at(0.2 + 0.03 * i, 0.6, 0).get_luminance()
-		lo = minf(lo, v)
-		hi = maxf(hi, v)
-	assert_true(hi - lo > 0.05, "a bonito's back is striped, not plain (%.3f to %.3f)" % [lo, hi])
-	fish.set_species("cipura")
-	assert_true(fish.colour_at(0.11, 0.8, 0).is_equal_approx(Fish3D.GOLD), "a gilthead bream has its gold brow")
-	fish.set_species("no_such_fish")
-	assert_eq(fish._shape, Fish3D.DEFAULT_SHAPE, "an unknown species takes the default body")
+	fish.set_species("levrek")
+	assert_true(fish.model.hinge.x > 0.0, "the jaws turn on the corner of the mouth")
+	fish.show_along(PackedVector3Array([Vector3.ZERO, Vector3.RIGHT * 0.2, Vector3.RIGHT * 0.4]), Vector3.UP, 0.4, 0.3)
+	for mat: ShaderMaterial in fish._mats:
+		assert_near(float(mat.get_shader_parameter("gape")), 0.3, "skin, fins and eyes open together", 1e-4)
 	fish.free()
 
 
 func test_a_squid_has_fins_and_arms_not_a_tail() -> void:
 	var fish := Fish3D.new()
 	fish.set_species("kalamar")
-	assert_true(fish.is_squid(), "the squid is drawn as a squid")
-	assert_true(fish.height(0.1) < fish.height(0.5), "thin arms before the mantle")
-	assert_true(fish.height(0.99) < fish.height(0.5), "the mantle narrows to its tip")
-	var spine := PackedVector3Array()
-	for i in 10:
-		spine.append(Vector3(0.0, 1.0, -10.0 - 0.06 * i))
-	fish.show_along(spine, Vector3.UP, 0.5)
-	var box := (fish._mesh as ArrayMesh).get_aabb()
-	assert_true(box.size.x > 0.08, "its fins spread to the sides (%.2f m)" % box.size.x)
+	assert_true(fish.model.is_squid(), "the squid is made as a squid")
+	assert_true(not FishModel.of("lufer").is_squid(), "and a bluefish is not")
 	fish.free()
 
 
@@ -186,11 +186,12 @@ func test_the_screen_feeds_the_scene_effects_through_a_fight() -> void:
 		screen._update_scene_effects()
 		if int(screen._water.shader_parameter("shadow_count")) > 0:
 			saw_shadow = true
-		if screen._water.fish_hand.visible:
+		screen._step_shot(1.0 / 30.0)
+		if screen._water.shot.fish.visible:
 			saw_landing_fish = true
 	assert_true(saw_shadow, "a fish near the shore is a shadow in the water")
 	assert_true(saw_landing_fish, "and the landing shows the fish on the line")
-	assert_eq(screen._water.fish_hand.species_id, species_id, "in its own species' look")
+	assert_eq(screen._water.shot.fish.species_id, species_id, "in its own species' look")
 	screen.free()
 
 

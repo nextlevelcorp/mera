@@ -95,30 +95,21 @@ func _draw_fish(f: Dictionary, c: Vector2, r: float) -> void:
 	var t := float(f["drop_t"])
 	if t < 0.0:
 		return
-	var look: Array = LandingView.LOOKS.get(String(f["species_id"]), LandingView.LOOKS["istavrit"])
 	var at := c + (f["pos"] as Vector2) * r * 0.95
 	var dir := Vector2.from_angle(float(f["heading"]))
 	var side := Vector2(-dir.y, dir.x)
-	var len_px := clampf(float(f["length_cm"]) / 30.0, 0.4, 1.3) * r * 0.6
-	var w := len_px * 0.17
-	var flick := sin(_t * 9.0 + float(f["length_cm"])) * 0.25
-	var head := at + dir * len_px * 0.5
-	var tail := at - dir * len_px * 0.5
-	var tail_dir := (-dir).rotated(flick)
-	var body := PackedVector2Array([head, at + dir * len_px * 0.2 + side * w, at - dir * len_px * 0.25 + side * w * 0.7, tail,
-		at - dir * len_px * 0.25 - side * w * 0.7, at + dir * len_px * 0.2 - side * w])
-	if String(look[3]) == "squid":
-		# A squid swims mantle first: the fins' diamond at the front, the arms trailing.
-		for a in 8:
-			var d := tail_dir.rotated((float(a) - 3.5) * 0.09)
-			draw_line(tail, tail + d * w * (2.6 + 0.4 * sin(_t * 5.0 + float(a))), (look[0] as Color).darkened(0.15), maxf(w * 0.25, 1.2), true)
-		draw_colored_polygon(PackedVector2Array([head, at + dir * len_px * 0.2 + side * w * 1.8, at + dir * len_px * 0.05, at + dir * len_px * 0.2 - side * w * 1.8]), Color(look[0] as Color, 0.85))
-	else:
-		draw_colored_polygon(PackedVector2Array([tail, tail + tail_dir.rotated(0.5) * w * 2.4, tail + tail_dir * w * 1.2, tail + tail_dir.rotated(-0.5) * w * 2.4]), (look[0] as Color).darkened(0.1))
-	draw_colored_polygon(body, look[0])
-	draw_line(head - dir * len_px * 0.1, tail + dir * len_px * 0.1, (look[1] as Color).darkened(0.1), maxf(w * 0.35, 1.5), true)
-	draw_circle(head - dir * len_px * 0.12 + side * w * 0.45, maxf(w * 0.18, 1.5), Color(0.05, 0.05, 0.05))
-	draw_circle(head - dir * len_px * 0.12 - side * w * 0.45, maxf(w * 0.18, 1.5), Color(0.05, 0.05, 0.05))
+	var len_px := clampf(float(f["length_cm"]) / 22.0, 0.6, 1.4) * r * 0.8
+	# Seen from above: a wave runs down the body to the tail.
+	var spine := PackedVector2Array()
+	for i in 9:
+		var u := float(i) / 8.0
+		spine.append(at + dir * len_px * (0.5 - u) + side * sin(_t * 7.0 + float(f["length_cm"]) - u * 3.6) * u * u * len_px * 0.08)
+	var picture := FishPicture.held_by(self, String(f["species_id"]), true)
+	var under := PackedVector2Array()
+	for p: Vector2 in spine:
+		under.append(p + Vector2(0.03, 0.05) * r)
+	FishPicture.draw_bent(self, picture, under, len_px, false, Color(0.0, 0.05, 0.1, 0.28))
+	FishPicture.draw_bent(self, picture, spine, len_px, false, Color(0.86, 0.96, 1.0))
 	if bool(f["new"]) and t < 1.6:
 		# The splash it made going in.
 		var k := t / 1.6

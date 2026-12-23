@@ -112,19 +112,8 @@ func test_the_new_fish_bite_at_their_shores() -> void:
 
 
 func test_each_new_fish_is_drawn_as_itself() -> void:
-	var fish := Fish3D.new()
 	var marks := {}
 	for id: String in NEW:
-		assert_true(LandingView.LOOKS.has(id) and Fish3D.SHAPES.has(id), "%s has colours and a shape" % id)
-		marks[LandingView.LOOKS[id][3]] = true
-		fish.set_species(id)
-		var plain := fish.colour_at(0.5, 0.95, 0)
-		var marked := false
-		for i in Fish3D.RINGS:
-			for up: float in [0.0, 0.25, 0.5]:
-				var c := fish.colour_at(float(i) / float(Fish3D.RINGS - 1), up, 0)
-				if absf(c.get_luminance() - plain.get_luminance()) > 0.15 or absf(c.r - plain.r) > 0.3:
-					marked = true
-		assert_true(marked, "%s shows its mark on the 3D body" % id)
+		var look: Dictionary = FishModel.looks()["species"][id]
+		marks[str(look["marks"])] = true
 	assert_eq(marks.size(), NEW.size(), "four different marks")
-	fish.free()

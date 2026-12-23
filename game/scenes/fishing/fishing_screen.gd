@@ -24,8 +24,6 @@ const SPEED_UP := 4.0
 
 enum Phase { READY, CHARGE, FLIGHT, WAIT, FIGHT, LIFT, RESULT }
 
-const LIFT_RISE_S := 0.8   ## landed fish: time to swing it up out of the water
-const LIFT_HOLD_S := 1.8   ## then it hangs and kicks before the result shows
 
 ## Emitted by leave() with the FishingResult.
 signal finished(result: Dictionary)
@@ -144,11 +142,8 @@ var _drift_hint_shown := false
 var _hook_drift_m := 0.0
 var _hook_distance_m := 0.0
 var _toast_s := 0.0
-var _lift_t := 0.0
-var _lift_from := Vector2.ZERO
 var _swing := 0.0
 var _swing_v := 0.0
-var _drip_clock := 0.0
 var _result := {}
 ## A link challenge being fished (Challenge), from the request; empty otherwise.
 var challenge := {}
@@ -256,9 +251,11 @@ func setup(save_path: String = SaveFile.DEFAULT_PATH) -> void:
 	_ui.add_child(_bait_screen)
 	# Under every control: the close-up landing, then the bucket.
 	_landing_view = LandingView.new()
+	_landing_view.shot = _water.shot
 	_ui.add_child(_landing_view)
 	_ui.move_child(_landing_view, 0)
 	_unhook_view = UnhookView.new()
+	_unhook_view.shot = _water.shot
 	_ui.add_child(_unhook_view)   # over the keys: it has its own
 	_unhook_view.finished.connect(_on_unhooked)
 	_bucket_view = BucketView.new()
@@ -270,6 +267,7 @@ func setup(save_path: String = SaveFile.DEFAULT_PATH) -> void:
 	_motion = DeviceMotion.new()
 	add_child(_motion)
 	apply_conditions()
+	_water.shot.warm()
 	_apply_settings()
 	_build_debug()
 	_set_phase(Phase.READY)
@@ -867,7 +865,6 @@ func _start_fight(hooked: Dictionary) -> void:
 	_fish = FishBody.new(float(_fight_ctx["play"]["fish_length_cm"]) / 100.0, _fish_world())
 	if _water:
 		_water.fish_world.set_species(String(_fight_ctx["species"]["id"]))
-		_water.fish_hand.set_species(String(_fight_ctx["species"]["id"]))
 	_fx = SplashFx.new(_session.seed_counter)
 	_last_state = ""
 	_last_distance = -1.0
@@ -958,17 +955,10 @@ func _finish_fight() -> void:
 		# The catch: a firm buzz and a moment of slow motion.
 		Input.vibrate_handheld(90)
 		_land_slow_t = 0.0
-		if _hud["in_landing"]:
-			# The player reeled it up the wall: swing it over the rail.
-			_lift_t = LIFT_RISE_S
-			_landing_view.finish("over")
-		else:
-			_lift_t = 0.0
-			_lift_from = WaterView.project(_fish_world(), 0.0, _overlay.size)
-			_swing = 1.1
-			_swing_v = 0.0
-			_fx.splash(_lift_from, _fish_world(), 0.9)
-			_snd("splash", -2.0)
+		if not _landing_view.visible:
+			_open_landing()   # the debug menu lands a fish that is still in the water
+			_landing_view.lift = 1.0
+		_landing_view.finish("over")
 		_set_phase(Phase.LIFT)
 		return
 	if outcome in [FightSim.OUTCOME_LINE_BREAK, FightSim.OUTCOME_LEADER_CUT]:
@@ -979,55 +969,47 @@ func _finish_fight() -> void:
 	_landing_view.finish("fall")   # lost on the wall: it falls back
 	if outcome == FightSim.OUTCOME_LOST_AT_EDGE:
 		# It drops back into the water.
-		_fx.splash(_lift_from, _fish_world(), 0.9)
 		_snd("splash", -2.0)
 	_show_result()
 	_set_phase(Phase.RESULT)
 
 
-## The landed fish is swung out of the water and hangs from the line: a
-## damped pendulum (pillar 3: oscillation) kicked by the fish's own flapping.
+## The fish out of the water hangs from the line: a damped pendulum (pillar
+## 3: oscillation) kicked by the fish's own flapping.
 func _step_lift(delta: float) -> void:
-	_lift_t += delta
-	var gravity_term := -12.0 * sin(_swing)
-	var kick := 0.0
-	if _landing_now():
-		if _hud["kicking"]:
-			kick = 16.0 * sin(_time * 9.0)
-	elif _lift_t > LIFT_RISE_S:
-		kick = 9.0 * sin(_lift_t * 7.3) * maxf(0.0, sin(_lift_t * 1.7))
-	_swing_v += (gravity_term - 1.6 * _swing_v + kick) * delta
+	var kick := 16.0 * sin(_time * 9.0) if _landing_now() and _hud["kicking"] else 0.0
+	_swing_v += (-12.0 * sin(_swing) - 1.6 * _swing_v + kick) * delta
 	_swing += _swing_v * delta
 	if _landing_view.visible:
 		_landing_view.swing = _swing
-		_landing_view.light = float(_env.get("light", 1.0))
 		if _landing_now():
 			_landing_view.lift = float(_hud["lift"])
 			_landing_view.kicking = bool(_hud["kicking"])
 			_landing_view.tension_share = float(_hud["tension_ratio"])
-	_drip_clock -= delta
-	if _drip_clock <= 0.0 and (_lift_t > LIFT_RISE_S * 0.5 or _landing_now()):
-		_drip_clock = 0.18
-		var tail := _lift_points()[1]
-		_fx.splash(tail, _fish_world(), 0.12)
-	# Reeled up the wall: the result waits for the swing over the rail, and a
-	# landed fish is unhooked first (2026-12-19).
-	var shown := _landing_view.is_done() if _landing_view.ended() else _lift_t >= LIFT_RISE_S + LIFT_HOLD_S
-	if phase == Phase.LIFT and shown:
+	# The result waits for the swing over the rail, and a landed fish is
+	# unhooked first (2026-12-19).
+	if phase == Phase.LIFT and _landing_view.is_done():
 		if _result.get("outcome", "") == FightSim.OUTCOME_LANDED and not _unhooked:
 			if not _unhook_view.visible:
 				_open_unhook()
-			_unhook_view.light = float(_env.get("light", 1.0))
 			_unhook_view.advance(delta)
 			return
 		_show_result()
 		_set_phase(Phase.RESULT)
 
 
+func _open_landing() -> void:
+	_toast_s = 0.0   # a tip of the fight has nothing to say here
+	_swing = 0.5
+	_swing_v = 0.0
+	_landing_view.open(String(_fight_ctx["species"]["id"]), float(_fight_ctx["play"]["fish_length_cm"]), FightSim.lift_height(_k, _fight_ctx["position"]), String(_fight_ctx["position"].get("stage", "bridge")))
+	_landing_view.thrash = CatchModel.n(float(_fight_ctx["species"]["surface_thrash"]))
+
+
 func _open_unhook() -> void:
 	var sp: Dictionary = _fight_ctx["species"]
 	_unhook = _session.start_unhook(_fight_ctx)
-	_unhook_view.open(_unhook, sp, float(_fight_ctx["play"]["fish_length_cm"]), String(_fight_ctx["position"].get("stage", "bridge")), tr("FISH_CATCH_SHORT") % [tr(sp["name_key"]), float(_fight_ctx["play"]["fish_length_cm"])])
+	_unhook_view.open(_unhook, sp, float(_fight_ctx["play"]["fish_length_cm"]), tr("FISH_CATCH_SHORT") % [tr(sp["name_key"]), float(_fight_ctx["play"]["fish_length_cm"])])
 
 
 func _on_unhooked() -> void:
@@ -1054,20 +1036,7 @@ func debug_unhook(species_id: String) -> void:
 	var sp := _species_by_id(species_id)
 	var cm := 0.5 * (float(sp["length_min_cm"]) + float(sp["length_max_cm"]))
 	_unhook = Unhook.new(_k, sp, sites[_debug_site], _rng.randi())
-	_unhook_view.light = float(_env.get("light", 1.0))
-	_unhook_view.open(_unhook, sp, cm, String(_ctx["position"].get("stage", "bridge")), tr("FISH_CATCH_SHORT") % [tr(sp["name_key"]), cm])
-
-
-## Screen position of the hook (fish's mouth) and of the tail while lifted.
-func _lift_points() -> PackedVector2Array:
-	var size := _overlay.size
-	var tip := _rod.tip()
-	var hang := tip + Vector2(0.0, size.y * 0.30)
-	var r := float(_hud["lift"]) if _landing_now() else smoothstep(0.0, LIFT_RISE_S, _lift_t)
-	var mouth := _lift_from.lerp(hang, r) + Vector2(0.0, -size.y * 0.08 * sin(PI * r))
-	var length_px := _lift_length_px()
-	var dir := Vector2(sin(_swing), cos(_swing))
-	return PackedVector2Array([mouth, mouth + dir * length_px])
+	_unhook_view.open(_unhook, sp, cm, tr("FISH_CATCH_SHORT") % [tr(sp["name_key"]), cm])
 
 
 ## The fight's landing: the fish hangs on the line and the player reels it up.
@@ -1075,32 +1044,35 @@ func _landing_now() -> bool:
 	return phase == Phase.FIGHT and not _hud.is_empty() and bool(_hud["in_landing"])
 
 
-func _lift_length_px() -> float:
-	var size := _overlay.size
-	var aspect := size.x / maxf(size.y, 1.0)
-	var px_per_m := size.x / ((NEAR_DRAW_M + 1.0) * aspect * WaterView.FOV)
-	return clampf(float(_fight_ctx["play"]["fish_length_cm"]) / 100.0 * FISH_DRAW_SCALE * px_per_m, 40.0, 230.0)
-
-
+## The camera's close shots: to the fish while it is lifted out and unhooked,
+## back to the angler's eye after.
+func _step_shot(delta: float) -> void:
+	var shot := _water.shot
+	if _unhook_view.is_open():
+		shot.pose_unhook(_unhook_view, delta)
+	elif _landing_view.visible:
+		shot.pose_landing(_landing_view)
+	elif shot.shot != CloseShot.NONE:
+		shot.release()
+	shot.step(delta)
 
 
 ## Fish and water effects in the 3D scene this frame (roadmap R6): a fish
-## under the water is a shadow in the sea shader, one in the air (a jump) or
-## on the line (the landing and the lift) is a lit mesh, and the rings and
-## boils are drawn by the sea itself.
+## under the water is a shadow in the sea shader, one in the air (a jump) is
+## a lit mesh, and the rings and boils are drawn by the sea itself. A fish on
+## the line and in the hand is the close shot's (_step_shot).
 func _update_scene_effects() -> void:
 	var size := _overlay.size
 	if size.x < 2.0 or _water == null:
 		return
 	_water.fish_world.hide_fish()
-	_water.fish_hand.hide_fish()
 	var shadow := PackedVector2Array()
 	var shadow_strength := 0.0
 	var shadow_radius := 0.1
 	var extra: Array[Vector4] = []
-	var lifted := _lifted() or _landing_now()
-	if lifted and not _fight_ctx.is_empty():
-		_show_fish_on_the_line(size)
+	if _water.shot.is_on():
+		if _water.shot.ring.w > 0.0:
+			extra.append(_water.shot.ring)
 	elif phase == Phase.FIGHT and not _hud.is_empty() and _fish != null:
 		var outcome: String = _hud["outcome"]
 		var line_gone := outcome == FightSim.OUTCOME_LINE_BREAK or outcome == FightSim.OUTCOME_LEADER_CUT
@@ -1146,28 +1118,6 @@ func _show_jumping_fish(spine: PackedVector2Array) -> void:
 	_water.fish_world.show_along(pts, Vector3.UP, length)
 
 
-## The landing and the lift: the fish hangs from the rod tip, swinging, in
-## the camera's space at the depth of the tip (Rig3D.DEPTH_TIP).
-func _show_fish_on_the_line(size: Vector2) -> void:
-	var ends := _lift_points()
-	var mouth: Vector2 = ends[0]
-	var dir := (ends[1] - mouth).normalized()
-	var side := Vector2(-dir.y, dir.x)
-	var length_px := _lift_length_px()
-	var landed_calm := _lift_t > LIFT_RISE_S and not _landing_now()
-	var flap := 0.18 if landed_calm else 0.05
-	if _landing_now():
-		flap = 0.3 if _hud["kicking"] else 0.04
-	var z := Rig3D.DEPTH_TIP
-	var pts := PackedVector3Array()
-	for i in FishBody.SEGMENTS:
-		var s := float(i) / float(FishBody.SEGMENTS - 1)
-		var sway := sin(_time * 11.0 - s * 4.0) * flap * length_px * s * s
-		pts.append(Rig3D.lift_point(mouth + dir * s * length_px + side * sway, z, size))
-	var metres_per_px := z * WaterView.FOV / size.y
-	_water.fish_hand.show_along(pts, Vector3(side.x, -side.y, 0.0), length_px * metres_per_px)
-
-
 func _fight_effects(delta: float) -> void:
 	var pos := _fish_world()
 	var state: String = _hud["fish_state"]
@@ -1205,13 +1155,8 @@ func _fight_effects(delta: float) -> void:
 	# The landing begins: the fish comes out of the water on the line.
 	if _hud["in_landing"] and not _was_landing:
 		_was_landing = true
-		_lift_from = WaterView.project(pos, 0.0, _overlay.size)
-		_swing = 0.5
-		_swing_v = 0.0
-		_fx.splash(_lift_from, pos, 0.8)
 		_snd("splash", -3.0)
-		_landing_view.open(String(_fight_ctx["species"]["id"]), float(_fight_ctx["play"]["fish_length_cm"]), float(_hud["lift_height_m"]), String(_fight_ctx["position"].get("stage", "bridge")))
-		_landing_view.thrash = CatchModel.n(float(_fight_ctx["species"]["surface_thrash"]))
+		_open_landing()
 		_ui.distance_label.visible = false   # the wall's ruler gives the height now
 	if _hud["in_landing"]:
 		_step_lift(delta)
@@ -1255,7 +1200,6 @@ func _jump_height() -> float:
 		return 0.0
 	var total := float(_k["JUMP_S"])
 	return 0.9 * sin(PI * clampf(1.0 - float(_hud["jump_left_s"]) / total, 0.0, 1.0))
-
 
 
 # ------------------------------------------------------------------ physics of the view
@@ -1335,11 +1279,11 @@ func _line_end(size: Vector2) -> Vector2:
 			return WaterView.project(_wait_lure_world(), 0.03 * sin(_time * 2.1), size)
 		Phase.FIGHT:
 			if _landing_now():
-				return _lift_points()[0]
+				return _dangle
 			return WaterView.project(_fish_world(), _jump_height(), size)
 		Phase.LIFT, Phase.RESULT:
 			if _lifted():
-				return _lift_points()[0]
+				return _dangle
 			if not _hud.is_empty():
 				return WaterView.project(_fish_world(), 0.0, size)
 	return Vector2.ZERO
@@ -1542,17 +1486,12 @@ func _process(delta: float) -> void:
 	_toast_s = maxf(_toast_s - delta, 0.0)
 	_ui.toast_label.visible = _toast_s > 0.0
 	_fx.step(delta)
+	_step_shot(delta)
 	_update_scene_effects()
 	_update_texts()
 	var striking: bool = phase == Phase.WAIT and _wait_state.get("phase", "") == WaitSim.PHASE_TAKE
 	_ui.refresh_instruments(delta, power_at(_charge_s) if phase == Phase.CHARGE else 0.0, striking)
 	_overlay.queue_redraw()
-
-
-# ------------------------------------------------------------------ drawing
-
-
-
 
 
 ## The kind of standing place scene for this position: the debug override,
@@ -1589,25 +1528,7 @@ func apply_stage() -> void:
 			_water.stage.set_people(colors)
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 # ------------------------------------------------------------------ input
-
-
-
 
 
 func _on_main_down() -> void:
@@ -1643,15 +1564,6 @@ func _on_main_up() -> void:
 # ------------------------------------------------------------------ UI
 
 
-
-
-
-
-
-
-
-
-
 ## The catch attempt explained (PRD F10): the stage numbers behind the result
 ## in words the player can act on.
 func _show_why() -> void:
@@ -1676,10 +1588,6 @@ func _show_why() -> void:
 	_ui.why_text.text = "\n\n".join(texts)
 	_ui.result_panel.visible = false
 	_ui.why_panel.visible = true
-
-
-
-
 
 
 func _change_setting(key: String, value: Variant) -> void:

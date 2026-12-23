@@ -84,7 +84,7 @@ var _sun: DirectionalLight3D
 var _root: Node3D
 var gulls_mm: MultiMeshInstance3D
 var fish_world: Fish3D
-var fish_hand: Fish3D
+var shot: CloseShot              ## the camera's close shots of a fish
 var _light := 1.0
 var _chop := 0.3
 
@@ -145,8 +145,8 @@ func _init() -> void:
 	root.add_child(fish_world)
 	rig3d = Rig3D.new()
 	camera.add_child(rig3d)
-	fish_hand = Fish3D.new()
-	camera.add_child(fish_hand)
+	shot = CloseShot.new(self)
+	root.add_child(shot)
 	RenderingServer.directional_shadow_atlas_set_size(SHADOW_ATLAS, false)
 	_sun.shadow_enabled = true
 	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
@@ -287,7 +287,24 @@ func set_fish_shadow(spine: PackedVector2Array, radius_m: float, strength: float
 
 func set_view_yaw(yaw: float) -> void:
 	view_yaw = yaw
-	camera.rotation.y = yaw
+	if not shot.is_on():
+		camera.rotation.y = yaw
+
+
+## The camera away from the angler's eye (CloseShot): its place, its field of
+## view as a share of FOV, how far the picture's middle has moved from the
+## horizon to the lens (0..1), and how far the standing place is lifted. The
+## rig keeps pointing out over the water, so it leaves the picture.
+func set_shot(xf: Transform3D, zoom: float, centred: float, raise: float) -> void:
+	camera.transform = xf
+	var size := CAM_NEAR * FOV * zoom
+	camera.set_frustum(size, Vector2(0.0, -(0.5 - HORIZON) * size * (1.0 - centred)), CAM_NEAR, 9000.0)
+	rig3d.transform = Transform3D(xf.basis.inverse() * Basis(Vector3.UP, view_yaw), Vector3.ZERO)
+	rig3d.visible = centred < 0.5
+	if stage != null:
+		stage.position.y = Stage3D.DECK_Y + raise
+	# Up close the sun's shadows need the whole of their map near the camera.
+	_sun.directional_shadow_max_distance = lerpf(40.0, 3.0, centred)
 
 
 func set_shadows(on: bool) -> void:

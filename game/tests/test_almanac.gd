@@ -94,4 +94,4 @@ func test_istanbul_has_twenty_species_and_every_fish_has_a_look() -> void:
 				ids[e["species_id"]] = true
 	assert_true(ids.size() >= 20, "at least 20 species across Istanbul's three shores (%d)" % ids.size())
 	for sp: Dictionary in Db.database()["species"]:
-		assert_true(LandingView.LOOKS.has(sp["id"]), "%s has its colours" % sp["id"])
+		assert_true(FishModel.looks()["species"].has(sp["id"]), "%s has its look" % sp["id"])

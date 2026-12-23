@@ -51,6 +51,10 @@ func shore_plane() -> Vector3:
 	return Vector3(0.0, SLOPE, DECK_Y + SLOPE * EDGE_Z)
 
 
+func landing_spot() -> Transform3D:
+	return Transform3D(Basis(Vector3.RIGHT, atan(SLOPE)), Vector3(0.0, SLOPE * 0.55, -0.55))
+
+
 ## The sand with the wash on it, or plain sand without the texture set.
 static func sand_material() -> Material:
 	var dir := "%s/coast_sand_01" % ASSET_DIR

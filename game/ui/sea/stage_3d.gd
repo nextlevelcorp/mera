@@ -52,6 +52,7 @@ var lamp_step := 20.0
 var lamp_height := 5.2
 var near_at := Vector3(-3.0, 4.2, -1.2)   ## the light near the angler: lights the hands, the rod and the near edge
 var look := ""                      ## a variant of the kind (Rocks3D: "armour"), set by make()
+var foot := Vector2(0.05, 0.35)      ## where a fish comes up clear of the place: to the side, and past the edge
 var rail_h := 0.0                   ## the height of a rail to lay a rod on; 0: the anglers bring a rod holder
 
 var _people: Array[Node3D] = []
@@ -91,6 +92,12 @@ func build() -> void:
 	_build_lamps(_steel)
 	for i in people_at.size():
 		_build_person(i)
+
+
+## Where a landed fish is laid down to be unhooked (stage space: x along the
+## edge, y up from the deck, z out over the water), its y square to the ground.
+func landing_spot() -> Transform3D:
+	return Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, -0.55))
 
 
 ## The deck, the rail or coping and everything else of the place itself.
