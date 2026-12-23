@@ -31,6 +31,12 @@ func _init(screen: FishingScreen) -> void:
 func _draw() -> void:
 	_aim_at = Vector2.INF
 	marks.queue_redraw()
+	if scr._water.shot.is_on():
+		# The camera is at the fish: nothing here is where it draws it.
+		if scr._water.stage != null:
+			scr._water.stage.pose(scr._neighbours.people, scr._time)
+		scr._water.rig3d.pose(scr._rig, scr._rod.points(), size)
+		return
 	match scr.phase:
 		FishingScreen.Phase.READY, FishingScreen.Phase.CHARGE:
 			_draw_line(false)

@@ -108,6 +108,10 @@ class AlbumCard extends Control:
 		custom_minimum_size = AlbumPanel.CARD
 		mouse_filter = Control.MOUSE_FILTER_PASS
 
+	func _ready() -> void:
+		var shadow := Color.TRANSPARENT if card["caught"] else Color(UiTheme.INK_SOFT, 0.45)
+		add_child(FishPicture.make(String(card["species_id"]), Vector2(AlbumPanel.CARD.x * 0.46, 78), 184.0, shadow))
+
 	func _draw() -> void:
 		var medal := String(card["medal"])
 		var box := StyleBoxFlat.new()
@@ -116,11 +120,6 @@ class AlbumCard extends Control:
 		box.set_border_width_all(4 if medal in ["silver", "gold"] else 2)
 		box.border_color = AlbumPanel.MEDAL_COLOURS.get(medal, UiTheme.LINE)
 		draw_style_box(box, Rect2(Vector2.ZERO, AlbumPanel.CARD))
-		var c := Vector2(AlbumPanel.CARD.x * 0.46, 78)
-		if card["caught"]:
-			CatchCard.draw_fish(self, String(card["species_id"]), c, 170.0)
-		else:
-			CatchCard.draw_fish(self, String(card["species_id"]), c, 170.0, Color(UiTheme.INK_SOFT, 0.45))
 		# The medal: a disc with a rim and a glint; an empty ring before a catch.
 		var m := Vector2(AlbumPanel.CARD.x - 30, 30)
 		if AlbumPanel.MEDAL_COLOURS.has(medal):

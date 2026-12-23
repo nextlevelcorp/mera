@@ -1,0 +1,387 @@
+"""Paints the skins of the game's fish from game/data/fish_looks.json.
+
+Per species: game/assets/fish/ID.webp, one side of the body unrolled: across is
+the way from the snout to the tail base (the head gets more room, WARP), down
+is the way round from the back (top) to the belly. RGB is the colour, alpha the
+relief (gill cover, mouth, lateral line; 128 is flat). scales.png is one tile of
+8 x 8 overlapping scales for all: normal in RG, the scales' edges in B, a number
+of its own for each scale in A. The model (FishModel) and the shader
+(fish_body.gdshader) put them together. Everything is drawn by this code: no
+photograph or other source is used.
+
+Usage: python3 -I tools/fish/build_fish.py [ids...]      (needs numpy, Pillow)
+"""
+import json
+import sys
+import zlib
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageFilter
+
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / "game/assets/fish"
+W, H = 1024, 512
+WARP = 0.72          # texture u = s ** WARP (fish_body.gdshader and FishModel agree)
+
+U, V = np.meshgrid((np.arange(W) + 0.5) / W, (np.arange(H) + 0.5) / H)
+S = U ** (1.0 / WARP)              # 0 snout to 1 tail base
+Y = np.cos(V * np.pi)              # +1 back to -1 belly
+
+
+def rgb(code):
+    return np.array([int(code[i:i + 2], 16) for i in (1, 3, 5)]) / 255.0
+
+
+def step(a, b, x):
+    t = np.clip((x - a) / (b - a), 0.0, 1.0)
+    return t * t * (3.0 - 2.0 * t)
+
+
+def window(x, a, b, soft):
+    return step(a - soft, a + soft, x) * (1.0 - step(b - soft, b + soft, x))
+
+
+class Painter:
+    def __init__(self, name, look):
+        self.look = look
+        self.rng = np.random.default_rng(zlib.crc32(name.encode()))
+        self.c = np.zeros((H, W, 3))
+        self.h = np.full((H, W), 0.5)
+        self.gill = look["pectoral"][0] - 0.035 if "pectoral" in look else 0.2
+
+    def noise(self, fx, fy, octaves=4):
+        """Smooth noise in -1..1, fx by fy cells over the skin."""
+        total, amp, out = 0.0, 1.0, np.zeros((H, W))
+        for _ in range(octaves):
+            nx, ny = max(int(fx), 1) + 3, max(int(fy), 1) + 3
+            grid = self.rng.uniform(-1, 1, (ny, nx)).astype(np.float32)
+            x, y = S * fx, V * fy
+            ix, iy = x.astype(int), y.astype(int)
+            tx, ty = x - ix, y - iy
+            tx, ty = tx * tx * (3 - 2 * tx), ty * ty * (3 - 2 * ty)
+            a = grid[iy % ny, ix % nx] * (1 - tx) + grid[iy % ny, (ix + 1) % nx] * tx
+            b = grid[(iy + 1) % ny, ix % nx] * (1 - tx) + grid[(iy + 1) % ny, (ix + 1) % nx] * tx
+            out += (a * (1 - ty) + b * ty) * amp
+            total += amp
+            amp *= 0.5
+            fx, fy = fx * 2, fy * 2
+        return out / total
+
+    def blend(self, colour, amount):
+        a = np.clip(amount, 0, 1)[:, :, None]
+        self.c = self.c * (1 - a) + (rgb(colour) if isinstance(colour, str) else np.asarray(colour)) * a
+
+    def shade(self, factor, amount):
+        self.c *= 1.0 + (factor - 1.0) * np.clip(amount, 0, 1)[:, :, None]
+
+    # ---------------------------------------------------------------- the body
+    def ground(self):
+        l = self.look
+        wob = self.noise(9, 5) * 0.16
+        self.c[:] = rgb(l["belly"])
+        self.blend(l["flank"], step(-0.80, -0.18, Y + wob))
+        self.blend(l["back"], step(0.20, 0.80, Y + wob * 0.8))
+        self.shade(0.80, step(0.72, 1.0, Y))                       # the ridge of the back
+        self.shade(1.0 + 0.10, np.maximum(self.noise(26, 12), 0))
+        self.shade(0.90, np.maximum(-self.noise(40, 14), 0))
+        self.speckle(0.05)
+
+    def speckle(self, amount):
+        fine = self.rng.normal(0, 1, (H, W))
+        fine = np.asarray(Image.fromarray((fine * 40 + 128).clip(0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8))) / 128.0 - 1.0
+        self.c *= 1.0 + fine[:, :, None] * amount
+
+    def gill_edge(self, k=1.0):
+        """Where the edge of the gill cover runs, as s for each height."""
+        return self.gill * k + 0.030 * (1.0 - (Y * 1.05 + 0.10) ** 2) - 0.055 * step(0.45, 1.0, Y) - 0.05 * step(0.35, 1.0, -Y)
+
+    def head(self):
+        l = self.look
+        d = S - self.gill_edge()
+        side = window(Y, -0.88, 0.62, 0.12)
+        self.shade(0.60, np.exp(-((d - 0.006) / 0.0055) ** 2) * side)        # the slit behind the cover
+        self.shade(1.13, np.exp(-((d + 0.009) / 0.006) ** 2) * side)
+        self.h += 0.20 * (1 - step(-0.010, 0.004, d)) * step(-0.10, -0.012, d) * side
+        inner = S - self.gill_edge(0.74)
+        arc = window(Y, -0.75, 0.25, 0.15)
+        self.shade(0.80, np.exp(-((inner - 0.002) / 0.004) ** 2) * arc)       # the fold in front of it
+        self.shade(1.07, np.exp(-((inner + 0.008) / 0.006) ** 2) * arc)
+        self.h += 0.09 * (1 - step(-0.006, 0.004, inner)) * step(-0.07, -0.01, inner) * arc
+        es, ey, er = l["eye"][:3]
+        o = OUTLINES[l["outline"]]
+        ey = np.clip(ey / np.interp(es, *zip(*o["top"])), -0.9, 0.95)
+        near = np.hypot((S - es) / er, (Y - ey) * 0.5 * l["depth"] / er * 0.9)
+        self.shade(0.62, 1 - step(1.0, 1.32, near))                            # the socket
+        self.shade(1.10, window(near, 1.35, 1.6, 0.12))
+        self.h -= 0.16 * (1 - step(0.95, 1.4, near))
+        # The jaw: a plate from the snout to the corner of the mouth.
+        cs, cy = l["mouth"][0], l["mouth"][1]
+        low = np.interp(cs, *zip(*o["bottom"]))
+        cy = np.clip(cy / low if cy < 0 else cy / np.interp(cs, *zip(*o["top"])), -0.72, 0.9)
+        t = np.clip(S / cs, 0, 1.25)
+        line = cy * np.minimum(t, 1.0) ** 1.2
+        jaw = np.exp(-((Y - line - 0.10) / 0.09) ** 2) * (1 - step(0.95, 1.12, t))
+        self.shade(1.08, jaw)
+        self.h += 0.10 * jaw
+        self.shade(0.62, np.exp(-((Y - line + 0.03) / 0.045) ** 2) * window(t, 0.2, 1.05, 0.08) * 0.8)
+        self.shade(0.72, np.exp(-(((S - cs * 1.05) / 0.006) ** 2 + ((Y - cy) / 0.10) ** 2)))
+        for off in (0.62, 0.74):                                                # nostrils
+            q = np.hypot((S - es * off) / 0.0042, (Y - (ey + 0.10)) * 0.5 * l["depth"] / 0.0042)
+            self.shade(0.35, 1 - step(0.6, 1.2, q))
+        self.shade(0.90, step(0.5, 1.0, -Y) * (1 - step(0.10, 0.25, S)) * 0.5)
+
+    def line_at(self):
+        """The lateral line's height along the body."""
+        if self.look["outline"] == "jack" and "scutes" in self.look["marks"]:
+            return 0.44 - 0.42 * step(0.42, 0.60, S)
+        return 0.42 - 0.34 * step(self.gill, 0.95, S) ** 0.8
+
+    def lateral_line(self):
+        on = step(self.gill + 0.02, self.gill + 0.04, S)
+        beads = 0.65 + 0.35 * np.sin(S * self.look["scales"][0] * 2 * np.pi)
+        r = np.exp(-((Y - self.line_at()) / 0.022) ** 2) * on
+        self.shade(0.72, r * beads)
+        self.h += 0.08 * r * beads
+
+    # --------------------------------------------------------------- the marks
+    def scutes(self):
+        grow = step(0.30, 0.75, S) * (1 - step(0.985, 1.0, S))
+        half = 0.05 + 0.20 * grow
+        r = 1 - step(half * 0.75, half, np.abs(Y - self.line_at()))
+        plate = np.mod(S * 62, 1.0)
+        self.blend("#dfe5e2", r * 0.55 * step(self.gill + 0.02, self.gill + 0.05, S))
+        self.shade(0.55, r * (1 - step(0.05, 0.30, plate)) * step(self.gill + 0.02, 0.35, S))
+        self.h += 0.22 * r * plate * step(self.gill, 0.35, S)
+
+    def blob(self, s, y, rs, ry, colour, amount=1.0, rough=0.25):
+        q = np.hypot((S - s) / rs, (Y - y) / ry) + self.noise(34, 16) * rough
+        self.blend(colour, (1 - step(0.72, 1.18, q)) * amount)
+
+    def gill_spot(self):
+        self.blob(self.gill + 0.018, 0.34, 0.013, 0.13, "#14181b", 0.95)
+
+    def gill_blot(self):
+        self.blob(self.gill + 0.032, 0.40, 0.026, 0.20, "#23262b", 0.88)
+        if self.look["outline"] == "bream":
+            self.blob(self.gill + 0.004, 0.05, 0.013, 0.20, "#b4664e", 0.5)
+
+    def gill_red(self):
+        d = S - self.gill_edge()
+        self.blend("#b3382f", np.exp(-((d + 0.004) / 0.008) ** 2) * window(Y, -0.4, 0.5, 0.15) * 0.75)
+
+    def pectoral_blot(self):
+        s, y = self.look["pectoral"][:2]
+        self.blob(s + 0.004, y, 0.017, 0.17, "#20292c", 0.85)
+
+    def oblique_stripes(self):
+        c = Y - (S - 0.3) * 1.35 + self.noise(6, 4) * 0.05
+        on = step(-0.18, 0.10, Y) * step(self.gill + 0.02, self.gill + 0.09, S) * (1 - step(0.93, 0.98, S))
+        self.blend("#16243a", step(0.30, 0.72, np.sin(c * 2 * np.pi / 0.235)) * on * 0.92)
+
+    def mackerel(self):
+        phase = S * 27 + 1.1 * np.sin(Y * 5.5 + S * 9) + self.noise(12, 5) * 1.0
+        on = step(0.02, 0.22, Y + 0.06 * np.sin(S * 90)) * step(0.14, 0.22, S)
+        self.blend("#0f2733", step(-0.05, 0.45, np.sin(phase * 2 * np.pi)) * on * 0.93)
+        self.blend("#7fb8a4", step(0.10, 0.5, -np.sin(phase * 2 * np.pi)) * on * 0.30)
+        self.blend("#56686b", np.exp(-((Y + 0.05 + 0.03 * np.sin(S * 60)) / 0.03) ** 2) * step(self.gill, 0.4, S) * 0.45)
+
+    def silver_band(self):
+        self.blend("#234c63", step(0.36, 0.56, Y) * 0.65)
+        self.blend("#f4f8fa", window(Y, -0.05, 0.36, 0.07) * step(self.gill - 0.02, self.gill + 0.03, S) * 0.85)
+        self.blend("#8fc0b0", window(Y, 0.36, 0.46, 0.04) * 0.5)
+
+    def side_spot(self):
+        self.blob(0.50, 0.14, 0.030, 0.24, "#22262e", 0.88)
+
+    def long_lines(self, colour="#7d7a62", amount=0.42):
+        rows = self.look["scales"][1]
+        on = window(Y, -0.55, 0.80, 0.12) * step(self.gill + 0.03, self.gill + 0.07, S)
+        self.blend(colour, step(0.55, 0.95, np.cos(V * rows * np.pi * 1.0 * 2)) * on * amount)
+
+    def blue_lines(self):
+        self.long_lines("#4f79ad", 0.62)
+
+    def gold_lines(self):
+        self.long_lines("#c09a3e", 0.60)
+
+    def gold_brow(self):
+        es = self.look["eye"][0]
+        self.blend("#3c464c", window(S, es * 0.55, es * 0.98, 0.012) * step(0.70, 0.90, Y) * 0.6)
+        self.blend("#e8b63c", window(S, es * 0.62, es * 0.90, 0.010) * step(0.66, 0.80, Y) * 0.95)
+        self.blend("#d9a544", np.exp(-(((S - es * 1.32) / 0.022) ** 2 + ((Y - 0.05) / 0.26) ** 2)) * 0.45)
+
+    def bars(self, count, start, end, width, amount, low=-0.55, alternate=0.0):
+        for i in range(count):
+            at = start + (end - start) * i / (count - 1) + 0.012 * (1 - Y * Y)
+            k = 1.0 - alternate * (i % 2)
+            soft = width * 0.45
+            r = window(S, at - width * k, at + width * k, soft) * step(low - 0.25, low + 0.25, Y + self.noise(20, 8) * 0.15)
+            self.blend("#262a2c", r * amount * (0.75 + 0.25 * k))
+
+    def bars8(self):
+        self.bars(8, 0.33, 0.86, 0.013, 0.62, -0.45, 0.35)
+
+    def bars14(self):
+        self.bars(13, 0.27, 0.90, 0.0085, 0.78, -0.50, 0.45)
+
+    def faint_bars(self):
+        self.bars(5, 0.36, 0.78, 0.016, 0.24, -0.1)
+
+    def tail_saddle(self):
+        self.blob(0.945, 0.55, 0.030, 0.95, "#17191b", 0.96, 0.12)
+
+    def tail_ring(self):
+        self.blend("#15171a", window(S, 0.885, 0.955, 0.012) * (0.75 + 0.25 * step(-0.9, 0.2, Y)))
+
+    def tail_saddle_white(self):
+        self.blend("#f6f8f8", window(S, 0.855, 0.985, 0.012) * step(-0.65, -0.35, Y) * 0.95)
+        self.blend("#121417", window(S, 0.888, 0.955, 0.010) * step(-0.45, -0.15, Y))
+
+    def nape_band(self):
+        lean = 0.012 * Y
+        self.blend("#1b1d1c", window(S - lean, self.gill + 0.012, self.gill + 0.062, 0.014) * step(-0.35, 0.05, Y) * 0.94)
+
+    def tail_band(self):
+        self.blend("#1b1d1c", window(S, 0.850, 0.925, 0.016) * step(-0.85, -0.45, Y) * 0.94)
+
+    def blue_dots(self):
+        for _ in range(70):
+            s, y = self.rng.uniform(0.30, 0.86), self.rng.uniform(0.05, 0.85)
+            q = np.hypot((S - s) / 0.0042, (Y - y) * 0.5 * self.look["depth"] / 0.0042)
+            self.blend("#5f8fd0", (1 - step(0.5, 1.2, q)) * 0.85)
+
+    def back_specks(self):
+        for _ in range(90):
+            s, y = self.rng.uniform(0.25, 0.92), self.rng.uniform(0.35, 0.95)
+            q = np.hypot((S - s) / 0.0032, (Y - y) * 0.5 * self.look["depth"] / 0.0032)
+            self.blend("#2b363c", (1 - step(0.5, 1.2, q)) * 0.7)
+
+    def comber(self):
+        self.bars(9, 0.24, 0.92, 0.021, 0.0)
+        for i in range(9):
+            at = 0.22 + 0.70 * i / 8
+            r = window(S + self.noise(14, 6) * 0.006, at - 0.019, at + 0.019, 0.010) * step(-0.62, -0.25, Y + self.noise(18, 9) * 0.2)
+            self.blend("#6d3520", r * 0.72)
+        for y in (0.16, -0.16, -0.44):
+            self.blend("#e6f0ea" if y > -0.3 else "#e2a53e", np.exp(-((Y - y + 0.03 * np.sin(S * 14)) / 0.045) ** 2) * step(0.02, 0.08, S) * (1 - step(0.90, 0.97, S)) * 0.8)
+        for k in range(4):
+            self.blend("#d8662c", np.exp(-(((Y + 1.0 - (S * 7.0 + k * 0.32)) / 0.055) ** 2)) * (1 - step(self.gill - 0.02, self.gill, S)) * 0.75)
+
+    def pale_line(self):
+        self.blend("#e9e4c6", np.exp(-((Y - self.line_at() - 0.03) / 0.05) ** 2) * step(self.gill, 0.4, S) * 0.5)
+
+    def red_blush(self):
+        n = self.noise(7, 4, 3)
+        self.blend("#c1392c", step(0.02, 0.45, n) * step(-0.6, 0.1, Y) * 0.55)
+        self.blend("#b43a30", window(Y, 0.02, 0.26, 0.10) * step(self.gill, 0.4, S) * 0.35)
+        self.blend("#e8b56a", np.exp(-((Y + 0.22) / 0.07) ** 2) * step(self.gill, 0.4, S) * 0.35)
+
+    def scale_rows(self):
+        rows = self.look["scales"][1]
+        on = window(Y, -0.40, 0.95, 0.12) * step(self.gill + 0.02, self.gill + 0.07, S)
+        self.blend("#3a464c", step(0.10, 0.75, np.cos(V * rows * 2 * np.pi)) * on * 0.50)
+        self.blend("#c9a75a", np.exp(-(((S - self.gill * 0.82) / 0.03) ** 2 + ((Y + 0.1) / 0.3) ** 2)) * 0.35)
+
+    def green_edge(self):
+        self.blend("#1d5c4d", step(0.18, 0.34, Y) * 0.75)
+        self.blend("#5fae9a", window(Y, 0.08, 0.20, 0.04) * 0.6)
+        self.blend("#fbfdfb", window(Y, -0.40, 0.04, 0.10) * 0.55)
+
+    def mottle(self):
+        a, b, c = self.noise(9, 5), self.noise(20, 11), self.noise(5, 3, 2)
+        self.blend(np.clip(rgb(self.look["back"]) * 0.62, 0, 1), step(0.02, 0.32, a + 0.35 * b) * step(-0.95, -0.3, Y) * 0.88)
+        self.blend(np.clip(rgb(self.look["flank"]) * 1.30, 0, 1), step(0.10, 0.42, -a + 0.4 * b) * 0.55)
+        self.blend("#e8d6c2", step(0.34, 0.55, -c + 0.5 * b) * 0.45)
+        self.blend("#1e1512", step(0.42, 0.62, b + 0.3 * a) * step(-0.7, 0.0, Y) * 0.55)
+        self.h += 0.10 * b
+
+    def dark_blots(self):
+        for i in range(6):
+            self.blob(0.34 + 0.115 * i, -0.02 + 0.10 * self.rng.uniform(-1, 1), 0.030, 0.26, "#241d15", 0.72, 0.5)
+
+    def bronze_sheen(self):
+        self.blend("#a88246", window(Y, -0.45, 0.35, 0.3) * 0.38)
+        self.blend("#5d4a5c", step(0.2, 0.7, Y) * 0.25)
+        self.long_lines("#c39a52", 0.40)
+
+    def gold_waves(self):
+        c = Y * 0.55 - (S - 0.3) * 1.15 + 0.035 * np.sin(S * 30 + Y * 4) + self.noise(8, 5) * 0.03
+        wave = np.sin(c * 2 * np.pi / 0.105)
+        on = window(Y, -0.60, 0.92, 0.12) * step(self.gill, self.gill + 0.06, S)
+        self.blend("#c89c44", step(0.25, 0.75, wave) * on * 0.72)
+        self.blend("#5b5338", window(wave, 0.05, 0.25, 0.08) * on * 0.45)
+
+    def zigzag(self):
+        self.blend("#1d4c58", step(0.42, 0.62, Y) * 0.80)
+        tri = np.abs(np.mod(S * 13, 1.0) * 2 - 1)
+        up = 0.20 + 0.26 * tri
+        band = window(Y, up - 0.20, up + 0.06, 0.05) * step(0.12, 0.18, S) * (1 - step(0.93, 1.0, S))
+        self.blend("#ee7a2a", band * 0.97)
+        self.blend("#131b22", window(Y, -0.22, 0.05, 0.06) * window(S, 0.27, 0.46, 0.03) * 0.92)
+        self.blend("#4f8fc4", window(Y, -0.34, -0.22, 0.05) * step(0.10, 0.2, S) * 0.55)
+        self.blend("#fbf4e4", step(0.40, 0.62, -Y) * 0.7)
+
+    def chromatophores(self):
+        self.blend("#8f3440", step(0.1, 0.9, Y) * 0.35)
+        for _ in range(900):
+            s, y = self.rng.uniform(0.02, 1.0), 1 - 2 * self.rng.beta(1.3, 1.9)
+            r = self.rng.uniform(0.0022, 0.0062)
+            x0, x1 = int(max(s - 0.02, 0) ** WARP * W), int(min(s + 0.02, 1) ** WARP * W) + 1
+            win = (slice(None), slice(x0, x1))
+            q = np.hypot((S[win] - s) / r, (Y[win] - y) * 0.075 / r)
+            a = ((1 - step(0.5, 1.1, q)) * self.rng.uniform(0.35, 0.8))[:, :, None]
+            self.c[win] = self.c[win] * (1 - a) + rgb("#7c2733") * a
+
+    def paint(self):
+        self.ground()
+        if not self.look.get("squid"):
+            if self.look["scales"][2] > 0 and "mottle" not in self.look["marks"]:
+                self.lateral_line()
+        for mark in self.look["marks"]:
+            getattr(self, mark)()
+        if not self.look.get("squid"):
+            self.head()
+        colour = Image.fromarray((np.clip(self.c, 0, 1) * 255).astype(np.uint8))
+        relief = Image.fromarray((np.clip(self.h, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(2.0))
+        colour.putalpha(relief)
+        return colour
+
+
+def scale_tile(cells=8, px=32):
+    """Overlapping scales, each lying over the one behind it."""
+    n = cells * px
+    y, x = np.meshgrid((np.arange(n) + 0.5) / px, (np.arange(n) + 0.5) / px, indexing="ij")
+    rng = np.random.default_rng(7)
+    own = rng.uniform(0.2, 1, (cells, cells))      # never 0: the import would repaint a clear scale
+    best = np.full((n, n), 1e9)
+    d_best, gx, gy, number = np.ones((n, n)), np.zeros((n, n)), np.zeros((n, n)), np.zeros((n, n))
+    for row in range(-1, cells + 1):
+        for col in range(-2, cells + 2):
+            cx, cy = col + 0.5 * (row % 2), row + 0.5
+            dx, dy = (x - cx) / 1.22, (y - cy) / 1.06
+            d = np.hypot(np.where(dx < 0, dx * 0.8, dx), dy)
+            on = (d < 1) & (cx < best)
+            best[on], d_best[on] = cx, d[on]
+            gx[on], gy[on] = dx[on], dy[on]
+            number[on] = own[row % cells, col % cells]
+    lift = d_best ** 2
+    fan = 0.5 + 0.5 * np.cos(np.arctan2(gy, gx + 0.7) * 26)       # fine ribs on each scale
+    nx = 0.5 + 0.42 * gx * lift + 0.05 * (fan - 0.5)
+    ny = 0.5 + 0.42 * gy * lift
+    edge = step(0.80, 0.98, d_best) * (gx > -0.3) + 0.12 * fan * step(0.3, 0.8, d_best)
+    tile = np.stack([nx, ny, np.clip(edge, 0, 1), number], 2)
+    return Image.fromarray((np.clip(tile, 0, 1) * 255).astype(np.uint8), "RGBA")
+
+
+DATA = json.loads((ROOT / "game/data/fish_looks.json").read_text())
+OUTLINES = DATA["outlines"]
+
+if __name__ == "__main__":
+    OUT.mkdir(parents=True, exist_ok=True)
+    names = sys.argv[1:] or list(DATA["species"])
+    if not sys.argv[1:]:
+        scale_tile().save(OUT / "scales.png")
+    for name in names:
+        Painter(name, DATA["species"][name]).paint().save(OUT / f"{name}.webp", quality=84, alpha_quality=100, method=6, exact=True)
+    print(len(names), "skins,", sum(f.stat().st_size for f in OUT.glob("*.webp")) // 1024, "KB")

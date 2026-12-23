@@ -130,14 +130,8 @@ func _init() -> void:
 	var handle_mat := _mat(Color.WHITE, 0.15, 0.7)
 	handle_mat.vertex_color_use_as_albedo = true
 	_relief(handle_mat, SeaMaps.grain_normal(), 0.6, Vector3.ONE * HANDLE_TILE)
-	var sleeve := _mat(Color.WHITE, 0.0, SLEEVE_ROUGHNESS)
-	sleeve.vertex_color_use_as_albedo = true
-	sleeve.metallic_specular = 0.1
-	# The sleeve is made one unit long and stretched to the elbow.
-	_relief(sleeve, SeaMaps.weave(), SLEEVE_WEAVE, Vector3(1.0, 1.0, SLEEVE_LEN_M) / WEAVE_TILE_M)
-	var skin := ShaderMaterial.new()
-	skin.shader = SKIN_SHADER
-	skin.set_shader_parameter("skin_map", SeaMaps.skin())
+	var sleeve := sleeve_material()
+	var skin := skin_material()
 	var reel_mat := _mat(Color.WHITE, 0.55, 0.32)
 	reel_mat.vertex_color_use_as_albedo = true
 	var line_mat := _mat(Color(0.86, 0.89, 0.93), 0.0, 0.35)
@@ -274,10 +268,10 @@ func pose(rig: AnglerRig, pts: PackedVector2Array, size: Vector2) -> void:
 	var wrist_l := _hand_l.transform * Vector3(0.0, -4.0, 0.0)
 	if _arms_for != size.y:
 		_arms_for = size.y
-		_arm_shape(_arm_l, 11.0 * mpp, 48.0 * _mpp(0.5))
-		_arm_shape(_arm_r, 11.5 * mpp, 60.0 * _mpp(0.45))
-	_place_arm(_arm_l, wrist_l, _lift(Vector2(size.x * 0.42, size.y * 1.25), 0.5))
-	_place_arm(_arm_r, wrist_r, elbow_r)
+		shape_arm(_arm_l, 11.0 * mpp, 48.0 * _mpp(0.5))
+		shape_arm(_arm_r, 11.5 * mpp, 60.0 * _mpp(0.45))
+	place_arm(_arm_l, wrist_l, _lift(Vector2(size.x * 0.42, size.y * 1.25), 0.5))
+	place_arm(_arm_r, wrist_r, elbow_r)
 
 
 ## The right hand: fingers round the seat, gripping harder with the line's
@@ -452,9 +446,9 @@ func _pose_line_in(rig: AnglerRig, reel_xf: Transform3D) -> void:
 
 ## A forearm in its sleeve: skin at the wrist, a knitted cuff, then the
 ## jacket's sleeve widening to the elbow, with a few folds. Made along z
-## from the wrist (0) to the elbow (1) with radii in metres; _place_arm
+## from the wrist (0) to the elbow (1) with radii in metres; place_arm
 ## stretches it between the two points each frame.
-func _arm_shape(mi: MeshInstance3D, wrist_r: float, er: float) -> void:
+static func shape_arm(mi: MeshInstance3D, wrist_r: float, er: float, bare_wrist: bool = true) -> void:
 	var skin := Hand3D.SKIN_BACK.srgb_to_linear()
 	var cuff := Color(0.11, 0.14, 0.2)
 	var cloth := Color(0.17, 0.23, 0.32)
@@ -466,6 +460,8 @@ func _arm_shape(mi: MeshInstance3D, wrist_r: float, er: float) -> void:
 		[-0.02, 0.8, skin], [0.0, 0.92, skin], [0.03, 1.0, skin], [0.035, 1.3, cuff], [0.05, 1.36, cuff],
 		[0.07, 1.36, cuff], [0.1, 1.3, cuff], [0.105, 1.5, cloth],
 	]
+	if not bare_wrist:
+		rows = rows.slice(3)
 	for row: Array in rows:
 		centres.append(Vector3(0.0, 0.0, float(row[0])))
 		radii.append(wrist_r * float(row[1]))
@@ -477,12 +473,12 @@ func _arm_shape(mi: MeshInstance3D, wrist_r: float, er: float) -> void:
 		var r := lerpf(wrist_r * 1.55, er, pow(u, 0.8))
 		radii.append(r * (1.0 + 0.05 * sin(u * 23.0)))
 		cols.append(fold if k % 2 == 1 else cloth)
-	_kit.clear()
-	_kit.tube(centres, radii, 14, cols, Vector3.UP, 0.88, true, false)
-	_kit.commit(mi.mesh as ArrayMesh)
+	var kit := MeshKit.new()
+	kit.tube(centres, radii, 14, cols, Vector3.UP, 0.88, true, false)
+	kit.commit(mi.mesh as ArrayMesh)
 
 
-func _place_arm(mi: MeshInstance3D, wrist: Vector3, elbow: Vector3) -> void:
+static func place_arm(mi: MeshInstance3D, wrist: Vector3, elbow: Vector3) -> void:
 	var d := elbow - wrist
 	var len := maxf(d.length(), 1e-4)
 	var dir := d / len
@@ -492,6 +488,23 @@ func _place_arm(mi: MeshInstance3D, wrist: Vector3, elbow: Vector3) -> void:
 
 
 # ------------------------------------------------------------------ building
+
+## The angler's skin and jacket sleeve, shared with the close shot's hands.
+static func skin_material() -> ShaderMaterial:
+	var skin := ShaderMaterial.new()
+	skin.shader = SKIN_SHADER
+	skin.set_shader_parameter("skin_map", SeaMaps.skin())
+	return skin
+
+
+static func sleeve_material() -> StandardMaterial3D:
+	var sleeve := _mat(Color.WHITE, 0.0, SLEEVE_ROUGHNESS)
+	sleeve.vertex_color_use_as_albedo = true
+	sleeve.metallic_specular = 0.1
+	# The sleeve is made one unit long and stretched to the elbow.
+	_relief(sleeve, SeaMaps.weave(), SLEEVE_WEAVE, Vector3(1.0, 1.0, SLEEVE_LEN_M) / WEAVE_TILE_M)
+	return sleeve
+
 
 func _holder(mat: Material) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
@@ -511,7 +524,7 @@ func _part(parent: Node3D, mesh: Mesh, mat: Material) -> MeshInstance3D:
 	return mi
 
 
-func _mat(colour: Color, metallic: float, roughness: float) -> StandardMaterial3D:
+static func _mat(colour: Color, metallic: float, roughness: float) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = colour
 	mat.metallic = metallic
@@ -521,7 +534,7 @@ func _mat(colour: Color, metallic: float, roughness: float) -> StandardMaterial3
 
 ## A fine relief laid on from three sides, fixed to the part (not the world),
 ## so it does not slide over it as the hands move.
-func _relief(mat: StandardMaterial3D, map: Texture2D, strength: float, scale_v: Vector3) -> void:
+static func _relief(mat: StandardMaterial3D, map: Texture2D, strength: float, scale_v: Vector3) -> void:
 	mat.normal_enabled = true
 	mat.normal_texture = map
 	mat.normal_scale = strength

@@ -16,6 +16,7 @@ var _hull: Node3D
 func _init() -> void:
 	kind = "boat"
 	edge_z = EDGE_Z
+	foot = Vector2(1.7, -0.9)   # over the side: the bow is ahead of the angler
 	ready_yaw = 0.35
 	length = HULL_LEN
 	people_at = []

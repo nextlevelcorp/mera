@@ -102,12 +102,11 @@ func test_spray_bursts_more_often_and_higher_in_a_rough_sea() -> void:
 func test_a_fish_is_lifted_up_the_rocks_as_high_as_a_quay() -> void:
 	var k := Db.constants()
 	assert_eq(FightSim.lift_height(k, {"stage": "rocks"}), FightSim.lift_height(k, {"stage": "quay"}), "up the rocks as up a quay's edge")
-	var view := LandingView.new()
-	view.open("sargoz", 30.0, 1.5, "rocks")
-	assert_true(view.rocks and view.quay and not view.beach, "the landing looks down a low rocky edge")
-	view.open("sargoz", 30.0, 1.5, "quay")
-	assert_true(not view.rocks, "and a quay is not rocks")
-	view.free()
+	var rocks := Stage3D.make("rocks")
+	var quay := Stage3D.make("quay")
+	assert_true(rocks.foot.y > quay.foot.y + 1.0, "it comes up clear of the boulders at the edge")
+	rocks.free()
+	quay.free()
 
 
 func test_rock_armour_is_laid_from_angular_blocks() -> void:

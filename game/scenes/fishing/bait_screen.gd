@@ -533,27 +533,12 @@ func _draw_fish(s: float) -> void:
 	var calm := clampf(_held / 1.2, 0.0, 1.0) if stroke == 0 else 1.0
 	var wr := sin(_t * 11.0) * 0.012 * (1.0 - calm)
 	var c := Vector2(0.45, 0.33 + wr)
-	var outline := PackedVector2Array()
-	var colours := PackedColorArray()
-	for i in 24:
-		var a := TAU * float(i) / 24.0
-		var v := Vector2(cos(a) * 0.25, sin(a) * 0.062 * (1.0 - 0.35 * maxf(cos(a), 0.0)))
-		v.y += sin(v.x * 12.0 + _t * 9.0) * 0.006 * (1.0 - calm)
-		outline.append(to_px(c + v))
-		colours.append(Color(0.2, 0.38, 0.45) if v.y < 0.0 else Color(0.85, 0.88, 0.9))
-	var tail := to_px(c + Vector2(0.25, 0.0))
-	draw_colored_polygon(PackedVector2Array([tail, tail + Vector2(0.07, -0.06) * s, tail + Vector2(0.04, 0.0) * s, tail + Vector2(0.07, 0.06) * s]), Color(0.35, 0.45, 0.5))
-	draw_polygon(outline, colours)
-	var fin := to_px(c + Vector2(0.06, -0.055))
-	draw_colored_polygon(PackedVector2Array([fin, fin + Vector2(0.04, -0.05) * s, fin + Vector2(0.1, 0.0) * s]), Color(0.25, 0.4, 0.48, 0.9))
-	# The horse mackerel's row of scutes along the lateral line.
-	for i in 14:
-		var x := -0.18 + 0.03 * float(i)
-		var p := to_px(c + Vector2(x, -0.005 + 0.012 * sin(x * 6.0)))
-		draw_rect(Rect2(p - Vector2(3, 2), Vector2(6, 4)), Color(0.75, 0.8, 0.82, 0.8))
-	var eye := to_px(c + Vector2(-0.19, -0.012))
-	draw_circle(eye, 0.016 * s, Color(0.9, 0.9, 0.85))
-	draw_circle(eye, 0.009 * s, Color(0.05, 0.05, 0.05))
+	# A small horse mackerel, its head to the left.
+	var spine := PackedVector2Array()
+	for i in 9:
+		var u := float(i) / 8.0
+		spine.append(to_px(c + Vector2(-0.25 + 0.55 * u, sin(u * 5.0 - _t * 9.0) * 0.03 * u * u * (1.0 - calm))))
+	FishPicture.draw_bent(self, FishPicture.held_by(self, "istavrit"), spine, 0.55 * s, true)
 	if stroke == 0:
 		var thumb := to_px(Baiting.strokes("live")[0]["at"])
 		if _touching:

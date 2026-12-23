@@ -1,32 +1,32 @@
 class_name UnhookView
 extends Control
 ## The landed fish in the hand, close up (owner, 2026-12-19: "a detailed
-## unhooking screen"). It lies on the deck, the rocks or the sand and kicks;
-## the Grip key closes the hand behind its head, then a tool takes the hook
-## out of the lip or the mouth, or the line is cut on a swallowed hook. The
-## rules are Unhook's (game/sim/unhook.gd): this view only sends the taps,
-## draws the state and says what happened. Drawn in code.
+## unhooking screen"). It lies on a wet cloth on the deck, the rocks or the
+## sand and kicks; the Grip key closes the hand behind its head, then a tool
+## takes the hook out of the lip or the mouth, or the line is cut on a
+## swallowed hook. The rules are Unhook's (game/sim/unhook.gd): this view only
+## sends the taps and says what happened. The picture is the scene itself,
+## posed by CloseShot from the state here (2026-12-23).
 
 signal finished
 
 const DONE_HOLD_S := 1.2   ## the last word stays this long
 const FLASH_S := 0.4
-const SKIN := Color(0.93, 0.74, 0.6)
-const STEEL := Color(0.82, 0.84, 0.86)
+const TOOL_S := 0.7        ## a hand with a tool stays at the hook this long
 
 var unhook: Unhook
-var light := 1.0
-var _look: Array = []
-var _length_cm := 20.0
-var _thrash := 0.5
+var shot: CloseShot         ## the camera, the fish and the hands; null in tests
+var thrash := 0.5
 var _venomous := false
 var _toothy := false
-var _ground := Color(0.46, 0.45, 0.43)
 var _t := 0.0
 var _flash := 0.0
 var _feedback_t := 0.0
 var _done_t := 0.0
 var _last := ""             ## the last thing that happened
+var _tool := ""             ## the tool in the right hand
+var _tool_t := 0.0
+var _slip_t := INF          ## seconds since a grab that slipped
 var _title: Label
 var _prompt: Label
 var _timer: Label
@@ -79,29 +79,23 @@ func _init() -> void:
 		_tool_buttons[tool] = b
 
 
-## species: the landed fish's record; edge: the position's stage.
-func open(rules: Unhook, species: Dictionary, length_cm: float, edge: String, title: String) -> void:
+## species: the landed fish's record.
+func open(rules: Unhook, species: Dictionary, length_cm: float, title: String) -> void:
 	unhook = rules
-	_look = LandingView.LOOKS.get(String(species["id"]), LandingView.LOOKS["istavrit"])
-	_length_cm = length_cm
-	_thrash = CatchModel.n(float(species["surface_thrash"]))
+	thrash = CatchModel.n(float(species["surface_thrash"]))
 	_venomous = bool(species["venomous"])
 	_toothy = float(species["teeth"]) >= 10.0
-	match edge:
-		"beach":
-			_ground = Color(0.76, 0.68, 0.52)
-		"rocks":
-			_ground = Color(0.42, 0.4, 0.38)
-		"boat":
-			_ground = Color(0.52, 0.4, 0.28)
-		_:
-			_ground = Color(0.46, 0.45, 0.43)
+	if shot != null:
+		shot.set_fish(String(species["id"]), length_cm)
 	_title.text = title
 	_t = 0.0
 	_flash = 0.0
 	_feedback_t = 0.0
 	_done_t = 0.0
 	_last = ""
+	_tool = ""
+	_tool_t = 0.0
+	_slip_t = INF
 	_feedback.text = ""
 	visible = true
 	_refresh()
@@ -114,13 +108,39 @@ func is_open() -> bool:
 func press_grip() -> String:
 	if not is_open():
 		return ""
-	return _react(unhook.grip())
+	var what := unhook.grip()
+	if what in ["slipped", "stung"]:
+		_slip_t = 0.0
+	return _react(what)
 
 
 func press_tool(tool: String) -> String:
 	if not is_open():
 		return ""
-	return _react(unhook.use(tool))
+	var what := unhook.use(tool)
+	if what != "":
+		_tool = tool
+		_tool_t = TOOL_S
+	return _react(what)
+
+
+## The tool now at the hook, "" when the right hand is away.
+func tool() -> String:
+	return _tool if _tool_t > 0.0 or unhook.is_done() else ""
+
+
+## How far the hook has come out: 0 in the fish, 1 gone with the hand.
+func hook_gone() -> float:
+	return smoothstep(0.2, 1.0, _done_t) if _last == "out" else 0.0
+
+
+## A grab that found a kicking fish: 1 as the hand goes out, 0 back again.
+func reach() -> float:
+	return maxf(1.0 - _slip_t * 2.2, 0.0)
+
+
+func clock() -> float:
+	return _t
 
 
 ## Moved on by the fishing screen's frame, so the tests see the same timing.
@@ -130,6 +150,8 @@ func advance(delta: float) -> void:
 	_t += delta
 	_flash = maxf(_flash - delta / FLASH_S, 0.0)
 	_feedback_t -= delta
+	_tool_t -= delta
+	_slip_t += delta
 	if unhook.is_done():
 		_done_t += delta
 		if _done_t >= DONE_HOLD_S:
@@ -199,98 +221,39 @@ func _button(key: String, min_size: Vector2) -> Button:
 
 # ------------------------------------------------------------------ drawing
 
+## What lies over the picture: the line, the water a kick throws, and a red
+## flash for a mistake. The fish, the hands and the hook are CloseShot's.
 func _draw() -> void:
 	if unhook == null:
 		return
-	var s := size
-	var dusk := clampf(light, 0.25, 1.0)
-	var ground := _ground.darkened(0.55 * (1.0 - dusk))
-	draw_rect(Rect2(Vector2.ZERO, s), ground)
-	# Grain and wet marks on the ground, still: seeded by position only.
-	for i in 40:
-		var p := Vector2(fposmod(float(i) * 137.1, s.x), fposmod(float(i) * 91.7, s.y))
-		draw_circle(p, 6.0 + fposmod(float(i) * 7.3, 18.0), ground.darkened(0.08 + 0.04 * sin(float(i))))
-	var centre := Vector2(s.x * 0.5, s.y * 0.56)
-	draw_set_transform(centre + Vector2(0, 26.0), 0.0, Vector2(1.0, 0.35))
-	draw_circle(Vector2.ZERO, s.x * 0.3, Color(0, 0, 0, 0.22))   # the wet patch under the fish
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	var gripped := unhook.stage != Unhook.STAGE_GRIP
-	var len_px := clampf(_length_cm / 40.0 * s.x * 0.5, s.x * 0.34, s.x * 0.66)
-	var depth := len_px * 0.2
-	var kick := unhook.kicking and not unhook.is_done()
-	var bend := ((0.3 + 0.4 * _thrash) * (0.5 if gripped else 1.0) if kick else 0.03) * sin(_t * (13.0 if kick else 2.0))
-	var hop := -absf(sin(_t * 13.0)) * s.y * 0.03 if kick and not gripped else 0.0
-	var head := centre + Vector2(len_px * 0.5, hop)
-	var spine := PackedVector2Array()
-	for i in 13:
-		var u := float(i) / 12.0
-		var off := bend * (u * u - (0.6 * sin(PI * u) * (1.0 - u) if kick else 0.0)) * len_px * 0.35
-		spine.append(head + Vector2(-u * len_px, off))
-	LandingView.draw_spine_fish(self, spine, depth, len_px, _look, lerpf(0.55, 1.0, dusk), _t)
-	_draw_hook(spine, depth, s)
-	if gripped:
-		_draw_hand(spine, depth, dusk)
-	if kick:
-		var tail := spine[spine.size() - 1]
-		for k in 8:
-			var p := fposmod(_t * 2.4 + float(k) * 0.125, 1.0)
-			var a := float(k) * 2.1
-			draw_circle(tail + Vector2(cos(a) * 120.0 * p, -90.0 * p + 200.0 * p * p), 3.0 * (1.0 - p) + 1.0, Color(0.88, 0.96, 1.0, 0.7 * (1.0 - p)))
+	if shot != null and shot.water != null and shot.share > 0.5:
+		var cam := shot.water.camera
+		_draw_line(cam)
+		if unhook.kicking and not unhook.is_done():
+			_draw_drops(cam)
 	if _flash > 0.0:
-		draw_rect(Rect2(Vector2.ZERO, s), Color(0.9, 0.15, 0.1, 0.25 * _flash))
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.9, 0.15, 0.1, 0.22 * _flash))
 
 
-## The line from the rod (off the top right) to the mouth, and the hook where
-## it sits: the bend showing at the lip, the eye just inside the mouth, or
-## nothing of it when swallowed. Out, it rides away up the line; cut, the
-## line falls slack.
-func _draw_hook(spine: PackedVector2Array, depth: float, s: Vector2) -> void:
-	var mouth := spine[0] + (spine[0] - spine[1]).normalized() * depth * 0.1
-	var rod := Vector2(s.x * 0.92, -10.0)
-	var out := _last == "out"
-	var cut := _last == "cut"
-	var away := clampf(_done_t / 0.5, 0.0, 1.0) if out else 0.0
-	var hook_at := mouth.lerp(rod, away * 0.4)
-	var line_c := Color(0.95, 0.97, 1.0, 0.8)
-	if cut:
-		var end := rod.lerp(mouth, 0.55) + Vector2(0, clampf(_done_t, 0.0, 0.6) * 160.0)
-		draw_line(rod, end, line_c, 2.0, true)
-		draw_line(mouth, mouth + Vector2(depth * 0.4, depth * 0.2), line_c, 2.0, true)   # the end left in the mouth
+## The line from the hook to the rod, out of the picture; cut, both ends
+## fall slack.
+func _draw_line(cam: Camera3D) -> void:
+	if _last != "cut" or _done_t < 0.25:
+		LandingView.draw_shot_line(self, cam, shot.hook_eye, shot.pull, 1.0, 0.0)
 		return
-	draw_line(rod, hook_at, line_c, 2.0, true)
-	match unhook.site:
-		"lip":
-			draw_arc(hook_at + Vector2(0, depth * 0.18), depth * 0.2, -PI * 0.5, PI * 1.1, 14, STEEL, maxf(depth * 0.06, 2.0), true)
-			draw_circle(hook_at + Vector2(-depth * 0.2, depth * 0.2), maxf(depth * 0.05, 2.0), STEEL)   # the point through the lip
-		"mouth":
-			if out:
-				draw_arc(hook_at + Vector2(0, depth * 0.18), depth * 0.2, -PI * 0.5, PI * 1.1, 14, STEEL, maxf(depth * 0.06, 2.0), true)
-			else:
-				draw_circle(mouth, depth * 0.16, Color(0.25, 0.08, 0.08, 0.9))   # the open mouth
-				draw_arc(mouth + Vector2(-depth * 0.05, 0), depth * 0.08, 0.0, TAU, 10, STEEL, maxf(depth * 0.05, 2.0), true)
-		_:
-			draw_circle(mouth, depth * 0.14, Color(0.25, 0.08, 0.08, 0.9))
+	var fall := clampf(_done_t - 0.25, 0.0, 0.5)
+	for end: float in [0.0, 0.10]:
+		var pts := PackedVector2Array()
+		for i in 8:
+			var u := float(i) / 7.0
+			var reach := 0.05 * u if end == 0.0 else end + 0.7 * u
+			pts.append(cam.unproject_position(shot.hook_eye + shot.pull * reach + Vector3.DOWN * fall * 0.12 * (u if end == 0.0 else 1.0 - u)))
+		draw_polyline(pts, Color(0.95, 0.97, 1.0, 0.85), 2.0, true)
 
 
-## The left hand closed on the fish behind its head: the palm under the
-## belly, four fingers over the back, the thumb along the gill cover.
-func _draw_hand(spine: PackedVector2Array, depth: float, dusk: float) -> void:
-	var skin := SKIN.darkened(0.45 * (1.0 - dusk))
-	var at := spine[5]   # behind the gill cover, so the head and the hook stay in sight
-	var dir := (spine[6] - spine[4]).normalized()
-	var up := Vector2(dir.y, -dir.x)
-	if up.y > 0.0:
-		up = -up
-	draw_set_transform(at - up * depth * 0.9, dir.angle(), Vector2(1.0, 0.55))
-	draw_circle(Vector2.ZERO, depth * 1.4, skin.darkened(0.12))   # the palm, under the fish
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	for f in 4:
-		var base := at + dir * (float(f) - 1.5) * depth * 0.42 - up * depth * 0.6
-		var tip := base + up * depth * 1.7
-		draw_line(base, tip, skin.darkened(0.3), depth * 0.42, true)
-		draw_line(base, tip, skin, depth * 0.34, true)
-		draw_circle(tip, depth * 0.17, skin)
-		draw_circle(tip + up * depth * 0.02 - dir * depth * 0.02, depth * 0.09, skin.lightened(0.25))   # the nail
-	var thumb := at - dir * depth * 1.1
-	draw_line(thumb - up * depth * 0.5, thumb + up * depth * 0.35, skin.darkened(0.3), depth * 0.48, true)
-	draw_line(thumb - up * depth * 0.5, thumb + up * depth * 0.35, skin, depth * 0.4, true)
+func _draw_drops(cam: Camera3D) -> void:
+	for k in 10:
+		var u := fposmod(_t * 2.2 + float(k) * 0.381966, 1.0)
+		var turn := float(k) * 2.4
+		var at := shot.tail + Vector3(cos(turn) * 0.16 * u, 0.34 * u * (1.0 - u), sin(turn) * 0.16 * u)
+		draw_circle(cam.unproject_position(at), 3.5 * (1.0 - u) + 1.0, Color(0.9, 0.97, 1.0, 0.75 * (1.0 - u)))

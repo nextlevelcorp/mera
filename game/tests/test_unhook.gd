@@ -136,7 +136,7 @@ func test_the_view_runs_the_steps_and_finishes() -> void:
 	var done := [false]
 	view.finished.connect(func() -> void: done[0] = true)
 	var u := Unhook.new(_k, sp, "mouth", 8)
-	view.open(u, sp, 18.0, "rocks", "Scorpionfish · 18.0 cm")
+	view.open(u, sp, 18.0, "Scorpionfish · 18.0 cm")
 	assert_true(view.is_open() and view._grip_button.visible and not view._tools.visible, "it opens on the grip")
 	assert_eq(view._prompt.text, tr("UNHOOK_PROMPT_GRIP_VENOM"), "a venomous fish is named so before the grip")
 	while u.kicking or u.time_s < 0.1:
@@ -156,7 +156,7 @@ func test_the_view_runs_the_steps_and_finishes() -> void:
 	assert_true(done[0] and not view.visible, "the view closes after its last word")
 	# A lip hook within reach: cutting it is named a mistake, not a fix.
 	var lip := Unhook.new(_k, sp, "lip", 8)
-	view.open(lip, sp, 18.0, "rocks", "Scorpionfish · 18.0 cm")
+	view.open(lip, sp, 18.0, "Scorpionfish · 18.0 cm")
 	while lip.kicking or lip.time_s < 0.1:
 		view.advance(1.0 / 30.0)
 	view.press_grip()
@@ -165,3 +165,44 @@ func test_the_view_runs_the_steps_and_finishes() -> void:
 	assert_eq(view.press_tool("cut"), "cut", "the line is cut")
 	assert_eq(view._feedback.text, tr("UNHOOK_EV_CUT_NEEDLESS"), "a needless cut is called one")
 	view.free()
+
+
+func test_the_hands_and_the_hook_follow_the_unhooking() -> void:
+	_setup()
+	var w := WaterView.new()
+	w.set_stage("quay")
+	var view := UnhookView.new()
+	view.shot = w.shot
+	var u := Unhook.new(_k, Db.record("species", "sargoz"), "lip", 3)
+	view.open(u, Db.record("species", "sargoz"), 24.0, "White seabream")
+	var frame := func(n: int) -> void:
+		for i in n:
+			view.advance(1.0 / 30.0)
+			w.shot.pose_unhook(view, 1.0 / 30.0)
+			w.shot.step(1.0 / 30.0)
+	frame.call(30)
+	var shot := w.shot
+	assert_near(shot.share, 1.0, "the camera has come down to the fish", 1e-4)
+	assert_true(w.camera.position.distance_to(shot.mouth) < 0.7 and not w.rig3d.visible, "close, and the rod is out of the picture")
+	assert_true(not shot._hand_l.visible and not shot._hand_r.visible, "no hand on it yet")
+	while u.kicking:
+		frame.call(1)
+	view.press_grip()
+	frame.call(12)
+	assert_true(shot._hand_l.visible and not shot._hand_r.visible, "the left hand grips")
+	var hook := shot.hook_eye
+	assert_true(hook.distance_to(shot.mouth) < 0.05, "the hook is at the lip (%.3f m)" % hook.distance_to(shot.mouth))
+	while u.kicking:
+		frame.call(1)
+	view.press_tool("fingers")
+	frame.call(3)
+	assert_true(shot._hand_r.visible and not shot._pliers.visible, "a bare right hand for the fingers")
+	frame.call(24)
+	assert_true(shot.hook_eye.distance_to(shot.mouth) > 0.15, "and the hook leaves with it")
+	shot.release()
+	for i in 30:
+		shot.step(1.0 / 30.0)
+	assert_true(not shot.is_on() and w.rig3d.visible, "then the view is back at the angler's eye")
+	assert_near(w.camera.position.y, WaterView.CAM_HEIGHT, "at its height", 1e-4)
+	view.free()
+	w.free()

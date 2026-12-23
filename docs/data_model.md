@@ -24,6 +24,7 @@ Inputs: `project_spec.md` 5.2-5.4, `prd.md` (F2-F12, F14), `research.md`. Compan
 ```
 game/data/
   schema.json          # field name, type, range, required, per entity
+  fish_looks.json      # how each species is drawn (design fill): outline, colours, marks; read by FishModel and tools/fish
   constants.json       # simulation constants (section 5.8), all design fills
   species.json
   spots.json           # each spot contains its standing positions

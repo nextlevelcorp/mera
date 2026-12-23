@@ -38,13 +38,27 @@ func test_a_fish_that_would_part_the_line_up_a_wall_comes_up_a_beach() -> void:
 		assert_eq(f.outcome, FightSim.OUTCOME_LANDED, "75 %% of the line's strength, reeled through its kicks (seed %d)" % seed_value)
 
 
-func test_the_landing_view_shows_sand_on_a_beach() -> void:
+func test_a_landed_fish_is_drawn_up_the_sand() -> void:
+	var w := WaterView.new()
 	var v := LandingView.new()
+	v.shot = w.shot
+	w.set_stage("beach")
 	v.open("levrek", 40.0, 3.0, "beach")
-	assert_true(v.beach and v.quay, "a beach: no rail, a low edge")
+	assert_true(v.beach, "a beach")
+	w.shot.pose_landing(v)
+	var low := w.shot.mouth
+	assert_true(absf(w.shot.tail.y - low.y) < 0.15, "the fish lies along the sand, it does not hang (%s to %s)" % [low, w.shot.tail])
+	assert_true(w.shot.tail.z < low.z, "head first, its tail to the sea")
+	v.lift = 1.0
+	w.shot.pose_landing(v)
+	assert_true(w.shot.mouth.y > low.y + 0.2 and w.shot.mouth.z > low.z + 2.0, "and comes up the slope to the angler (%s to %s)" % [low, w.shot.mouth])
+	w.set_stage("bridge")
 	v.open("levrek", 40.0, 5.0, "bridge")
-	assert_true(not v.beach and not v.quay, "a bridge")
+	v.lift = 0.5
+	w.shot.pose_landing(v)
+	assert_true(not v.beach and w.shot.tail.y < w.shot.mouth.y - 0.3, "at a bridge it hangs on the line")
 	v.free()
+	w.free()
 
 
 func test_the_sand_follows_the_sea_and_the_hour() -> void:

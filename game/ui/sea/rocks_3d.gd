@@ -15,6 +15,7 @@ extends Stage3D
 ## lamps on a rocky shore, and anglers carry their own light.
 
 const EDGE_Z := 0.8
+const FOOT_Z := 1.6          ## past the broken edge's boulders
 const LENGTH := 95.0
 const START_X := -15.0       ## the rocks run from here along the edge to LENGTH
 const SHAPES := 5            ## boulder shapes, each drawn many times
@@ -40,6 +41,7 @@ func _init(armour_look: bool = false) -> void:
 	look = ARMOUR if armour_look else ""
 	near_at = LANTERN_AT + Vector3(0.0, 0.3, 0.0)
 	edge_z = EDGE_Z
+	foot = Vector2(0.05, FOOT_Z)
 	ready_yaw = 0.75
 	length = LENGTH
 	people_at = [4.5, 6.6, 9.4, 13.5]
@@ -120,6 +122,11 @@ static func layout(armour: bool = false) -> Array:
 			placed[shape].append(rock)
 		x += rng.randf_range(1.8, 4.5)
 	return placed
+
+
+## On the shelf's tops, which stand a little above the deck.
+func landing_spot() -> Transform3D:
+	return Transform3D(Basis.IDENTITY, Vector3(0.0, 0.09, -0.55))
 
 
 ## A boulder of unit size centred on its middle, scaled to size, turned
