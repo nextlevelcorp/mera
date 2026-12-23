@@ -145,7 +145,7 @@ func lathe(origin: Vector3, axis: Vector3, profile: PackedVector2Array, sides: i
 		var next := profile[mini(i + 1, n - 1)]
 		var d := next - prev
 		# The outward normal of the profile, turned round with the section.
-		var pn := Vector2(-d.x, d.y).normalized() if d.length_squared() > 1e-12 else Vector2(0, 1)
+		var pn := Vector2(-d.y, d.x).normalized() if d.length_squared() > 1e-12 else Vector2(0, 1)
 		for k in sides:
 			var ang := TAU * k / sides
 			var radial := x * cos(ang) + y * sin(ang)
@@ -156,7 +156,7 @@ func lathe(origin: Vector3, axis: Vector3, profile: PackedVector2Array, sides: i
 		for k in sides:
 			var p := base + i * sides + k
 			var q := base + i * sides + (k + 1) % sides
-			indices.append_array(PackedInt32Array([p, q, p + sides, q, q + sides, p + sides]))
+			indices.append_array(PackedInt32Array([p, p + sides, q, q, p + sides, q + sides]))
 	if close_ends:
 		for end in 2:
 			var ring := 0 if end == 0 else n - 1
@@ -190,7 +190,7 @@ func ellipsoid(centre: Vector3, b: Basis, radii: Vector3, colour: Color, segs: i
 		for k in segs:
 			var p := base + i * segs + k
 			var q := base + i * segs + (k + 1) % segs
-			indices.append_array(PackedInt32Array([p, q, p + segs, q, q + segs, p + segs]))
+			indices.append_array(PackedInt32Array([p, p + segs, q, q, p + segs, q + segs]))
 
 
 ## The gathered shapes as one surface (replacing what `into` held).

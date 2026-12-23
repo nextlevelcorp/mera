@@ -120,7 +120,7 @@ static func earned(before: Array, after: Array) -> Array[String]:
 # ------------------------------------------------------------------ unlocks
 
 const UNLOCKS_FILE := "res://data/unlocks.json"
-const UNLOCK_KINDS: Array[String] = ["rig", "bait", "lure", "boat"]
+const UNLOCK_KINDS: Array[String] = ["rig", "bait", "lure", "gear", "boat"]
 
 
 ## Reads and checks what opens with the angler's level. Returns {"ok", "errors", "unlocks"}.

@@ -213,9 +213,7 @@ static func reward_text(q: Dictionary) -> String:
 		parts.append(Plural.text("MONEY_FMT", int(r["money"])))
 	var items: Dictionary = r.get("items", {})
 	for id: String in items:
-		var record := Db.record("lure", id)
-		if record.is_empty():
-			record = Db.record("bait", id)   # shrimp is bait, not a lure
+		var record := Db.item(id)
 		parts.append("%d %s" % [int(items[id]), TranslationServer.translate(record["name_key"])])
 	var xp: Dictionary = r.get("xp", {})
 	for skill: String in xp:

@@ -168,6 +168,10 @@ func _ready() -> void:
 	_add(grid, "jump", func() -> void:
 		_screen.debug_jump()
 		_panel.visible = false)
+	# The outfits of every rig, a grade up each time (Gear, 2026-12-23).
+	_add(grid, "gear", func() -> void:
+		wear(_screen.save, Gear.grade_of(_screen.save, _screen.rig) % Gear.GRADES + 1)
+		_screen.apply_conditions())
 	var bite := Button.new()
 	bite.text = tr("DBG_FORCE_BITE")
 	bite.add_theme_font_size_override("font_size", 22)
@@ -250,6 +254,15 @@ func _add(grid: GridContainer, id: String, on_press: Callable) -> void:
 	_buttons[id] = b
 
 
+## Puts the outfits of one grade in the bag for every rig, and takes the others out.
+static func wear(save: Dictionary, grade: int) -> void:
+	for rig: String in FightSetup.TACKLES:
+		for g in [2, 3]:
+			Inventory.remove(save, Gear.rod_id(rig, g), Inventory.count(save, Gear.rod_id(rig, g)))
+		if grade > 1:
+			Inventory.add(save, Gear.rod_id(rig, grade))
+
+
 static func give_tackle(save: Dictionary) -> void:
 	Db.locks_off = true
 	for l: Dictionary in Db.shop()["lures"]:
@@ -289,6 +302,7 @@ func _refresh() -> void:
 	_buttons["unhook"].text = tr("DBG_UNHOOK")
 	_buttons["photo"].text = tr("DBG_PHOTO")
 	_buttons["tackle"].text = tr("DBG_GIVE_LURES")
+	_buttons["gear"].text = tr("DBG_GEAR") % Gear.grade_of(_screen.save, _screen.rig)
 	_buttons["land"].text = tr("DBG_LAND")
 	_buttons["jump"].text = tr("DBG_JUMP")
 	var inverted: bool = _screen._motion != null and _screen._motion.invert

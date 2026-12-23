@@ -50,6 +50,7 @@ var float_row: HBoxContainer
 var float_label: Label
 var bait_cycle: Button
 var rig_cycle: Button
+var leader_key: Button
 var position_cycle: Button
 var result_panel: Control
 var release_button: Button
@@ -286,6 +287,8 @@ func _build_rig_panel() -> void:
 		rig_panel.visible = false
 		scr.open_baiting())
 	box.add_child(bait_cycle)
+	leader_key = _button("", 22, func() -> void: scr.switch_leader())
+	box.add_child(leader_key)
 	rig_label = _plain_label("", 18)
 	rig_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rig_label.add_theme_color_override("font_color", UiTheme.INK_SOFT)

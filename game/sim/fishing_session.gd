@@ -28,6 +28,12 @@ var live := {}
 ## The lure chosen for each rig (rig: lures.json id), kept by the caller for
 ## the run; a rig not in it fishes its first lure (FightSetup.lure_id).
 var lures := {}
+## The rigs that fish with a steel leader (rig: true), kept by the caller for
+## the run like the lures; it counts only while the bag holds one (Gear).
+var wired := {}
+## Fish with the best outfit and the leaders of the bag; false in a link
+## challenge, where everybody has the first ones.
+var own_gear := false
 ## Baiting (R20): a cut bait (shrimp, worm, mussel) on the hook, the lure last
 ## tied on by hand, and the quality 0..1 of that baiting. A lure rig starts rigged.
 var shrimp_on := false
@@ -68,6 +74,11 @@ func context(species_id: String, overrides: Dictionary = {}) -> Dictionary:
 	elif lures.has(rig) and not o.has("lure_id"):
 		o = overrides.duplicate()
 		o["lure_id"] = lures[rig]
+	if own_gear:
+		o = o.duplicate()
+		o["gear"] = Gear.grade_of(save, rig)
+		if has_wire():
+			o["leader_id"] = Gear.LEADER
 	if not o.has("rig_quality") and rig_quality < 1.0:
 		if o == overrides:
 			o = overrides.duplicate()
@@ -105,6 +116,24 @@ func needs_baiting(ctx: Dictionary) -> bool:
 	if Presentation.is_bait(ctx["lure"]):
 		return not _bait_out()
 	return rigged != lure_id()
+
+
+## True when a steel leader is on: chosen for this rig, and one is in the bag.
+func has_wire() -> bool:
+	return own_gear and bool(wired.get(rig, false)) and Gear.takes_wire(db, rig) and Inventory.count(save, Gear.LEADER) > 0
+
+
+## Changes between the rig's own leader and a steel one. False when the bag has none.
+func switch_leader() -> bool:
+	if not own_gear or not Gear.takes_wire(db, rig) or Inventory.count(save, Gear.LEADER) == 0:
+		return false
+	wired[rig] = not has_wire()
+	return true
+
+
+## The line broke above the leader: a steel one is gone from the bag.
+func lose_leader() -> bool:
+	return has_wire() and Inventory.remove(save, Gear.LEADER)
 
 
 ## The lure this rig fishes now: the chosen one, else its first.

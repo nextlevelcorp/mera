@@ -82,6 +82,7 @@ const ROD_ROUGHNESS := 0.22
 const ROD_CLEARCOAT := 0.85
 const ROD_CLEARCOAT_ROUGHNESS := 0.15
 const SLEEVE_ROUGHNESS := 0.9
+const LINE_MIN_PX := 0.62            ## the least half width of the line on the rod, in pixels of the screen
 const SLEEVE_WEAVE := 0.45            ## depth of the weave
 const WEAVE_TILE_M := 0.016          ## metres of cloth the weave map covers (8 threads)
 const SLEEVE_LEN_M := 0.3            ## about how far the wrist is from the elbow
@@ -94,6 +95,8 @@ var _arm_l: MeshInstance3D
 var _arm_r: MeshInstance3D
 var _line_in: MeshInstance3D   ## the line from the spool through the guides
 var _guides: Array[MeshInstance3D] = []
+var _finished: Array[MeshInstance3D] = []   ## the reel's body, rotor, spool and handle
+var _grade := 0                             ## the finish they wear (RigParts.FINISH)
 var _reel: Node3D
 var _rotor: Node3D
 var _bail: Node3D
@@ -136,25 +139,24 @@ func _init() -> void:
 	reel_mat.vertex_color_use_as_albedo = true
 	var line_mat := _mat(Color(0.86, 0.89, 0.93), 0.0, 0.35)
 	_blank = _holder(_blank_mat)
-	_handle = _part(self, _handle_mesh(), handle_mat)
+	_handle = _part(self, null, handle_mat)
 	_arm_l = _holder(sleeve)
 	_arm_r = _holder(sleeve)
 	_line_in = _holder(line_mat)
 	_line_in.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for i in GUIDE_SIZES.size():
-		var size: Array = GUIDE_SIZES[i]
-		var g := _part(self, RigParts.guide(float(size[0]), float(size[1]), _blank_px(AnglerRig.GUIDES[i], 1.0)), reel_mat)
+		var g := _part(self, null, reel_mat)
 		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_guides.append(g)
 	# The reel: body still, rotor and bail turning with the handle, spool
 	# turning when line goes out, the handle's crank on the left.
 	_reel = Node3D.new()
 	add_child(_reel)
-	_part(_reel, RigParts.reel_body(SEAT_R), reel_mat)
+	_finished.append(_part(_reel, null, reel_mat))
 	_rotor = Node3D.new()
 	_rotor.position = Vector3(10.0, RigParts.BODY_Y, 0.0)
 	_reel.add_child(_rotor)
-	_part(_rotor, RigParts.rotor(), reel_mat)
+	_finished.append(_part(_rotor, null, reel_mat))
 	_bail = Node3D.new()
 	_bail.position = Vector3(21.0, 0.0, 0.0)
 	_rotor.add_child(_bail)
@@ -162,11 +164,12 @@ func _init() -> void:
 	_spool_spin = Node3D.new()
 	_spool_spin.position = Vector3(0.0, RigParts.BODY_Y, 0.0)
 	_reel.add_child(_spool_spin)
-	_part(_spool_spin, RigParts.spool(), reel_mat)
+	_finished.append(_part(_spool_spin, null, reel_mat))
 	_crank = Node3D.new()
 	_crank.position = Vector3(0.0, RigParts.BODY_Y, RigParts.HANDLE_Z)
 	_reel.add_child(_crank)
-	_part(_crank, RigParts.handle(), reel_mat)
+	_finished.append(_part(_crank, null, reel_mat))
+	_finish(1)
 	_hand_r = Hand3D.new(1, skin)
 	add_child(_hand_r)
 	_hand_l = Hand3D.new(-1, skin)
@@ -218,10 +221,24 @@ func _make_grips() -> void:
 
 ## The rig in hand (R18): the blank's colour, its thickness from the rod's
 ## power (1 to 20) and the reel's size from its size class (2000 to 4000).
-func set_look(colour: Color, power: int, reel_size: int) -> void:
+func set_look(colour: Color, power: int, reel_size: int, grade: int = 1) -> void:
+	_finish(grade)
 	_blank_mat.albedo_color = colour
 	_thick = look_thickness(power)
 	_reel_scale = look_reel_scale(reel_size)
+
+
+## The rod's handle, guides and reel in the finish of this grade.
+func _finish(grade: int) -> void:
+	if grade == _grade:
+		return
+	_grade = grade
+	_handle.mesh = _handle_mesh(grade)
+	for i in _guides.size():
+		_guides[i].mesh = RigParts.guide(float(GUIDE_SIZES[i][0]), float(GUIDE_SIZES[i][1]), _blank_px(AnglerRig.GUIDES[i], 1.0), grade)
+	var meshes: Array[ArrayMesh] = [RigParts.reel_body(SEAT_R, grade), RigParts.rotor(grade), RigParts.spool(grade), RigParts.handle(grade)]
+	for i in meshes.size():
+		_finished[i].mesh = meshes[i]
 
 
 static func look_thickness(power: int) -> float:
@@ -251,7 +268,8 @@ func pose(rig: AnglerRig, pts: PackedVector2Array, size: Vector2) -> void:
 	_handle.transform = seat_xf
 	_hand_r.transform = seat_xf * _grip_r
 	_pose_right_hand(rig)
-	var reel_xf := Transform3D(seat * (mpp * _reel_scale), _lift(seat2, z_seat))
+	# A larger or smaller reel still stands on the seat with its foot.
+	var reel_xf := Transform3D(seat * (mpp * _reel_scale), seat_xf * Vector3(0.0, SEAT_R * (1.0 - _reel_scale), 0.0))
 	_reel.transform = reel_xf
 	_rotor.rotation.x = rig.crank
 	_spool_spin.rotation.x = rig.spool
@@ -388,12 +406,13 @@ func _pose_blank(rig: AnglerRig) -> void:
 
 
 ## Butt cap, grips, the reel seat between its metal hoods, the winding check.
-static func _handle_mesh() -> ArrayMesh:
+static func _handle_mesh(grade := 1) -> ArrayMesh:
+	var f: Dictionary = RigParts.FINISH[grade]
 	var kit := MeshKit.new()
 	var centres := PackedVector3Array()
 	var radii := PackedFloat32Array()
 	var cols := PackedColorArray()
-	var tones := [Color(0.1, 0.1, 0.1), Color(0.7, 0.55, 0.38), Color(0.78, 0.8, 0.84), Color(0.16, 0.16, 0.18)]
+	var tones := [Color(0.1, 0.1, 0.1), f["grip"], f["ring"], f["seat"]]
 	for h: Array in HANDLE:
 		centres.append(Vector3(float(h[0]), 0.0, 0.0))
 		radii.append(float(h[1]))
@@ -424,20 +443,22 @@ func _pose_guides(rig: AnglerRig) -> void:
 func _pose_line_in(rig: AnglerRig, reel_xf: Transform3D) -> void:
 	var pts := PackedVector3Array()
 	var radii := PackedFloat32Array()
+	# Never thinner than a pixel of the screen, or a small one shows it as dots.
+	var thick := maxf(0.45, LINE_MIN_PX * _size.y / float(get_window().size.y) if is_inside_tree() else 0.0)
 	var leave := reel_xf * Vector3(RigParts.SPOOL_X.y - 3.0, RigParts.BODY_Y - 14.5, 0.0)
 	pts.append(leave)
-	radii.append(0.45 * _mpp(_depth(SEAT_T)))
+	radii.append(thick * _mpp(_depth(SEAT_T)))
 	# For the cast the line runs over the index finger's tip.
 	if rig.index_hold > 0.5:
 		pts.append(_hand_r.transform * _index_tip)
-		radii.append(0.45 * _mpp(_depth(SEAT_T)))
+		radii.append(thick * _mpp(_depth(SEAT_T)))
 	for i in _guides.size():
 		var g := _guides[i].transform
 		var h: float = GUIDE_SIZES[i][1]
 		pts.append(g * Vector3(0.0, h - float(GUIDE_SIZES[i][0]) * 0.55, 0.0))
-		radii.append(0.45 * _mpp(_depth(AnglerRig.GUIDES[i])))
+		radii.append(lerpf(thick, 0.45, smoothstep(0.7, 0.95, AnglerRig.GUIDES[i])) * _mpp(_depth(AnglerRig.GUIDES[i])))
 	pts.append(_lift(rig.at(1.0), DEPTH_TIP))
-	radii.append(0.45 * _mpp(DEPTH_TIP))
+	radii.append(0.45 * _mpp(DEPTH_TIP))   # thinner than the rod's tip, which it must not hide
 	_line_pts = pts
 	_kit.clear()
 	_kit.tube(pts, radii, 4, PackedColorArray([Color.WHITE]), Vector3.UP, 1.0, false, false)

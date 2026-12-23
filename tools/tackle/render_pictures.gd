@@ -3,12 +3,14 @@ extends SceneTree
 ## each to a still picture, line end to the left, tail to the right (own work,
 ## no source asset). Needs a display (xvfb-run is enough):
 ##   godot --path game --rendering-driver opengl3 --script ../tools/tackle/render_pictures.gd
+## The outfits (rods with their reels) are the parts of RigParts in their finish.
 ## Writes game/assets/tackle/ID.webp. TackleArt.FRAME says how many
 ## centimetres each picture shows; the line's end is at the middle of the left edge.
 ## ONLY=a,b renders just those; OUT=/dir writes elsewhere.
 
 const OVER := 3          ## drawn this much larger, then reduced
 const PX := 480          ## a picture's longer side
+const FADE := 70         ## pixels over which a rod fades out at the left edge
 
 const BODY := "
 shader_type spatial;
@@ -151,7 +153,10 @@ func _shoot(id: String, path: String) -> void:
 	_vp.size = px * OVER
 	_cam.size = frame.y
 	_cam.position = Vector3(frame.x * 0.5, 0.0, 30.0)
-	call("_make_" + id)
+	if has_method("_make_" + id):
+		call("_make_" + id)
+	else:
+		_make_outfit(id)
 	for i in 4:
 		await process_frame
 	await RenderingServer.frame_post_draw
@@ -159,6 +164,11 @@ func _shoot(id: String, path: String) -> void:
 	img.convert(Image.FORMAT_RGBA8)
 	img.fix_alpha_edges()
 	img.resize(px.x, px.y, Image.INTERPOLATE_LANCZOS)
+	if not has_method("_make_" + id):
+		for x in FADE:   # the rod goes on past the edge
+			for y in px.y:
+				var c := img.get_pixel(x, y)
+				img.set_pixel(x, y, Color(c, c.a * smoothstep(0.0, 1.0, float(x) / FADE)))
 	img.save_webp(path, true, 0.9)
 	print("%s %s" % [id, px])
 
@@ -706,3 +716,78 @@ func _worm_mesh(path: Array, radii: Array) -> ArrayMesh:
 	st.generate_normals()
 	st.generate_tangents()
 	return st.commit()
+
+
+## A steel leader as it is sold: coiled, a brass swivel at one end and a snap
+## at the other.
+func _make_wire_leader() -> void:
+	var wire := _plain("ccd2d9", 0.55, 0.34)
+	var pts := []
+	for i in 121:
+		var a := PI - TAU * 2.6 * i / 120.0
+		var r := 1.18 + 0.10 * sin(i * 0.21) + 0.0012 * i
+		pts.append(Vector3(2.15 + cos(a) * r, sin(a) * r * 0.98, 0.16 * sin(i * 0.13)))
+	_add(_tube(pts, 0.021), wire)
+	for band: Vector3 in [Vector3(2.35, 1.24, 0.1), Vector3(2.0, -1.24, 0.1)]:   # the paper ties
+		_add(_tube([band + Vector3(-0.09, -0.16, 0), band + Vector3(0.09, 0.16, 0)], 0.10), _plain("f3efe4", 0.0, 0.9))
+	var start: Vector3 = pts[0]
+	_crimp(start + Vector3(-0.02, 0.24, 0), PI * 0.5)
+	_swivel(Vector3(0.93, 0.86, 0.05), 1.75)
+	var end: Vector3 = pts[-1]
+	_crimp(end + Vector3(0.10, 0.10, 0.2), 0.8)
+	_snap(end + Vector3(0.22, 0.20, 0.2), 0.75)
+
+
+func _crimp(at: Vector3, turn: float) -> void:
+	var d := Vector3(cos(turn), sin(turn), 0) * 0.15
+	_add(_tube([at - d, at + d], 0.062), _plain("9a8d72", 0.4, 0.4))
+
+
+func _swivel(at: Vector3, turn: float) -> void:
+	var d := Vector3(cos(turn), sin(turn), 0)
+	_add(_tube([at - d * 0.10, at + d * 0.10], 0.085), _plain("d9b257", 0.5, 0.3))
+	for s: float in [-1.0, 1.0]:
+		_ball(at + d * s * 0.12, 0.055, _plain("d9b257", 0.5, 0.3))
+		_ring(at + d * s * 0.22, 0.075, 0.018)
+
+
+func _snap(at: Vector3, turn: float) -> void:
+	var d := Vector3(cos(turn), sin(turn), 0)
+	var n := Vector3(-d.y, d.x, 0)
+	_ring(at, 0.07, 0.018)
+	_add(_tube(_curve([at + d * 0.07, at + d * 0.2 + n * 0.10, at + d * 0.48 + n * 0.10, at + d * 0.56, at + d * 0.48 - n * 0.09, at + d * 0.2 - n * 0.09, at + d * 0.08], 40), 0.02), _plain("ccd2d9", 0.55, 0.34))
+
+
+## A rod's handle with its reel, from the angler's left, the tip to the left:
+## the very parts the player holds (RigParts), in the outfit's finish.
+func _make_outfit(id: String) -> void:
+	var rod := Db.record("rod", id)
+	var reel := Db.record("reel", id.replace("_rod_", "_reel_"))
+	var grade := int(rod["grade"])
+	var n := Node3D.new()
+	# The largest reels need a slightly smaller scale to stay in the frame.
+	var k := 0.1 * minf(1.0, 1.12 / Rig3D.look_reel_scale(int(reel["size"])))
+	n.transform = Transform3D(Basis(Vector3.BACK, PI).scaled(Vector3.ONE * k), Vector3(14.0 - 67.0 * k, 3.3, 0))
+	_set.add_child(n)
+	var grip := Rig3D._mat(Color.WHITE, 0.15, 0.62)
+	grip.vertex_color_use_as_albedo = true
+	Rig3D._relief(grip, SeaMaps.grain_normal(), 0.6, Vector3.ONE * Rig3D.HANDLE_TILE)
+	_add(Rig3D._handle_mesh(grade), grip, Transform3D.IDENTITY, n)
+	var blank := Rig3D._mat(Color.html(String(rod["blank_colour"])), 0.3, 0.22)
+	blank.clearcoat_enabled = true
+	blank.clearcoat = 0.85
+	var thick := Rig3D.look_thickness(int(rod["power"]))
+	var kit := MeshKit.new()
+	kit.tube(PackedVector3Array([Vector3(28, 0, 0), Vector3(50, 0, 0), Vector3(110, 0, 0)]), PackedFloat32Array([3.7 * thick, 3.5 * thick, 3.3 * thick]), 20, PackedColorArray([Color.WHITE]), Vector3.UP)
+	for x: float in [31.0, 45.0]:
+		kit.lathe(Vector3(x, 0, 0), Vector3(1, 0, 0), PackedVector2Array([Vector2(-1.6, 3.7 * thick), Vector2(-1.2, 3.95 * thick), Vector2(1.2, 3.95 * thick), Vector2(1.6, 3.7 * thick)]), 20, RigParts.FINISH[grade]["thread"], false)
+	_add(kit.commit(), blank, Transform3D.IDENTITY, n)
+	var metal := Rig3D._mat(Color.WHITE, 0.55, 0.32)
+	metal.vertex_color_use_as_albedo = true
+	var size := Rig3D.look_reel_scale(int(reel["size"]))
+	var at := Transform3D(Basis.from_scale(Vector3.ONE * size), Vector3(0, Rig3D.SEAT_R * (1.0 - size), 0))
+	_add(RigParts.reel_body(Rig3D.SEAT_R, grade), metal, at, n)
+	_add(RigParts.rotor(grade), metal, at * Transform3D(Basis.IDENTITY, Vector3(10, RigParts.BODY_Y, 0)), n)
+	_add(RigParts.bail(), metal, at * Transform3D(Basis.IDENTITY, Vector3(10, RigParts.BODY_Y, 0)), n)
+	_add(RigParts.spool(grade), metal, at * Transform3D(Basis.IDENTITY, Vector3(0, RigParts.BODY_Y, 0)), n)
+	_add(RigParts.handle(grade), metal, at * Transform3D(Basis(Vector3.BACK, 2.2), Vector3(0, RigParts.BODY_Y, RigParts.HANDLE_Z)), n)

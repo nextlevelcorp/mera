@@ -17,6 +17,8 @@ var legend := {}   ## the named big fish of this place (Legends): the seller may
 var _story: Label
 var _title: Label
 var _money: Label
+var _tabs: HBoxContainer      ## the tackle shop's two counters
+var show_gear := false        ## the rods' counter is open
 var _rows: VBoxContainer
 var _note: Label
 
@@ -40,6 +42,9 @@ func _init() -> void:
 	_story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_story.custom_minimum_size = Vector2(780, 0)
 	box.add_child(UiTheme.chip(_story, UiTheme.LILAC))
+	_tabs = HBoxContainer.new()
+	_tabs.add_theme_constant_override("separation", 10)
+	box.add_child(_tabs)
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(0, 360)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -77,8 +82,9 @@ func _tell() -> void:
 
 
 func _refresh() -> void:
-	for c in _rows.get_children():
-		c.queue_free()
+	for row: Container in [_rows, _tabs]:
+		for c in row.get_children():
+			c.queue_free()
 	var save := Profile.save
 	_money.text = Plural.text("MONEY_FMT", Economy.money(save))
 	if kind == "fishmonger":
@@ -86,7 +92,19 @@ func _refresh() -> void:
 		_fill_fishmonger(save)
 	else:
 		_title.text = tr("SHOP_TACKLE")
-		_fill_tackle(save)
+		for gear: bool in [false, true]:
+			var tab := _button(tr("SHOP_TAB_GEAR" if gear else "SHOP_TAB_LURES"), 22)
+			tab.custom_minimum_size.x = 220.0
+			if gear == show_gear:
+				tab.theme_type_variation = UiTheme.PRIMARY
+			tab.pressed.connect(func() -> void:
+				show_gear = gear
+				_refresh())
+			_tabs.add_child(tab)
+		if show_gear:
+			_fill_gear(save)
+		else:
+			_fill_tackle(save)
 
 
 func _fill_fishmonger(save: Dictionary) -> void:
@@ -132,39 +150,58 @@ func _fill_tackle(save: Dictionary) -> void:
 	var under := "-"
 	for lure: Dictionary in Db.shop()["lures"]:
 		var id: String = lure["id"]
-		var record := Db.record("lure", id)
-		var shelf := String(record.get("rig", ""))   # "" is the bait, for the float and the bottom rig
+		var item := Db.item(id)
+		var shelf := String(item.get("rig", "leader" if item.has("rigs") else ""))   # "" is the bait, for the float and the bottom rig
 		if shelf != under:
 			under = shelf
-			_rows.add_child(_label(22, tr("SHOP_SHELF_BAIT") if shelf == "" else tr("RIG_SHORT_%s" % shelf.to_upper())))
-		if record.is_empty():
-			record = Db.record("bait", id)
-		var line := HBoxContainer.new()
-		line.add_theme_constant_override("separation", 14)
-		var level := Db.opens_at(save, shelf, id)
-		var picture := TacklePicture.new(id, level > 0)
-		picture.custom_minimum_size = Vector2(150, 72)
-		line.add_child(picture)
-		var info := RichTextLabel.new()
-		info.bbcode_enabled = true
-		info.fit_content = true
-		info.scroll_active = false
-		info.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		info.add_theme_font_size_override("normal_font_size", 17)
-		info.add_theme_font_size_override("bold_font_size", 20)
-		info.text = "[b]%s[/b] · %s\n[color=#%s]%s[/color]" % [tr(record["name_key"]), tr("SHOP_OWNED") % Inventory.count(save, id), UiTheme.INK_SOFT.to_html(false), tr(BaitScreen.tip_key(id))]
-		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		info.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		line.add_child(info)
-		var buy := _button(tr("UNLOCK_SHORT") % level if level > 0 else "%s · %s" % [tr("SHOP_BUY"), Plural.text("MONEY_FMT", int(lure["price"]))], 20)
-		buy.custom_minimum_size.x = 190.0
-		buy.disabled = level > 0 or Economy.money(save) < int(lure["price"])
-		buy.pressed.connect(func() -> void:
-			if not Economy.buy(Profile.save, Db.shop(), id):
-				_note.text = tr("SHOP_POOR")
-			_after())
-		line.add_child(buy)
-		_rows.add_child(line)
+			_rows.add_child(_label(22, tr({"": "SHOP_SHELF_BAIT", "leader": "SHOP_SHELF_LEADER"}.get(shelf, "RIG_SHORT_%s" % shelf.to_upper()))))
+		_add_ware(save, lure, "[b]%s[/b] · %s" % [tr(Db.item(id)["name_key"]), tr("SHOP_OWNED") % Inventory.count(save, id)], tr(BaitScreen.tip_key(id)), Db.opens_at(save, shelf, id))
+
+
+## The rods with their reels: for each rig the outfit one grade above the one
+## in the bag, and what it gives over that one.
+func _fill_gear(save: Dictionary) -> void:
+	for rig: String in FightSetup.TACKLES:
+		var grade := Gear.grade_of(save, rig)
+		var have := tr("GEAR_HAVE") % tr(Gear.part(Db.database(), "rod", rig, grade)["name_key"])
+		_rows.add_child(_label(18, have if grade < Gear.GRADES else have + " · " + tr("GEAR_BEST")))
+		if grade == Gear.GRADES:
+			continue
+		var id := Gear.rod_id(rig, grade + 1)
+		var g := Gear.gains(Db.constants(), Db.database(), rig, grade + 1)
+		var level := Db.opens_at(save, rig, id)
+		var reel := tr("GEAR_WITH") % tr(Gear.part(Db.database(), "reel", rig, grade + 1)["name_key"])
+		_add_ware(save, {"id": id, "price": Economy.lure_price(Db.shop(), id)}, "[b]%s[/b]" % tr(Db.item(id)["name_key"]), reel + "\n" + tr("GEAR_GAINS") % [g["cast_m"], g["strike_s"], g["drag_kg"]], level)
+
+
+## One thing for sale: its picture, words, and the key that buys it or the level that opens it.
+func _add_ware(save: Dictionary, ware: Dictionary, title: String, about: String, level: int) -> void:
+	var id: String = ware["id"]
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation", 14)
+	var picture := TacklePicture.new(id, level > 0 and not Economy.is_gear(Db.shop(), id))   # an outfit to save for shows its colours
+	picture.custom_minimum_size = Vector2(150, 72)
+	line.add_child(picture)
+	var info := RichTextLabel.new()
+	info.bbcode_enabled = true
+	info.fit_content = true
+	info.scroll_active = false
+	info.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	info.add_theme_font_size_override("normal_font_size", 17)
+	info.add_theme_font_size_override("bold_font_size", 20)
+	info.text = "%s\n[color=#%s]%s[/color]" % [title, UiTheme.INK_SOFT.to_html(false), about]
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	line.add_child(info)
+	var buy := _button(tr("UNLOCK_SHORT") % level if level > 0 else "%s · %s" % [tr("SHOP_BUY"), Plural.text("MONEY_FMT", int(ware["price"]))], 20)
+	buy.custom_minimum_size.x = 190.0
+	buy.disabled = level > 0 or Economy.money(save) < int(ware["price"])
+	buy.pressed.connect(func() -> void:
+		if not Economy.buy(Profile.save, Db.shop(), id):
+			_note.text = tr("SHOP_POOR")
+		_after())
+	line.add_child(buy)
+	_rows.add_child(line)
 
 
 func _after(note: String = "") -> void:

@@ -88,11 +88,11 @@ static func is_open(save: Dictionary, kind: String, target: String) -> bool:
 	return locks_off or Mastery.is_open(unlocks(), goals(), save, constants(), kind, target)
 
 
-## The level that still closes this lure or bait on this rig (the rig's own
+## The level that still closes this lure, bait or outfit on this rig (the rig's own
 ## level counts too), or 0 when the player can use it.
 static func opens_at(save: Dictionary, rig: String, item_id: String) -> int:
 	var level := 0
-	for pair: Array in [["rig", rig], ["bait", item_id], ["lure", item_id]]:
+	for pair: Array in [["rig", rig], ["bait", item_id], ["lure", item_id], ["gear", item_id]]:
 		if not is_open(save, pair[0], pair[1]):
 			level = maxi(level, int(Mastery.unlock_for(unlocks(), pair[0], pair[1])["level"]))
 	return level
@@ -142,6 +142,15 @@ static func ok() -> bool:
 static func record(kind: String, id: String) -> Dictionary:
 	for r: Dictionary in database().get(kind, []):
 		if r["id"] == id:
+			return r
+	return {}
+
+
+## What an item of the bag is: a lure, a bait, a leader or a rod; {} for none.
+static func item(id: String) -> Dictionary:
+	for kind: String in ["lure", "bait", "leader", "rod"]:
+		var r := record(kind, id)
+		if not r.is_empty():
 			return r
 	return {}
 

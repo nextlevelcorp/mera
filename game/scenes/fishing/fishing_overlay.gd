@@ -145,7 +145,7 @@ func _draw_tackle(scale: float) -> void:
 		return
 	var look := TerminalTackle.look_of(scr._ctx["lure"], not scr._session.needs_baiting(scr._ctx))
 	var sway := 0.12 * sin(scr._time * 1.3) + 0.04 * sin(scr._time * 3.7)
-	TerminalTackle.draw(self, scr._end_pos, look, size.y / 90.0 * scale, sway, scr._time, TerminalTackle.tint_of(look, float(scr._env.get("light", 1.0))))
+	TerminalTackle.draw(self, scr._end_pos, look, size.y / 90.0 * scale, sway, scr._time, TerminalTackle.tint_of(look, float(scr._env.get("light", 1.0))), scr._session.has_wire())
 
 
 ## The float on the water (R12): a red tip over a white body, cut off at the

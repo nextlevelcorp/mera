@@ -5,7 +5,7 @@
   "money_per_level": 5,
   "titles": [1, 5, 10, 18, 28, 40],
   "gifts": [
-    {"level": 2, "items": {"shrimp": 10}},
+    {"level": 2, "items": {"shrimp": 10, "wire_leader": 2}},
     {"level": 3, "items": {"lrf_soft": 3}},
     {"level": 4, "items": {"spin_minnow": 2}},
     {"level": 5, "items": {"capari_rig": 2}},
