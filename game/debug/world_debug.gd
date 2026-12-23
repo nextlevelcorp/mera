@@ -13,6 +13,7 @@ var _slot: Button
 var _marker_i := 0
 var _shop_i := 0
 var _way_i := 0
+var _small_i := 0
 var _person_i := 0
 
 
@@ -142,6 +143,18 @@ func _ready() -> void:
 				break
 		_panel.visible = false)
 	box.add_child(to_person)
+	# The day's finds, then the cats (2026-12-23).
+	var to_small := Button.new()
+	to_small.text = tr("DBG_NEXT_SMALL")
+	to_small.add_theme_font_size_override("font_size", 20)
+	to_small.custom_minimum_size = Vector2(340, 50)
+	to_small.pressed.connect(func() -> void:
+		var i := _small_i % (_world.finds.size() + _world.life.cats.size())
+		_small_i += 1
+		var at: Vector2 = _world.finds[i]["pos"] if i < _world.finds.size() else _world.life.cats[i - _world.finds.size()]["pos"]
+		_world.walk.teleport(at + (Vector2.ZERO if i < _world.finds.size() else Vector2(-0.8, 0.0)))
+		_panel.visible = false)
+	box.add_child(to_small)
 	# Each person here moves on to their next quest, to reach later quests
 	# (2026-12-20); nothing is paid.
 	var skip := Button.new()

@@ -1,18 +1,21 @@
 shader_type canvas_item;
 // Water of the top-down world in pixel art (owner, 2026-11-18: Stardew Valley
-// style): flat colour bands, short light dashes that drift with the current,
-// a darker band in the bridge's shade and a one-pixel foam line where the
-// water meets stone. Worked out per art pixel (px_per_m pixels a metre), so
-// it stays crisp when the camera scales it up. Sized in metres (size_m).
+// style; 2026-12-23: depth, a net of light and the slot's own colours). The
+// colour steps from the shallows by the stone to the deep in dithered bands,
+// a bright net drifts over it as it does over a real bottom, glints run with
+// the current, and foam breathes where the water meets stone. Worked out per
+// art pixel (px_per_m pixels a metre), so it stays crisp when the camera
+// scales it up. Sized in metres (size_m).
 
+uniform sampler2D noise_tex : filter_linear, repeat_enable;
 uniform vec2 size_m = vec2(10.0, 10.0);
+uniform vec2 origin_m = vec2(0.0);
 uniform float px_per_m = 16.0;
 uniform vec4 foam_edges = vec4(0.0);   // left, top, right, bottom: 1 where stone meets water
-uniform vec3 deep : source_color = vec3(0.16, 0.38, 0.55);
-uniform vec3 shallow : source_color = vec3(0.24, 0.5, 0.64);
-uniform vec3 shade : source_color = vec3(0.12, 0.27, 0.42);
-uniform vec3 glint : source_color = vec3(0.72, 0.88, 0.95);
-uniform float light = 1.0;
+uniform vec3 deep : source_color = vec3(0.10, 0.36, 0.54);
+uniform vec3 shallow : source_color = vec3(0.34, 0.70, 0.76);
+uniform vec3 glint : source_color = vec3(0.86, 0.97, 1.0);
+uniform float light = 1.0;             // how strong the net and the glints are
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -20,25 +23,36 @@ float hash(vec2 p) {
 
 void fragment() {
 	vec2 cell = floor(UV * size_m * px_per_m);   // the art pixel
-	vec2 p = cell / px_per_m;                     // metres
+	vec2 p = cell / px_per_m;                     // metres in this water
+	vec2 w = p + origin_m;                        // metres in the area
 	float d = 1000.0;
 	d = mix(d, min(d, p.x), foam_edges.x);
 	d = mix(d, min(d, p.y), foam_edges.y);
 	d = mix(d, min(d, size_m.x - p.x - 1.0 / px_per_m), foam_edges.z);
 	d = mix(d, min(d, size_m.y - p.y - 1.0 / px_per_m), foam_edges.w);
-	vec3 col = d < 2.5 ? shallow : deep;
-	// Slow broad swell: alternate two tones in wavy bands.
-	float band = sin(p.y * 0.9 + sin(p.x * 0.35 + TIME * 0.4) * 1.6 + TIME * 0.3);
-	col = band > 0.75 ? mix(col, shallow, 0.5) : col;
-	// Light dashes: one pixel thin, a few pixels long, drifting along rows.
+	float a = texture(noise_tex, w * 0.030 + TIME * vec2(0.0060, 0.0025)).r;
+	float b = texture(noise_tex, w * vec2(0.043, 0.056) - TIME * vec2(0.0050, 0.0040)).r;
+	// Depth in steps, the borders dithered.
+	float dither = (mod(cell.x + cell.y, 2.0) - 0.5) * 0.5 + (mod(cell.x, 2.0) - 0.5) * 0.25;
+	float depth = clamp(d / 9.0, 0.0, 1.0) * 0.75 + (a - 0.5) * 1.1 + 0.12;
+	depth = clamp(floor(depth * 6.0 + dither) / 6.0, 0.0, 1.0);
+	vec3 col = mix(shallow, deep, depth);
+	// The net of light: where two drifting fields meet, in patches.
+	float net = abs(a - b);
+	float patch_on = smoothstep(0.42, 0.60, texture(noise_tex, w * 0.011 - TIME * 0.001).r);
+	col = mix(col, mix(col, glint, 0.42), step(net, 0.011) * light * (0.35 + 0.65 * patch_on));
+	// Glints, a pixel high, running with the current.
 	float drift = TIME * 4.0;
-	vec2 row = vec2(floor((cell.x + drift) / 24.0), floor(cell.y / 12.0));
-	float r = hash(row);
-	float x_in = mod(cell.x + drift, 24.0);
-	float on = step(0.6, r) * step(x_in, 2.0 + floor(r * 4.0)) * (mod(cell.y, 12.0) < 1.0 ? 1.0 : 0.0);
-	col = mix(col, glint, on * (0.4 + 0.6 * light));
-	// The bridge's shade and the foam line along stone.
-	col = d < 0.75 ? shade : col;
-	col = d < 1.0 / px_per_m ? vec3(0.9, 0.95, 0.97) : col;
+	vec2 row = vec2(floor((cell.x + drift) / 30.0), floor(cell.y / 9.0));
+	float r = hash(row + floor(origin_m));
+	float x_in = mod(cell.x + drift, 30.0);
+	float on = step(0.74, r) * step(x_in, 2.0 + floor(r * 6.0)) * (mod(cell.y, 9.0) < 1.0 ? 1.0 : 0.0);
+	col = mix(col, glint, on * (0.30 + 0.70 * light) * (0.5 + 0.5 * sin(TIME * 1.3 + r * 40.0)));
+	// The quay's own shade under it, then foam that breathes.
+	float quay = foam_edges.y * step(p.y, 2.2);
+	col = mix(col, col * vec3(0.62, 0.70, 0.80), quay);
+	float lap = 0.10 + 0.10 * sin(TIME * 1.1 + w.x * 0.7 + w.y * 0.7) + 0.16 * (b - 0.5);
+	float foam_at = quay > 0.5 ? p.y - 0.86 : d;
+	col = mix(col, vec3(0.93, 0.98, 1.0), step(0.0, foam_at) * step(foam_at, lap) * 0.9);
 	COLOR = vec4(col, 1.0);
 }

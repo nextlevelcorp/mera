@@ -45,6 +45,6 @@ func _go() -> void:
 		w.set_process(false)
 		await process_frame
 		await RenderingServer.frame_post_draw
-		root.get_texture().get_image().save_webp(ProjectSettings.globalize_path(OUT + id + ".webp"), false)
+		root.get_texture().get_image().save_webp(ProjectSettings.globalize_path(OUT + id + ".webp"), true, 0.85)
 		w.free()
 	quit()

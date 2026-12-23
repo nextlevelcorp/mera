@@ -16,6 +16,7 @@ const OPENS := ["crossing"]
 const OVER_WATER := ["pier", "beach", "rocks"]
 const SHOPS := ["fishmonger", "tackle"]
 ## How a building is drawn (WorldPainter): a row of houses, or a landmark.
+const PAVINGS: Array[String] = ["plain", "granite", "limestone", "clay", "lava", "marble"]   ## in world_ground.gdshader's order
 const LOOKS := ["houses", "galata_tower", "mosque", "bazaar", "castle", "lighthouse", "hill_fort", "ore_loader", "armour_blocks", "white_tower", "arcades", "port_cranes", "sea_fort", "moored_boats", "palace", "striped_lighthouse", "citadel", "clock_tower", "yali_mosque", "pier_hall", "white_village", "rhino_statue", "aqueduct", "eagle_aqueduct", "watchtower", "cliff", "canal_grande", "piazza_unita", "wind_rose", "palazzi", "coast_fort", "boccadasse", "sea_wall", "lido", "gozzi", "castle_stairs", "st_andrew", "faros"]
 const ROAD_AXES := ["x", "y"]
 ## What stands on the skyline behind an area (2026-12-22).
@@ -57,6 +58,7 @@ var lanes_y: Array[float] = []      ## open lines anglers walk along to get roun
 var bends: Array[Vector2] = []      ## where a breakwater turns: anglers bound beyond it go by it
 var top_open_y := 0.0               ## the top of the walkable ground: the camera looks above it
 var backdrop := "city"              ## the skyline: far houses, or mountains behind a village
+var paving := "plain"               ## how the squares are paved (PAVINGS), as is usual in the country
 var look_ahead_m := 4.0             ## how far above it the camera looks near the top
 ## Where the walk leads on to another area (all optional): {id, to (the area),
 ## arrive (the way in that area the player comes out at), pos, kind, sign_key}.
@@ -86,6 +88,9 @@ static func load_area(area_id: String, database: Dictionary) -> Dictionary:
 	area.size_m = _v(d["size_m"])
 	area.px_per_m = float(d["px_per_m"])
 	area.start_m = _v(d["start_m"])
+	area.paving = String(d.get("paving", "plain"))
+	if not area.paving in PAVINGS:
+		errors.append("area:%s: unknown paving %s" % [area_id, area.paving])
 	for r: Dictionary in d["rects"]:
 		if not String(r.get("kind", "")) in KINDS:
 			errors.append("area:%s: unknown ground kind %s" % [area_id, str(r.get("kind"))])
@@ -232,3 +237,12 @@ func player_blocked_at(p: Vector2, radius: float) -> bool:
 
 static func _v(a: Variant) -> Vector2:
 	return Vector2(float((a as Array)[0]), float((a as Array)[1]))
+
+
+## The ground kind under a point ("" outside); what lies on top wins.
+func ground_at(p: Vector2) -> String:
+	var kind := ""
+	for r: Dictionary in rects:
+		if (r["rect"] as Rect2).has_point(p) and (r["kind"] != "water" or kind == ""):
+			kind = String(r["kind"])
+	return kind

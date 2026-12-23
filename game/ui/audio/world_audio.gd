@@ -41,7 +41,7 @@ func _ready() -> void:
 		_sea.append(_player(AudioCache.ogg("%s/%s.ogg" % [SoundDirector.AUDIO_DIR, w], false), AudioBuses.AMBIENCE))
 	_wind = _player(AudioCache.ogg("%s/wind_loop.ogg" % SoundDirector.AUDIO_DIR, true), AudioBuses.AMBIENCE)
 	_city = _player(CueSynth.make("traffic"), AudioBuses.AMBIENCE)
-	for cue: String in ["tram_bell", "ferry_horn", "gull", "step", "step_stone"]:
+	for cue: String in ["tram_bell", "ferry_horn", "gull", "step", "step_stone", "flutter", "purr", "find"]:
 		_fx[cue] = _player(CueSynth.make(cue), AudioBuses.EFFECTS)
 	_wind.volume_db = -80.0
 	_city.volume_db = -80.0
@@ -133,6 +133,11 @@ func _process(delta: float) -> void:
 ## A footstep on the ground at pos.
 func step(pos: Vector2, area: WorldArea) -> void:
 	_shot(step_sound(pos, area), 0.35 * _fade, _rng.randf_range(0.9, 1.1))
+
+
+## A small sound of the street: wings, a cat, something found.
+func cue(name_: String, linear: float) -> void:
+	_shot(name_, linear * _fade, _rng.randf_range(0.95, 1.05))
 
 
 func fade_out() -> void:

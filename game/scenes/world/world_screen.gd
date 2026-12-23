@@ -23,8 +23,21 @@ const STICK_RADIUS := 110.0
 const CAMERA_ZOOM := 2.0   ## 2026-12-13: wider, so the water is in view from the plazas
 ## Slot tint over the whole world: the same conditions that light the sea.
 const TINT := {
-	"dawn": Color(1.0, 0.86, 0.82), "day": Color(1.0, 1.0, 1.0),
-	"evening": Color(1.0, 0.76, 0.62), "night": Color(0.36, 0.42, 0.62),
+	"dawn": Color(1.0, 0.91, 0.89), "day": Color(1.0, 1.0, 1.0),
+	"evening": Color(1.0, 0.86, 0.76), "night": Color(0.47, 0.54, 0.80),
+}
+## Where the shadow of a metre of height falls, in metres (night has none).
+const SUN := {"dawn": Vector2(-1.1, 0.42), "day": Vector2(0.45, 0.30), "evening": Vector2(1.2, 0.40), "night": Vector2.ZERO}
+## The air (world_air.gdshader): cloud shadows, the rim, the sun's colour with
+## its strength, and the side it comes from.
+const AIR := {
+	"dawn": [0.10, 0.16, Color(1.0, 0.72, 0.66, 0.22), 1.0], "day": [0.17, 0.10, Color(1.0, 0.95, 0.80, 0.09), -1.0],
+	"evening": [0.10, 0.20, Color(1.0, 0.60, 0.34, 0.28), -1.0], "night": [0.0, 0.34, Color(0.5, 0.6, 1.0, 0.06), 1.0],
+}
+## The water: deep, shallow, glint, and how strong its net of light is.
+const WATER := {
+	"dawn": [Color(0.16, 0.36, 0.54), Color(0.60, 0.68, 0.76), Color(1.0, 0.90, 0.86), 0.8], "day": [Color(0.10, 0.36, 0.54), Color(0.34, 0.70, 0.76), Color(0.86, 0.97, 1.0), 1.0],
+	"evening": [Color(0.13, 0.31, 0.52), Color(0.44, 0.56, 0.74), Color(1.0, 0.84, 0.60), 0.6], "night": [Color(0.10, 0.21, 0.42), Color(0.26, 0.42, 0.62), Color(0.80, 0.90, 1.0), 0.45],
 }
 
 ## Which area to open (game/data/areas/<id>.json); set before setup().
@@ -64,6 +77,10 @@ var _stick := Vector2.ZERO
 var _touching := false
 var _time := 0.0
 var _moving := false
+var life: StreetLife                ## the animals, and prints on the sand
+var finds: Array[Dictionary] = []   ## what the sea left today (ShoreFinds)
+## Finds picked up since the game was opened: "area date" -> indices.
+static var _taken := {}
 var _audio: WorldAudio
 ## The conditions follow Game's clock at this place (not fixed by a test).
 var _clock_driven := false
@@ -114,6 +131,7 @@ func setup() -> void:
 	for n: Dictionary in roster["npcs"]:
 		here[n["id"]] = true
 	_quests = (q["quests"] as Array).filter(func(quest: Dictionary) -> bool: return here.has(quest["giver"]))
+	finds = ShoreFinds.today(area, Time.get_date_dict_from_system(), Db.constants())
 	apply_conditions()
 	settle_npcs()
 	_cam = Camera2D.new()
@@ -521,16 +539,48 @@ func talk_target() -> Dictionary:
 	return {}
 
 
+## The indices of today's finds here that were picked up.
+func _taken_here() -> Array:
+	var key := "%s %s" % [area.id, Time.get_date_string_from_system()]
+	if not _taken.has(key):
+		_taken[key] = []
+	return _taken[key]
+
+
+## Walking over something the sea left picks it up: a few coins, or a note.
+func _pick_up() -> void:
+	var i := ShoreFinds.in_reach(finds, _taken_here(), walk.pos, float(Db.constants()["FIND_REACH_M"]))
+	if i < 0:
+		return
+	_taken_here().append(i)
+	var kind := String(finds[i]["kind"])
+	_audio.cue("find", 0.6)
+	if kind == "bottle":
+		var top: Dictionary = Almanac.today(Db.database(), Db.constants(), Db.record("spot", area.spot_id), int(conditions["month"]), String(conditions["slot"]))["species"][0]
+		show_toast(tr("WORLD_FIND_BOTTLE") % [tr(top["name_key"]), tr("SLOT_%s" % String(top["best_slot"]).to_upper())], 6.0)
+		return
+	var coins := ShoreFinds.coins(kind, Db.constants())
+	Profile.save["money"] = Economy.money(Profile.save) + coins
+	Profile.flush()
+	show_toast(tr("WORLD_FIND_%s" % kind.to_upper()) + " · +" + Plural.text("MONEY_FMT", coins), 3.0)
+
+
 ## The action button: a shop in reach opens it, else someone in reach is
-## talked to, else a way leads on, else a fishing marker fishes.
+## talked to, else a cat is stroked, else a way leads on, else a fishing
+## marker fishes.
 func act() -> void:
 	var shop := walk.nearest_shop()
 	var person := talk_target()
 	var way := walk.nearest_way()
+	var cat := life.cat_near(walk.pos, CAT_REACH_M)
 	if not shop.is_empty():
 		_shop.open(shop["id"])
 	elif not person.is_empty():
 		_talk.open(person)
+	elif cat >= 0:
+		life.stroke(cat)
+		_audio.cue("purr", 0.7)
+		Input.vibrate_handheld(60)
 	elif not way.is_empty():
 		take_way(way)
 	else:
@@ -576,10 +626,15 @@ func _process(delta: float) -> void:
 			st["phase"] = float(st["phase"]) + before.distance_to(st["pos"]) * 4.5
 	var moved := walk.pos.distance_to(_last_pos)
 	_moving = moved > 0.0001
+	life.step(delta, walk.pos, _moving)
+	if life.took_off:
+		_audio.cue("flutter", 0.5)
+	_pick_up()
 	var stride := int(_walk_phase / 2.0)
 	_walk_phase += moved * 4.5
 	if int(_walk_phase / 2.0) != stride:
 		_audio.step(walk.pos, area)   # one foot down every second walk frame
+		life.foot_down(walk.pos, walk.facing, int(_walk_phase / 2.0) % 2 == 0)
 	_audio.update(delta, walk.pos, area, conditions, _time, Db.constants())
 	_last_pos = walk.pos
 	_cam.position = (camera_target() * area.px_per_m).round()
@@ -587,13 +642,17 @@ func _process(delta: float) -> void:
 	var shop := walk.nearest_shop()
 	var person := talk_target()
 	var way := walk.nearest_way()
-	_action.visible = (not m.is_empty() or not shop.is_empty() or not person.is_empty() or not way.is_empty()) and not _shop.visible and not _talk.visible and not _bag.visible and not _album.visible and not _wait.visible
+	var cat := life.cat_near(walk.pos, CAT_REACH_M)
+	_action.visible = (not m.is_empty() or not shop.is_empty() or not person.is_empty() or not way.is_empty() or cat >= 0) and not _shop.visible and not _talk.visible and not _bag.visible and not _album.visible and not _wait.visible
 	if not shop.is_empty():
 		_prompt.text = tr("SHOP_%s" % String(shop["id"]).to_upper())
 		_action.text = tr("WORLD_OPEN_SHOP")
 	elif not person.is_empty():
 		_prompt.text = tr(person["name_key"])
 		_action.text = tr("WORLD_TALK") % tr(person["name_key"])
+	elif cat >= 0:
+		_prompt.text = tr("WORLD_CAT")
+		_action.text = tr("WORLD_STROKE")
 	elif not way.is_empty():
 		_prompt.text = tr("WORLD_WAY_%s" % String(way["kind"]).to_upper()) % tr(way["sign_key"])
 		var trip := trip_text(int(way["minutes"]))
@@ -612,6 +671,10 @@ func _process(delta: float) -> void:
 	_update_goal_card()
 	_toast_s = maxf(_toast_s - delta, 0.0)
 	_toast.visible = _toast_s > 0.0
+	if is_inside_tree():
+		var view := get_viewport().get_canvas_transform().affine_inverse()
+		_air.set_shader_parameter("view_m", view * Vector2.ZERO / area.px_per_m)
+		_air.set_shader_parameter("span_m", (view * get_viewport_rect().size - view * Vector2.ZERO) / area.px_per_m)
 	queue_redraw()
 	_boats.queue_redraw()
 
@@ -670,13 +733,17 @@ const TILES := {"plaza": "cobble", "walkway": "paving", "road": "asphalt", "buil
 ## Looks with no ground tile of their own: they stand in the sea (the water
 ## shows round them), on the sand (the beach shows round them), on rocks or
 ## on a square.
-const NO_TILE := ["ore_loader", "armour_blocks", "moored_boats", "sea_fort", "striped_lighthouse", "clock_tower", "yali_mosque", "pier_hall", "rhino_statue", "lighthouse", "wind_rose", "lido", "gozzi", "sea_wall", "faros"]
+const NO_TILE := ["ore_loader", "armour_blocks", "moored_boats", "sea_fort", "striped_lighthouse", "clock_tower", "yali_mosque", "pier_hall", "rhino_statue", "lighthouse", "wind_rose", "lido", "gozzi", "sea_wall", "faros", "white_tower"]
 const WATER_SHADER := preload("res://scenes/world/world_water.gdshader")
+const GROUND_SHADER := preload("res://scenes/world/world_ground.gdshader")
+const AIR_SHADER := preload("res://scenes/world/world_air.gdshader")
 ## Lamps and windows light up from dusk.
 const LIT_SLOTS := ["dawn", "evening", "night"]
 const GLOW := {"dawn": 0.35, "day": 0.0, "evening": 0.7, "night": 1.0}
+const CAT_REACH_M := 1.4
 const PLAYER_FIGURE := "female-c"   ## a beanie and a blue jumper
 const GULLS := 5
+const SHORE_M := 1.5                ## how far past its own edge the sand is drawn for the waves
 ## Above the Karaköy roofs the camera may look this far, so the tower shows,
 ## and near the top it looks ahead by up to the area's look_ahead_m.
 const BACKDROP_M := 8.0
@@ -688,6 +755,9 @@ var _water_mats: Array[ShaderMaterial] = []
 var _boats: Node2D                   ## ferries, drawn under the bridge deck
 var _lights: CanvasLayer             ## lamp glow, outside the slot tint
 var _glows: Array[Sprite2D] = []
+var _pools: Array[Sprite2D] = []     ## the light the lamps and the kiosks throw on the ground
+var _air: ShaderMaterial
+var _wet_lamps: Array[Vector2] = []  ## where a lamp's light lies on the water
 var _walk_phase := 0.0
 var _npcs: Array = []                ## NpcRoster records, with jacket_color and frames
 var _npc_state := {}                 ## id -> {pos, target, present, fishing, facing, position_id, phase}
@@ -714,7 +784,9 @@ func _build_art() -> void:
 		water.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var mat := ShaderMaterial.new()
 		mat.shader = WATER_SHADER
+		mat.set_shader_parameter("noise_tex", SeaMaps.cloud())
 		mat.set_shader_parameter("size_m", rect.size)
+		mat.set_shader_parameter("origin_m", rect.position)
 		mat.set_shader_parameter("px_per_m", s)
 		# Foam only where the water meets stone, not at the edge of the map.
 		mat.set_shader_parameter("foam_edges", Vector4(
@@ -742,6 +814,24 @@ func _build_art() -> void:
 		ground.size = (rect.size * s).round()
 		ground.z_index = -1
 		ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var shore := Vector3.ZERO
+		if kind == "beach":
+			# The sand runs on into the sea; the shader lets the waves cut it.
+			shore = Vector3(1.0 if area.ground_at(Vector2(rect.position.x - 0.5, rect.end.y - 1.0)) == "water" else 0.0,
+				1.0 if area.ground_at(Vector2(rect.end.x + 0.5, rect.end.y - 1.0)) == "water" else 0.0,
+				1.0 if range(1, int(rect.size.x)).any(func(x: int) -> bool: return area.ground_at(Vector2(rect.position.x + x, rect.end.y + 0.5)) == "water") else 0.0)
+			var wide := rect.grow_individual(shore.x * SHORE_M, 0.0, shore.y * SHORE_M, shore.z * SHORE_M)
+			ground.position = (wide.position * s).round()
+			ground.size = (wide.size * s).round()
+		var stone := ShaderMaterial.new()
+		stone.shader = GROUND_SHADER
+		stone.set_shader_parameter("noise_tex", SeaMaps.cloud())
+		stone.set_shader_parameter("origin_px", ground.position)
+		stone.set_shader_parameter("shore", shore)
+		stone.set_shader_parameter("dry_m", Vector3(rect.position.x, rect.end.x, rect.end.y))
+		if kind in ["plaza", "walkway"]:
+			stone.set_shader_parameter("paving", WorldArea.PAVINGS.find(area.paving))
+		ground.material = stone
 		add_child(ground)
 		_tiles[kind] = ground
 	# What lies on the ground, drawn once over the tiles (2026-12-18).
@@ -751,6 +841,17 @@ func _build_art() -> void:
 	add_child(details)
 	_canvas_tint = CanvasModulate.new()
 	add_child(_canvas_tint)
+	var over := CanvasLayer.new()
+	over.layer = 1
+	add_child(over)
+	var air := ColorRect.new()
+	air.set_anchors_preset(Control.PRESET_FULL_RECT)
+	air.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_air = ShaderMaterial.new()
+	_air.shader = AIR_SHADER
+	_air.set_shader_parameter("cloud_tex", SeaMaps.cloud())
+	air.material = _air
+	over.add_child(air)
 	_lights = CanvasLayer.new()
 	_lights.layer = 1
 	_lights.follow_viewport_enabled = true
@@ -764,6 +865,7 @@ func _build_art() -> void:
 	var g := Gradient.new()
 	g.set_color(0, Color(1.0, 0.8, 0.45, 0.55))
 	g.set_color(1, Color(1.0, 0.8, 0.45, 0.0))
+	g.add_point(0.4, Color(1.0, 0.76, 0.42, 0.20))
 	glow.gradient = g
 	var add := CanvasItemMaterial.new()
 	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
@@ -773,9 +875,25 @@ func _build_art() -> void:
 			sp.texture = glow
 			sp.material = add
 			sp.position = ((lamp + Vector2(side, -3.3)) * s).round()
-			sp.scale = Vector2(1.6, 1.6)
+			sp.scale = Vector2(0.75, 0.75)
 			_lights.add_child(sp)
 			_glows.append(sp)
+	var lit_spots := area.lamps.duplicate()
+	for sh: Dictionary in area.shops:
+		lit_spots.append((sh["pos"] as Vector2) + Vector2(0, 1.6))
+	for at: Vector2 in lit_spots:
+		var pool := Sprite2D.new()
+		pool.texture = glow
+		pool.material = add
+		pool.position = (at * s).round()
+		pool.scale = Vector2(2.6, 1.35)
+		_lights.add_child(pool)
+		_pools.append(pool)
+	for lamp: Vector2 in area.lamps:
+		for down in range(1, 6):
+			if area.ground_at(lamp + Vector2(0, down)) == "water":
+				_wet_lamps.append(lamp + Vector2(0, down))
+				break
 	_player_frames = PixelArt.figure(PLAYER_FIGURE)
 
 
@@ -788,15 +906,28 @@ func _apply_art_light() -> void:
 	for gl: Sprite2D in _glows:
 		gl.modulate = Color(1, 1, 1, GLOW.get(slot, 0.0))
 		gl.visible = float(GLOW.get(slot, 0.0)) > 0.01
+	for pool: Sprite2D in _pools:
+		pool.modulate = Color(1, 1, 1, 0.75 * float(GLOW.get(slot, 0.0)))
+		pool.visible = float(GLOW.get(slot, 0.0)) > 0.01
+	var sea: Array = WATER.get(slot, WATER["day"])
 	for m: ShaderMaterial in _water_mats:
-		m.set_shader_parameter("light", 1.0 if slot == "day" else (0.6 if slot != "night" else 0.15))
+		for i in 4:
+			m.set_shader_parameter(["deep", "shallow", "glint", "light"][i], sea[i])
+	if _air:
+		for i in 4:
+			_air.set_shader_parameter(["clouds", "rim", "sun", "sun_side"][i], AIR.get(slot, AIR["day"])[i])
 	if area:
 		_crowd = Crowd.passers_by(area, slot, hash(area.id + slot), Db.constants())
 		for w: Dictionary in _crowd:
 			w["frames"] = PixelArt.figure(PixelArt.FIGURES[absi(int(w["palette"])) % PixelArt.FIGURES.size()])
+		life = StreetLife.new(area, Db.constants(), slot, hash(area.id + slot + "life"))
 
 
 func _draw_boats() -> void:
+	var glow: float = GLOW.get(String(conditions.get("slot", "day")), 0.0)
+	if glow > 0.0:
+		for at: Vector2 in _wet_lamps:
+			WorldPainter.lamp_on_water(_boats, at, _time, glow)
 	for f: Dictionary in Crowd.ferries(area, _time, Db.constants()):
 		WorldPainter.ferry(_boats, f["x"], f["y"], f["dir"], _time)
 
@@ -814,10 +945,6 @@ func _draw() -> void:
 			if area.road_axis == "y":
 				road = road.grow_individual(0.0, BACKDROP_M, 0.0, BACKDROP_M)
 	WorldPainter.road(self, road, _crossings, area)
-	if area.backdrop == "mountains":
-		WorldPainter.far_mountains(self, -1.0, area.size_m.x + 1.0, -BACKDROP_M - 1.0, 0.5, hash(area.id))
-	else:
-		WorldPainter.far_city(self, -1.0, area.size_m.x + 1.0, -BACKDROP_M - 1.0, 0.5, hash(area.id))
 	for t: Dictionary in Crowd.trams(area, _time, k):
 		WorldPainter.tram(self, t["x"], t["y"], t["dir"])
 	for c: Dictionary in Crowd.cars(area, _time, slot, k):
@@ -825,6 +952,11 @@ func _draw() -> void:
 			WorldPainter.car_side(self, c["x"], c["y"], c["dir"], c["colour"])
 		else:
 			WorldPainter.car(self, c["x"], c["y"], c["dir"], c["colour"])
+	# Over the traffic, which leaves behind the far houses.
+	if area.backdrop == "mountains":
+		WorldPainter.far_mountains(self, -1.0, area.size_m.x + 1.0, -BACKDROP_M - 1.0, 0.5, hash(area.id), _time)
+	else:
+		WorldPainter.far_city(self, -1.0, area.size_m.x + 1.0, -BACKDROP_M - 1.0, 0.5, hash(area.id), _time)
 	for rail: Dictionary in area.rails:
 		WorldPainter.rail(self, rail["from"], rail["to"])
 	for r: Dictionary in area.rects:
@@ -833,10 +965,12 @@ func _draw() -> void:
 				WorldPainter.pier_edge(self, r["rect"])
 				if r["look"] == "steps":
 					WorldPainter.steps(self, r["rect"])
-			"beach":
-				WorldPainter.beach_edge(self, r["rect"], _time, _sea_right_of(r["rect"]))
 			"rocks":
 				WorldPainter.rock_edge(self, r["rect"], int(r["seed"]))
+	for p: Dictionary in life.prints:
+		WorldPainter.foot_print(self, p, StreetLife.PRINT_S)
+	for l: Dictionary in life.leaps:
+		WorldPainter.leap(self, l)
 	var near := walk.nearest_marker()
 	for m: Dictionary in area.markers:
 		WorldPainter.marker(self, m["pos"], m["facing"], not near.is_empty() and near["position_id"] == m["position_id"], _time)
@@ -867,28 +1001,71 @@ func _draw() -> void:
 		var at := Crowd.walker_at(w, _time)
 		items.append([(at["pos"] as Vector2).y, "walker", [w, at]])
 	items.append([walk.pos.y, "player", null])
+	for c: Dictionary in life.cats:
+		items.append([(c["pos"] as Vector2).y, "cat", c])
+	for b: Dictionary in life.birds:
+		if not b["air"]:
+			items.append([(b["pos"] as Vector2).y, "pigeon", b])
+	var taken := _taken_here()
+	for i in finds.size():
+		if not i in taken:
+			items.append([(finds[i]["pos"] as Vector2).y, "find", finds[i]])
 	items.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	var sun: Vector2 = SUN.get(slot, Vector2.ZERO)
+	if sun != Vector2.ZERO:
+		for it: Array in items:
+			_cast(it[1], it[2], sun)
 	for it: Array in items:
 		_draw_item(it[1], it[2], lit)
-	if area.pigeons.has_area():
-		WorldPainter.pigeons(self, area.pigeons, _time, 9)
+	for b: Dictionary in life.birds:
+		if b["air"]:
+			WorldPainter.pigeon(self, b, _time)
 	for i in (mini(GULLS, area.gulls.size()) if GullFlock.flies_at(String(conditions.get("slot", "day"))) else 0):
 		var a := _time * (0.18 + i * 0.03) + i * 1.7
 		var centre := area.gulls[i]
 		WorldPainter.gull(self, centre + Vector2(cos(a) * 5.0, sin(a) * 3.0), _time + i * 0.4, 3.0)
 
 
-## True when a beach's right side ends in the sea: no other ground touches it there.
-func _sea_right_of(beach: Rect2) -> bool:
-	var probe := Vector2(beach.end.x + 0.5, beach.end.y - 1.0)
-	return probe.x < area.size_m.x and not area.rects.any(func(r: Dictionary) -> bool:
-		return r["kind"] != "water" and (r["rect"] as Rect2).has_point(probe))
+## The shadow a standing thing throws on the ground.
+func _cast(kind: String, data: Variant, sun: Vector2) -> void:
+	match kind:
+		"building":
+			var fp: Rect2 = data["rect"]
+			if data["look"] in WorldPainter.LOW_LOOKS:
+				return
+			WorldPainter.cast_box(self, fp.position.x, fp.size.x, fp.end.y, 5.0, sun)
+		"kiosk_front":
+			var at: Vector2 = data["pos"]
+			WorldPainter.cast_box(self, at.x - 2.3, 4.6, at.y + 1.2, 3.2, sun)
+		"lamp":
+			WorldPainter.cast_box(self, data.x - 0.08, 0.16, data.y, 3.6, sun)
+			WorldPainter.cast_crown(self, data, 0.75, 0.2, 3.5, sun)
+		"sign", "way":
+			var foot: Vector2 = data["pos"] if kind == "sign" else data[0]["pos"]
+			WorldPainter.cast_box(self, foot.x - 1.0, 2.0, foot.y, 1.4, sun * 0.6)
+		"cart":
+			WorldPainter.cast_box(self, data.x - 0.9, 1.8, data.y, 2.2, sun)
+		"prop":
+			var pr: Dictionary = data[0]
+			var r: Rect2 = pr["rect"]
+			if pr["kind"] == "planter":
+				WorldPainter.cast_box(self, r.get_center().x - 0.1, 0.2, r.end.y, 1.2, sun)
+				WorldPainter.cast_crown(self, pr["pos"], 0.75, 0.55, 1.7, sun)
+			else:
+				WorldPainter.cast_box(self, r.position.x, r.size.x, r.end.y, 0.7, sun)
+		"npc":
+			var st: Dictionary = _npc_state[data["id"]]
+			WorldPainter.cast_person(self, data["frames"], st["pos"], Vector2.DOWN, float(st["phase"]), false, sun)
+		"walker":
+			WorldPainter.cast_person(self, data[0]["frames"], data[1]["pos"], data[1]["facing"], data[1]["phase"], true, sun)
+		"player":
+			WorldPainter.cast_person(self, _player_frames, walk.pos, walk.facing, _walk_phase, _moving, sun)
 
 
 func _draw_item(kind: String, data: Variant, lit: bool) -> void:
 	match kind:
 		"prop":
-			WorldPainter.prop(self, String(data[0]["kind"]), data[0]["pos"], int(data[1]))
+			WorldPainter.prop(self, String(data[0]["kind"]), data[0]["pos"], int(data[1]), area.paving, _time)
 		"building":
 			var fp: Rect2 = data["rect"]
 			var sign_text := tr(data["sign_key"]) if data["sign_key"] != "" else ""
@@ -970,6 +1147,12 @@ func _draw_item(kind: String, data: Variant, lit: bool) -> void:
 					WorldPainter.moored_boats(self, fp, int(data["seed"]))
 				_:
 					WorldPainter.house_row(self, fp, int(data["seed"]), sign_text, lit)
+		"cat":
+			WorldPainter.cat(self, data, _time)
+		"pigeon":
+			WorldPainter.pigeon(self, data, _time)
+		"find":
+			WorldPainter.find(self, data["pos"], data["kind"], _time)
 		"kiosk_back":
 			WorldPainter.kiosk_back(self, data["pos"], data["id"] == "fishmonger")
 		"kiosk_front":

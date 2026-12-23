@@ -123,13 +123,13 @@ static func tile(kind: String) -> ImageTexture:
 			# Four metres: grain, a patch of newer tar and a hairline crack.
 			img = Image.create(64, 64, false, Image.FORMAT_RGBA8)
 			img.fill(Color(0.3, 0.3, 0.33))
-			img.fill_rect(Rect2i(36, 10, 18, 12), Color(0.26, 0.26, 0.29))
+			img.fill_rect(Rect2i(36, 10, 18, 12), Color(0.285, 0.285, 0.315))
 			for i in 420:
 				img.set_pixel(rng.randi() % 64, rng.randi() % 64, Color(0.36, 0.36, 0.39) if i % 2 == 0 else Color(0.26, 0.26, 0.28))
 			var cy := 40
 			for x in range(4, 30):
 				cy = clampi(cy + rng.randi_range(-1, 1), 34, 48)
-				img.set_pixel(x, cy, Color(0.22, 0.22, 0.24))
+				img.set_pixel(x, cy, Color(0.265, 0.265, 0.29))
 		"crossing":
 			img.fill(Color(0.3, 0.3, 0.33))
 			img.fill_rect(Rect2i(0, 2, 16, 5), Color(0.9, 0.9, 0.86))
@@ -147,6 +147,44 @@ static func tile(kind: String) -> ImageTexture:
 	var tex := ImageTexture.create_from_image(img)
 	_cache[key] = tex
 	return tex
+
+
+## A cat's poses as pixels, facing right: K outline, B coat, D its markings,
+## W chest, E eye, P nose.
+const CAT := {
+	"sit": [
+		".......K..K.", "......KBKKBK", "......KBBBBK", "......KEBBEK", "......KBPPBK", ".....KBBWWK.",
+		"....KBBDBWK.", "K..KBBDBBWK.", "KK.KBDBBBWK.", ".KKKBBBBBBK.", "..KKKKKKKKK."],
+	"walk_a": [
+		"K..........K.K", "KK........KBKB", ".K........KBBE", ".KKKKKKKKKBBBP", "..KBDBDBDBBWWK", "..KBBDBDBBBWK.",
+		"..KBBBBBBBBWK.", "..KBKKKKKKBKK.", "..KK......KK.."],
+	"walk_b": [
+		".K.........K.K", ".KK.......KBKB", "..K.......KBBE", ".KKKKKKKKKBBBP", "..KBDBDBDBBWWK", "..KBBDBDBBBWK.",
+		"..KBBBBBBBBWK.", "...KBKKKKBK...", "...KKK..KKK..."],
+}
+## Ginger tabby, black with a white chest, grey tabby, white with ginger patches.
+const CAT_COATS: Array = [
+	{"B": Color(0.90, 0.60, 0.32), "D": Color(0.76, 0.44, 0.20), "W": Color(0.98, 0.92, 0.82)},
+	{"B": Color(0.24, 0.23, 0.27), "D": Color(0.19, 0.18, 0.22), "W": Color(0.96, 0.96, 0.95)},
+	{"B": Color(0.60, 0.59, 0.60), "D": Color(0.42, 0.41, 0.44), "W": Color(0.88, 0.87, 0.86)},
+	{"B": Color(0.97, 0.95, 0.91), "D": Color(0.88, 0.62, 0.36), "W": Color(1.0, 1.0, 1.0)}]
+
+
+static func cat(coat: int, pose: String) -> ImageTexture:
+	var key := "cat:%d:%s" % [coat, pose]
+	if _cache.has(key):
+		return _cache[key]
+	var rows: Array = CAT[pose]
+	var img := Image.create(String(rows[0]).length(), rows.size(), false, Image.FORMAT_RGBA8)
+	var colours := {"K": OUTLINE, "E": Color(0.55, 0.78, 0.35), "P": Color(0.92, 0.58, 0.56)}
+	colours.merge(CAT_COATS[coat % CAT_COATS.size()])
+	for y in rows.size():
+		for x in String(rows[y]).length():
+			var c := String(rows[y])[x]
+			if c != ".":
+				img.set_pixel(x, y, colours[c])
+	_cache[key] = ImageTexture.create_from_image(img)
+	return _cache[key]
 
 
 ## Weathered limestone: rounded boulders of mixed sizes with dark cracks

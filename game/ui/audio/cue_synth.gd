@@ -67,6 +67,19 @@ static func _build(cue: String) -> AudioStreamWAV:
 			return _to_wav(_tick(0.06, 700.0, 0.5, 31))
 		"step_stone":
 			return _to_wav(_tick(0.05, 1500.0, 0.45, 37))
+		"flutter":
+			# Wings going up: a run of soft beats that quickens and fades.
+			var beats := PackedFloat32Array()
+			for i in 9:
+				beats = _mix(beats, _delay(_tick(0.045, 900.0, 0.34 * (1.0 - i * 0.09), 61 + i), 0.075 * i - 0.0022 * i * i))
+			return _to_wav(beats)
+		"purr":
+			var purr := PackedFloat32Array()
+			for i in 26:
+				purr = _mix(purr, _delay(_tick(0.034, 170.0, 0.6 * sin(PI * (i + 0.5) / 26.0), 71 + i), 0.042 * i))
+			return _to_wav(purr)
+		"find":
+			return _to_wav(_mix(_tone([1046.5, 2093.0], 0.16, 0.26, 0.003, 0.14), _delay(_tone([1568.0, 3136.0], 0.34, 0.26, 0.003, 0.3), 0.09)))
 		"strain":
 			# A line pulled tight: a thin hum with a slow beat, looped; the
 			# caller raises its pitch with the tension.
