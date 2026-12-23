@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cb4kdqlygc2sw"
+path="res://.godot/imported/female-c.png-b71e4dfb3f2fc5d619dd1bc2c018cd1e.image"
+
+[deps]
+
+source_file="res://assets/people/sprites/female-c.png"
+dest_files=["res://.godot/imported/female-c.png-b71e4dfb3f2fc5d619dd1bc2c018cd1e.image"]
+
+[params]
+

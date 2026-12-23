@@ -212,11 +212,12 @@ static func person(ci: CanvasItem, frames: Array[ImageTexture], foot_m: Vector2,
 		dir = PixelArt.Dir.UP
 	var frame := 0
 	if moving:
-		frame = [1, 0, 2, 0][int(phase) % 4]
+		frame = 1 + int(fposmod(phase, 4.0) * 0.25 * PixelArt.FIGURE_STEPS)
 	shadow(ci, foot_m, 0.75)
-	var size := frames[dir * 3 + frame].get_size()
+	var tex := frames[dir * (PixelArt.FIGURE_STEPS + 1) + frame]
+	var size := tex.get_size()
 	var at := (foot_m * PX).round() - Vector2(floorf(size.x / 2.0), size.y - 1.0)
-	ci.draw_texture(frames[dir * 3 + frame], at)
+	ci.draw_texture(tex, at)
 
 
 ## An angler at the rail: the rod held out over the water, the line down to

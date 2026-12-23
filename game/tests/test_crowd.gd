@@ -65,17 +65,17 @@ func test_trams_cars_and_ferries_keep_to_their_lanes() -> void:
 	assert_true(seen_tram, "a tram comes by within two minutes")
 
 
-func test_pixel_people_are_kenney_figures_in_four_directions() -> void:
+func test_pixel_people_are_the_rail_people_in_four_directions() -> void:
 	for name: String in PixelArt.FIGURES:
 		var frames := PixelArt.figure(name)
-		assert_eq(frames.size(), 12, "%s: four directions of three frames" % name)
-		assert_eq(frames[0].get_size(), Vector2(26, 26), "26 x 26 pixel sprites")
+		assert_eq(frames.size(), 4 * (PixelArt.FIGURE_STEPS + 1), "%s: four directions of a stand and a walk" % name)
+		assert_eq(frames[0].get_size(), Vector2(PixelArt.FIGURE_FRAME), "small pixel sprites")
 		var img := frames[0].get_image()
 		assert_eq(img.get_pixel(0, 0).a, 0.0, "with a clear background")
-		assert_true(img.get_pixel(13, 12).a > 0.5, "and a person in the middle")
+		assert_true(img.get_pixel(13, 17).a > 0.5, "and a person in the middle")
 		assert_true(PixelArt.figure(name) == frames, "built once and cached")
 	for f in Stage3D.FIGURES.size():
-		assert_true(Stage3D.figure_name(f) in PixelArt.FIGURES, "every rail figure walks the street too")
+		assert_true(Stage3D.FIGURES[f] in PixelArt.FIGURES, "every rail figure walks the street too")
 	assert_eq(PixelArt.tile("cobble").get_size(), Vector2(64, 64), "the setts repeat every four metres")
 	assert_eq(PixelArt.tile("paving").get_size(), Vector2(32, 32), "the slabs every two")
 	assert_eq(PixelArt.tile("crossing").get_size(), Vector2(16, 16), "a zebra stripe is one metre")

@@ -1,0 +1,13 @@
+The people in this folder (NAME.glb, NAME.webp, NAME_nor.webp and the sprite
+sheets in sprites/) are built by tools/people/build_people.py and
+tools/sprites/render_people.gd from MakeHuman's character assets (base mesh,
+morph targets, skeleton, skins, eyes, eyebrows, hair and clothes).
+
+MakeHuman (http://www.makehumancommunity.org) released those assets under
+CC0 1.0 Universal (public domain dedication) in September 2020: Data
+Collection AB, Joel Palmius, Jonas Hauquier.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+They were read from the npm package ara3d-data 1.4.0, whose LICENSE.txt states
+the release above. Its motion capture animations have other terms and are not
+used; every movement in the game is made by its own code.

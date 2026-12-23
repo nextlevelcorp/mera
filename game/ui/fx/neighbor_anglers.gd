@@ -12,7 +12,8 @@ enum S { IDLE, NIBBLE, FIGHT, LIFT, RECAST, BAIT, REST }
 const COUNT := 4
 const FIGHT_S := Vector2(3.0, 9.0)
 const LIFT_S := 1.7
-const RECAST_S := 1.4
+const RECAST_S := 1.8
+const CAST_AT := 0.62                   ## the share of a cast at which the line flies
 const NIBBLE_S := 0.7
 const BAIT_S := Vector2(4.0, 9.0)       ## rod up, putting a new bait on
 const REST_S := Vector2(8.0, 25.0)      ## rod laid on the rail, a break
@@ -38,7 +39,7 @@ func _init(seed_value: int = 5) -> void:
 			"x": xs[i], "scale": scales[i], "reach": reach[i], "rig": rig[i],
 			"state": S.IDLE, "t": 0.0, "wait": _draw_wait(), "bend": 0.0, "bob": _rng.randf() * TAU,
 			"cast_m": 5.0 + _rng.randf() * 9.0, "side": _rng.randf_range(-0.2, 0.2),
-			"fish": 1, "tint": _rng.randf(), "jig": 0.0, "kick": 0.0, "raise": 0.0, "lay": 0.0,
+			"fish": 1, "tint": _rng.randf(), "jig": 0.0, "kick": 0.0, "raise": 0.0, "lay": 0.0, "swing": 0.0,
 		})
 	# Each session finds them in the middle of something different (owner,
 	# 2026-11-21: "not robots in a row"): waiting, baiting, resting or into a fish.
@@ -92,6 +93,7 @@ func update(dt: float) -> void:
 		var st := int(p["state"])
 		p["raise"] = lerpf(float(p["raise"]), 1.0 if st == S.BAIT else 0.0, minf(dt * 3.0, 1.0))
 		p["lay"] = lerpf(float(p["lay"]), 1.0 if st == S.REST else 0.0, minf(dt * 2.0, 1.0))
+		p["swing"] = swing_at(float(p["t"]) / RECAST_S) if st == S.RECAST else 0.0
 		match st:
 			S.IDLE:
 				p["wait"] = float(p["wait"]) - dt
@@ -142,6 +144,16 @@ func update(dt: float) -> void:
 					_to(p, S.IDLE)
 
 
+## The rod through a cast, u from 0 to 1: back over the shoulder (+1),
+## thrown forward past level (below 0), then down to fishing.
+static func swing_at(u: float) -> float:
+	if u < 0.45:
+		return smoothstep(0.0, 0.4, u)
+	if u < CAST_AT:
+		return lerpf(1.0, -0.6, smoothstep(0.45, CAST_AT, u))
+	return -0.6 * (1.0 - smoothstep(CAST_AT, 1.0, u))
+
+
 ## Fish they lifted since the last call.
 func take_events() -> Array[Dictionary]:
 	var out := events.duplicate()
@@ -173,8 +185,13 @@ func draw_lines(ci: CanvasItem, size: Vector2, light: float, tips: PackedVector2
 		var hang := size.y * 0.55 / maxf(float(i) * 0.9 + 2.0, 1.0)
 		if state == S.LIFT:
 			lure = lure.lerp(tip + Vector2(0.0, hang), smoothstep(0.0, LIFT_S, float(p["t"])))
-		elif state == S.RECAST or state == S.BAIT:
-			lure = tip + Vector2(0.0, hang * (0.35 if state == S.BAIT else 1.0))   # baiting: the line hangs short by the hands
+		elif state == S.BAIT:
+			lure = tip + Vector2(0.0, hang * 0.35)   # the line hangs short by the hands
+		elif state == S.RECAST:
+			# Hanging short from the tip, then flying out in an arc.
+			var fly := clampf((float(p["t"]) / RECAST_S - CAST_AT) / (1.0 - CAST_AT), 0.0, 1.0)
+			var short := tip + Vector2(0.0, hang * 0.25)
+			lure = short.lerp(lure, fly) - Vector2(0.0, sin(fly * PI) * size.y * 0.10)
 		# A quadratic curve tip -> lure; the belly shrinks as the line comes tight.
 		var belly := (1.0 - clampf(float(p["bend"]) * 1.4, 0.0, 1.0)) * size.y * 0.07
 		var ctrl := tip.lerp(lure, 0.5) + Vector2(0.0, belly)
@@ -185,7 +202,7 @@ func draw_lines(ci: CanvasItem, size: Vector2, light: float, tips: PackedVector2
 		ci.draw_polyline(_line, line_col, 1.0, true)
 		if state == S.FIGHT:
 			_ring(ci, lure, 5.0 + 3.0 * sin(float(p["t"]) * 7.0), Color(1, 1, 1, 0.35))
-		if state == S.LIFT or state == S.RECAST and float(p["t"]) < 0.5:
+		if state == S.LIFT:
 			var dark := 0.6 * (1.0 - light)
 			var length := clampf(hang * 0.17, 7.0, 22.0)
 			for k in int(p["fish"]):
