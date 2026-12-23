@@ -8,6 +8,7 @@
   76.0
  ],
  "px_per_m": 16.0,
+ "paving": "clay",
  "start_m": [
   40.0,
   19.0
@@ -235,14 +236,14 @@
  "signs": [
   {
    "pos_m": [
-    8.0,
+    9.0,
     23.5
    ],
    "key": "WORLD_SIGN_ALCAZABA"
   },
   {
    "pos_m": [
-    46.0,
+    45.0,
     23.5
    ],
    "key": "WORLD_SIGN_PUERTA_DEL_MAR"

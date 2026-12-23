@@ -8,6 +8,7 @@
   76.0
  ],
  "px_per_m": 16.0,
+ "paving": "lava",
  "start_m": [
   55.0,
   21.0
@@ -214,14 +215,14 @@
  "signs": [
   {
    "pos_m": [
-    8.0,
+    7.0,
     23.5
    ],
    "key": "WORLD_SIGN_MOLOSIGLIO"
   },
   {
    "pos_m": [
-    26.0,
+    25.0,
     23.5
    ],
    "key": "WORLD_SIGN_MOLO_SAN_VINCENZO"

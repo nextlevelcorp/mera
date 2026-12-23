@@ -728,6 +728,7 @@ QUEST_YUSUF_SCORPION_THANKS,A fine pair! Take these shrimp: drop one by the rock
 QUEST_NECLA_ISTAVRIT_TITLE,Horse mackerel for the grill,Izgaralık istavrit,Jureles para la parrilla,Carapaus para a grelha
 QUEST_NECLA_ISTAVRIT_ASK,The horse mackerel pass by the quay all day. Five of them and my neighbours eat tonight.,İstavrit bütün gün rıhtımın önünden geçer. Beş tane olursa bu akşam komşular da yer.,"Los jureles pasan por el muelle todo el día. Con cinco, esta noche comen también los vecinos.","Os carapaus passam pelo cais o dia todo. Com cinco, os vizinhos também jantam hoje."
 QUEST_NECLA_ISTAVRIT_THANKS,"Five, and lively ones! These soft baits are yours, they work on the light rod.","Beş tane, hem de canlı canlı! Bu silikonlar senin, hafif kamışta iyi çalışır.","¡Cinco, y bien vivos! Estos vinilos son tuyos, funcionan con la caña ligera.","Cinco, e bem vivos! Estes vinis são teus, funcionam na cana leve."
+DBG_NEXT_SMALL,Next find or cat,Sonraki buluntu ya da kedi,Siguiente hallazgo o gato,Próximo achado ou gato
 DBG_NEXT_WAY,Next way on,Sonraki yol,Siguiente camino,Próximo caminho
 WORLD_SIGN_PRAIA_BATATA,Praia da Batata,Praia da Batata,Praia da Batata,Praia da Batata
 WORLD_SIGN_PONTA_BANDEIRA,Ponta da Bandeira,Ponta da Bandeira,Ponta da Bandeira,Ponta da Bandeira
@@ -963,3 +964,10 @@ QUEST_CURRO_RASCACIO_THANKS,"There it is, and all ten fingers still work! Take t
 QUEST_ENCARNA_SERRANO_TITLE,The fish with writing on it,Üstünde yazı olan balık,El pez escrito,O peixe escrito
 QUEST_ENCARNA_SERRANO_ASK,The painted comber has writing all over its head. My father said nobody had ever read it. Bring me two and my grandchildren can try.,"Yazılı haninin başı baştan sona yazıyla kaplıdır. Babam, onu kimse okuyamadı derdi. Bana iki tane getir, torunlarım denesin.",El serrano lleva escritura por toda la cabeza. Mi padre decía que nadie la había leído nunca. Tráeme dos y que lo intenten mis nietos.,O serrano tem a cabeça toda escrita. O meu pai dizia que nunca ninguém a leu. Traz-me dois e os meus netos que tentem.
 QUEST_ENCARNA_SERRANO_THANKS,The youngest says it spells 'sea'. Good enough for me. Take these soft lures: a comber loves a small one near the rocks.,"En küçükleri ""deniz"" yazıyor dedi. Bana yeter. Al şu silikonları: hani, kaya dibinde küçük silikona bayılır.",El pequeño dice que pone «mar». A mí me vale. Toma estos vinilos: al serrano le encanta uno pequeño cerca de las rocas.,O mais novo diz que lá está escrito «mar». Para mim chega. Leva estes vinis: o serrano adora um pequeno junto às rochas.
+WORLD_CAT,A street cat looks up at you,Bir sokak kedisi sana bakıyor,Un gato callejero te mira,Um gato de rua olha para ti
+WORLD_STROKE,Stroke,Sev,Acariciar,Fazer festa
+WORLD_FIND_SEA_GLASS,Sea glass worn smooth,Denizin yuvarladığı cam,Vidrio pulido por el mar,Vidro polido pelo mar
+WORLD_FIND_SHELL,A whole shell,Sağlam bir deniz kabuğu,Una concha entera,Uma concha inteira
+WORLD_FIND_FLOAT,Somebody's lost float,Birinin kayıp şamandırası,Un flotador perdido,Uma boia perdida
+WORLD_FIND_COIN,A coin between the stones,Taşların arasında bir jeton,Una moneda entre las piedras,Uma moeda entre as pedras
+WORLD_FIND_BOTTLE,"A note in a bottle: ""%s bites best here. Come %s.""","Şişede bir not: ""Burada en iyi %s tutulur. Zamanı: %s.""","Una nota en una botella: ""Aquí pica mejor %s. Hora: %s.""","Um bilhete numa garrafa: ""Aqui morde melhor %s. Hora: %s."""

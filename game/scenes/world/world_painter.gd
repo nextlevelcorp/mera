@@ -60,6 +60,86 @@ static func shadow(ci: CanvasItem, foot_m: Vector2, w_m: float) -> void:
 	box(ci, foot_m.x - w_m * 0.35, foot_m.y - 0.18, w_m * 0.7, 0.32, c)
 
 
+const SHADE := Color(0.05, 0.07, 0.20, 0.24)
+## Looks that lie low or stand in the water: they throw no long shadow.
+const LOW_LOOKS := ["armour_blocks", "moored_boats", "wind_rose", "lido", "gozzi", "sea_wall", "cliff", "ore_loader", "sea_fort"]
+
+
+## The shadow of a wall w wide and h high whose foot is at (x, foot_y): sun is
+## where the shadow of one metre of height falls.
+static func cast_box(ci: CanvasItem, x: float, w: float, foot_y: float, h: float, sun: Vector2) -> void:
+	var a := (Vector2(x, foot_y) * PX).round()
+	var b := (Vector2(x + w, foot_y) * PX).round()
+	var off := (sun * h * PX).round()
+	ci.draw_colored_polygon(PackedVector2Array([a, b, b + off, a + off]), SHADE)
+
+
+## The shadow of something round at height h: a treetop, a lamp's head.
+static func cast_crown(ci: CanvasItem, foot_m: Vector2, rx: float, ry: float, h: float, sun: Vector2) -> void:
+	var c := (foot_m + sun * h) * PX
+	var pts := PackedVector2Array()
+	for i in 14:
+		pts.append((c + Vector2.from_angle(TAU * i / 14.0) * Vector2(rx, ry) * PX).round())
+	ci.draw_colored_polygon(pts, SHADE)
+
+
+## A person's own outline laid on the ground.
+static func cast_person(ci: CanvasItem, frames: Array[ImageTexture], foot_m: Vector2, facing: Vector2, phase: float, moving: bool, sun: Vector2) -> void:
+	var tex := frames[figure_frame(facing, phase, moving)]
+	var size := tex.get_size()
+	ci.draw_set_transform_matrix(Transform2D(Vector2(1, 0), -sun, (foot_m * PX).round()))
+	ci.draw_texture(tex, Vector2(-floorf(size.x / 2.0), 1.0 - size.y), SHADE)
+	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+## The stone edge where a square ends over the water: a pale coping, and the
+## quay's own face below it, wet and green at the foot.
+static func quay(ci: CanvasItem, area: WorldArea) -> void:
+	for r: Dictionary in area.rects:
+		if not r["kind"] in ["plaza", "walkway"]:
+			continue
+		var rect: Rect2 = r["rect"]
+		var from := -1.0
+		var x := rect.position.x
+		while x <= rect.end.x:
+			var wet := x < rect.end.x and area.ground_at(Vector2(x + 0.25, rect.end.y + 0.4)) == "water"
+			if wet and from < 0.0:
+				from = x
+			elif not wet and from >= 0.0:
+				box(ci, from, rect.end.y - 0.38, x - from, 0.38, Color(0.86, 0.83, 0.77))
+				box(ci, from, rect.end.y - 0.38, x - from, 0.0625, Color(0.60, 0.57, 0.53))
+				for j in range(ceili(from), ceili(x)):
+					box(ci, j, rect.end.y - 0.32, 0.0625, 0.32, Color(0.68, 0.65, 0.60))
+				quay_face(ci, from, x - from, rect.end.y)
+				from = -1.0
+			x += 0.5
+
+
+static func quay_face(ci: CanvasItem, x: float, w: float, y: float) -> void:
+	box(ci, x, y, w, 0.86, Color(0.47, 0.45, 0.45))
+	box(ci, x, y, w, 0.0625, Color(0.97, 0.94, 0.88))
+	box(ci, x, y + 0.0625, w, 0.125, Color(0.30, 0.29, 0.31))
+	box(ci, x, y + 0.44, w, 0.0625, Color(0.36, 0.34, 0.35))
+	for i in int(w / 0.5) + 1:
+		var at := x + i * 0.5
+		if at < x + w - 0.0625:
+			box(ci, at, y + (0.1875 if i % 2 == 0 else 0.5), 0.0625, 0.25, Color(0.36, 0.34, 0.35))
+	box(ci, x, y + 0.64, w, 0.22, Color(0.24, 0.33, 0.29))
+	for i in int(w / 0.375):
+		if (i * 7) % 5 < 2:
+			box(ci, x + i * 0.375, y + 0.56, 0.25, 0.08, Color(0.30, 0.42, 0.30))
+
+
+## A lamp's light on the water: a column of short bars that tremble.
+static func lamp_on_water(ci: CanvasItem, at_m: Vector2, t: float, strength: float) -> void:
+	for i in 16:
+		var k := i / 16.0
+		var sway := sin(t * 1.7 + i * 1.9) * (0.10 + 0.35 * k)
+		var w := (0.9 - 0.45 * k) * (0.65 + 0.35 * sin(t * 2.3 + i * 2.7))
+		# Brighter than white, so it glows under the slot's tint.
+		box(ci, at_m.x + sway - w * 0.5, at_m.y + 1.0 + i * 0.3, w, 0.125, Color(1.9, 1.45, 0.75, strength * 0.65 * (1.0 - k)))
+
+
 # --------------------------------------------------------------- road layer
 
 ## Lane lines, the tram tracks in the middle, kerbs and zebra crossings.
@@ -119,36 +199,10 @@ static func road(ci: CanvasItem, rect: Rect2, crossings: Array[Rect2], area: Wor
 ## its face dark and wet below it.
 static func pier_edge(ci: CanvasItem, r: Rect2) -> void:
 	var coping := Color(0.72, 0.7, 0.66)
-	var face := Color(0.3, 0.3, 0.3)
 	box(ci, r.position.x, r.position.y, 0.3, r.size.y, coping)
 	box(ci, r.end.x - 0.3, r.position.y, 0.3, r.size.y, coping)
 	box(ci, r.position.x, r.end.y - 0.3, r.size.x, 0.3, coping)
-	box(ci, r.position.x, r.end.y, r.size.x, 0.5, face)
-
-
-## Where a beach meets the sea: a band of wet sand and the foam of small
-## waves lapping at it (along the bottom, and down the sides that end in the
-## water), moving with time.
-static func beach_edge(ci: CanvasItem, r: Rect2, t: float, sea_right: bool = false) -> void:
-	var wet := Color(0.74, 0.65, 0.47)
-	var foam := Color(0.95, 0.97, 1.0, 0.85)
-	box(ci, r.position.x, r.end.y - 0.7, r.size.x, 0.7, wet)
-	box(ci, r.position.x, r.position.y + 1.0, 0.5, r.size.y - 1.0, wet)
-	if sea_right:
-		box(ci, r.end.x - 0.5, r.position.y + 1.0, 0.5, r.size.y - 1.0, wet)
-	var x := r.position.x + 0.3
-	while x < r.end.x - 0.6:
-		var lap := sin(t * 0.9 + x * 0.35) * 0.25
-		box(ci, x, r.end.y - 0.12 + lap, 0.8, 0.24, foam)
-		box(ci, x + 0.5, r.end.y + 0.35 + lap, 0.4, 0.15, Color(foam, 0.45))
-		x += 1.2
-	var y := r.position.y + 1.4
-	while y < r.end.y - 0.6:
-		var lap := sin(t * 0.9 + y * 0.35) * 0.25
-		box(ci, r.position.x - 0.12 - lap, y, 0.24, 0.8, foam)
-		if sea_right:
-			box(ci, r.end.x - 0.12 + lap, y, 0.24, 0.8, foam)
-		y += 1.2
+	quay_face(ci, r.position.x, r.size.x, r.end.y)
 
 
 ## The broken edge of a rocky point: boulders down its sides and along its
@@ -203,8 +257,8 @@ static func marker(ci: CanvasItem, pos_m: Vector2, facing: String, active: bool,
 
 # ------------------------------------------------------------------ actors
 
-## A person sprite standing with their feet at foot_m.
-static func person(ci: CanvasItem, frames: Array[ImageTexture], foot_m: Vector2, facing: Vector2, phase: float, moving: bool) -> void:
+## Which of a figure's frames shows them facing and stepping so.
+static func figure_frame(facing: Vector2, phase: float, moving: bool) -> int:
 	var dir := PixelArt.Dir.DOWN
 	if absf(facing.x) > absf(facing.y):
 		dir = PixelArt.Dir.RIGHT if facing.x > 0.0 else PixelArt.Dir.LEFT
@@ -213,8 +267,13 @@ static func person(ci: CanvasItem, frames: Array[ImageTexture], foot_m: Vector2,
 	var frame := 0
 	if moving:
 		frame = 1 + int(fposmod(phase, 4.0) * 0.25 * PixelArt.FIGURE_STEPS)
+	return dir * (PixelArt.FIGURE_STEPS + 1) + frame
+
+
+## A person sprite standing with their feet at foot_m.
+static func person(ci: CanvasItem, frames: Array[ImageTexture], foot_m: Vector2, facing: Vector2, phase: float, moving: bool) -> void:
 	shadow(ci, foot_m, 0.75)
-	var tex := frames[dir * (PixelArt.FIGURE_STEPS + 1) + frame]
+	var tex := frames[figure_frame(facing, phase, moving)]
 	var size := tex.get_size()
 	var at := (foot_m * PX).round() - Vector2(floorf(size.x / 2.0), size.y - 1.0)
 	ci.draw_texture(tex, at)
@@ -309,15 +368,117 @@ static func simit_cart(ci: CanvasItem, base_m: Vector2) -> void:
 	box(ci, base_m.x - 0.95, base_m.y - 2.3, 1.9, 0.22, Color(0.8, 0.15, 0.12))
 
 
-## The pigeons of the Eminönü square, pecking.
-static func pigeons(ci: CanvasItem, area: Rect2, t: float, count: int) -> void:
-	for i in count:
-		var hx := fmod(float(i) * 7.31, 1.0)
-		var hy := fmod(float(i) * 3.77, 1.0)
-		var at := area.position + Vector2(hx, hy) * area.size + Vector2(sin(t * 0.3 + i) * 0.4, 0.0)
-		var peck := 1.0 / PX if fmod(t * 1.5 + i * 0.37, 1.0) < 0.25 else 0.0
-		box(ci, at.x - 0.15, at.y - 0.18, 0.3, 0.18, Color(0.55, 0.57, 0.62))
-		box(ci, at.x + (0.12 if i % 2 == 0 else -0.24), at.y - 0.26 + peck, 0.12, 0.12, Color(0.38, 0.42, 0.48))
+## A pigeon (StreetLife.birds): pecking on the ground, or beating up with
+## its shadow left below.
+static func pigeon(ci: CanvasItem, b: Dictionary, t: float) -> void:
+	var at: Vector2 = b["pos"]
+	var f := 1.0 if b["right"] else -1.0
+	var body := Color(0.56, 0.58, 0.65)
+	var h: float = b["height"]
+	box(ci, at.x - 0.16, at.y - 0.03, 0.32, 0.08, Color(SHADE, 0.24 / (1.0 + h * 0.5)))
+	if b["air"]:
+		at.y -= h
+		var up := fposmod(t * 9.0 + at.x, 1.0) < 0.5
+		box(ci, at.x - 0.16, at.y - 0.2, 0.32, 0.14, body)
+		box(ci, at.x + f * 0.2 - 0.06, at.y - 0.26, 0.13, 0.13, Color(0.34, 0.40, 0.46))
+		for side: float in [-1.0, 1.0]:
+			box(ci, at.x + side * 0.24 - 0.13, at.y - (0.38 if up else 0.08), 0.26, 0.13, body.lightened(0.25))
+		return
+	var peck := 0.125 if fposmod(t * 1.5 + at.x * 3.7, 1.0) < 0.25 else 0.0
+	box(ci, at.x - 0.16, at.y - 0.22, 0.32, 0.19, body)
+	box(ci, at.x - f * 0.22 - 0.07, at.y - 0.17, 0.14, 0.07, body.darkened(0.3))
+	box(ci, at.x - 0.07, at.y - 0.17, 0.14, 0.07, body.darkened(0.18))
+	box(ci, at.x + f * 0.16 - 0.06, at.y - 0.31 + peck, 0.13, 0.13, Color(0.30, 0.44, 0.44))
+	box(ci, at.x + f * 0.25 - 0.03, at.y - 0.26 + peck, 0.06, 0.06, Color(0.92, 0.6, 0.4))
+
+
+## A cat (StreetLife.cats): sitting or walking, a heart over it when stroked.
+static func cat(ci: CanvasItem, c: Dictionary, t: float) -> void:
+	var pose := "sit"
+	if c["walking"]:
+		pose = "walk_a" if fposmod(float(c["phase"]), 2.0) < 1.0 else "walk_b"
+	var tex := PixelArt.cat(int(c["coat"]), pose)
+	var at := ((c["pos"] as Vector2) * PX).round()
+	shadow(ci, c["pos"], 0.6)
+	ci.draw_set_transform(at, 0.0, Vector2(1.0 if c["right"] else -1.0, 1.0))
+	ci.draw_texture(tex, Vector2(-floorf(tex.get_width() * 0.5), 1.0 - tex.get_height()))
+	ci.draw_set_transform(Vector2.ZERO)
+	if c["heart_s"] > 0.0:
+		var rise := 1.8 - float(c["heart_s"])
+		heart(ci, (c["pos"] as Vector2) + Vector2(0.10 * sin(t * 5.0), -1.0 - rise * 0.35), minf(float(c["heart_s"]) * 2.0, 1.0))
+
+
+static func heart(ci: CanvasItem, at: Vector2, alpha: float) -> void:
+	var c := Color(0.96, 0.38, 0.42, alpha)
+	box(ci, at.x - 0.25, at.y - 0.18, 0.19, 0.19, c)
+	box(ci, at.x + 0.06, at.y - 0.18, 0.19, 0.19, c)
+	box(ci, at.x - 0.25, at.y - 0.06, 0.5, 0.13, c)
+	box(ci, at.x - 0.13, at.y + 0.07, 0.26, 0.07, c)
+	box(ci, at.x - 0.06, at.y + 0.13, 0.12, 0.07, c)
+	box(ci, at.x - 0.19, at.y - 0.12, 0.07, 0.07, Color(1.0, 0.8, 0.8, alpha))
+
+
+## A fish that clears the water and falls back, with rings where it does.
+static func leap(ci: CanvasItem, l: Dictionary) -> void:
+	var f := 1.0 if l["right"] else -1.0
+	var a: Vector2 = l["pos"]
+	var u: float = l["t"]
+	for end: Array in [[a - Vector2(f * 0.8, 0), u], [a + Vector2(f * 0.8, 0), u - 1.0]]:
+		var age: float = end[1]
+		if age > 0.0 and age < 1.0:
+			var r := 0.25 + 0.75 * age
+			var c := Color(0.92, 0.98, 1.0, 0.8 * (1.0 - age))
+			box(ci, end[0].x - r, end[0].y, r * 0.6, 0.0625, c)
+			box(ci, end[0].x + r * 0.4, end[0].y, r * 0.6, 0.0625, c)
+			box(ci, end[0].x - r * 0.6, end[0].y - r * 0.35, r * 1.2, 0.0625, c)
+			box(ci, end[0].x - r * 0.6, end[0].y + r * 0.35, r * 1.2, 0.0625, c)
+			for i in 3:   # drops
+				box(ci, end[0].x + (i - 1) * 0.3 * (0.5 + age), end[0].y - 0.9 * sin(PI * minf(age * 1.6, 1.0)) * (0.6 + 0.3 * (i % 2)), 0.0625, 0.0625, c)
+	if u >= 1.0:
+		return
+	var at := a + Vector2(f * lerpf(-0.8, 0.8, u), -1.1 * sin(PI * u))
+	var rise := cos(PI * u) * 0.16
+	box(ci, at.x - 0.22, at.y - 0.02, 0.44, 0.16, Color(0.80, 0.87, 0.92))
+	box(ci, at.x - 0.22, at.y - 0.08, 0.40, 0.07, Color(0.30, 0.42, 0.52))
+	box(ci, at.x + f * 0.26 - 0.06, at.y - 0.03 - rise, 0.13, 0.13, Color(0.42, 0.55, 0.64))
+	box(ci, at.x - f * 0.32 - 0.07, at.y - 0.10 + rise, 0.14, 0.24, Color(0.42, 0.55, 0.64))
+
+
+static func foot_print(ci: CanvasItem, p: Dictionary, life_s: float) -> void:
+	var at: Vector2 = p["pos"]
+	var size := Vector2(0.125, 0.25) if p["along"] else Vector2(0.25, 0.125)
+	box(ci, at.x - size.x * 0.5, at.y - size.y * 0.5, size.x, size.y, Color(0.45, 0.34, 0.18, 0.42 * (1.0 - float(p["t"]) / life_s)))
+
+
+## Something the sea left (ShoreFinds), with a glint that catches the eye.
+static func find(ci: CanvasItem, at: Vector2, kind: String, t: float) -> void:
+	shadow(ci, at + Vector2(0, 0.08), 0.4)
+	match kind:
+		"sea_glass":
+			block(ci, at.x - 0.2, at.y - 0.22, 0.4, 0.3, Color(0.42, 0.80, 0.68))
+			box(ci, at.x - 0.12, at.y - 0.15, 0.13, 0.07, Color(0.85, 1.0, 0.95))
+		"shell":
+			block(ci, at.x - 0.22, at.y - 0.25, 0.44, 0.31, Color(0.97, 0.82, 0.74))
+			for i in 3:
+				box(ci, at.x - 0.13 + i * 0.125, at.y - 0.18, 0.0625, 0.19, Color(0.85, 0.60, 0.54))
+		"float":
+			block(ci, at.x - 0.16, at.y - 0.32, 0.32, 0.38, Color(0.97, 0.96, 0.92))
+			box(ci, at.x - 0.1, at.y - 0.26, 0.2, 0.13, Color(0.90, 0.28, 0.24))
+			box(ci, at.x - 0.03, at.y - 0.5, 0.0625, 0.19, INK)
+		"coin":
+			block(ci, at.x - 0.17, at.y - 0.26, 0.34, 0.32, Color(0.96, 0.78, 0.30))
+			box(ci, at.x - 0.06, at.y - 0.18, 0.0625, 0.16, Color(1.0, 0.95, 0.7))
+		"bottle":
+			block(ci, at.x - 0.3, at.y - 0.22, 0.44, 0.28, Color(0.55, 0.78, 0.72))
+			block(ci, at.x + 0.12, at.y - 0.16, 0.19, 0.16, Color(0.72, 0.52, 0.32))
+			box(ci, at.x - 0.18, at.y - 0.14, 0.25, 0.13, Color(0.98, 0.95, 0.84))
+	var s := sin(t * 2.4 + at.x)
+	if s > 0.0:
+		var r := roundf(s * 4.0) / PX
+		var c := Color(1.6, 1.55, 1.3, 0.95)
+		var g := at + Vector2(0.24, -0.42)
+		box(ci, g.x - r, g.y - 0.03, r * 2.0, 0.0625, c)
+		box(ci, g.x - 0.03, g.y - r, 0.0625, r * 2.0, c)
 
 
 ## A gull overhead, flapping, and its shadow on the ground below.
@@ -404,12 +565,29 @@ static func ferry(ci: CanvasItem, x: float, y: float, dir: float, t: float) -> v
 	box(ci, x - dir * (1.5 + puff * 3.0) - 0.3, y - 1.4 - puff * 1.2, 0.6, 0.5, Color(0.8, 0.8, 0.82, 0.5 * (1.0 - puff)))
 
 
+## The sky over a street: paler towards the roofs, with a few flat clouds
+## that drift by.
+static func sky(ci: CanvasItem, x0: float, x1: float, top_m: float, y_m: float, t: float) -> void:
+	for band in 5:
+		var y := lerpf(top_m, y_m, band / 5.0)
+		box(ci, x0, y, x1 - x0, (y_m - top_m) / 5.0 + 0.1, Color(0.58, 0.78, 0.92).lerp(Color(0.80, 0.89, 0.92), band / 4.0))
+	for i in 7:
+		var w := 4.0 + float((i * 5) % 4) * 1.3
+		var x := x0 + fposmod(i * 17.3 + t * (0.16 + 0.05 * (i % 3)), x1 - x0 + w) - w
+		var y := top_m + 1.6 + float((i * 3) % 5) * 0.75
+		for part: Array in [[0.0, 0.0, 1.0, 0.45, 0.0], [0.14, -0.45, 0.62, 0.5, 0.35], [0.34, -0.85, 0.28, 0.45, 0.5]]:
+			var left := maxf(x + w * float(part[0]), x0)
+			var right := minf(x + w * (float(part[0]) + float(part[2])), x1)
+			if right > left:
+				box(ci, left, y + float(part[1]), right - left, part[3], Color(0.90, 0.95, 0.98).lerp(Color.WHITE, part[4]))
+
+
 # --------------------------------------------------------------- buildings
 
 ## The city beyond the end of the area: sky and the far houses on the hill,
 ## from the top of the drawing down to the line y_m.
-static func far_city(ci: CanvasItem, x0: float, x1: float, top_m: float, y_m: float, seed_value: int) -> void:
-	box(ci, x0, top_m, x1 - x0, y_m - top_m, Color(0.66, 0.82, 0.92))
+static func far_city(ci: CanvasItem, x0: float, x1: float, top_m: float, y_m: float, seed_value: int, t: float) -> void:
+	sky(ci, x0, x1, top_m, y_m, t)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var x := x0
@@ -431,8 +609,8 @@ static func far_city(ci: CanvasItem, x0: float, x1: float, top_m: float, y_m: fl
 
 ## Mountains behind a village (2026-12-22): sky, two pale ranges and the green
 ## foothills in front of them, down to the line y_m.
-static func far_mountains(ci: CanvasItem, x0: float, x1: float, top_m: float, y_m: float, seed_value: int) -> void:
-	box(ci, x0, top_m, x1 - x0, y_m - top_m, Color(0.66, 0.82, 0.92))
+static func far_mountains(ci: CanvasItem, x0: float, x1: float, top_m: float, y_m: float, seed_value: int, t: float) -> void:
+	sky(ci, x0, x1, top_m, y_m, t)
 	var phase := float(seed_value % 100)
 	for layer in 3:
 		var c: Color = [Color(0.68, 0.75, 0.84), Color(0.58, 0.66, 0.72), Color(0.5, 0.58, 0.44)][layer]
@@ -1824,8 +2002,9 @@ static func place_sign(ci: CanvasItem, base_m: Vector2, text: String) -> void:
 	shadow(ci, base_m, 2.4)
 	box(ci, base_m.x - 1.1, base_m.y - 1.6, 0.15, 1.6, Color(0.4, 0.42, 0.45))
 	box(ci, base_m.x + 0.95, base_m.y - 1.6, 0.15, 1.6, Color(0.4, 0.42, 0.45))
-	block(ci, base_m.x - 1.8, base_m.y - 2.6, 3.6, 1.1, Color(0.1, 0.3, 0.62))
-	box(ci, base_m.x - 1.65, base_m.y - 2.45, 3.3, 0.06, Color(1, 1, 1, 0.8))
+	var w := maxf(ThemeDB.fallback_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 9 * TEXT_SCALE).x / TEXT_SCALE / PX + 0.6, 3.6)
+	block(ci, base_m.x - w * 0.5, base_m.y - 2.6, w, 1.1, Color(0.1, 0.3, 0.62))
+	box(ci, base_m.x - w * 0.5 + 0.15, base_m.y - 2.45, w - 0.3, 0.06, Color(1, 1, 1, 0.8))
 	label(ci, base_m + Vector2(0, -2.05), text, 9, Color(1, 1, 1))
 
 
@@ -1887,12 +2066,12 @@ static func disc(ci: CanvasItem, centre_m: Vector2, r_m: float, c: Color) -> voi
 
 
 ## A piece of street furniture by kind, drawn up from its foot point.
-static func prop(ci: CanvasItem, kind: String, foot: Vector2, seed_value: int) -> void:
+static func prop(ci: CanvasItem, kind: String, foot: Vector2, seed_value: int, paving: String, t: float) -> void:
 	match kind:
 		"bench":
 			bench(ci, foot)
 		"planter":
-			planter(ci, foot, seed_value)
+			planter(ci, foot, seed_value, paving, t)
 		"bin":
 			bin(ci, foot)
 		"crates":
@@ -1921,19 +2100,62 @@ static func bench(ci: CanvasItem, foot: Vector2) -> void:
 
 
 ## A terracotta pot with a small tree: a round crown lit from the top left.
-static func planter(ci: CanvasItem, foot: Vector2, seed_value: int) -> void:
+## What grows in it follows the paving's country (a design fill): a clipped
+## bay in Istanbul, a palm in Spain, a lemon tree in Italy, hydrangeas in
+## Portugal, bougainvillea in Greece. The crown leans with the wind.
+static func planter(ci: CanvasItem, foot: Vector2, seed_value: int, paving: String = "plain", t: float = 0.0) -> void:
 	var leaf := Color(0.32, 0.55, 0.3) if seed_value % 2 == 0 else Color(0.38, 0.6, 0.28)
+	var sway := roundf(sin(t * 1.1 + foot.x * 0.35) * 1.4 + sin(t * 2.3 + foot.x) * 0.5) / PX
 	shadow(ci, foot, 1.0)
 	block(ci, foot.x - 0.45, foot.y - 0.55, 0.9, 0.55, Color(0.72, 0.38, 0.24))
 	box(ci, foot.x - 0.5, foot.y - 0.62, 1.0, 0.14, Color(0.8, 0.45, 0.3))
 	box(ci, foot.x - 0.4, foot.y - 0.3, 0.8, 0.06, Color(0.6, 0.3, 0.2))
-	box(ci, foot.x - 0.06, foot.y - 1.3, 0.12, 0.7, Color(0.42, 0.28, 0.18))
-	disc(ci, foot + Vector2(0.0, -1.75), 0.72, INK)
-	disc(ci, foot + Vector2(0.0, -1.75), 0.66, leaf.darkened(0.25))
-	disc(ci, foot + Vector2(-0.08, -1.83), 0.56, leaf)
-	disc(ci, foot + Vector2(-0.22, -2.0), 0.26, leaf.lightened(0.2))
+	var trunk := Color(0.42, 0.28, 0.18)
+	match paving:
+		"clay":
+			for i in 9:
+				box(ci, foot.x - 0.1 + sway * i / 9.0, foot.y - 0.62 - (i + 1) * 0.25, 0.25, 0.25, Color(0.56, 0.42, 0.28) if i % 2 == 0 else Color(0.48, 0.35, 0.23))
+			var top := foot + Vector2(sway, -2.95)
+			for pass_ in 2:
+				for i in 9:
+					var a := PI * (0.06 + 0.88 * i / 8.0)
+					for k in 9:
+						var u := (k + 1) / 9.0
+						var tip := top + Vector2(-cos(a) * 1.45 * u, -sin(a) * 0.75 * u + 1.05 * u * u + sway * u * 0.6)
+						var r := 0.19 * (1.0 - u * 0.55)
+						if pass_ == 0:
+							box(ci, tip.x - r - 0.0625, tip.y - r - 0.0625, r * 2.0 + 0.125, r * 1.4 + 0.125, INK)
+						else:
+							box(ci, tip.x - r, tip.y - r, r * 2.0, r * 1.4, leaf.lightened(0.14) if i % 2 == 0 else leaf.darkened(0.1))
+			return
+		"limestone":
+			for pass_ in 2:
+				for i in 7:
+					var at := foot + Vector2(-0.45 + (i % 4) * 0.3 + sway * 0.4, -0.85 - (i / 4) * 0.32)
+					if pass_ == 0:
+						disc(ci, at, 0.33, INK)
+					else:
+						disc(ci, at, 0.27, [Color(0.46, 0.60, 0.88), Color(0.60, 0.56, 0.88), Color(0.80, 0.62, 0.86)][(i + seed_value) % 3])
+						box(ci, at.x - 0.13, at.y - 0.16, 0.13, 0.07, Color(0.88, 0.90, 1.0))
+			for i in 5:
+				box(ci, foot.x - 0.48 + i * 0.22, foot.y - 0.72, 0.19, 0.13, leaf)
+			return
+	box(ci, foot.x - 0.06, foot.y - 1.3, 0.12, 0.7, trunk)
+	var crown := foot + Vector2(sway, -1.75)
+	disc(ci, crown, 0.72, INK)
+	disc(ci, crown, 0.66, leaf.darkened(0.25))
+	disc(ci, crown + Vector2(-0.08, -0.08), 0.56, leaf)
+	disc(ci, crown + Vector2(-0.22, -0.25), 0.26, leaf.lightened(0.2))
 	for i in 4:
-		box(ci, foot.x - 0.4 + fmod(float(seed_value + i) * 0.37, 0.8), foot.y - 2.2 + fmod(float(i) * 0.29, 0.8), 0.06, 0.06, leaf.lightened(0.35))
+		box(ci, crown.x - 0.4 + fmod(float(seed_value + i) * 0.37, 0.8), crown.y - 0.45 + fmod(float(i) * 0.29, 0.8), 0.06, 0.06, leaf.lightened(0.35))
+	if paving == "lava" or paving == "marble":
+		for i in 9:
+			var at := crown + Vector2.from_angle(i * 2.4 + seed_value) * (0.16 + 0.045 * i)
+			if paving == "lava":
+				box(ci, at.x - 0.09, at.y - 0.09, 0.19, 0.19, Color(0.97, 0.82, 0.26))
+				box(ci, at.x - 0.09, at.y - 0.09, 0.07, 0.07, Color(1.0, 0.95, 0.65))
+			else:
+				box(ci, at.x - 0.16, at.y - 0.13, 0.31, 0.25, Color(0.86, 0.32, 0.56) if i % 3 else Color(0.95, 0.55, 0.70))
 
 
 ## A green litter bin with a lid.
@@ -2046,6 +2268,7 @@ static func ground_details(ci: CanvasItem, area: WorldArea, crossings: Array[Rec
 						manhole(ci, at)
 					else:
 						disc(ci, at, rng.randf_range(0.3, 0.6), Color(0.05, 0.05, 0.08, 0.18))
+	quay(ci, area)
 	for c: Rect2 in crossings:
 		# Yellow tactile strips where the crossing meets the pavement.
 		if c.size.x >= c.size.y:
