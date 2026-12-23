@@ -150,6 +150,10 @@ func _ready() -> void:
 	_add(grid, "land", func() -> void:
 		_screen.debug_land()
 		_panel.visible = false)
+	# The fish on the line jumps at once, to see the camera and the splash.
+	_add(grid, "jump", func() -> void:
+		_screen.debug_jump()
+		_panel.visible = false)
 	var bite := Button.new()
 	bite.text = tr("DBG_FORCE_BITE")
 	bite.add_theme_font_size_override("font_size", 22)
@@ -247,6 +251,7 @@ func _refresh() -> void:
 	_buttons["challenge"].text = tr("DBG_CHALLENGE_END")
 	_buttons["unhook"].text = tr("DBG_UNHOOK")
 	_buttons["land"].text = tr("DBG_LAND")
+	_buttons["jump"].text = tr("DBG_JUMP")
 	var inverted: bool = _screen._motion != null and _screen._motion.invert
 	_buttons["motion"].text = "%s: %s" % [tr("DBG_MOTION"), tr("DBG_INVERTED") if inverted else tr("DBG_NORMAL")]
 	_info.text = _screen.debug_info()

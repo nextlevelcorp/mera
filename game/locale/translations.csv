@@ -154,6 +154,9 @@ WAIT_HUD,Lure depth %.1f m of %.0f m · retrieve %.1f m/s,Yem derinliği %.1f m 
 DBG_MONTH,Month,Ay,Mes,Mês
 FIGHT_STEER_HINT,"If it runs sideways, slide Pull the other way",Yana koşarsa Çek'i ters yöne kaydır,"Si corre de lado, desliza Tirar hacia el otro lado","Se fugir de lado, desliza Puxar ao contrário"
 FIGHT_JUMP_HINT,"It jumps! Ease the rod, keep reeling","Sıçradı! Kamışı gevşet, sarmaya devam et","¡Salta! Afloja la caña, sigue recogiendo","Salta! Alivia a cana, continua a recolher"
+FEEL_STRIKE_PERFECT,Perfect timing!,Tam zamanında!,¡En el momento justo!,Mesmo a tempo!
+FEEL_STRIKE_GOOD,Hooked!,Tuttu!,¡Enganchado!,Ferrado!
+FEEL_STRIKE_BARELY,Only just!,Kıl payı!,¡Por los pelos!,Por um triz!
 LAND_REEL,Calm: reel it up,Sakin: yukarı sar,Tranquilo: súbelo,Calmo: recolhe-o
 LAND_WAIT,Kicking: wait!,Çırpınıyor: bekle!,Colea: ¡espera!,A debater-se: espera!
 WHY_OUT_JUMP,The fish jumped and threw the hook while the rod was pulled hard (hook hold %.0f%%). Ease the rod when it jumps and keep reeling.,"Balık sıçradı ve kamış sert çekilirken kancayı attı (kanca tutma %.0f%%). Sıçrayınca kamışı gevşet, sarmaya devam et.",El pez saltó y soltó el anzuelo con la caña tirando fuerte (sujeción %.0f%%). Afloja la caña cuando salte y sigue recogiendo.,O peixe saltou e soltou o anzol enquanto a cana puxava com força (fixação do anzol %.0f%%). Alivia a cana quando ele salta e continua a recolher.
@@ -852,6 +855,7 @@ QUEST_ACCEPT_DEED,I will do it,Yaparım,Lo haré,Eu faço
 QUEST_DEED_DONE,Quest done: %s · +%s,Görev tamam: %s · +%s,Misión cumplida: %s · +%s,Missão cumprida: %s · +%s
 QUEST_SAYS,%s: %s,%s: %s,%s: %s,%s: %s
 DBG_LAND,Land the fish now,Balığı hemen karaya al,Sacar el pez ya,Tirar o peixe já
+DBG_JUMP,Make the fish jump,Balığı zıplat,Hacer saltar al pez,Fazer saltar o peixe
 QUEST_HASAN_CLEAN5_TITLE,A steady hand,Sağlam el,Pulso firme,Mão firme
 QUEST_HASAN_CLEAN5_ASK,"One clean unhook can be luck. Do it five times, each in six seconds or less, on as many trips as you need.","Bir kere temiz çıkarmak şans olabilir. Beş kez yap, her biri altı saniye ya da daha kısa sürsün; kaç avda istersen.","Desanzuelar limpio una vez puede ser suerte. Hazlo cinco veces, cada una en seis segundos o menos, en las salidas que necesites.","Tirar o anzol bem uma vez pode ser sorte. Faz isso cinco vezes, cada uma em seis segundos ou menos, nas saídas que precisares."
 QUEST_HASAN_CLEAN5_THANKS,"Five fish, every one clean. Now you have the hands for it.","Beş balık, hepsi temiz. Artık eller hazır.","Cinco peces, todos limpios. Ya tienes las manos para esto.","Cinco peixes, todos bem tirados. Já tens as mãos para isto."

@@ -244,6 +244,8 @@ func test_loop_casts_bites_fights_and_logs() -> void:
 		screen.strike()
 		screen._process(1.0 / 60.0)
 	assert_true(hooked, "a strike in the window hooks a fish within 30 tries")
+	assert_true(screen.word != "" and screen._moment == "strike", "the strike is told and felt")
+	assert_true(screen._toast_s <= 0.0, "and the call to strike is gone")
 	guard = 0
 	var slowest := 1.0
 	var unhooked := false

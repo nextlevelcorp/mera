@@ -84,6 +84,11 @@ var _sun: DirectionalLight3D
 var _root: Node3D
 var gulls_mm: MultiMeshInstance3D
 var fish_world: Fish3D
+var splash: Splash3D
+var _shot_zoom := 1.0
+var _shot_centred := 0.0
+var _crop_zoom := 1.0
+var _crop_at := Vector2(0.5, 0.5)
 var shot: CloseShot              ## the camera's close shots of a fish
 var _light := 1.0
 var _chop := 0.3
@@ -143,6 +148,8 @@ func _init() -> void:
 	root.add_child(gulls_mm)
 	fish_world = Fish3D.new()
 	root.add_child(fish_world)
+	splash = Splash3D.new()
+	root.add_child(splash)
 	rig3d = Rig3D.new()
 	camera.add_child(rig3d)
 	shot = CloseShot.new(self)
@@ -197,6 +204,7 @@ func set_conditions(slot: String, chop: float, visibility: float, light: float) 
 	_sun.light_color = LIGHT_COLOURS.get(slot, sun[1])
 	_sun.light_energy = MOON_ENERGY if slot == "night" else 0.25 + 1.6 * light
 	_light = light
+	splash.set_tint((palette[1] as Color).lerp(Color.WHITE, 0.45) * clampf(0.35 + 0.65 * light, 0.0, 1.0))
 	_apply_quality()
 	if sun_dir.y > 0.0:
 		_sun.look_at_from_position(Vector3.ZERO, -sun_dir, Vector3.UP if absf(sun_dir.x) + absf(sun_dir.z) > 0.01 else Vector3.FORWARD)
@@ -297,14 +305,32 @@ func set_view_yaw(yaw: float) -> void:
 ## rig keeps pointing out over the water, so it leaves the picture.
 func set_shot(xf: Transform3D, zoom: float, centred: float, raise: float) -> void:
 	camera.transform = xf
-	var size := CAM_NEAR * FOV * zoom
-	camera.set_frustum(size, Vector2(0.0, -(0.5 - HORIZON) * size * (1.0 - centred)), CAM_NEAR, 9000.0)
+	_shot_zoom = zoom
+	_shot_centred = centred
+	_apply_lens()
 	rig3d.transform = Transform3D(xf.basis.inverse() * Basis(Vector3.UP, view_yaw), Vector3.ZERO)
 	rig3d.visible = centred < 0.5
 	if stage != null:
 		stage.position.y = Stage3D.DECK_Y + raise
 	# Up close the sun's shadows need the whole of their map near the camera.
 	_sun.directional_shadow_max_distance = lerpf(40.0, 3.0, centred)
+
+
+## A crop of the view (ViewFeel): how much closer, and the point of the view
+## in the picture's middle, in shares. A crop of a flat picture is the same
+## crop of the lens, so what is drawn over the sea can follow it exactly.
+func set_crop(zoom: float, at: Vector2) -> void:
+	_crop_zoom = zoom
+	_crop_at = at
+	_apply_lens()
+
+
+func _apply_lens() -> void:
+	var tall := CAM_NEAR * FOV * _shot_zoom
+	var wide := tall * size.x / maxf(size.y, 1.0)
+	var middle := Vector2(0.0, -(0.5 - HORIZON) * tall * (1.0 - _shot_centred))
+	middle += Vector2((_crop_at.x - 0.5) * wide, (0.5 - _crop_at.y) * tall)
+	camera.set_frustum(tall / _crop_zoom, middle, CAM_NEAR, 9000.0)
 
 
 func set_shadows(on: bool) -> void:

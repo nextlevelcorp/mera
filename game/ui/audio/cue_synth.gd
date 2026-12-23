@@ -9,6 +9,7 @@ extends RefCounted
 ##   take    sharp dry click over a low thump: a committed take, strike now
 ##   landed  short warm two-note confirmation
 ## World layer (R13), made the same way, so no recording or licence is needed:
+##   strain      a thin hum of a line near its limit, looped (2026-12-23)
 ##   tram_bell   two bright strikes of a bell, as a tram warns walkers
 ##   ferry_horn  a long low two-tone horn
 ##   gull        a falling cry
@@ -66,6 +67,13 @@ static func _build(cue: String) -> AudioStreamWAV:
 			return _to_wav(_tick(0.06, 700.0, 0.5, 31))
 		"step_stone":
 			return _to_wav(_tick(0.05, 1500.0, 0.45, 37))
+		"strain":
+			# A line pulled tight: a thin hum with a slow beat, looped; the
+			# caller raises its pitch with the tension.
+			var hum := _to_wav(_hum(2.0, [220.0, 221.0, 440.5, 662.0], 0.30))
+			hum.loop_mode = AudioStreamWAV.LOOP_FORWARD
+			hum.loop_end = int(2.0 * MIX_RATE)
+			return hum
 		"traffic":
 			var wav := _to_wav(_rumble(3.0, 0.5, 41))
 			wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
@@ -169,6 +177,20 @@ static func _mix(a: PackedFloat32Array, b: PackedFloat32Array) -> PackedFloat32A
 	out.resize(maxi(a.size(), b.size()))
 	for i in out.size():
 		out[i] = (a[i] if i < a.size() else 0.0) + (b[i] if i < b.size() else 0.0)
+	return out
+
+
+## Steady tones that end where they began, so the loop has no click: every
+## frequency must be a whole number of turns in `seconds`.
+static func _hum(seconds: float, freqs: Array, gain: float) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	out.resize(int(seconds * MIX_RATE))
+	for i in out.size():
+		var t := float(i) / MIX_RATE
+		var v := 0.0
+		for n in freqs.size():
+			v += sin(TAU * float(freqs[n]) * t) / (n + 1.0)
+		out[i] = v * gain * (0.8 + 0.2 * sin(TAU * 3.0 * t))
 	return out
 
 

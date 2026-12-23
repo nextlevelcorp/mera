@@ -19,6 +19,34 @@ static func step(clock: float, tension_ratio: float, dt: float, k: Dictionary) -
 	return {"clock": gap, "ms": ms}
 
 
+## Game speed `t` real seconds into a moment: "strike" all but stops as the
+## hook goes home, "jump" slows while the fish is in the air, "land" dips at
+## the catch. 1 when the moment is over. Only the clock: the fight's rules run
+## on game time and come out the same.
+static func moment_scale(moment: String, t: float, k: Dictionary) -> float:
+	match moment:
+		"strike":
+			return _held(t, float(k["FEEL_STRIKE_SLOW"]), float(k["FEEL_STRIKE_HOLD_S"]), float(k["FEEL_STRIKE_S"]))
+		"jump":
+			return _held(t, float(k["FEEL_JUMP_SLOW"]), float(k["FEEL_JUMP_HOLD_S"]), float(k["FEEL_JUMP_S"]))
+		"land":
+			return landing_scale(t, k)
+	return 1.0
+
+
+static func _held(t: float, slow: float, hold_s: float, span_s: float) -> float:
+	if t < 0.0 or t >= span_s:
+		return 1.0
+	return lerpf(slow, 1.0, smoothstep(hold_s, span_s, t))
+
+
+## How a strike is told to the player, by its timing quality (0..1).
+static func strike_word(timing_quality: float, k: Dictionary) -> String:
+	if timing_quality >= float(k["FEEL_STRIKE_PERFECT"]):
+		return "FEEL_STRIKE_PERFECT"
+	return "FEEL_STRIKE_GOOD" if timing_quality >= float(k["FEEL_STRIKE_GOOD"]) else "FEEL_STRIKE_BARELY"
+
+
 ## Game speed for the landing moment: dips to FEEL_LAND_SLOW, then eases back
 ## to 1 over FEEL_LAND_S seconds of real time. `t` is the time since the catch.
 static func landing_scale(t: float, k: Dictionary) -> float:

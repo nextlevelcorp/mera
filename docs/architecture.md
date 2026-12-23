@@ -23,7 +23,7 @@ Dependencies point one way: views -> core -> sim and data. `sim/` never imports 
 | `game/data/` | `schema.json`, `constants.json`, `species.json`, `spots.json`, `tackle/`, `angler.json`, `demo/` | Implemented |
 | `game/scenes/fishing/` | `fishing_screen.gd` (`FishingScreen`: phases, simulations, view physics), `fishing_hud.gd` (`FishingHud`: controls, panels, raw thumb state), `fishing_overlay.gd` (`FishingOverlay`: the 2D layer) | Implemented; split 2026-11-17 (R1) |
 | `game/ui/water_view.gd`, `game/ui/sea/` | The 3D fishing scene: sea and sky shaders, `Stage3D` with `Bridge3D`, `Quay3D`, `Boat3D`, `Beach3D` and `Rocks3D`, `Rig3D`, `SeaMaps` | Implemented |
-| `game/ui/fx/` | Screen-space motion and effects: `rod_spring`, `verlet_rope`, `angler_rig`, `cast_motion`, `fish_body`, `splash_fx`, `gull_flock`, `neighbor_anglers` | Implemented |
+| `game/ui/fx/` | Screen-space motion and effects: `rod_spring`, `verlet_rope`, `angler_rig`, `cast_motion`, `fish_body`, `splash_fx`, `view_feel` (the picture's crop: zoom, jolt, shake; one transform for the 3D lens through `WaterView.set_crop` and for the overlay's drawing; less of it when the browser reports `prefers-reduced-motion`), `gull_flock`, `neighbor_anglers` | Implemented |
 | `game/ui/audio/` | `sound_director` (recorded CC0 beds and one-shots), `cue_synth` | Implemented |
 | `game/ui/device_motion.gd`, `device_guard.gd`, `frame_stats.gd` | Phone motion bridge, portrait guard, fps statistics | Implemented |
 | `game/debug/` | Debug menu, excluded from the release export | Implemented |
@@ -104,7 +104,8 @@ FishingResult  = { catches: [{species_id, length_cm, weight_kg, kept}], lost: [{
 | The tackle at the rod tip | `TerminalTackle` (`game/ui/fx/`): jig and grub, minnow, sabiki and lead, float rig with shrimp or live bait, bare hook; drawn by `FishingOverlay` | Implemented (2026-11-21) |
 | The close shot, the landing, the unhooking and the bucket | `CloseShot` (`game/ui/sea/close_shot.gd`, 2026-12-23) takes the camera of `WaterView` from the angler's eye down to the fish: hanging over the water, drawn up the sand, swung over the rail, then on a wet cloth with both hands, the hook and the pliers. It adds one soft light by the camera when the sun is weak. `LandingView` and `UnhookView` (`game/scenes/fishing/`) keep the state and the controls and draw only the line, the drops and the height ruler over it; each stage says where the fish comes up (`Stage3D.foot`, `landing_spot()`). `CloseShot.warm()` draws everything once, hidden, when the screen opens. `BucketView` shows the visit's kept fish swimming beside the result | Implemented (2026-11-21; 3D 2026-12-23) |
 | Gulls | `GullFlock.pose` into one `MultiMesh`, flap in `gull.gdshader` | Implemented (R6) |
-| Line, splash droplets, heading arrow, neighbours' lines | 2D overlay through `project()` | Implemented in 2D; the line stays 2D on purpose (it is in front of everything) |
+| Splashes | `Splash3D` + `splash.gdshader`: a pool of five bursts that share one MultiMesh of 170 drops, flown by the shader from the burst's age, one draw call each; drawn up to 2.2 times larger far out, as a jumping fish is | Implemented (2026-12-23) |
+| Line, heading arrow, neighbours' lines | 2D overlay through `project()` and `ViewFeel.transform` | Implemented in 2D; the line stays 2D on purpose (it is in front of everything) |
 | HUD | Godot controls built in code in `fishing_screen.gd` | Implemented |
 
 **Designed next steps for this mode**

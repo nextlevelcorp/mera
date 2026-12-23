@@ -8,12 +8,15 @@ extends Control
 ## scene each frame (the bridge's neighbours and the angler's rig). Split from
 ## fishing_screen.gd on 2026-11-17 (roadmap R1) without changing what is drawn.
 
+const WORD_S := 1.1            ## how long the big word stands, in real seconds
+const DANGER := preload("res://ui/fx/danger.gdshader")
 const LINE_STEPS := 4          ## curve pieces between two of the rope's points
 
 var scr: FishingScreen
 ## The aim gauge, the tags and the tension bar, on their own layer so the
 ## night can dim them with the rest of the interface and leave the line lit.
 var marks := Control.new()
+var _edge := ColorRect.new()   ## the coral edge of a line near its limit
 var _aim_at := Vector2.INF     ## where the target ring's tag goes this frame
 var _aim_m := 0.0
 
@@ -22,6 +25,12 @@ func _init(screen: FishingScreen) -> void:
 	scr = screen
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var glow := ShaderMaterial.new()
+	glow.shader = DANGER
+	_edge.material = glow
+	_edge.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_edge)
 	marks.set_anchors_preset(Control.PRESET_FULL_RECT)
 	marks.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	marks.draw.connect(_draw_marks)
@@ -31,12 +40,17 @@ func _init(screen: FishingScreen) -> void:
 func _draw() -> void:
 	_aim_at = Vector2.INF
 	marks.queue_redraw()
+	var danger := scr.danger()
+	_edge.visible = danger > 0.0
+	if danger > 0.0:
+		(_edge.material as ShaderMaterial).set_shader_parameter("amount", danger * (0.55 + 0.15 * sin(scr._time * 9.0)))
 	if scr._water.shot.is_on():
 		# The camera is at the fish: nothing here is where it draws it.
 		if scr._water.stage != null:
 			scr._water.stage.pose(scr._neighbours.people, scr._time)
 		scr._water.rig3d.pose(scr._rig, scr._rod.points(), size)
 		return
+	draw_set_transform_matrix(scr.feel.transform(size))   # the camera's crop
 	match scr.phase:
 		FishingScreen.Phase.READY, FishingScreen.Phase.CHARGE:
 			_draw_line(false)
@@ -59,8 +73,6 @@ func _draw() -> void:
 				_draw_fight(size)
 		FishingScreen.Phase.LIFT:
 			_draw_line(false)
-	for p: Dictionary in scr._fx.particles:
-		draw_circle(p["pos"], p["size"], Color(0.92, 0.96, 1.0, 0.85 * float(p["life"]) / float(p["max_life"])))
 	if scr._water.stage != null:
 		_draw_stage(size)
 	scr._water.rig3d.pose(scr._rig, scr._rod.points(), size)
@@ -71,11 +83,29 @@ func _draw_marks() -> void:
 	if p in [FishingScreen.Phase.READY, FishingScreen.Phase.CHARGE] and not scr.challenge_over():
 		_draw_aim_gauge(size)   # where the cast will go, before and while charging
 	if _aim_at.is_finite():
-		_tag(_aim_at, tr("FISH_AIM_DIST") % roundi(_aim_m))
+		_tag(scr.feel.transform(size) * _aim_at, tr("FISH_AIM_DIST") % roundi(_aim_m))
 	# After the fight the bar stays while its end is told, and goes when the
 	# bucket takes the screen.
 	if p == FishingScreen.Phase.FIGHT or (p == FishingScreen.Phase.RESULT and not scr._hud.is_empty() and not scr._bucket_view.visible):
 		_draw_tension_bar(size)
+	if scr.word != "" and scr.word_t < WORD_S:
+		_draw_word(size)
+
+
+## One big word for a moment (the strike), on a pearl tag: it pops in past its
+## size, stands, and goes.
+func _draw_word(size: Vector2) -> void:
+	var font := get_theme_default_font()
+	var grow := 1.0 + 0.5 * exp(-9.0 * scr.word_t) * cos(22.0 * scr.word_t)
+	var alpha := smoothstep(WORD_S, WORD_S - 0.25, scr.word_t)
+	var w := font.get_string_size(scr.word, HORIZONTAL_ALIGNMENT_LEFT, -1, 44).x
+	marks.draw_set_transform(Vector2(size.x * 0.5, size.y * 0.33), 0.0, Vector2.ONE * grow)
+	var tag := UiTheme.chip_box().duplicate() as StyleBoxFlat
+	tag.bg_color = Color(UiTheme.PEARL, 0.94 * alpha)
+	tag.set_corner_radius_all(22)
+	marks.draw_style_box(tag, Rect2(-w * 0.5 - 30.0, -38.0, w + 60.0, 74.0))
+	marks.draw_string(font, Vector2(-w * 0.5, 15.0), scr.word, HORIZONTAL_ALIGNMENT_LEFT, -1, 44, Color(UiTheme.INK, alpha))
+	marks.draw_set_transform(Vector2.ZERO)
 
 
 func _draw_fight(size: Vector2) -> void:
@@ -85,7 +115,7 @@ func _draw_fight(size: Vector2) -> void:
 	if not line_gone and scr.phase == FishingScreen.Phase.FIGHT:
 		_draw_line(float(scr._hud["strain_ratio"]) > 0.0)
 	# Which way it runs: a small arrow at the line's end, so side strain can be read.
-	if scr.phase == FishingScreen.Phase.FIGHT and scr._hud["fish_state"] == "run" and not line_gone:
+	if scr.phase == FishingScreen.Phase.FIGHT and scr._hud["fish_state"] == "run" and not line_gone and not scr._hud["jumping"]:
 		var at := WaterView.project(pos, 0.0, size) + Vector2(0.0, -26.0)
 		var hd := float(scr._hud["heading"])
 		draw_colored_polygon(PackedVector2Array([at + Vector2(hd * 16.0, 0.0), at + Vector2(-hd * 6.0, -9.0), at + Vector2(-hd * 6.0, 9.0)]), Color(1, 1, 1, 0.85))
@@ -140,16 +170,17 @@ func _draw_line(strained: bool) -> void:
 	var pts := smooth_rope(scr._rope.points, LINE_STEPS)
 	var n := pts.size() - 1
 	var light := float(scr._env.get("light", 0.6))
+	var fine := 1.0 / scr.feel.zoom   # the crop must not make a thread a rope
 	var base := Color(1.0, 0.86, 0.58) if strained else Color(0.84, 0.91, 1.0).lerp(Color(1.0, 0.82, 0.62), 0.5 * (1.0 - light))
 	# A faint wide pass under the line near the rod: the line is close there
 	# and catches the light.
 	var near := mini(n, n / 3)
 	if near > 1:
 		var halo := pts.slice(0, near + 1)
-		draw_polyline(halo, Color(base, 0.12), 3.6 * (1.4 if strained else 1.0), true)
+		draw_polyline(halo, Color(base, 0.12), 3.6 * fine * (1.4 if strained else 1.0), true)
 	for i in n:
 		var t := float(i) / n
-		var w := lerpf(1.6, 0.6, pow(t, 0.7)) * (1.4 if strained else 1.0)
+		var w := lerpf(1.6, 0.6, pow(t, 0.7)) * fine * (1.4 if strained else 1.0)
 		var col := base
 		col.a = lerpf(0.9, 0.35, pow(t, 0.9))
 		var ph := sin(scr._time * 2.7 + float(i) / LINE_STEPS * 1.9)
@@ -258,8 +289,9 @@ func _ellipse(centre: Vector2, rx: float, ry: float, color: Color) -> void:
 func _draw_tension_bar(size: Vector2) -> void:
 	var w := minf(size.x * 0.46, 600.0)
 	var h := 40.0
-	var x := (size.x - w) * 0.5
-	var y := 26.0
+	var danger: float = scr.danger()
+	var x := (size.x - w) * 0.5 + sin(scr._time * 61.0) * 3.0 * danger   # it trembles near the limit
+	var y := 26.0 + cos(scr._time * 53.0) * 2.0 * danger
 	var ratio: float = clampf(float(scr._hud["tension_ratio"]), 0.0, 1.0)
 	# The card, and on it the track; the shapes carry the meaning.
 	var card := UiTheme.panel_box()

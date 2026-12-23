@@ -38,3 +38,26 @@ func test_the_catch_slows_then_returns_to_normal_speed() -> void:
 	assert_near(FightFeel.landing_scale(0.0, k), float(k["FEEL_LAND_SLOW"]), "slow at the catch", 0.001)
 	assert_true(FightFeel.landing_scale(0.5 * float(k["FEEL_LAND_S"]), k) < 1.0, "still easing back")
 	assert_eq(FightFeel.landing_scale(float(k["FEEL_LAND_S"]), k), 1.0, "normal speed after the span")
+
+
+func test_the_strike_all_but_stops_the_clock_for_a_blink() -> void:
+	var k := Db.constants()
+	assert_near(FightFeel.moment_scale("strike", 0.0, k), float(k["FEEL_STRIKE_SLOW"]), "held as the hook goes home", 0.001)
+	assert_near(FightFeel.moment_scale("strike", float(k["FEEL_STRIKE_HOLD_S"]), k), float(k["FEEL_STRIKE_SLOW"]), "held to the end of the hold", 0.001)
+	assert_eq(FightFeel.moment_scale("strike", float(k["FEEL_STRIKE_S"]), k), 1.0, "then the clock runs again")
+	assert_true(float(k["FEEL_STRIKE_S"]) < 0.4, "too short to cost the player a reaction")
+
+
+func test_a_jump_is_slowed_while_the_fish_is_in_the_air() -> void:
+	var k := Db.constants()
+	assert_near(FightFeel.moment_scale("jump", 0.3, k), float(k["FEEL_JUMP_SLOW"]), "slow in the air", 0.001)
+	assert_eq(FightFeel.moment_scale("jump", float(k["FEEL_JUMP_S"]), k), 1.0, "normal speed after it")
+	assert_eq(FightFeel.moment_scale("land", 0.0, k), FightFeel.landing_scale(0.0, k), "the catch keeps its own curve")
+	assert_eq(FightFeel.moment_scale("", 0.1, k), 1.0, "no moment, no change")
+
+
+func test_the_strike_is_named_by_its_timing() -> void:
+	var k := Db.constants()
+	assert_eq(FightFeel.strike_word(1.0, k), "FEEL_STRIKE_PERFECT", "in the middle of the window")
+	assert_eq(FightFeel.strike_word(0.6, k), "FEEL_STRIKE_GOOD", "near it")
+	assert_eq(FightFeel.strike_word(0.05, k), "FEEL_STRIKE_BARELY", "at its edge")
