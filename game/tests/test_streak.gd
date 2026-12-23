@@ -1,6 +1,6 @@
 extends "res://tests/test_base.gd"
 ## Days fished (2026-12-19): the streak, its best, the days in all, the
-## milestones' rewards, the level's days part and the save's version 4.
+## milestones' rewards, the level's days part and the save's days field.
 
 
 func _k() -> Dictionary:
@@ -73,7 +73,7 @@ func test_a_version_3_save_gains_its_days_fished() -> void:
 	var loaded := SaveGame.from_data(v3)
 	assert_eq(loaded["status"], SaveGame.STATUS_MIGRATED, "version 3 migrates")
 	var s: Dictionary = loaded["save"]
-	assert_eq(int(s["version"]), 4, "to version 4")
+	assert_eq(int(s["version"]), SaveGame.VERSION, "to the current version")
 	assert_eq(Streak.of(s), {"last": "", "streak": 0, "best": 0, "total": 0}, "with no days fished yet")
 	assert_eq(int(s["log"]["lufer"]["count"]), 1, "the log is kept")
 	var broken: Dictionary = s.duplicate(true)

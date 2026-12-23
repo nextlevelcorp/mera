@@ -4,11 +4,13 @@ extends RefCounted
 ## log (first-seen date, count, biggest length and weight per species), the
 ## last rig and the last standing position, and from version 2 the bag, money
 ## and session counters, from version 3 the best score of today's water
-## and from version 4 the days fished (Streak; data_model.md 12).
+## from version 4 the days fished (Streak) and from version 5 the wall of
+## records: the named big fish, what was heard of them and which were landed
+## (Legends; data_model.md 12).
 ## Pure functions: reading and writing the file is SaveFile's job, so the
 ## migration and record rules are unit-tested headless.
 
-const VERSION := 4
+const VERSION := 5
 
 const STATUS_NEW := "new"
 const STATUS_OK := "ok"
@@ -20,7 +22,7 @@ static func fresh() -> Dictionary:
 	return {
 		"version": VERSION, "revision": 0, "log": {}, "last_rig": "lrf", "last_position": "", "settings": default_settings(),
 		"inventory": {"items": []}, "money": 0, "stats": default_stats(), "daily": {},
-		"days": {"last": "", "streak": 0, "best": 0, "total": 0},
+		"days": {"last": "", "streak": 0, "best": 0, "total": 0}, "wall": {"legends": {}},
 	}
 
 
@@ -101,6 +103,12 @@ static func is_valid(d: Dictionary) -> bool:
 		return false
 	if typeof(d.get("daily")) != TYPE_DICTIONARY or typeof(d.get("days")) != TYPE_DICTIONARY:
 		return false
+	if typeof(d.get("wall")) != TYPE_DICTIONARY or typeof((d["wall"] as Dictionary).get("legends")) != TYPE_DICTIONARY:
+		return false
+	for id: Variant in d["wall"]["legends"]:
+		var fish: Variant = d["wall"]["legends"][id]
+		if typeof(fish) != TYPE_DICTIONARY or typeof((fish as Dictionary).get("heard")) != TYPE_ARRAY or typeof((fish as Dictionary).get("caught")) != TYPE_DICTIONARY:
+			return false
 	for id: Variant in d["log"]:
 		var e: Variant = d["log"][id]
 		if typeof(e) != TYPE_DICTIONARY:
@@ -161,6 +169,9 @@ static func _migrate(d: Dictionary, from_version: int) -> Dictionary:
 	# Version 3 to 4 (2026-12-19): the days fished, starting from none.
 	if typeof(out.get("days")) != TYPE_DICTIONARY:
 		out["days"] = {"last": "", "streak": 0, "best": 0, "total": 0}
+	# Version 4 to 5 (2026-12-23): the wall of records, empty.
+	if typeof(out.get("wall")) != TYPE_DICTIONARY:
+		out["wall"] = {"legends": {}}
 	out["version"] = VERSION
 	return out
 

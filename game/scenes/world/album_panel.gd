@@ -3,7 +3,9 @@ extends PanelContainer
 ## The collection album (2026-12-18): one card for every species in the game,
 ## the fish in its colours once caught and a shadow until then, its medal
 ## (Album: bronze, silver, gold by the best length in the log) and what the
-## next medal needs. Rules are Album's; this only shows them.
+## next medal needs. The second page is the named big fish (2026-12-23): what
+## people told about each and the ones landed. Rules are Album's and
+## Legends'; this only shows them.
 
 signal closed
 
@@ -14,8 +16,14 @@ const MEDAL_COLOURS := {
 	"gold": Color("f0c961"),
 }
 
+const LEGEND_CARD := Vector2(532, 168)
+
+var page := "species"   ## or "legends"
 var _summary: Label
+var _rule: Label
 var _grid: GridContainer
+var _tabs := {}
+var _scroll: ScrollContainer
 
 
 func _init() -> void:
@@ -29,26 +37,77 @@ func _init() -> void:
 	box.add_child(UiTheme.header(_label(30, tr("ALBUM_TITLE")), func() -> void:
 		visible = false
 		closed.emit()))
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 10)
+	box.add_child(top)
 	_summary = _label(22)
-	box.add_child(_summary)
-	var rule := _label(16, tr("ALBUM_RULE"))
-	rule.add_theme_color_override("font_color", UiTheme.INK_SOFT)
-	box.add_child(rule)
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(0, 410)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	box.add_child(scroll)
+	_summary.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(_summary)
+	for id: String in ["species", "legends"]:
+		var tab := Button.new()
+		tab.text = tr("ALBUM_TAB_%s" % id.to_upper())
+		tab.toggle_mode = true
+		tab.add_theme_font_size_override("font_size", 20)
+		tab.custom_minimum_size = Vector2(170, 52)
+		tab.pressed.connect(show_page.bind(id))
+		top.add_child(tab)
+		_tabs[id] = tab
+	_rule = _label(16)
+	_rule.add_theme_color_override("font_color", UiTheme.INK_SOFT)
+	box.add_child(_rule)
+	_scroll = ScrollContainer.new()
+	_scroll.custom_minimum_size = Vector2(0, 396)
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	box.add_child(_scroll)
 	_grid = GridContainer.new()
 	_grid.columns = 4
 	_grid.add_theme_constant_override("h_separation", 12)
 	_grid.add_theme_constant_override("v_separation", 12)
-	scroll.add_child(_grid)
+	_scroll.add_child(_grid)
 	visible = false
 
 
 func open() -> void:
 	visible = true
 	refresh()
+
+
+func show_page(id: String) -> void:
+	page = id
+	_scroll.scroll_vertical = 0
+	refresh()
+
+
+## What each named fish's card says: {id, species_id, known, caught, name,
+## place, lines}. Nothing but the shore shows until its story is heard.
+static func legend_cards(save: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for l: Dictionary in Db.legends():
+		var e := Legends.entry(save, l["id"])
+		var spot := Db.record("spot", l["spot"])
+		var known := (e["heard"] as Array).has("who") or not (e["caught"] as Dictionary).is_empty()
+		var lines: Array[String] = []
+		if not (e["caught"] as Dictionary).is_empty():
+			var c: Dictionary = e["caught"]
+			lines.append(TranslationServer.translate(Db.record("species", l["species"])["name_key"]))
+			lines.append(TranslationServer.translate("LEGEND_LINE_CAUGHT") % [float(c["length_cm"]), float(c["weight_kg"]), String(c["date"])])
+		elif not known:
+			lines.append(TranslationServer.translate("LEGEND_UNKNOWN"))
+			lines.append(TranslationServer.translate("LEGEND_ASK"))
+		else:
+			var place := ""
+			for p: Dictionary in spot["positions"]:
+				if p["id"] == l["position"]:
+					place = TranslationServer.translate(p["name_key"])
+			var says := {"where": place, "when": TranslationServer.translate("SLOT_%s" % String(l["slot"]).to_upper()),
+				"how": TranslationServer.translate(rig_key(l["rig"]))}
+			for kind: String in ["where", "when", "how"]:
+				lines.append(TranslationServer.translate("LEGEND_LINE_%s" % kind.to_upper()) % (says[kind] if (e["heard"] as Array).has(kind) else "?"))
+			if int(e["met"]) > 0:
+				lines.append(TranslationServer.translate("LEGEND_LINE_LOST") % int(e["met"]))
+		out.append({"id": String(l["id"]), "species_id": String(l["species"]), "known": known, "caught": not (e["caught"] as Dictionary).is_empty(),
+			"name": TranslationServer.translate(l["name_key"]) if known else "???", "place": TranslationServer.translate(spot["name_key"]), "lines": lines})
+	return out
 
 
 ## What each card says, for the tests and the screen alike: a list of
@@ -81,11 +140,32 @@ static func cards(save: Dictionary) -> Array[Dictionary]:
 	return out
 
 
+## What a rig is called: its float or lead, or the lure it casts.
+static func rig_key(rig: String) -> String:
+	match rig:
+		"float":
+			return Db.record("float", FightSetup.FLOAT_RIG)["name_key"]
+		"bottom":
+			return Db.record("sinker", FightSetup.BOTTOM_RIG)["name_key"]
+	return Db.record("lure", FightSetup.lure_id(rig))["name_key"]
+
+
 func refresh() -> void:
-	var s := Album.summary(Db.database()["species"], Profile.save, Db.constants())
-	_summary.text = tr("ALBUM_SUMMARY") % [int(s["caught"]), int(s["total"]), int(s["silver"]), int(s["gold"]), int(s["percent"])]
+	for id: String in _tabs:
+		(_tabs[id] as Button).button_pressed = id == page
 	for c in _grid.get_children():
 		c.queue_free()
+	_rule.text = tr("ALBUM_RULE" if page == "species" else "LEGEND_ALBUM_RULE")
+	_grid.columns = 4 if page == "species" else 2
+	if page == "legends":
+		_summary.text = tr("LEGEND_ALBUM_SUMMARY") % [Legends.caught_count(Db.legends(), Profile.save), Db.legends().size()]
+		for card: Dictionary in legend_cards(Profile.save):
+			var view := LegendCard.new()
+			view.card = card
+			_grid.add_child(view)
+		return
+	var s := Album.summary(Db.database()["species"], Profile.save, Db.constants())
+	_summary.text = tr("ALBUM_SUMMARY") % [int(s["caught"]), int(s["total"]), int(s["silver"]), int(s["gold"]), int(s["percent"])]
 	for card: Dictionary in cards(Profile.save):
 		var view := AlbumCard.new()
 		view.card = card
@@ -140,3 +220,35 @@ class AlbumCard extends Control:
 		while size > smallest and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > width:
 			size -= 1
 		return size
+
+
+## One named fish's card, twice as wide: the fish or its shadow, its name,
+## its shore and what is known of it.
+class LegendCard extends Control:
+	var card := {}
+
+	func _init() -> void:
+		custom_minimum_size = AlbumPanel.LEGEND_CARD
+		mouse_filter = Control.MOUSE_FILTER_PASS
+
+	func _ready() -> void:
+		var shadow := Color.TRANSPARENT if card["caught"] else Color(UiTheme.INK_SOFT, 0.5 if card["known"] else 0.22)
+		add_child(FishPicture.make(String(card["species_id"]), Vector2(112, 88), 190.0, shadow))
+
+	func _draw() -> void:
+		var full := AlbumPanel.LEGEND_CARD
+		var box := StyleBoxFlat.new()
+		box.bg_color = UiTheme.BUTTER.lerp(UiTheme.PEARL, 0.55) if card["caught"] else (UiTheme.SKY.lerp(UiTheme.PEARL, 0.7) if card["known"] else UiTheme.MIST)
+		box.set_corner_radius_all(16)
+		box.set_border_width_all(4 if card["caught"] else 2)
+		box.border_color = AlbumPanel.MEDAL_COLOURS["gold"] if card["caught"] else UiTheme.LINE
+		draw_style_box(box, Rect2(Vector2.ZERO, full))
+		var font := get_theme_default_font()
+		var x := 222.0
+		var w := full.x - x - 14.0
+		draw_string(font, Vector2(x, 34), String(card["name"]), HORIZONTAL_ALIGNMENT_LEFT, w, AlbumCard.fit_size(font, String(card["name"]), w, 24, 15), UiTheme.INK if card["known"] else UiTheme.INK_SOFT)
+		draw_string(font, Vector2(x, 56), String(card["place"]), HORIZONTAL_ALIGNMENT_LEFT, w, AlbumCard.fit_size(font, String(card["place"]), w, 15, 11), UiTheme.INK_SOFT)
+		var y := 84.0
+		for line: String in card["lines"]:
+			draw_string(font, Vector2(x, y), line, HORIZONTAL_ALIGNMENT_LEFT, w, AlbumCard.fit_size(font, line, w, 17, 11), UiTheme.INK)
+			y += 23.0

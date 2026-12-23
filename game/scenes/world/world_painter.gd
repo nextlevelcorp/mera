@@ -255,6 +255,18 @@ static func marker(ci: CanvasItem, pos_m: Vector2, facing: String, active: bool,
 	box(ci, at.x - 0.03, at.y - 0.5, 0.06, 0.25, INK)
 
 
+## Over someone with a story to tell: a small speech bubble with three dots.
+static func story_mark(ci: CanvasItem, foot_m: Vector2, t: float) -> void:
+	var at := foot_m + Vector2(0.55, -2.75 + roundf(sin(t * 2.4) * 1.6) / PX)
+	box(ci, at.x - 0.56, at.y - 0.31, 1.12, 0.62, INK)
+	box(ci, at.x - 0.5, at.y - 0.37, 1.0, 0.74, INK)
+	box(ci, at.x - 0.31, at.y + 0.31, 0.19, 0.19, INK)
+	box(ci, at.x - 0.5, at.y - 0.31, 1.0, 0.62, Color("fbfcfd"))
+	for i in 3:
+		var lit := int(t * 3.0) % 4 > i
+		box(ci, at.x - 0.31 + i * 0.25, at.y - 0.06, 0.125, 0.125, Color("ad3d2d") if lit else Color("b9c7d1"))
+
+
 # ------------------------------------------------------------------ actors
 
 ## Which of a figure's frames shows them facing and stepping so.

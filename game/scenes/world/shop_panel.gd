@@ -12,6 +12,9 @@ signal changed   ## money or bag changed, so a HUD can refresh
 var kind := ""
 var species: Array = Db.database()["species"]   ## with the size rules of the place (Regulations.species_at)
 
+var legend := {}   ## the named big fish of this place (Legends): the seller may tell of it
+
+var _story: Label
 var _title: Label
 var _money: Label
 var _rows: VBoxContainer
@@ -33,6 +36,10 @@ func _init() -> void:
 	_money = UiTheme.chip(_label(22), UiTheme.BUTTER)
 	_money.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	box.add_child(_money)
+	_story = _label(21, " ")
+	_story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_story.custom_minimum_size = Vector2(600, 0)
+	box.add_child(UiTheme.chip(_story, UiTheme.LILAC))
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(0, 340)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -51,7 +58,22 @@ func open(kind_id: String) -> void:
 	kind = kind_id
 	_note.text = ""
 	visible = true
+	_tell()
 	_refresh()
+
+
+## The seller's clue about the big fish of this place, once.
+func _tell() -> void:
+	var seller := String((legend.get("tellers", {}) as Dictionary).get("who" if kind == "fishmonger" else "how", ""))
+	var clue := Legends.clue_from(legend, seller, Profile.save, [])
+	_story.visible = clue != ""
+	if clue == "":
+		return
+	Legends.hear(Profile.save, legend["id"], clue)
+	Profile.flush()
+	_story.text = "%s\n%s" % [TalkPanel.clue_text(legend, clue), TalkPanel.heard_text(legend, Profile.save)]
+	if clue == "who":
+		_story.text = "%s\n%s" % [tr(legend["name_key"]), _story.text]   # the others say its name themselves
 
 
 func _refresh() -> void:

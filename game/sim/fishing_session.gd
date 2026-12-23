@@ -32,6 +32,10 @@ var rigged := ""
 ## The rented boat lies at anchor (R23 part 2): it does not drift.
 var anchored := false
 var rig_quality := 1.0
+## The named big fish (Legends) and today's date; with no date ("": tests,
+## link challenges) none is about.
+var legends: Array = []
+var date := ""
 var _rng := RandomNumberGenerator.new()
 var _fought_i := -1   ## the trip's catch that was fought last (sabiki extras come after it)
 
@@ -147,6 +151,10 @@ func start_wait(ctx: Dictionary, cast_m: float, aim_rad: float) -> WaitSim:
 	wait.shoals = shoals
 	wait.lure_x0 = -0.3
 	wait.lure_x_per_m = tan(aim_rad)
+	if date != "":
+		var spot_id := String((ctx["spot"] as Dictionary)["id"])
+		wait.legend = Legends.hunted(legends, k, save, spot_id, position_id, conditions, date)
+		wait.legend_takes = int(k["LEGEND_TAKES"]) if String(wait.legend.get("rig", "")) == rig else 0
 	return wait
 
 
@@ -161,6 +169,12 @@ func fight_context(hooked: Dictionary, forced_u: float = -1.0) -> Dictionary:
 			overrides[key] = hooked[key]
 	var ctx := context(hooked["species_id"], overrides)
 	ctx["play"]["fish_length_cm"] = FightController.draw_length_cm(ctx["species"], u)
+	if hooked.has("legend"):
+		var l: Dictionary = hooked["legend"]
+		ctx["legend"] = l
+		ctx["species"] = Legends.species_of(l, ctx["species"])
+		ctx["play"]["fish_length_cm"] = float(l["length_cm"])
+		ctx["play"]["net"] = true
 	return ctx
 
 
@@ -186,6 +200,8 @@ func record_outcome(outcome: String, fight_ctx: Dictionary, weight_kg: float, di
 	if outcome == FightSim.OUTCOME_LANDED:
 		var slot := String((fight_ctx.get("conditions", {}) as Dictionary).get("slot", ""))
 		(trip["catches"] as Array).append({"species_id": species_id, "length_cm": float(fight_ctx["play"]["fish_length_cm"]), "weight_kg": weight_kg, "kept": true, "slot": slot, "dives": dives})
+		if fight_ctx.has("legend"):   # let go, never in the bag
+			trip["catches"][-1].merge({"kept": false, "legend": fight_ctx["legend"]["id"]}, true)
 		_fought_i = (trip["catches"] as Array).size() - 1
 		extra = sabiki_extras(fight_ctx)
 		for e: Dictionary in extra:

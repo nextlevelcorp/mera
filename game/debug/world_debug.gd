@@ -166,6 +166,19 @@ func _ready() -> void:
 		_world.walk.teleport(at + (Vector2.ZERO if i < _world.finds.size() else Vector2(-0.8, 0.0)))
 		_panel.visible = false)
 	box.add_child(to_small)
+	# All that is told about the big fish here (2026-12-23).
+	var clues := Button.new()
+	clues.text = tr("DBG_CLUES")
+	clues.add_theme_font_size_override("font_size", 20)
+	clues.custom_minimum_size = Vector2(340, 50)
+	clues.pressed.connect(func() -> void:
+		var l := Legends.of_spot(Db.legends(), _world.area.spot_id)
+		if not l.is_empty():
+			for kind: String in Legends.CLUES:
+				Legends.hear(Profile.save, l["id"], kind)
+			Profile.flush()
+		_panel.visible = false)
+	box.add_child(clues)
 	# Each person here moves on to their next quest, to reach later quests
 	# (2026-12-20); nothing is paid.
 	var skip := Button.new()

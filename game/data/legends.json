@@ -1,0 +1,278 @@
+{
+ "design_fill": true,
+ "note": "Named big fish (2026-12-23), one resident fish for each shore. The fish, their names, stories, hours, places and fight values are game-design fills; the species, the places and the legal frame are the sourced ones of species.json and spots.json. Lengths are design fills as well. Published upper sizes they stay within: bluefish 100 cm and shi drum 94 cm (species.json), European sea bass 1 m and 12 kg and European squid mantle 40 cm (Wikipedia, read 2026-12-23), brown meagre 49.2 cm (Chater et al. 2018, Scientia Marina). For the other species no citable upper size was found, so those lengths are a fill only.",
+ "legends": [
+  {
+   "id": "galata_sultan",
+   "spot": "galata_bridge",
+   "species": "lufer",
+   "length_cm": 78,
+   "name_key": "LEGEND_GALATA_SULTAN",
+   "story_key": "LEGEND_GALATA_SULTAN_STORY",
+   "position": "eminonu_east",
+   "slot": "dawn",
+   "rig": "spin",
+   "tellers": {"who": "recep", "where": "hasan", "when": "nuri", "how": "selma"},
+   "fight": {"strength": 10, "stamina": 10, "teeth": 6},
+   "reward": {
+    "money": 300,
+    "items": {"spin_minnow": 2}
+   }
+  },
+  {
+   "id": "sarayburnu_drummer",
+   "spot": "sarayburnu",
+   "species": "minekop",
+   "length_cm": 84,
+   "name_key": "LEGEND_SARAYBURNU_DRUMMER",
+   "story_key": "LEGEND_SARAYBURNU_DRUMMER_STORY",
+   "position": "sarayburnu_marmara",
+   "slot": "night",
+   "rig": "bottom",
+   "tellers": {"who": "bekir", "where": "yusuf", "when": "necla", "how": "gulay"},
+   "fight": {"strength": 5, "stamina": 5, "teeth": 3},
+   "reward": {
+    "money": 380,
+    "items": {"shrimp": 20}
+   }
+  },
+  {
+   "id": "moda_commodore",
+   "spot": "moda",
+   "species": "kefal",
+   "length_cm": 56,
+   "name_key": "LEGEND_MODA_COMMODORE",
+   "story_key": "LEGEND_MODA_COMMODORE_STORY",
+   "position": "moda_koyu",
+   "slot": "day",
+   "rig": "float",
+   "tellers": {"who": "selim", "where": "kemal", "when": "zeynep", "how": "derya"},
+   "fight": {"strength": 10, "stamina": 10, "teeth": 2},
+   "reward": {
+    "money": 320,
+    "items": {"shrimp": 15}
+   }
+  },
+  {
+   "id": "izmir_efe",
+   "spot": "izmir_kordon",
+   "species": "levrek",
+   "length_cm": 80,
+   "name_key": "LEGEND_IZMIR_EFE",
+   "story_key": "LEGEND_IZMIR_EFE_STORY",
+   "position": "izmir_pasaport",
+   "slot": "night",
+   "rig": "spin",
+   "tellers": {"who": "osman", "where": "erol", "when": "sevgi", "how": "filiz"},
+   "fight": {"strength": 13, "stamina": 13, "teeth": 4},
+   "reward": {
+    "money": 360,
+    "items": {"spin_minnow": 2}
+   }
+  },
+  {
+   "id": "banus_marquesa",
+   "spot": "puerto_banus",
+   "species": "cipura",
+   "length_cm": 60,
+   "name_key": "LEGEND_BANUS_MARQUESA",
+   "story_key": "LEGEND_BANUS_MARQUESA_STORY",
+   "position": "banus_mouth",
+   "slot": "evening",
+   "rig": "bottom",
+   "tellers": {"who": "antonio", "where": "paco", "when": "lucia", "how": "pepa"},
+   "fight": {"strength": 12, "stamina": 11, "teeth": 4},
+   "reward": {
+    "money": 360,
+    "items": {"shrimp": 20}
+   }
+  },
+  {
+   "id": "maro_ghost",
+   "spot": "maro",
+   "species": "levrek",
+   "length_cm": 76,
+   "name_key": "LEGEND_MARO_GHOST",
+   "story_key": "LEGEND_MARO_GHOST_STORY",
+   "position": "maro_rocks",
+   "slot": "dawn",
+   "rig": "spin",
+   "tellers": {"who": "loli", "where": "curro", "when": "carmen", "how": "rafa"},
+   "fight": {"strength": 14, "stamina": 13, "teeth": 4},
+   "reward": {
+    "money": 340,
+    "items": {"spin_minnow": 2}
+   }
+  },
+  {
+   "id": "almeria_witch",
+   "spot": "almeria_espigon",
+   "species": "iskorpit",
+   "length_cm": 34,
+   "name_key": "LEGEND_ALMERIA_WITCH",
+   "story_key": "LEGEND_ALMERIA_WITCH_STORY",
+   "position": "almeria_tip",
+   "slot": "night",
+   "rig": "bottom",
+   "tellers": {"who": "rocio", "where": "manolo", "when": "encarna", "how": "juanjo"},
+   "fight": {"strength": 18, "stamina": 18, "teeth": 3},
+   "reward": {
+    "money": 300,
+    "items": {"shrimp": 20}
+   }
+  },
+  {
+   "id": "napoli_pulcinella",
+   "spot": "napoli_moli",
+   "species": "kalamar",
+   "length_cm": 40,
+   "name_key": "LEGEND_NAPOLI_PULCINELLA",
+   "story_key": "LEGEND_NAPOLI_PULCINELLA_STORY",
+   "position": "napoli_san_vincenzo",
+   "slot": "night",
+   "rig": "egi",
+   "tellers": {"who": "rosa", "where": "gennaro", "when": "salvatore", "how": "ciro"},
+   "fight": {"strength": 18, "stamina": 18, "teeth": 2},
+   "reward": {
+    "money": 320,
+    "items": {"egi_jig": 1}
+   }
+  },
+  {
+   "id": "trieste_bora",
+   "spot": "trieste_audace",
+   "species": "levrek",
+   "length_cm": 82,
+   "name_key": "LEGEND_TRIESTE_BORA",
+   "story_key": "LEGEND_TRIESTE_BORA_STORY",
+   "position": "trieste_tip",
+   "slot": "evening",
+   "rig": "spin",
+   "tellers": {"who": "ondina", "where": "livio", "when": "nevia", "how": "dario"},
+   "fight": {"strength": 12, "stamina": 12, "teeth": 4},
+   "reward": {
+    "money": 360,
+    "items": {"spin_minnow": 2}
+   }
+  },
+  {
+   "id": "genova_bellringer",
+   "spot": "genova_corso_italia",
+   "species": "eskina",
+   "length_cm": 49,
+   "name_key": "LEGEND_GENOVA_BELLRINGER",
+   "story_key": "LEGEND_GENOVA_BELLRINGER_STORY",
+   "position": "genova_scogliera",
+   "slot": "evening",
+   "rig": "bottom",
+   "tellers": {"who": "carla", "where": "gino", "when": "bianca", "how": "piero"},
+   "fight": {"strength": 16, "stamina": 14, "teeth": 3},
+   "reward": {
+    "money": 340,
+    "items": {"shrimp": 20}
+   }
+  },
+  {
+   "id": "thessaloniki_general",
+   "spot": "thessaloniki_paralia",
+   "species": "cipura",
+   "length_cm": 58,
+   "name_key": "LEGEND_THESSALONIKI_GENERAL",
+   "story_key": "LEGEND_THESSALONIKI_GENERAL_STORY",
+   "position": "thessaloniki_white_tower",
+   "slot": "evening",
+   "rig": "float",
+   "tellers": {"who": "kostas", "where": "stavros", "when": "eleni", "how": "despina"},
+   "fight": {"strength": 7, "stamina": 7, "teeth": 3},
+   "reward": {
+    "money": 340,
+    "items": {"shrimp": 20}
+   }
+  },
+  {
+   "id": "kavala_smuggler",
+   "spot": "kavala_port",
+   "species": "sargoz",
+   "length_cm": 43,
+   "name_key": "LEGEND_KAVALA_SMUGGLER",
+   "story_key": "LEGEND_KAVALA_SMUGGLER_STORY",
+   "position": "kavala_rocks",
+   "slot": "night",
+   "rig": "float",
+   "tellers": {"who": "thanasis", "where": "giorgos", "when": "anna", "how": "katerina"},
+   "fight": {"strength": 14, "stamina": 13, "teeth": 3},
+   "reward": {
+    "money": 320,
+    "items": {"shrimp": 15}
+   }
+  },
+  {
+   "id": "patras_karagiozis",
+   "spot": "patras_port",
+   "species": "karagoz",
+   "length_cm": 38,
+   "name_key": "LEGEND_PATRAS_KARAGIOZIS",
+   "story_key": "LEGEND_PATRAS_KARAGIOZIS_STORY",
+   "position": "patras_mole",
+   "slot": "day",
+   "rig": "float",
+   "tellers": {"who": "panos", "where": "fotis", "when": "dimitra", "how": "voula"},
+   "fight": {"strength": 16, "stamina": 14, "teeth": 3},
+   "reward": {
+    "money": 300,
+    "items": {"shrimp": 15}
+   }
+  },
+  {
+   "id": "sesimbra_master",
+   "spot": "sesimbra_port",
+   "species": "lufer",
+   "length_cm": 84,
+   "name_key": "LEGEND_SESIMBRA_MASTER",
+   "story_key": "LEGEND_SESIMBRA_MASTER_STORY",
+   "position": "sesimbra_breakwater",
+   "slot": "dawn",
+   "rig": "spin",
+   "tellers": {"who": "fernanda", "where": "joao", "when": "teresa", "how": "rui"},
+   "fight": {"strength": 11, "stamina": 11, "teeth": 8},
+   "reward": {
+    "money": 360,
+    "items": {"spin_minnow": 2}
+   }
+  },
+  {
+   "id": "lagos_navigator",
+   "spot": "lagos_pier",
+   "species": "cipura",
+   "length_cm": 62,
+   "name_key": "LEGEND_LAGOS_NAVIGATOR",
+   "story_key": "LEGEND_LAGOS_NAVIGATOR_STORY",
+   "position": "lagos_bandeira",
+   "slot": "dawn",
+   "rig": "bottom",
+   "tellers": {"who": "graca", "where": "duarte", "when": "ines", "how": "nuno"},
+   "fight": {"strength": 10, "stamina": 9, "teeth": 3},
+   "reward": {
+    "money": 360,
+    "items": {"shrimp": 20}
+   }
+  },
+  {
+   "id": "cascais_king",
+   "spot": "cascais_bay",
+   "species": "levrek",
+   "length_cm": 88,
+   "name_key": "LEGEND_CASCAIS_KING",
+   "story_key": "LEGEND_CASCAIS_KING_STORY",
+   "position": "cascais_rocks",
+   "slot": "evening",
+   "rig": "spin",
+   "tellers": {"who": "lurdes", "where": "tiago", "when": "beatriz", "how": "paulo"},
+   "fight": {"strength": 10, "stamina": 10, "teeth": 4},
+   "reward": {
+    "money": 420,
+    "items": {"spin_minnow": 3}
+   }
+  }
+ ]
+}

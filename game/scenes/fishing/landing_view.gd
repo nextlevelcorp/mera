@@ -21,6 +21,7 @@ var height_m := 5.0
 var kicking := false
 var swing := 0.0           ## the pendulum angle of the fish on the line (rad)
 var beach := false
+var net := false           ## a net takes the weight (a named big fish)
 var tension_share := 0.0   ## line tension / line strength
 var thrash := 0.5          ## n(surface_thrash): how hard this species kicks on the line
 var _t := 0.0

@@ -73,6 +73,14 @@ var float_drift_ms := 0.0
 var float_drift_m := 0.0
 var drifting := false
 var _give_line := false
+## The named big fish about at this place and hour (Legends.hunted), or {},
+## and how often it will still take (0 with the wrong rig: it only shows
+## itself). It draws from its own random numbers, so the other fish bite as
+## they would without it.
+var legend := {}
+var legend_takes := 0
+var _sign_left := 4.0
+var _rng_l := RandomNumberGenerator.new()
 
 
 ## ctx: a CatchModel context (species is replaced per species); species_records:
@@ -82,6 +90,7 @@ func _init(ctx: Dictionary, k: Dictionary, species_records: Array, cast_m: float
 	_ctx["play"] = (ctx["play"] as Dictionary).duplicate()
 	_k = k
 	_rng.seed = seed_value
+	_rng_l.seed = seed_value * 61 + 11
 	lure_distance_m = cast_m
 	boat = BoatDrift.is_boat(ctx["position"])
 	if boat:
@@ -182,6 +191,8 @@ func step() -> void:
 	if near_bottom and _rng.randf() < float(_k["SNAG_RATE_PER_S"]) * DT:
 		_open_foul("snag")
 		return
+	if not legend.is_empty() and _step_legend():
+		return
 	for sp: Dictionary in _species:
 		var id: String = sp["id"]
 		var r: Dictionary = _rates[id]
@@ -201,6 +212,39 @@ func step() -> void:
 				_open_take(id)
 				return
 			_log("nibble", {"species_id": id})
+
+
+## The big fish: every LEGEND_SIGN_S it shows itself near the lure; with its
+## own rig out beyond LEGEND_OUT_M it takes, LEGEND_TAKE_S apart on average.
+## True when it took.
+func _step_legend() -> bool:
+	_sign_left -= DT
+	if _sign_left <= 0.0:
+		var every: Array = _k["LEGEND_SIGN_S"]
+		_sign_left = _rng_l.randf_range(float(every[0]), float(every[1]))
+		_log("legend_sign", {"shy": legend_takes <= 0, "beside_m": _rng_l.randf_range(-4.0, 4.0), "beyond_m": _rng_l.randf_range(1.0, 6.0)})
+	if legend_takes > 0 and lure_distance_m >= float(_k["LEGEND_OUT_M"]) and _rng_l.randf() < DT / float(_k["LEGEND_TAKE_S"]):
+		_take_legend()
+		return true
+	return false
+
+
+func _take_legend() -> void:
+	_open_take(legend["species"])
+	_take["window_s"] = float(_take["window_s"]) * float(_k["LEGEND_WINDOW_K"])
+	_take["legend"] = true
+	events[-1]["legend"] = true
+
+
+## Debug menu: this fish takes now, whatever the rig.
+func force_legend(record: Dictionary) -> void:
+	if is_over():
+		return
+	if phase == PHASE_TAKE:
+		_end_take()
+	legend = record
+	legend_takes = maxi(legend_takes, 1)
+	_take_legend()
 
 
 ## Debug menu (PRD F15): a committed take by this species, now.
@@ -261,11 +305,15 @@ func _strike() -> void:
 	var hk := CatchModel.hook(_k, sp, _ctx["rod"], _ctx["line"], _ctx["lure"], timing)
 	# A drifted float's line sags in a belly: the strike reaches the hook less.
 	hk["hook"] = float(hk["hook"]) * FloatDrift.hook_factor(_k, float_drift_m)
+	if _take.has("legend"):   # it takes the whole bait: the strike's timing decides
+		hk["hook"] = lerpf(float(_k["LEGEND_HOOK"][0]), float(_k["LEGEND_HOOK"][1]), timing)
 	var roll := _rng.randf()
 	if roll < float(hk["hook"]):
 		hooked = {"species_id": id, "u": _rng.randf(), "timing_quality": timing, "hook": hk["hook"], "distance_m": lure_distance_m,
 				"lure_depth_m": float(_ctx["play"]["lure_depth_m"]), "retrieve_speed": float(_ctx["play"]["retrieve_speed"]),
 				"float_drift_m": float_drift_m}
+		if _take.has("legend"):
+			hooked["legend"] = legend
 		_log("hooked", {"species_id": id, "timing_quality": timing, "stage_hook": hk, "roll": roll})
 		phase = PHASE_HOOKED
 		_take = {}
@@ -278,7 +326,7 @@ func _strike() -> void:
 ## itself on the jigging string (2026-11-28, design fill): with probability
 ## SABIKI_SELF_HOOK times the hook at a middling strike. True when it did.
 func _self_hooks() -> bool:
-	if String(_take.get("kind", "")) != "" or String(_ctx["lure"].get("type", "")) != "sabiki":
+	if String(_take.get("kind", "")) != "" or String(_ctx["lure"].get("type", "")) != "sabiki" or _take.has("legend"):
 		return false
 	var id: String = _take["species_id"]
 	var hk := CatchModel.hook(_k, _species_by_id(id), _ctx["rod"], _ctx["line"], _ctx["lure"], 0.5)
@@ -335,6 +383,12 @@ func _open_take(id: String) -> void:
 
 func _end_take() -> void:
 	var id: String = _take.get("species_id", "")
+	if _take.has("legend"):
+		legend_takes -= 1
+		if legend_takes <= 0:   # spooked: it goes
+			_log("legend_gone", {"id": legend["id"]})
+			legend = {}
+		id = ""   # and brings no shoal with it
 	if id != "":
 		_boost_until[id] = time_s + float(_k["SHOAL_BOOST_S"])
 	_take = {}
