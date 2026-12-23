@@ -17,7 +17,7 @@ const OVER_WATER := ["pier", "beach", "rocks"]
 const SHOPS := ["fishmonger", "tackle"]
 ## How a building is drawn (WorldPainter): a row of houses, or a landmark.
 const PAVINGS: Array[String] = ["plain", "granite", "limestone", "clay", "lava", "marble"]   ## in world_ground.gdshader's order
-const LOOKS := ["houses", "galata_tower", "mosque", "bazaar", "castle", "lighthouse", "hill_fort", "ore_loader", "armour_blocks", "white_tower", "arcades", "port_cranes", "sea_fort", "moored_boats", "palace", "striped_lighthouse", "citadel", "clock_tower", "yali_mosque", "pier_hall", "white_village", "rhino_statue", "aqueduct", "eagle_aqueduct", "watchtower", "cliff", "canal_grande", "piazza_unita", "wind_rose", "palazzi", "coast_fort", "boccadasse", "sea_wall", "lido", "gozzi", "castle_stairs", "st_andrew", "faros"]
+const LOOKS := ["houses", "galata_tower", "mosque", "bazaar", "castle", "lighthouse", "hill_fort", "ore_loader", "armour_blocks", "white_tower", "arcades", "port_cranes", "sea_fort", "moored_boats", "palace", "striped_lighthouse", "citadel", "clock_tower", "yali_mosque", "pier_hall", "white_village", "rhino_statue", "aqueduct", "eagle_aqueduct", "watchtower", "cliff", "canal_grande", "piazza_unita", "wind_rose", "palazzi", "coast_fort", "boccadasse", "sea_wall", "lido", "gozzi", "castle_stairs", "st_andrew", "faros", "hut"]
 const ROAD_AXES := ["x", "y"]
 ## What stands on the skyline behind an area (2026-12-22).
 const BACKDROPS := ["city", "mountains"]
@@ -63,6 +63,7 @@ var look_ahead_m := 4.0             ## how far above it the camera looks near th
 ## Where the walk leads on to another area (all optional): {id, to (the area),
 ## arrive (the way in that area the player comes out at), pos, kind, sign_key}.
 var ways: Array[Dictionary] = []
+var hut := Vector2.INF             ## before the door of the angler's hut, on a home shore (2026-12-23)
 
 
 ## Loads and validates an area. Returns {"ok", "errors", "area"}.
@@ -161,6 +162,8 @@ static func load_area(area_id: String, database: Dictionary) -> Dictionary:
 			errors.append("area:%s: way %s takes negative time" % [area_id, str(w.get("id"))])
 		area.ways.append({"id": String(w.get("id", "")), "to": to, "arrive": String(w.get("arrive", "")),
 			"pos": _v(w["pos_m"]), "kind": kind, "sign_key": String(w.get("sign_key", "")), "minutes": maxi(minutes, 0)})
+	if d.has("hut_m"):
+		area.hut = _v(d["hut_m"])
 	for y: Variant in d.get("lanes_y", [10.0, area.size_m.y - 10.0]):
 		area.lanes_y.append(float(y))
 	for b: Variant in d.get("bends_m", []):
@@ -186,6 +189,8 @@ static func load_area(area_id: String, database: Dictionary) -> Dictionary:
 	for sh: Dictionary in area.shops:
 		if area.player_blocked_at(sh["pos"], 0.35):
 			errors.append("area:%s: shop %s stands on blocked ground" % [area_id, sh["id"]])
+	if area.hut != Vector2.INF and area.player_blocked_at(area.hut, 0.35):
+		errors.append("area:%s: the hut's door is blocked" % area_id)
 	for m: Dictionary in area.markers:
 		if area.player_blocked_at(m["pos"], 0.35):
 			errors.append("area:%s: marker %s stands on blocked ground" % [area_id, m["position_id"]])

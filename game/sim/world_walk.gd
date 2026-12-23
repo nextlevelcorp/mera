@@ -89,5 +89,10 @@ func nearest_way() -> Dictionary:
 	return best
 
 
+## Whether the player stands before the hut's door.
+func at_hut() -> bool:
+	return pos.distance_to(area.hut) <= _reach
+
+
 func teleport(p: Vector2) -> void:
 	pos = p

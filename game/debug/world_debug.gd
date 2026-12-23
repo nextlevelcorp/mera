@@ -217,7 +217,36 @@ func _ready() -> void:
 		up["to"] = n + 1
 		_world.celebrate_level(up))
 	box.add_child(rank_up)
+	# The hut with everything in it, without catching it (2026-12-23).
+	var hut := Button.new()
+	hut.text = tr("DBG_HUT")
+	hut.add_theme_font_size_override("font_size", 20)
+	hut.custom_minimum_size = Vector2(340, 50)
+	hut.pressed.connect(func() -> void:
+		_panel.visible = false
+		_fill_hut()
+		_world.hut_requested.emit())
+	box.add_child(hut)
 	_refresh()
+
+
+## A full tank, two fish in the bag for it, records, landed big fish and finds.
+func _fill_hut() -> void:
+	var save := Profile.save
+	var date := Time.get_date_string_from_system()
+	var tank: Array = []
+	for row: Array in [["istavrit", 16.0], ["istavrit", 17.0], ["istavrit", 15.0], ["levrek", 38.0], ["karagoz", 26.0], ["iskorpit", 23.0]]:
+		tank.append({"species_id": row[0], "length_cm": row[1], "date": date})
+	(save["hut"] as Dictionary)["tank"] = tank.slice(0, Hut.room(Profile.level(), Db.constants()))
+	for row: Array in [["lufer", 48.0, 1.4], ["levrek", 61.0, 2.6], ["sargoz", 33.0, 0.8], ["istavrit", 19.0, 0.06], ["palamut", 55.0, 2.0]]:
+		SaveGame.record_catch(save, row[0], row[1], row[2], date)
+	Inventory.add_fish(save, "gunbaligi", 20.0, 0.1, date)
+	Inventory.add_fish(save, "lufer", 58.0, 2.4, date)
+	for i in 6:
+		var l: Dictionary = Db.legends()[i * 2]
+		((save["wall"] as Dictionary)["legends"] as Dictionary)[l["id"]] = {"heard": Legends.CLUES.duplicate(), "met": 1, "last": date, "caught": {"length_cm": 90.0, "weight_kg": 6.0, "date": date}}
+	(save["finds"] as Dictionary)["counts"] = {"sea_glass": 34, "shell": 18, "float": 9, "coin": 21, "bottle": 3}
+	Profile.flush()
 
 
 ## Hands the player something to test the shops with.

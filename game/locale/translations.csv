@@ -1061,3 +1061,23 @@ LEGEND_LINE_LOST,It got away %d times,%d kez kaçtı,Se escapó %d veces,Escapou
 XP_PART_LEGENDS,named fish %d,adı olan balık %d,peces con nombre %d,peixes com nome %d
 DBG_LEGEND,The big fish takes now,Dev balık şimdi gelsin,Que pique el pez grande,O peixe grande morde já
 DBG_CLUES,Hear all clues here,Buranın ipuçlarını duy,Oír todas las pistas,Ouvir todas as pistas
+MAIN_HUT,My hut,Kulübem,Mi cabaña,A minha cabana
+HUT_TITLE,The tank,Akvaryum,El acuario,O aquário
+HUT_LOOK_WALL,Named fish,Adı olan balıklar,Peces con nombre,Peixes com nome
+HUT_LOOK_TANK,Tank,Akvaryum,Acuario,Aquário
+HUT_LOOK_SHELF,Records,Rekorlar,Récords,Recordes
+HUT_RECORDS_TITLE,Records and finds,Rekorlar ve buluntular,Récords y hallazgos,Recordes e achados
+HUT_NO_RECORDS,Your best fish will hang here,En iyi balıkların buraya asılacak,Aquí colgarán tus mejores peces,Os teus melhores peixes vão ficar aqui
+HUT_FEED,Feed,Yem ver,Dar de comer,Dar comida
+HUT_ADD,Bring a fish,Balık koy,Traer un pez,Trazer um peixe
+HUT_PUT,Into the tank,Akvaryuma koy,Al acuario,Para o aquário
+HUT_ROOM,%d of %d fish,%d / %d balık,%d de %d peces,%d de %d peixes
+HUT_ROOM_NEXT,room for one more at level %d,%d. seviyede bir yer daha,un sitio más en el nivel %d,mais um lugar no nível %d
+HUT_EMPTY,The tank is empty. Bring home a fish you kept.,Akvaryum boş. Çantandaki bir balığı buraya getir.,El acuario está vacío. Trae un pez de tu bolsa.,O aquário está vazio. Traz um peixe do teu saco.
+HUT_FISH,"%s · %.0f cm · caught on %s","%s · %.0f cm · yakalandığı gün: %s","%s · %.0f cm · pescado el %s","%s · %.0f cm · pescado a %s"
+HUT_LET_GO,Back to the sea,Denize bırak,Devolver al mar,Devolver ao mar
+HUT_LET_GO_DONE,%s swims off into the sea,%s denize döndü,%s vuelve al mar,%s voltou ao mar
+HUT_BIG,too long for the tank (over %d cm),akvaryuma sığmaz (%d cm'den uzun),demasiado largo para el acuario (más de %d cm),comprido demais para o aquário (mais de %d cm)
+HUT_FULL,the tank is full,akvaryum dolu,el acuario está lleno,o aquário está cheio
+WORLD_ENTER,Go in,İçeri gir,Entrar,Entrar
+DBG_HUT,Fill the hut and open it,Kulübeyi doldur ve aç,Llenar la cabaña y abrirla,Encher a cabana e abri-la

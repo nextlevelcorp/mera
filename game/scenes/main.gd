@@ -28,6 +28,7 @@ var _scene: TitleScene
 var _sky_key: Button   # debug build only
 var _keys: VBoxContainer   # the keys, bottom right
 var _almanac: Button
+var _hut: Button
 var _streak_chip: Label   # the days fished in a row, top left
 var _event_key: Button   # this week on the water (CalendarEvents), when there is news
 var _home_key: Button   # the shore the title starts from (Homes), to change it
@@ -127,7 +128,14 @@ func _ready() -> void:
 	_event_key.pressed.connect(func() -> void: _open_fishing(Game.fishing_request(String(_event_key.get_meta("spot_id", "")))))
 	$Column.add_child(_event_key)
 	$Column.move_child(_event_key, _promise.get_index() + 1)
-	var keys: Array[Button] = [challenge_key, _prototype, _walk, _map_button, almanac]
+	# The hut (2026-12-23): the tank, the records, the named big fish.
+	var hut := Button.new()
+	hut.text = tr("MAIN_HUT")
+	hut.custom_minimum_size = _walk.custom_minimum_size
+	hut.pressed.connect(_open_hut)
+	$Column.add_child(hut)
+	_hut = hut
+	var keys: Array[Button] = [challenge_key, _prototype, _walk, _map_button, almanac, hut]
 	_almanac = almanac
 	_show_newcomer_keys()
 	_lay_out(challenge_key if not Game.challenge.is_empty() else _fishing, keys)
@@ -351,6 +359,34 @@ func _open_almanac() -> void:
 	add_child(screen)
 
 
+## The angler's hut, over the title or over the street before its door.
+func _open_hut(world: WorldScreen = null) -> HutScreen:
+	var home := Homes.chosen(Profile.save, Db.constants())
+	var curtain := _curtain()
+	await get_tree().create_timer(0.25).timeout
+	if world != null:
+		world.pause()
+	else:
+		_show_title(false)
+	var hut := HutScreen.new()
+	hut.species = Regulations.species_at(Db.database(), String(Db.record("spot", home["spot_id"]).get("jurisdiction", "")))
+	hut.closed.connect(func() -> void:
+		hut.queue_free()
+		if world != null:
+			world.wake()
+		else:
+			_show_title(true))
+	add_child(hut)
+	hut.set_sky(sky_now(String(home["spot_id"])), String(home["look"]))
+	move_child(curtain, -1)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var t := create_tween()
+	t.tween_property(curtain, "modulate:a", 0.0, 0.4)
+	t.tween_callback(curtain.queue_free)
+	return hut
+
+
 ## The top-down world opens over the title. Its fishing markers open the
 ## fishing view over it (architecture.md 3); Back returns to the title.
 func _open_world(area_id: String = "galata_bridge", arrive_way: String = "") -> WorldScreen:
@@ -359,6 +395,7 @@ func _open_world(area_id: String = "galata_bridge", arrive_way: String = "") -> 
 	world.arrive_way = arrive_way
 	world.fish_requested.connect(func(request: Dictionary) -> void: _open_fishing(request, world))
 	world.way_taken.connect(func(to_area: String, arrive: String) -> void: _take_way(world, to_area, arrive))
+	world.hut_requested.connect(_open_hut.bind(world))
 	world.closed.connect(func() -> void:
 		world.queue_free()
 		_show_title(true))
@@ -517,6 +554,7 @@ func _show_newcomer_keys() -> void:
 	var newcomer := (Profile.save.get("log", {}) as Dictionary).is_empty()
 	_map_button.visible = not newcomer
 	_almanac.visible = not newcomer
+	_hut.visible = not newcomer
 
 
 ## The weekly tasks done this week (for announcing new ones after a trip).

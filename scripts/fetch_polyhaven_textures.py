@@ -32,15 +32,19 @@ ASSETS = {
     "stone_wall_04": "quay wall below the waterline",
     "coast_sand_01": "beach sand",
     "rock_face_03": "rocky shore boulders",
+    "weathered_brown_planks": "the hut's walls",
+    "wood_floor_deck": "the hut's floor and furniture",
 }
 MAPS = {"diff": "diff", "nor_gl": "nor", "rough": "rough"}
+PICTURE_ONLY = ["weathered_brown_planks", "wood_floor_deck"]   # the diffuse map alone
 
 
 def fetch(asset: str) -> None:
     folder = os.path.join(OUT, asset)
     os.makedirs(folder, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
-        for src, dst in MAPS.items():
+        maps = {"diff": "diff"} if asset in PICTURE_ONLY else MAPS
+        for src, dst in maps.items():
             url = f"{BASE}/{asset}/{asset}_{src}_1k.jpg"
             path = os.path.join(tmp, f"{src}.jpg")
             subprocess.run(["curl", "-sS", "-f", "-m", "60", "-o", path, url], check=True)
@@ -54,7 +58,7 @@ def fetch(asset: str) -> None:
                 f"Files: {BASE}/{asset}/\n"
                 "Licence: CC0 1.0 per Poly Haven's licence policy (https://polyhaven.com/license). The asset page itself\n"
                 "was not readable from the build environment (HTTP 403) when this was fetched: verify it there.\n"
-                f"Processing: 1k JPG diffuse, OpenGL normal and roughness maps, resized to {SIZE} px, lossy WebP quality {QUALITY}.\n")
+                f"Processing: 1k JPG {'diffuse map only' if asset in PICTURE_ONLY else 'diffuse, OpenGL normal and roughness maps'}, resized to {SIZE} px, lossy WebP quality {QUALITY}.\n")
 
 
 if __name__ == "__main__":

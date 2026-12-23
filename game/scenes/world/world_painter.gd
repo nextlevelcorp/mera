@@ -1459,6 +1459,68 @@ static func gozzi(ci: CanvasItem, footprint: Rect2) -> void:
 			box(ci, cx - 0.5, front - h + 0.5 + i * 0.75, 1.0, 0.2, Color(0.78, 0.62, 0.42))
 
 
+## The angler's hut (2026-12-23, a game-design fill): tarred boards on low
+## posts, a tin roof with a stove pipe, a blue door, a window lit at night,
+## and a net, floats and a ring buoy on the wall. home: this shore is the
+## player's own, so a fish hangs over the door.
+static func hut(ci: CanvasItem, footprint: Rect2, lit: bool, home: bool, t: float) -> void:
+	var front := footprint.end.y
+	var x := footprint.position.x
+	var w := footprint.size.x
+	var wood := Color(0.47, 0.34, 0.25)
+	var tin := Color(0.42, 0.52, 0.52)
+	var teal := Color(0.24, 0.50, 0.52)
+	shadow(ci, Vector2(footprint.get_center().x, front), w)
+	# The stove pipe, with a thread of smoke while the lamp is lit.
+	block(ci, x + w - 1.2, front - 4.9, 0.32, 1.0, Color(0.30, 0.31, 0.34))
+	box(ci, x + w - 1.28, front - 5.0, 0.48, 0.16, INK)
+	if lit and home:
+		for i in 5:
+			var rise := fposmod(t * 0.35 + float(i) * 0.2, 1.0)
+			box(ci, x + w - 1.1 + sin(rise * 5.0 + float(i)) * 0.25 * rise, front - 5.2 - rise * 1.8, 0.14 + 0.16 * rise, 0.14 + 0.12 * rise, Color(0.85, 0.87, 0.9, 0.35 * (1.0 - rise)))
+	block(ci, x + 0.1, front - 2.75, w - 0.2, 2.75, wood)
+	for i in 6:
+		var y := front - 2.6 + 0.42 * float(i)
+		box(ci, x + 0.17, y, w - 0.34, 0.07, wood.darkened(0.28))
+		box(ci, x + 0.17, y + 0.07, w - 0.34, 0.06, wood.lightened(0.12))
+		box(ci, x + 0.5 + fposmod(float(i) * 1.37, w - 1.2), y - 0.29, 0.07, 0.29, wood.darkened(0.28))
+	box(ci, x + 0.1, front - 0.22, w - 0.2, 0.22, Color(0.34, 0.31, 0.30))
+	# The roof: two pitches of tin with standing seams, light along the ridge.
+	block(ci, x - 0.25, front - 4.25, w + 0.5, 1.6, tin)
+	box(ci, x - 0.19, front - 4.19, w + 0.38, 0.22, tin.lightened(0.28))
+	box(ci, x - 0.19, front - 2.95, w + 0.38, 0.24, tin.darkened(0.25))
+	for i in int((w + 0.4) / 0.5):
+		box(ci, x + 0.05 + 0.5 * float(i), front - 4.0, 0.07, 1.25, tin.darkened(0.14))
+	box(ci, x + 0.9, front - 3.6, 0.7, 0.4, Color(0.60, 0.40, 0.28))   # a patch of rust
+	box(ci, x - 0.1, front - 2.65, w + 0.2, 0.14, Color(0.05, 0.06, 0.14, 0.4))
+	# The door and its step.
+	var cx := footprint.get_center().x
+	block(ci, cx - 0.55, front - 2.15, 1.1, 2.15, teal)
+	for k in 3:
+		box(ci, cx - 0.25 + 0.25 * float(k), front - 2.05, 0.06, 1.95, teal.darkened(0.2))
+	box(ci, cx + 0.3, front - 1.1, 0.13, 0.13, Color(0.95, 0.78, 0.4))
+	block(ci, cx - 0.75, front - 0.14, 1.5, 0.26, Color(0.62, 0.60, 0.56))
+	# The window: curtains, and the tank's light behind them at night.
+	block(ci, x + 0.4, front - 1.95, 1.05, 0.95, LIT_WINDOW if lit and home else GLASS)
+	box(ci, x + 0.46, front - 1.89, 0.22, 0.83, Color(0.88, 0.55, 0.45))
+	box(ci, x + 1.17, front - 1.89, 0.22, 0.83, Color(0.88, 0.55, 0.45))
+	box(ci, x + 0.90, front - 1.89, 0.06, 0.83, INK)
+	block(ci, x + 0.32, front - 1.02, 1.2, 0.18, Color(0.86, 0.84, 0.78))
+	# A ring buoy, a net and its floats on the other side.
+	var bx := x + w - 0.95
+	for a in 12:
+		var turn := TAU * float(a) / 12.0
+		box(ci, bx + cos(turn) * 0.36 - 0.1, front - 1.75 + sin(turn) * 0.36 - 0.1, 0.2, 0.2, Color(0.85, 0.25, 0.2) if a % 3 == 0 else Color(0.95, 0.93, 0.88))
+	for i in 5:
+		box(ci, x + w - 1.45 + 0.24 * float(i), front - 0.95 + 0.06 * float((i * 2) % 3), 0.05, 0.6, Color(0.75, 0.68, 0.5))
+		box(ci, x + w - 1.5 + 0.24 * float(i), front - 1.0 + 0.06 * float((i * 2) % 3), 0.16, 0.14, [Color(0.95, 0.6, 0.2), Color(0.9, 0.3, 0.25)][i % 2])
+	if home:
+		block(ci, cx - 0.62, front - 2.72, 1.24, 0.46, Color(0.93, 0.88, 0.74))
+		box(ci, cx - 0.36, front - 2.56, 0.56, 0.17, Color(0.24, 0.42, 0.58))
+		box(ci, cx + 0.20, front - 2.62, 0.13, 0.29, Color(0.24, 0.42, 0.58))
+		box(ci, cx - 0.27, front - 2.53, 0.07, 0.07, Color.WHITE)
+
+
 ## Patras's castle over the upper town (2026-12-22) and the long St Nicholas
 ## stairs that climb to it between the houses. The number of flights, the
 ## houses and the walls' outline are design fills
