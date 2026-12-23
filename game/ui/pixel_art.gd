@@ -3,8 +3,8 @@ extends RefCounted
 ## Pixel art for the top-down world, made in code (owner, 2026-11-18: the 2D
 ## world should look like Stardew Valley; no pixel-art asset host is
 ## reachable, so nothing is downloaded). Ground tiles are 16 x 16 px (one
-## metre; the rock 32 x 32). People are Kenney's Mini Characters rendered to
-## 26 x 26 px sprites in four directions with a three-frame walk (`figure`).
+## metre; the rock 32 x 32). People are the rail's people rendered to
+## 26 x 34 px sprites in four directions with a six-frame walk (`figure`).
 ## Cached.
 
 const OUTLINE := Color(0.16, 0.11, 0.13)
@@ -20,18 +20,20 @@ enum Dir { DOWN, LEFT, RIGHT, UP }
 static var _cache := {}
 
 
-## The people of the street are Kenney's Mini Characters (CC0), rendered
-## to 26x26 frames by tools/sprites/render_people.gd (2026-12-13): the same
-## people as at the rail. A sheet is three frames across, four directions down.
-const FIGURE_DIR := "res://assets/characters/sprites/"
-const FIGURE_FRAME := Vector2i(26, 26)
+## The people of the street are the people at the rail (Person3D), rendered to
+## small frames by tools/sprites/render_people.gd (2026-12-23). A sheet is a
+## standing frame and FIGURE_STEPS walking frames across, four directions down.
+const FIGURE_DIR := "res://assets/people/sprites/"
+const FIGURE_FRAME := Vector2i(26, 34)
+const FIGURE_STEPS := 6
 const FIGURES: Array[String] = [
 	"male-a", "male-b", "male-c", "male-d", "male-e", "male-f", "male-g",
 	"female-a", "female-b", "female-c", "female-d", "female-e", "female-f",
 ]
 
 
-## The frames of a figure: index Dir * 3 + frame (0 standing, 1 and 2 stepping).
+## The frames of a figure: index Dir * (FIGURE_STEPS + 1) + frame (0 standing,
+## then two steps of a walk).
 static func figure(name: String) -> Array[ImageTexture]:
 	var key := "figure:" + name
 	if _cache.has(key):
@@ -39,7 +41,7 @@ static func figure(name: String) -> Array[ImageTexture]:
 	var sheet: Image = load(FIGURE_DIR + name + ".png")
 	var frames: Array[ImageTexture] = []
 	for dir in 4:
-		for frame in 3:
+		for frame in FIGURE_STEPS + 1:
 			frames.append(ImageTexture.create_from_image(sheet.get_region(Rect2i(Vector2i(frame, dir) * FIGURE_FRAME, FIGURE_FRAME))))
 	_cache[key] = frames
 	return frames

@@ -105,7 +105,7 @@ func setup() -> void:
 		var c: Array = n["jacket"]
 		rec["jacket_color"] = Color(c[0], c[1], c[2])
 		# The figure they wear at the rail, from the same colour.
-		rec["frames"] = PixelArt.figure(Stage3D.figure_name(Stage3D.figure_for(rec["jacket_color"])))
+		rec["frames"] = PixelArt.figure(Stage3D.FIGURES[Stage3D.figure_for(rec["jacket_color"])])
 		_npcs.append(rec)
 	var q := Quests.load_quests(roster["all"], Db.database(), Db.shop())
 	if not q["ok"]:

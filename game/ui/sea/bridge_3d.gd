@@ -14,6 +14,7 @@ const LENGTH := 150.0
 func _init() -> void:
 	kind = "bridge"
 	edge_z = RAIL_Z
+	rail_h = RAIL_H
 	ready_yaw = WaterView.BRIDGE_YAW
 	length = LENGTH
 	people_at = [5.0, 6.8, 9.4, 12.4]

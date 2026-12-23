@@ -24,21 +24,15 @@ const NORMAL := Vector2(0.0, 1.0)           ## towards the water
 const DECK_Y := 0.6
 const ROD_DIR := Vector3(0.12, 0.42, 0.9)
 const ROD_LEN := 3.0
-## The neighbours are Kenney's Mini Characters (CC0, owner upload 2026-12-13):
-## six people, posed holding the rod with both hands.
-const FIGURES: Array[String] = [
-	"res://assets/characters/character-male-a.glb",
-	"res://assets/characters/character-female-b.glb",
-	"res://assets/characters/character-male-g.glb",
-	"res://assets/characters/character-female-d.glb",
-	"res://assets/characters/character-male-c.glb",
-	"res://assets/characters/character-male-e.glb",
-]
-const FIGURE_SCALE := 2.2          ## the models are 0.67 m tall; their heads are large
-const FIGURE_POSE := "holding-both"
-## Where the posed figure's hands hold the rod (measured on the model: shoulders
-## 0.29 m up, the arms held forward).
-const HANDS := Vector3(0.0, 0.27 * FIGURE_SCALE, 0.17 * FIGURE_SCALE)
+## The neighbours are six real people (Person3D, MakeHuman's CC0 data,
+## 2026-12-23), named as in the street's sprites (PixelArt.FIGURES).
+const FIGURES: Array[String] = ["male-a", "female-b", "male-g", "female-d", "male-c", "male-e"]
+## Where the right hand holds the rod while fishing, the butt under the forearm.
+const HANDS := Vector3(-0.04, 1.02, 0.30)
+const BUTT_M := 0.34                ## how far the rod runs on behind that hand
+const FORE_M := 0.30                ## the left hand on the foregrip, ahead of it
+const BLANK := 5                    ## the pieces a bending rod is drawn with
+const REEL := Vector3(0.05, -0.08, 0.10)   ## the reel under the rod: aside, below, ahead of the hand
 
 ## No neighbour stands nearer than this along the edge: closer, the figure
 ## fills the lower left of the view and its feet fall below the screen
@@ -58,10 +52,11 @@ var lamp_step := 20.0
 var lamp_height := 5.2
 var near_at := Vector3(-3.0, 4.2, -1.2)   ## the light near the angler: lights the hands, the rod and the near edge
 var look := ""                      ## a variant of the kind (Rocks3D: "armour"), set by make()
+var rail_h := 0.0                   ## the height of a rail to lay a rod on; 0: the anglers bring a rod holder
 
 var _people: Array[Node3D] = []
 var _figures: Array[int] = []   # which of FIGURES each neighbour wears
-var _rods: Array = []          # per person: [lower MeshInstance3D, upper MeshInstance3D]
+var _rods: Array = []          # per person: the blank's BLANK pieces, the handle and the reel (MeshInstance3D)
 var _tips: Array[Vector3] = [] # local tip of each rod
 var _lamp_mat: StandardMaterial3D
 var _lights: Array[OmniLight3D] = []
@@ -127,18 +122,12 @@ func set_people(colors: Array) -> void:
 			_dress(i, figure_for(colors[i] as Color))
 
 
-## Figure f's name in the street's sprites (PixelArt.figure).
-static func figure_name(f: int) -> String:
-	return FIGURES[f].get_file().get_basename().trim_prefix("character-")
-
-
 ## Which of FIGURES an angler of this colour wears.
 static func figure_for(color: Color) -> int:
 	return absi(hash(color.to_html(false))) % FIGURES.size()
 
 
-## Puts figure f on neighbour i, posed with a rod, its pose a little out of
-## step with the others.
+## Puts figure f on neighbour i.
 func _dress(i: int, f: int) -> void:
 	if _figures[i] == f:
 		return
@@ -148,15 +137,9 @@ func _dress(i: int, f: int) -> void:
 	if old:
 		person.remove_child(old)
 		old.queue_free()
-	var figure: Node3D = (load(FIGURES[f]) as PackedScene).instantiate()
+	var figure := Person3D.make(FIGURES[f])
 	figure.name = "Figure"
-	figure.scale = Vector3.ONE * FIGURE_SCALE
 	person.add_child(figure)
-	var anim := figure.find_child("AnimationPlayer", true, false) as AnimationPlayer
-	if anim and anim.has_animation(FIGURE_POSE):
-		anim.get_animation(FIGURE_POSE).loop_mode = Animation.LOOP_LINEAR
-		anim.play(FIGURE_POSE)
-		anim.seek(0.37 * i, true)
 
 
 func visible_people() -> int:
@@ -173,23 +156,66 @@ func arrange(spots: Array[Dictionary]) -> void:
 		_people[i].rotation.y = float(spots[i]["turn"])
 
 
-## Poses the neighbours' rods from NeighborAnglers.people: fishing, raised
-## upright to bait the hook, or laid along the rail for a rest.
+## Poses the neighbours and their rods from NeighborAnglers.people: fishing,
+## reeling a fish in, casting, baiting the hook with the rod upright, or at
+## rest with the rod on the rail or in its holder.
 func pose(people: Array[Dictionary], time: float) -> void:
 	for i in mini(people.size(), _people.size()):
+		if not _people[i].visible:
+			continue
 		var p: Dictionary = people[i]
-		var dir := ROD_DIR.normalized()
-		dir = dir.lerp(Vector3(0.05, 1.0, 0.22).normalized(), float(p.get("raise", 0.0)))
-		dir = dir.lerp(Vector3(0.95, 0.08, 0.3).normalized(), float(p.get("lay", 0.0))).normalized()
 		var bend: float = float(p["bend"]) + 0.15 * float(p["kick"])
-		var tip_free := HANDS + dir * ROD_LEN
+		var work := clampf(float(p["bend"]) * 1.6, 0.0, 1.0)      # leaning into a fish
+		var bait := float(p.get("raise", 0.0))
+		var rest := float(p.get("lay", 0.0))
+		var swing := float(p.get("swing", 0.0))                   # +1 over the shoulder, below 0 following through
+		var dir := ROD_DIR.normalized()
+		dir = dir.lerp(Vector3(0.04, 0.72, 0.69), work * 0.45)
+		dir = dir.lerp(Vector3(0.05, 1.0, 0.16).normalized(), bait)
+		dir = dir.lerp(Vector3(-0.10, 0.62, -0.78), maxf(swing, 0.0)).lerp(Vector3(0.05, 0.05, 1.0), maxf(-swing, 0.0)).normalized()
+		var at := HANDS + Vector3(0.0, 0.05 * work, -0.05 * work)
+		at = at.lerp(Vector3(-0.20, 1.44, 0.14), maxf(swing, 0.0)).lerp(Vector3(-0.06, 1.22, 0.42), maxf(-swing, 0.0))
+		var right := at
+		var rod_at := at
+		if rail_h > 0.0:
+			dir = dir.lerp(Vector3(0.95, 0.06, 0.2).normalized(), rest).normalized()
+			rod_at = at.lerp(Vector3(0.1, rail_h + 0.05, -_people[i].position.z), rest)
+		else:
+			dir = dir.lerp(Vector3(0.05, 0.83, 0.55).normalized(), rest).normalized()
+			rod_at = at.lerp(Vector3(0.42, 0.62, 0.42), rest)
 		var droop := Vector3(0.0, -0.95 * bend, 0.22 * bend)
-		var tip := tip_free + droop + Vector3(0.0, sin(float(p["bob"]) * 1.1) * 0.02, 0.0)
-		var mid := HANDS + dir * ROD_LEN * 0.55 + droop * 0.22
+		var tip := rod_at + dir * ROD_LEN + droop + Vector3(0.0, sin(float(p["bob"]) * 1.1) * 0.02, 0.0)
+		var mid := rod_at + dir * ROD_LEN * 0.55 + droop * 0.22
 		_tips[i] = tip
-		_stretch(_rods[i][0], HANDS, mid)
-		_stretch(_rods[i][1], mid, tip)
-		_people[i].rotation.z = sin(time * 0.7 + i * 1.9) * 0.012
+		# The blank as a curve through mid: straight at the butt, bent at the tip.
+		var ctrl := mid * 2.0 - (rod_at + tip) * 0.5
+		var last := rod_at
+		for k in BLANK:
+			var t := float(k + 1) / BLANK
+			var next := rod_at.lerp(ctrl, t).lerp(ctrl.lerp(tip, t), t)
+			_stretch(_rods[i][k], last, next)
+			last = next
+		_stretch(_rods[i][BLANK], rod_at - dir * BUTT_M, rod_at + dir * FORE_M)
+		var side := dir.cross(Vector3.UP).normalized() if absf(dir.y) < 0.99 else Vector3.LEFT
+		var under := side.cross(dir).normalized()                 # up from the rod
+		var reel := rod_at + under * REEL.y + dir * REEL.z
+		(_rods[i][BLANK + 1] as MeshInstance3D).transform = Transform3D(Basis(under.cross(dir), dir, -under), reel)
+		# The body: leaning back against a fish, turning with the cast,
+		# looking at the water, at the hook, or about.
+		var person := _people[i].get_node("Figure") as Person3D
+		var wander := sin(time * 0.31 + i * 2.7) * sin(time * 0.17 + i * 1.3)
+		var gaze := Vector2(wander * (0.25 + 0.6 * rest), 0.10 + 0.42 * bait - 0.1 * absf(swing))
+		person.pose_body(0.05 - 0.17 * work + 0.05 * bait - 0.10 * maxf(swing, 0.0) + 0.14 * maxf(-swing, 0.0),
+			-0.42 * maxf(swing, 0.0) + 0.05 * wander, gaze, sin(time * 1.5 + i))
+		var crank := time * 9.0 * signf(work)
+		var knob := reel - side * REEL.x * 1.6 + (dir * cos(crank) + under * sin(crank)) * 0.05
+		var left := knob.lerp(rod_at + dir * FORE_M * 0.9, bait).lerp(rod_at - dir * (BUTT_M - 0.06), absf(swing))
+		# Baiting: the left hand works at the hook, which hangs before the chest.
+		left = left.lerp(Vector3(0.10 + 0.02 * sin(time * 5.0 + i), 1.16, 0.34), bait)
+		var forward := Vector3(0.0, 0.1, 1.0)
+		person.pose_hand("R", right.lerp(Person3D.hang("R"), rest), dir.lerp(forward, rest))
+		person.pose_hand("L", left.lerp(Person3D.hang("L"), rest), dir.lerp(forward, maxf(rest, bait * 0.7)))
+		_people[i].rotation.z = sin(time * 0.7 + i * 1.9) * 0.006
 
 
 ## Rod tip of neighbour i in water metres: Vector3(x right, height, z out).
@@ -256,7 +282,7 @@ func _build_person(i: int) -> void:
 	var person := Node3D.new()
 	person.position = Vector3(people_at[i], 0.0, -stand_back - 0.08 * rng.randf())
 	person.rotation.y = rng.randf_range(-0.25, 0.25)
-	var tall := rng.randf_range(0.94, 1.06)
+	var tall := rng.randf_range(0.97, 1.03)
 	person.scale = Vector3.ONE * tall
 	add_child(person)
 	_people.append(person)
@@ -275,22 +301,49 @@ func _build_person(i: int) -> void:
 		b.position = Vector3(0.38, 0.14, 0.0)
 		person.add_child(b)
 	var rod_mat := _material(Color(0.05, 0.05, 0.06), 0.3, 0.3, 0.0)
+	var grip_mat := _material(Color(0.13, 0.12, 0.12), 0.0, 0.85, 0.0)
 	var parts: Array = []
-	for r: Array in [[0.012, 0.008], [0.008, 0.003]]:
+	var sizes: Array = []
+	for k in BLANK:
+		sizes.append([lerpf(0.008, 0.002, float(k) / BLANK), lerpf(0.008, 0.002, float(k + 1) / BLANK), rod_mat])
+	sizes.append([0.015, 0.012, grip_mat])
+	for r: Array in sizes:
 		var seg := CylinderMesh.new()
 		seg.bottom_radius = r[0]
 		seg.top_radius = r[1]
 		seg.height = 1.0
 		seg.radial_segments = 6
 		seg.rings = 1
-		var mi := MeshInstance3D.new()
-		mi.mesh = seg
-		mi.material_override = rod_mat
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		person.add_child(mi)
-		parts.append(mi)
+		parts.append(_piece(person, seg, r[2]))
+	# A fixed-spool reel, seen from metres away: the spool under the rod.
+	var spool := CapsuleMesh.new()
+	spool.radius = 0.028
+	spool.height = 0.10
+	spool.radial_segments = 10
+	spool.rings = 3
+	var reel := _piece(person, spool, _material(Color(0.45, 0.47, 0.5), 0.5, 0.4, 0.0))
+	parts.append(reel)
 	_rods.append(parts)
 	_tips.append(HANDS + ROD_DIR.normalized() * ROD_LEN)
+	if rail_h <= 0.0:
+		# The rod holder beside the feet, where the rod stands at rest.
+		var tube := CylinderMesh.new()
+		tube.top_radius = 0.022
+		tube.bottom_radius = 0.016
+		tube.height = 0.75
+		tube.radial_segments = 8
+		var holder := _piece(person, tube, _material(Color(0.55, 0.57, 0.6), 0.6, 0.4, 0.0))
+		var up := Vector3(0.05, 0.83, 0.55).normalized()
+		holder.transform = Transform3D(Basis(Vector3.RIGHT, up, Vector3.RIGHT.cross(up)).orthonormalized(), Vector3(0.40, 0.31, 0.22))
+
+
+func _piece(parent: Node3D, mesh: Mesh, mat: Material) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+	return mi
 
 
 ## Puts a unit-height mesh (its Y axis) between two points; scale_len stretches it.
