@@ -10,6 +10,7 @@ extends Control
 const SEA_SHADER := preload("res://ui/sea/sea.gdshader")
 const SKY_SHADER := preload("res://ui/sea/sky.gdshader")
 const GULL_SHADER := preload("res://ui/sea/gull.gdshader")
+const RAIN_SHADER := preload("res://ui/sea/rain.gdshader")
 const MAX_RINGS := 12
 const MAX_SHADOWS := 8
 ## The sun's shadow map is 1024 square: the shadows cover 40 m, and the
@@ -57,6 +58,19 @@ const BLOOM := {"dawn": [1.2, 0.7], "day": [1.2, 0.7], "evening": [1.2, 0.7], "n
 ## Far-shore lights by time of slot (generic city lights, design fill).
 const CITY_LIGHTS := {"dawn": 0.3, "day": 0.0, "evening": 0.35, "night": 1.0}
 
+## How each kind of weather (Weather.KINDS) looks, a design fill tuned by eye:
+## how grey the sky goes, how much more cloud there is, the mist in the air
+## (thickness for each metre) with how much of the sky it hides, and the rain.
+const SKIES := {
+	"clear": {"grey": 0.0, "cloud": 0.0, "mist": 0.0, "veil": 0.0, "rain": 0.0},
+	"cloud": {"grey": 0.55, "cloud": 0.35, "mist": 0.0, "veil": 0.0, "rain": 0.0},
+	"rain": {"grey": 0.88, "cloud": 0.6, "mist": 0.009, "veil": 0.35, "rain": 1.0},
+	"fog": {"grey": 0.8, "cloud": 0.3, "mist": 0.055, "veil": 0.92, "rain": 0.0},
+	"gale": {"grey": 0.6, "cloud": 0.5, "mist": 0.0035, "veil": 0.12, "rain": 0.0},
+}
+## Streaks of rain in view at once.
+const RAIN_STREAKS := 620
+
 ## The view's turn to the left of straight out over the water, in radians.
 ## The world is square to the rail (z out over the water); the angler looks
 ## along the bridge while getting ready (BRIDGE_YAW) and turns to the water
@@ -92,6 +106,9 @@ var _crop_at := Vector2(0.5, 0.5)
 var shot: CloseShot              ## the camera's close shots of a fish
 var _light := 1.0
 var _chop := 0.3
+var weather := "clear"
+var _rain: MultiMeshInstance3D
+var _rain_mat: ShaderMaterial
 
 
 func _init() -> void:
@@ -173,9 +190,17 @@ static func make_camera() -> Camera3D:
 	return cam
 
 
-func set_conditions(slot: String, chop: float, visibility: float, light: float) -> void:
-	var palette: Array = PALETTES[slot]
-	var sun: Array = SUNS[slot]
+## weather: one of Weather.KINDS; light already has its share of it (CatchModel).
+## wind: metres sideways the rain drifts for each metre it falls, x to the
+## right and z towards the angler.
+func set_conditions(slot: String, chop: float, visibility: float, light: float, kind := "clear", wind := Vector2.ZERO) -> void:
+	weather = kind
+	var look: Dictionary = SKIES[kind]
+	var grey := float(look["grey"])
+	var palette: Array = grey_palette(PALETTES[slot], grey)
+	var sun: Array = (SUNS[slot] as Array).duplicate()
+	sun[1] = (sun[1] as Color).lerp(Color.BLACK, grey * 0.9)   # its glow in the air goes behind the cloud
+	sun[2] = float(sun[2]) * pow(1.0 - grey, 2.0)
 	var sun_dir := (sun[0] as Vector3).normalized().rotated(Vector3.UP, SUN_YAW)
 	for m: ShaderMaterial in [_sky, _sea]:
 		m.set_shader_parameter("sky_top", palette[0])
@@ -183,14 +208,16 @@ func set_conditions(slot: String, chop: float, visibility: float, light: float) 
 		m.set_shader_parameter("sun_dir", sun_dir)
 		m.set_shader_parameter("sun_color", sun[1])
 		m.set_shader_parameter("sun_power", sun[2])
-		m.set_shader_parameter("cloud_cover", 0.25 + 0.45 * chop)
+		m.set_shader_parameter("cloud_cover", minf(0.25 + 0.45 * chop + float(look["cloud"]), 0.98))
 		m.set_shader_parameter("light", light)
-		m.set_shader_parameter("city_lights", CITY_LIGHTS[slot])
-	_sea.set_shader_parameter("moon_sheen", MOON_SHEEN if slot == "night" else 0.0)
+		m.set_shader_parameter("city_lights", float(CITY_LIGHTS[slot]) * (1.0 - 0.75 * float(look["veil"])))
+	_sea.set_shader_parameter("moon_sheen", MOON_SHEEN * (1.0 - grey) if slot == "night" else 0.0)
+	_sea.set_shader_parameter("rain", look["rain"])
 	_sea.set_shader_parameter("chop", chop)
 	_chop = chop
 	if stage != null:
 		stage.set_sea(chop)
+		stage.set_wet(float(look["rain"]))
 	_sea.set_shader_parameter("visibility", visibility)
 	_sea.set_shader_parameter("water_deep", palette[2])
 	_sea.set_shader_parameter("water_shallow", palette[3])
@@ -201,13 +228,69 @@ func set_conditions(slot: String, chop: float, visibility: float, light: float) 
 	_sky.set_shader_parameter("fill_sky", NIGHT_FILL[0])
 	_sky.set_shader_parameter("fill_ground", NIGHT_FILL[1])
 	_sky.set_shader_parameter("fill", NIGHT_FILL[2] if slot == "night" else 0.0)
-	_sun.light_color = LIGHT_COLOURS.get(slot, sun[1])
-	_sun.light_energy = MOON_ENERGY if slot == "night" else 0.25 + 1.6 * light
+	# Under cloud the light comes from the whole sky: paler, weaker from the sun.
+	_sun.light_color = (LIGHT_COLOURS.get(slot, SUNS[slot][1]) as Color).lerp(Color(0.86, 0.9, 0.95), grey)
+	_sun.light_energy = (MOON_ENERGY if slot == "night" else 0.25 + 1.6 * light) * (1.0 - 0.6 * grey)
+	_env.fog_enabled = float(look["mist"]) > 0.0
+	_env.fog_density = look["mist"]
+	_env.fog_sky_affect = look["veil"]
+	_env.fog_light_color = (palette[1] as Color).lerp(palette[0], 0.12)
+	set_rain(float(look["rain"]), wind, (palette[1] as Color).lerp(Color.WHITE, 0.35))
 	_light = light
 	splash.set_tint((palette[1] as Color).lerp(Color.WHITE, 0.45) * clampf(0.35 + 0.65 * light, 0.0, 1.0))
 	_apply_quality()
 	if sun_dir.y > 0.0:
 		_sun.look_at_from_position(Vector3.ZERO, -sun_dir, Vector3.UP if absf(sun_dir.x) + absf(sun_dir.z) > 0.01 else Vector3.FORWARD)
+
+
+## A slot's palette under cloud: each colour goes to its own grey, a little
+## blue; the sky overhead comes down to the horizon's.
+static func grey_palette(palette: Array, grey: float) -> Array:
+	var out: Array = []
+	var low := (palette[1] as Color).get_luminance()
+	for i in palette.size():
+		var c: Color = palette[i]
+		var l := lerpf(c.get_luminance(), low, 0.25) if i == 0 else (low * 0.9 if i == 1 else c.get_luminance())
+		out.append(c.lerp(Color(l * 0.95, l, l * 1.06), grey * (1.0 if i < 2 else 0.55)))
+	return out
+
+
+## Rain before the camera, 0..1; built the first time it falls.
+func set_rain(amount: float, wind: Vector2, tint: Color) -> void:
+	if amount <= 0.0:
+		if _rain != null:
+			_rain.visible = false
+		return
+	if _rain == null:
+		_rain = _make_rain()
+		_root.add_child(_rain)
+	_rain.visible = true
+	_rain_mat.set_shader_parameter("amount", amount)
+	_rain_mat.set_shader_parameter("lean", Vector3(wind.x, 0.0, wind.y))
+	_rain_mat.set_shader_parameter("tint", tint)
+
+
+func _make_rain() -> MultiMeshInstance3D:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE
+	mm.mesh = quad
+	mm.instance_count = RAIN_STREAKS
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 23
+	for i in RAIN_STREAKS:
+		mm.set_instance_transform(i, Transform3D.IDENTITY)
+		mm.set_instance_custom_data(i, Color(rng.randf(), rng.randf(), rng.randf(), rng.randf()))
+	var mi := MultiMeshInstance3D.new()
+	mi.multimesh = mm
+	_rain_mat = ShaderMaterial.new()
+	_rain_mat.shader = RAIN_SHADER
+	mi.material_override = _rain_mat
+	mi.custom_aabb = AABB(Vector3(-200, -50, -300), Vector3(400, 200, 600))
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mi
 
 
 ## Puts the standing place of a kind (Stage3D.KINDS) in the scene; "" or an
@@ -227,6 +310,7 @@ func set_stage(kind: String, look: String = "") -> void:
 		stage.lights_enabled = lamp_lights
 		stage.set_light(_light)
 		stage.set_sea(_chop)
+		stage.set_wet(float(SKIES[weather]["rain"]))
 
 
 ## The sea's shader; over a beach a variant that clears in the shallows. Only
@@ -352,7 +436,7 @@ func set_lamp_lights(on: bool) -> void:
 ## shadows are invisible and not worth a pass.
 func _apply_quality() -> void:
 	_env.glow_enabled = glow
-	_sun.shadow_enabled = shadows and _light > 0.3
+	_sun.shadow_enabled = shadows and _light > 0.3 and float(SKIES[weather]["grey"]) < 0.7
 	if stage:
 		stage.lights_enabled = lamp_lights
 		stage.set_light(_light)

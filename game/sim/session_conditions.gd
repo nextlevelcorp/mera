@@ -12,12 +12,16 @@ const WIND_WEIGHTS := {"N": 0.12, "NE": 0.26, "E": 0.05, "SE": 0.06, "S": 0.12, 
 
 ## datetime: a local date and hour (year, month, day, hour); slot: the time
 ## of day then (WorldClock.slot_at).
-static func from_clock(datetime: Dictionary, slot: String) -> Dictionary:
+## With a climate (Weather.climate) and the constants the weather comes too.
+static func from_clock(datetime: Dictionary, slot: String, clim: Dictionary = {}, k: Dictionary = {}) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(datetime["year"]) * 1000000 + int(datetime["month"]) * 10000 + int(datetime["day"]) * 100 + int(datetime["hour"])
 	var dir := _pick_direction(rng.randf())
 	var speed := clampf(rng.randfn(3.5, 2.2), 0.5, 12.0)
-	return {"slot": slot, "month": int(datetime["month"]), "wind_dir": dir, "wind_ms": snappedf(speed, 0.5)}
+	var out := {"slot": slot, "month": int(datetime["month"]), "wind_dir": dir, "wind_ms": snappedf(speed, 0.5)}
+	if not clim.is_empty():
+		Weather.blow(k, clim, out, Weather.kind_at(k, clim, datetime), rng.randf())
+	return out
 
 
 static func _pick_direction(u: float) -> String:

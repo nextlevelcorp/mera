@@ -971,3 +971,23 @@ WORLD_FIND_SHELL,A whole shell,Sağlam bir deniz kabuğu,Una concha entera,Uma c
 WORLD_FIND_FLOAT,Somebody's lost float,Birinin kayıp şamandırası,Un flotador perdido,Uma boia perdida
 WORLD_FIND_COIN,A coin between the stones,Taşların arasında bir jeton,Una moneda entre las piedras,Uma moeda entre as pedras
 WORLD_FIND_BOTTLE,"A note in a bottle: ""%s bites best here. Come %s.""","Şişede bir not: ""Burada en iyi %s tutulur. Zamanı: %s.""","Una nota en una botella: ""Aquí pica mejor %s. Hora: %s.""","Um bilhete numa garrafa: ""Aqui morde melhor %s. Hora: %s."""
+WEATHER_CLEAR,clear,açık,despejado,céu limpo
+WEATHER_CLOUD,cloudy,bulutlu,nublado,nublado
+WEATHER_RAIN,rain,yağmur,lluvia,chuva
+WEATHER_FOG,fog,sis,niebla,nevoeiro
+WEATHER_GALE,gale,fırtına,temporal,temporal
+WIND_LODOS,lodos,lodos,lodos,lodos
+WIND_BORA,bora,bora,bora,bora
+WIND_LIBECCIO,libeccio,libeccio,libeccio,libeccio
+WIND_SCIROCCO,scirocco,scirocco,siroco,siroco
+WIND_LEVANTE,levante,levante,levante,levante
+WIND_NORTADA,nortada,nortada,nortada,nortada
+WIND_MELTEMI,meltemi,meltemi,meltemi,meltemi
+WEATHER_NOW_CLEAR,The sky is clearing,Gökyüzü açılıyor,El cielo se despeja,O céu está a limpar
+WEATHER_NOW_CLOUD,Clouds are drawing over,Bulutlar kapanıyor,El cielo se nubla,O céu está a nublar
+WEATHER_NOW_RAIN,It is starting to rain. In dull light fish feed by day too.,Yağmur başlıyor. Loş ışıkta balık gündüz de yer.,Empieza a llover. Con poca luz los peces comen también de día.,Começa a chover. Com pouca luz os peixes comem também de dia.
+WEATHER_NOW_FOG,Fog is coming in over the water. Shy fish grow bolder in it.,Suyun üstüne sis iniyor. Ürkek balıklar sislide daha cesur.,Entra niebla sobre el agua. Los peces tímidos se atreven más.,Entra nevoeiro sobre a água. Os peixes tímidos ficam mais ousados.
+WEATHER_NOW_GALE,The wind is up: %s. Rough water brings the hunters close.,Rüzgâr sertleşti: %s. Dalgalı su avcı balıkları kıyıya getirir.,Se levanta el viento: %s. El mar movido acerca a los cazadores.,O vento levantou: %s. O mar mexido traz os caçadores para perto.
+WHY_WEATHER,Weather: %s. It changed the appetite of %s by %+.0f%%.,Hava: %s. %s için iştah etkisi: %+.0f%%.,Tiempo: %s. Cambió el apetito de %s un %+.0f%%.,Tempo: %s. Mudou o apetite de %s em %+.0f%%.
+ALMANAC_WEATHER,Today: %s,Bugün: %s,Hoy: %s,Hoje: %s
+DBG_WEATHER,Weather,Hava,Tiempo,Tempo

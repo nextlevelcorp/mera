@@ -3,7 +3,7 @@ extends Node
 ## The sound of the top-down world (roadmap R13): the place heard from where
 ## the player stands. Beds on the Ambience bus: the sea (louder near the
 ## water, the same CC0 wave recordings as the fishing view), the wind (from
-## the conditions, the same loop) and the city (a generated traffic rumble,
+## the conditions, the same loop), the rain while it falls, and the city (a generated traffic rumble,
 ## louder near the road, quieter at night). Events on the Effects bus: the
 ## tram's bell as it comes near, a ferry's horn as it passes under the
 ## bridge, gull cries over the water, and footsteps that follow the walk
@@ -21,6 +21,7 @@ const HORN_GAP_S := 30.0
 var _sea: Array[AudioStreamPlayer] = []
 var _wind: AudioStreamPlayer
 var _city: AudioStreamPlayer
+var _rain: AudioStreamPlayer
 var _fx := {}
 var _rng := RandomNumberGenerator.new()
 var _fade := 0.0
@@ -29,7 +30,7 @@ var _wave_clock := 1.0
 var _gull_clock := 5.0
 var _bell_clock := 0.0
 var _horn_clock := 10.0
-var levels := {"sea": 0.0, "wind": 0.0, "city": 0.0}
+var levels := {"sea": 0.0, "wind": 0.0, "city": 0.0, "rain": 0.0}
 
 
 func _ready() -> void:
@@ -41,6 +42,7 @@ func _ready() -> void:
 		_sea.append(_player(AudioCache.ogg("%s/%s.ogg" % [SoundDirector.AUDIO_DIR, w], false), AudioBuses.AMBIENCE))
 	_wind = _player(AudioCache.ogg("%s/wind_loop.ogg" % SoundDirector.AUDIO_DIR, true), AudioBuses.AMBIENCE)
 	_city = _player(CueSynth.make("traffic"), AudioBuses.AMBIENCE)
+	_rain = _player(AudioCache.ogg("%s/rain_loop.ogg" % SoundDirector.AUDIO_DIR, true), AudioBuses.AMBIENCE)
 	for cue: String in ["tram_bell", "ferry_horn", "gull", "step", "step_stone", "flutter", "purr", "find"]:
 		_fx[cue] = _player(CueSynth.make(cue), AudioBuses.EFFECTS)
 	_wind.volume_db = -80.0
@@ -92,6 +94,7 @@ static func _distance(p: Vector2, r: Rect2) -> float:
 ## Called each frame by the world screen.
 func update(delta: float, pos: Vector2, area: WorldArea, conditions: Dictionary, time_s: float, k: Dictionary) -> void:
 	levels = bed_levels(pos, area, String(conditions.get("slot", "day")), float(conditions.get("wind_ms", 3.0)))
+	levels["rain"] = SoundDirector.RAIN_LEVEL if conditions.get("weather", "clear") == "rain" else 0.0
 	var gain := _fade
 	_wave_clock -= delta
 	if _wave_clock <= 0.0:
@@ -127,6 +130,9 @@ func _process(delta: float) -> void:
 		_wind.volume_db = linear_to_db(maxf(float(levels["wind"]) * _fade, 0.0001))
 		_city.volume_db = linear_to_db(maxf(float(levels["city"]) * 0.55 * _fade, 0.0001))
 		_wind.stream_paused = _fade <= 0.0
+		_rain.volume_db = linear_to_db(maxf(float(levels["rain"]) * _fade, 0.0001))
+		if _rain.playing != (float(levels["rain"]) * _fade > 0.0):
+			_rain.playing = not _rain.playing
 		_city.stream_paused = _fade <= 0.0
 
 

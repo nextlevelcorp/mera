@@ -198,6 +198,20 @@ S     = K.STRUCT_BASE + (1 - K.STRUCT_BASE) * n(pos.structure)
 presence = A * T * D * Theta * S                  # 0..1
 ```
 
+**Weather** (2026-12-23, `game/sim/weather.gd`; constants `WEATHER*`, all design fill). `cond.weather` is one of clear, cloud, rain, fog, gale; conditions without it are clear. `Weather.kind_at(place's climate, local date and hour)` is seeded by the climate and the date, so everyone has the same weather and a forecast is never wrong. A day is rainy with p = rain_days_by_month / days in the month (`climates.json`, sourced per place), else a gale day (gale_days_by_month, design fill), else foggy (`WEATHER_FOG_DAYS`), else cloudy with `WEATHER_CLOUD_P`. The day has four parts of six hours: rain falls in one to three of them, fog lasts until noon, a gale blows from its part to midnight.
+
+| Kind | light x | clarity + | dull | rough |
+| --- | --- | --- | --- | --- |
+| cloud | 0.85 | 0 | 0.35 | 0 |
+| rain | 0.70 | -1.5 | 0.70 | 0 |
+| fog | 0.65 | 0 | 0.60 | 0 |
+| gale | 0.85 | -1.0 | 0.35 | 0.45 |
+
+- `light` and `clarity` act through the environment (visibility), so scent and flash count for more.
+- By day only: `T = T_day + dull * max(max(T_dawn, T_evening) - T_day, 0)`.
+- `presence *= 1 + rough * (2 * aggression - 1)` with aggression 0..1: hunters come in, grazers leave.
+- Fog brings at most `WEATHER_FOG_WIND_MS` of wind; a gale blows `WEATHER_GALE_MS` from the climate's `gale_dir`.
+
 The season lives in `abundance_by_month`; the temperature range must not take away a fish a source places at a spot all year. Rule (2026-12-11, test): horse mackerel and picarel, which Zengin (2009) records at the Galata Bridge all year, keep Theta of at least 0.9 in every month of the bridge's water (minima 8 °C, design fill; the bridge's coldest monthly mean is 8.2 °C).
 
 ### 5.2 Stage 2: attraction (does the presentation reach it and appeal?)

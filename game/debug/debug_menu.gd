@@ -98,6 +98,11 @@ func _ready() -> void:
 		c["wind_dir"] = dirs[(dirs.find(c["wind_dir"]) + 1) % dirs.size()]
 		_screen.stop_clock()
 		_screen.apply_conditions())
+	_add(grid, "weather", func() -> void:
+		var c: Dictionary = _screen.conditions
+		set_weather(c, _screen.spot(), Weather.KINDS[(Weather.KINDS.find(String(c.get("weather", "clear"))) + 1) % Weather.KINDS.size()])
+		_screen.stop_clock()
+		_screen.apply_conditions())
 	_add(grid, "clarity", func() -> void:
 		_clarity_i = (_clarity_i + 1) % CLARITIES.size()
 		_screen.clarity_override = CLARITIES[_clarity_i]
@@ -227,6 +232,13 @@ func _add(grid: GridContainer, id: String, on_press: Callable) -> void:
 	_buttons[id] = b
 
 
+## Puts a kind of weather into conditions, with the wind that comes with it.
+static func set_weather(c: Dictionary, spot: Dictionary, kind: String) -> void:
+	if String(c.get("weather", "")) == "gale":
+		c["wind_ms"] = 3.0   # the gale is over
+	Weather.blow(Db.constants(), Weather.climate(Db.database(), spot), c, kind, 0.7)
+
+
 func _refresh() -> void:
 	if _buttons.is_empty() or _screen._ctx.is_empty():
 		return
@@ -235,6 +247,7 @@ func _refresh() -> void:
 	_buttons["month"].text = "%s: %d" % [tr("DBG_MONTH"), int(c["month"])]
 	_buttons["wind"].text = "%s: %d m/s" % [tr("DBG_WIND"), int(c["wind_ms"])]
 	_buttons["dir"].text = "%s: %s" % [tr("DBG_WIND_DIR"), c["wind_dir"]]
+	_buttons["weather"].text = "%s: %s" % [tr("DBG_WEATHER"), tr(Weather.name_key(String(c.get("weather", "clear")), Weather.climate(Db.database(), _screen.spot())))]
 	var clarity: float = CLARITIES[_clarity_i]
 	_buttons["clarity"].text = "%s: %s" % [tr("DBG_CLARITY"), tr("DBG_AUTO") if clarity < 0.0 else str(int(clarity))]
 	_buttons["spot"].text = "%s: %s" % [tr("DBG_SPOT"), tr(_screen.spot()["name_key"])]

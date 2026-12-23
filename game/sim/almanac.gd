@@ -12,11 +12,11 @@ extends RefCounted
 const SLOTS: Array[String] = ["dawn", "day", "evening", "night"]
 
 
-## The place's almanac for a month (1-12) and a time-of-day slot.
+## The place's almanac for a month (1-12), a time-of-day slot and a weather.
 ## {temp_c, temp_sourced, day_limit_kg, official, species: [{species_id,
 ## name_key, scientific_name, chance, level, best_slot, min_length_cm,
 ## closed_season, rule_status}]}, the likeliest fish first.
-static func today(db: Dictionary, k: Dictionary, spot: Dictionary, month: int, slot: String) -> Dictionary:
+static func today(db: Dictionary, k: Dictionary, spot: Dictionary, month: int, slot: String, weather := "clear") -> Dictionary:
 	var jur := Regulations.jurisdiction(db, String(spot.get("jurisdiction", "")))
 	var temps: Array = spot.get("water_temp_by_month_c", [])
 	var fields: Dictionary = (spot.get("provenance", {}) as Dictionary).get("fields", {})
@@ -28,6 +28,8 @@ static func today(db: Dictionary, k: Dictionary, spot: Dictionary, month: int, s
 		"species": [],
 	}
 	var rows: Array[Dictionary] = []
+	var sky := {"slot": slot, "weather": weather}
+	var effect := Weather.effect(k, sky)
 	for entry: Dictionary in spot.get("species", []):
 		var sp := _species(db, String(entry["species_id"]))
 		if sp.is_empty():
@@ -38,7 +40,7 @@ static func today(db: Dictionary, k: Dictionary, spot: Dictionary, month: int, s
 		for s: String in SLOTS:
 			if float(activity.get(s, 0.0)) > float(activity.get(best, 0.0)):
 				best = s
-		var chance := float(months[month - 1]) * float(activity.get(slot, 0.0))
+		var chance := float(months[month - 1]) * Weather.activity(sp, sky, float(effect["dull"])) * Weather.rough_factor(CatchModel.n(float(sp["aggression"])), float(effect["rough"]))
 		var rule := Regulations.rule(db, String(spot.get("jurisdiction", "")), String(sp["id"]))
 		rows.append({
 			"species_id": String(sp["id"]), "name_key": String(sp["name_key"]), "scientific_name": String(sp.get("scientific_name", "")),
@@ -48,6 +50,18 @@ static func today(db: Dictionary, k: Dictionary, spot: Dictionary, month: int, s
 		})
 	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["chance"]) > float(b["chance"]))
 	out["species"] = rows
+	return out
+
+
+## The day's weather by time of day at a place, the slots in the order they
+## come from dawn: [{slot, weather}]. date: year, month, day there.
+static func forecast(db: Dictionary, k: Dictionary, spot: Dictionary, utc_s: float) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var now := WorldClock.at(db, k, spot, utc_s)
+	var midnight := utc_s - float(int(now["hour"]) * 3600 + int(now["minute"]) * 60)
+	for slot: String in SLOTS:
+		var at := WorldClock.until(db, k, spot, midnight, slot) if slot != "night" else 22.0 * 3600.0
+		out.append({"slot": slot, "weather": String(WorldClock.at(db, k, spot, midnight + at).get("weather", "clear"))})
 	return out
 
 

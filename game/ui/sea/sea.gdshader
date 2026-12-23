@@ -33,6 +33,7 @@ uniform sampler2D ripple_tex : hint_normal, filter_linear_mipmap_anisotropic, re
 uniform vec2 column_break = vec2(1.0, 0.8);   // how much the wave normal's x and z bend them
 uniform float column_reach = 0.10;            // how far down they are drawn out (sine of the angle)
 uniform float column_power = 1.1;
+uniform float rain = 0.0;                     // 0..1: drops ring the water near the angler
 uniform float moon_sheen = 0.0;               // the moon's wide silver path on the waves
 
 #ifdef SHORE
@@ -92,6 +93,25 @@ vec3 ripples(vec2 p, float strength) {
 	return vec3(a.x + b.x * detail, 0.0, a.y + b.y * detail) * strength;
 }
 
+// Rings of raindrops: the slope they add to the water at p. Each cell of two
+// grids holds one drop at a time, somewhere new each time it falls.
+vec2 drop_rings(vec2 p) {
+	vec2 g = vec2(0.0);
+	for (int i = 0; i < 2; i++) {
+		vec2 q = p * (i == 0 ? 1.9 : 3.1) + float(i) * 17.3;
+		vec2 cell = floor(q);
+		float t = TIME * 1.5 + sea_hash(cell);
+		float turn = floor(t);
+		t -= turn;
+		vec2 at = (vec2(sea_hash(cell + turn * 7.1), sea_hash(cell + turn * 3.7 + 9.2)) - 0.5) * 0.5;
+		vec2 dv = fract(q) - 0.5 - at;
+		float d = length(dv);
+		float x = (d - t * 0.42) / 0.05;
+		g += dv / max(d, 0.001) * exp(-x * x) * (1.0 - t);
+	}
+	return g;
+}
+
 void fragment() {
 	vec3 cam = CAMERA_POSITION_WORLD;
 	vec3 to_cam = cam - v_world;
@@ -120,6 +140,14 @@ void fragment() {
 		float k = exp(-x * x) * rings[i].w / (1.0 + 0.6 * rings[i].z);
 		ring_n += vec3(dv.x, 0.0, dv.y) / max(d, 0.001) * k;
 		ring_glow += k;
+	}
+	if (rain > 0.0) {
+		ripple *= 1.0 + 0.25 * rain;
+		float near = rain * (1.0 - smoothstep(6.0, 26.0, dist));
+		if (near > 0.0) {
+			vec2 g = drop_rings(p) * near;
+			ring_n += vec3(g.x, 0.0, g.y) * 0.55;
+		}
 	}
 	vec3 n = normalize(normalize(v_normal) + ripples(p, ripple) + ring_n * 0.6);
 

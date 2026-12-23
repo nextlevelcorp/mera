@@ -287,6 +287,12 @@ func set_sea(chop: float) -> void:
 		(_rock_mat as ShaderMaterial).set_shader_parameter("chop", _chop)
 
 
+func set_wet(wet: float) -> void:
+	super.set_wet(wet)
+	if _rock_mat is ShaderMaterial:
+		(_rock_mat as ShaderMaterial).set_shader_parameter("rained", wet)
+
+
 ## Seconds until the next wave of a set breaks on the edge: every 4 to 12 s
 ## in a calm sea, every 1.5 to 4 s in a rough one.
 static func burst_gap(chop: float, roll: float) -> float:

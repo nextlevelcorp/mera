@@ -16,6 +16,7 @@ uniform float saturation = 0.45;      // the texture's brown, greyed towards the
 uniform float tile_m = 2.0;           // metres one repeat of the texture covers
 uniform float chop = 0.3;             // as sea.gdshader
 uniform vec2 wind = vec2(0.3, -1.0);  // as sea.gdshader
+uniform float rained = 0.0;           // rain: the whole rock is wet, less than where the sea reaches
 uniform float splash_m = 0.5;         // how far above the water the spray keeps the rock wet
 
 varying vec3 v_world;
@@ -67,7 +68,7 @@ void fragment() {
 	// roughness map, which runs from about 0.77 to 0.87, stretched to 0..1)
 	// and thinner on a flat top the sea washes over.
 	float above = v_world.y - sea_height(v_world.xz);
-	float wet = 1.0 - smoothstep(0.0, splash_m * (0.4 + chop), above);
+	float wet = max(1.0 - smoothstep(0.0, splash_m * (0.4 + chop), above), rained * 0.65);
 	albedo *= mix(1.0, 0.45, wet);
 	albedo = mix(albedo, albedo * vec3(0.5, 0.6, 0.4), (1.0 - smoothstep(-0.1, 0.1, above)) * 0.7);
 	rough = mix(rough, 0.2, wet);

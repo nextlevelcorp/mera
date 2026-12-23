@@ -10,8 +10,11 @@ extends RefCounted
 ##
 ## The code is plain text with dots, short enough for a chat:
 ## 1.spot.position.rig.month.hour.slot.wind_dir.wind_half_ms[.score_g.best_mm]
+## Under any sky but a clear one it is version 2, with the weather after the
+## wind; links from before the weather (2026-12-23) are version 1 and clear.
 
 const VERSION := "1"
+const VERSION_WEATHER := "2"
 const SLOTS: Array[String] = ["dawn", "day", "evening", "night"]
 const MAX_SCORE_G := 10000000
 
@@ -24,6 +27,7 @@ static func make(spot_id: String, position_id: String, rig: String, conditions: 
 		"month": int(conditions["month"]), "hour": int(conditions.get("hour", 12)),
 		"slot": String(conditions["slot"]), "wind_dir": String(conditions["wind_dir"]),
 		"wind_ms": snappedf(float(conditions["wind_ms"]), 0.5),
+		"weather": String(conditions.get("weather", "clear")),
 	}
 
 
@@ -31,13 +35,17 @@ static func make(spot_id: String, position_id: String, rig: String, conditions: 
 ## move them during the visit (FishingScreen.setup), so both anglers fish the
 ## same water from the first cast to the last.
 static func conditions_of(ch: Dictionary) -> Dictionary:
-	return {"slot": ch["slot"], "month": ch["month"], "hour": ch["hour"], "wind_dir": ch["wind_dir"], "wind_ms": ch["wind_ms"]}
+	return {"slot": ch["slot"], "month": ch["month"], "hour": ch["hour"], "wind_dir": ch["wind_dir"], "wind_ms": ch["wind_ms"],
+		"weather": ch.get("weather", "clear")}
 
 
 ## The code for a link; with_score adds the angler's score and best fish.
 static func encode(ch: Dictionary, with_score := false) -> String:
-	var parts: Array[String] = [VERSION, ch["spot_id"], ch["position_id"], ch["rig"],
+	var weather := String(ch.get("weather", "clear"))
+	var parts: Array[String] = [VERSION if weather == "clear" else VERSION_WEATHER, ch["spot_id"], ch["position_id"], ch["rig"],
 		str(ch["month"]), str(ch["hour"]), ch["slot"], ch["wind_dir"], str(int(round(float(ch["wind_ms"]) * 2.0)))]
+	if weather != "clear":
+		parts.append(weather)
 	if with_score:
 		parts.append(str(int(ch.get("score_g", 0))))
 		parts.append(str(int(ch.get("best_mm", 0))))
@@ -49,9 +57,15 @@ static func encode(ch: Dictionary, with_score := false) -> String:
 ## boat is never a challenge's position: it drifts (R23).
 static func decode(db: Dictionary, code: String) -> Dictionary:
 	var p := code.strip_edges().split(".")
-	if p.size() != 9 and p.size() != 11:
+	var weather := "clear"
+	if p[0] == VERSION_WEATHER and p.size() > 9:
+		weather = p[9]
+		p.remove_at(9)
+		if not weather in Weather.KINDS:
+			return {}
+	elif p[0] != VERSION:
 		return {}
-	if p[0] != VERSION:
+	if p.size() != 9 and p.size() != 11:
 		return {}
 	var spot := {}
 	for s: Dictionary in db.get("spot", []):
@@ -76,7 +90,7 @@ static func decode(db: Dictionary, code: String) -> Dictionary:
 	if month < 1 or month > 12 or hour < 0 or hour > 23 or wind_half < 1 or wind_half > 24:
 		return {}
 	var ch := {"spot_id": p[1], "position_id": p[2], "rig": p[3], "month": month, "hour": hour,
-		"slot": p[6], "wind_dir": p[7], "wind_ms": wind_half / 2.0}
+		"slot": p[6], "wind_dir": p[7], "wind_ms": wind_half / 2.0, "weather": weather}
 	if p.size() == 11:
 		if not p[9].is_valid_int() or not p[10].is_valid_int():
 			return {}
@@ -136,7 +150,8 @@ static func daily(db: Dictionary, k: Dictionary, date: Dictionary) -> Dictionary
 	var pick: Array = pool[rng.randi_range(0, pool.size() - 1)]
 	var slot: String = SLOTS[rng.randi_range(0, SLOTS.size() - 1)]
 	var hour := int(k["DAILY_SLOT_HOURS"][slot])
-	var cond := SessionConditions.from_clock({"year": date["year"], "month": date["month"], "day": date["day"], "hour": hour}, slot)
+	var cond := SessionConditions.from_clock({"year": date["year"], "month": date["month"], "day": date["day"], "hour": hour}, slot,
+		Weather.climate(db, MapModel.spot(db, pick[0])), k)
 	cond["hour"] = hour
 	var ch := make(pick[0], pick[1], String(k["DAILY_RIG"]), cond)
 	ch["daily"] = "%04d-%02d-%02d" % [int(date["year"]), int(date["month"]), int(date["day"])]
@@ -149,7 +164,7 @@ static func same_water(a: Dictionary, b: Dictionary) -> bool:
 	for key: String in ["spot_id", "position_id", "rig", "month", "hour", "slot", "wind_dir", "wind_ms"]:
 		if a.get(key) != b.get(key):
 			return false
-	return true
+	return a.get("weather", "clear") == b.get("weather", "clear")
 
 
 ## Casts left of a challenge of this many casts after so many.

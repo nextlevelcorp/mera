@@ -1,0 +1,285 @@
+[
+ {
+  "id": "istanbul",
+  "rain_days_by_month": [16.9, 15.2, 13.2, 10.0, 7.4, 7.0, 4.7, 5.1, 8.1, 12.3, 13.9, 17.5],
+  "gale_name_key": "WIND_LODOS",
+  "gale_dir": "SW",
+  "gale_days_by_month": [3, 3, 2, 1, 0.5, 0.3, 0.2, 0.2, 0.5, 2, 3, 4],
+  "provenance": {
+   "default": {
+    "design_fill": true
+   },
+   "fields": {
+    "gale_dir": {
+     "source": "Wikipedia: Lodos (https://en.wikipedia.org/wiki/Lodos): south-westerly, October to April with a peak in December. The compass point used here and the days a month are the game's",
+     "accessed": "2026-12-23"
+    },
+    "rain_days_by_month": {
+     "source": "Days with 0.1 mm or more, Kireçburnu 1981-2010, Turkish State Meteorological Service, as listed in Wikipedia: Istanbul (https://en.wikipedia.org/wiki/Istanbul)",
+     "accessed": "2026-12-23"
+    }
+   }
+  }
+ },
+ {
+  "id": "izmir",
+  "rain_days_by_month": [11.57, 12.0, 10.23, 9.0, 7.1, 3.67, 0.67, 0.83, 3.07, 6.67, 9.07, 13.3],
+  "gale_name_key": "WIND_LODOS",
+  "gale_dir": "SW",
+  "gale_days_by_month": [3, 3, 2, 1, 0.5, 0.3, 0.2, 0.2, 0.5, 2, 3, 4],
+  "provenance": {
+   "default": {
+    "design_fill": true
+   },
+   "fields": {
+    "gale_dir": {
+     "source": "Wikipedia: Lodos (https://en.wikipedia.org/wiki/Lodos): south-westerly, October to April with a peak in December. The compass point used here and the days a month are the game's",
+     "accessed": "2026-12-23"
+    },
+    "rain_days_by_month": {
+     "source": "Rainy days 1991-2020, Turkish State Meteorological Service, as listed in Wikipedia: İzmir (https://en.wikipedia.org/wiki/%C4%B0zmir)",
+     "accessed": "2026-12-23"
+    }
+   }
+  }
+ },
+ {
+  "id": "malaga",
+  "rain_days_by_month": [5.4, 4.6, 5.1, 4.4, 3.2, 0.6, 0.0, 0.4, 2.3, 4.5, 5.4, 5.6],
+  "gale_name_key": "WIND_LEVANTE",
+  "gale_dir": "E",
+  "gale_days_by_month": [1, 1.5, 2, 2, 2, 2, 2.5, 2.5, 2, 1.5, 1, 1],
+  "provenance": {
+   "default": {
+    "design_fill": true
+   },
+   "fields": {
+    "gale_dir": {
+     "source": "Wikipedia: List of local winds (https://en.wikipedia.org/wiki/List_of_local_winds): Viento de Levante, easterly through the Strait of Gibraltar. The compass point used here and the days a month are the game's",
+     "accessed": "2026-12-23"
+    },
+    "rain_days_by_month": {
+     "source": "Days with 1 mm or more, Málaga Airport, AEMET, as listed in Wikipedia: Málaga (https://en.wikipedia.org/wiki/M%C3%A1laga)",
+     "accessed": "2026-12-23"
+    }
+   }
+  }
+ },
+ {
+  "id": "almeria",
+  "rain_days_by_month": [2.7, 2.7, 3.1, 2.6, 1.6, 0.6, 0.2, 0.3, 1.9, 3.1, 3.2, 3.0],
+  "gale_name_key": "WIND_LEVANTE",
+  "gale_dir": "E",
+  "gale_days_by_month": [1, 1.5, 2, 2, 2, 2, 2.5, 2.5, 2, 1.5, 1, 1],
+  "provenance": {
+   "default": {
+    "design_fill": true
+   },
+   "fields": {
+    "gale_dir": {
+     "source": "Wikipedia: List of local winds (https://en.wikipedia.org/wiki/List_of_local_winds): Viento de Levante, easterly through the Strait of Gibraltar. The compass point used here and the days a month are the game's",
+     "accessed": "2026-12-23"
+    },
+    "rain_days_by_month": {
+     "source": "Days with 1 mm or more, Almería Airport, AEMET OpenData, as listed in Wikipedia: Almería (https://en.wikipedia.org/wiki/Almer%C3%ADa)",
+     "accessed": "2026-12-23"
+    }
+   }
+  }
+ },
+ {
+  "id": "naples",
+  "rain_days_by_month": [9.3, 9.1, 8.6, 9.3, 6.1, 3.3, 2.4, 3.7, 6.1, 8.5, 10.2, 9.9],
+  "gale_name_key": "WIND_SCIROCCO",
+  "gale_dir": "S",
+  "gale_days_by_month": [2, 2, 2.5, 2, 1, 0.5, 0.3, 0.3, 1, 2, 2.5, 2],
+  "provenance": {
+   "default": {
+    "design_fill": true
+   },
+   "fields": {
+    "gale_dir": {
+     "source": "Wikipedia: List of local winds (https://en.wikipedia.org/wiki/List_of_local_winds): Sirocco, southerly, mostly to southern Italy and to the Balkans. The compass point used here and the days a month are the game's",
+     "accessed": "2026-12-23"
+    },
+    "rain_days_by_month": {
+     "source": "Days with 1 mm or more, Naples Airport 1991-2020, ISPRA, as listed in Wikipedia: Naples (https://en.wikipedia.org/wiki/Naples)",
+     "accessed": "2026-12-23"
+    }
+   }
+  }
+ },
+ {
+  "id": "trieste",
+  "rain_days_by_month": [6.33, 6.41, 6.03, 8.34, 8.5, 7.63, 5.8, 6.55, 7.79, 8.97, 10.46, 7.69],
+  "gale_name_key": "WIND_BORA",
+  "gale_dir": "NE",
+  "gale_days_by_month": [4, 4, 3, 1.5, 0.7, 0.5, 0.5, 0.5, 1, 2, 3, 4],
+  "provenance": {
+   "default": {
+    "design_fill": true
+   },
+   "fields": {
+    "gale_dir": {
+     "source": "Wikipedia: Bora (wind) (https://en.wikipedia.org/wiki/Bora_(wind)): north-easterly over the Gulf of Trieste, hardest with snow on the plateau behind. The compass point used here and the days a month are the game's",
+     "accessed": "2026-12-23"
+    },
+    "rain_days_by_month": {
+     "source": "Days with 1 mm or more, 1991-2020, NOAA WMO normals (station 16110), as listed in Wikipedia: Trieste (https://en.wikipedia.org/wiki/Trieste)",
+     "accessed": "2026-12-23"
+    }
+   }
+  }
+ },
+ {
+  "id": "genoa",
+  "rain_days_by_month": [5.9, 5.0, 5.3, 7.0, 5.8, 4.4, 3.0, 3.7, 5.5, 7.4, 8.8, 6.9],
+  "gale_name_key": "WIND_LIBECCIO",
+  "gale_dir": "SW",
+  "gale_days_by_month": [2.5, 2.5, 2, 1.5, 1, 0.7, 0.5, 0.5, 1.5, 2.5, 3, 3],
+  "provenance": {
+   "default": {
+    "design_fill": true
+   },
+   "fields": {
+    "gale_dir": {
+     "source": "Wikipedia: Libeccio (https://en.wikipedia.org/wiki/Libeccio): south-westerly. The compass point used here and the days a month are the game's",
+     "accessed": "2026-12-23"
+    },
+    "rain_days_by_month": {
+     "source": "Days with 1 mm or more, 1991-2020, Météo Climat, as listed in Wikipedia: Genoa (https://en.wikipedia.org/wiki/Genoa)",
+     "accessed": "2026-12-23"
+    }
+   }
+  }
+ },
+ {
+  "id": "thessaloniki",
+  "rain_days_by_month": [11.5, 10.7, 12.1, 11.1, 11.0, 7.9, 6.7, 5.1, 7.0, 9.3, 11.8, 12.7],
+  "gale_name_key": "WIND_MELTEMI",
+  "gale_dir": "N",
+  "gale_days_by_month": [0.5, 0.5, 0.5, 0.5, 1, 1.5, 3, 3, 2, 1, 0.5, 0.5],
+  "provenance": {
+   "default": {
+    "design_fill": true
+   },
+   "fields": {
+    "gale_dir": {
+     "source": "Wikipedia: Etesian (https://en.wikipedia.org/wiki/Etesian): northerly over Greece in summer. The compass point used here and the days a month are the game's",
+     "accessed": "2026-12-23"
+    },
+    "rain_days_by_month": {
+     "source": "Precipitation days 1971-2000, Thessaloniki Airport, Hellenic National Meteorological Service, as listed in Wikipedia: Thessaloniki (https://en.wikipedia.org/wiki/Thessaloniki)",
+     "accessed": "2026-12-23"
+    }
+   }
+  }
+ },
+ {
+  "id": "kavala",
+  "rain_days_by_month": [9.2, 9.1, 11.6, 7.9, 8.5, 7.7, 4.2, 2.8, 5.4, 7.4, 7.9, 9.3],
+  "gale_name_key": "WIND_MELTEMI",
+  "gale_dir": "NE",
+  "gale_days_by_month": [0.5, 0.5, 0.5, 0.5, 1, 1.5, 3, 3, 2, 1, 0.5, 0.5],
+  "provenance": {
+   "default": {
+    "design_fill": true
+   },
+   "fields": {
+    "gale_dir": {
+     "source": "Wikipedia: Etesian (https://en.wikipedia.org/wiki/Etesian): anywhere between north-east and north-west over the Aegean in summer. The compass point used here and the days a month are the game's",
+     "accessed": "2026-12-23"
+    },
+    "rain_days_by_month": {
+     "source": "Precipitation days 2006-2018, Kavala Weather Station (meteokav.gr), as listed in Wikipedia: Kavala (https://en.wikipedia.org/wiki/Kavala)",
+     "accessed": "2026-12-23"
+    }
+   }
+  }
+ },
+ {
+  "id": "patras",
+  "rain_days_by_month": [12.0, 9.5, 9.0, 6.5, 4.5, 2.5, 1.0, 1.2, 4.5, 8.5, 11.5, 13.5],
+  "gale_name_key": "WIND_SCIROCCO",
+  "gale_dir": "S",
+  "gale_days_by_month": [2, 2, 2.5, 2, 1, 0.5, 0.3, 0.3, 1, 2, 2.5, 2],
+  "provenance": {
+   "default": {
+    "design_fill": true,
+    "note": "No table of rainy days was found for Patras; estimated from its monthly rainfall (National Observatory of Athens, as listed in Wikipedia: Patras)"
+   },
+   "fields": {
+    "gale_dir": {
+     "source": "Wikipedia: List of local winds (https://en.wikipedia.org/wiki/List_of_local_winds): Sirocco, southerly, mostly to southern Italy and to the Balkans. The compass point used here and the days a month are the game's",
+     "accessed": "2026-12-23"
+    }
+   }
+  }
+ },
+ {
+  "id": "setubal",
+  "rain_days_by_month": [9.5, 7.3, 7.4, 7.9, 5.8, 1.8, 0.6, 0.8, 3.4, 8.1, 9.6, 9.2],
+  "gale_name_key": "WIND_NORTADA",
+  "gale_dir": "N",
+  "gale_days_by_month": [0.5, 0.5, 1, 1.5, 2, 3, 4, 4, 2.5, 1, 0.5, 0.5],
+  "provenance": {
+   "default": {
+    "design_fill": true
+   },
+   "fields": {
+    "gale_dir": {
+     "source": "Wikipedia: Nortada (https://en.wikipedia.org/wiki/Nortada): north wind of the Iberian west coast, mainly June to September. The compass point used here and the days a month are the game's",
+     "accessed": "2026-12-23"
+    },
+    "rain_days_by_month": {
+     "source": "Days with 1 mm or more, Setúbal 1991-2020, IPMA, as listed in Wikipedia: Setúbal (https://en.wikipedia.org/wiki/Set%C3%BAbal)",
+     "accessed": "2026-12-23"
+    }
+   }
+  }
+ },
+ {
+  "id": "faro",
+  "rain_days_by_month": [6.0, 5.4, 5.6, 5.3, 3.8, 0.8, 0.2, 0.2, 1.9, 6.0, 6.6, 7.0],
+  "gale_name_key": "WIND_NORTADA",
+  "gale_dir": "NW",
+  "gale_days_by_month": [0.5, 0.5, 1, 1.5, 2, 3, 4, 4, 2.5, 1, 0.5, 0.5],
+  "provenance": {
+   "default": {
+    "design_fill": true
+   },
+   "fields": {
+    "gale_dir": {
+     "source": "Wikipedia: Nortada (https://en.wikipedia.org/wiki/Nortada): northerly directions along the Iberian west coast, mainly June to September. The compass point used here and the days a month are the game's",
+     "accessed": "2026-12-23"
+    },
+    "rain_days_by_month": {
+     "source": "Days with 1 mm or more, Faro Airport 1991-2020, IPMA, as listed in Wikipedia: Faro, Portugal (https://en.wikipedia.org/wiki/Faro,_Portugal)",
+     "accessed": "2026-12-23"
+    }
+   }
+  }
+ },
+ {
+  "id": "cascais",
+  "rain_days_by_month": [14.0, 11.0, 14.0, 9.0, 9.0, 4.0, 2.0, 2.0, 5.0, 10.0, 13.0, 13.0],
+  "gale_name_key": "WIND_NORTADA",
+  "gale_dir": "NW",
+  "gale_days_by_month": [0.5, 0.5, 1, 1.5, 2, 3, 4, 4, 2.5, 1, 0.5, 0.5],
+  "provenance": {
+   "default": {
+    "design_fill": true
+   },
+   "fields": {
+    "gale_dir": {
+     "source": "Wikipedia: Nortada (https://en.wikipedia.org/wiki/Nortada): northerly directions along the Iberian west coast, mainly June to September. The compass point used here and the days a month are the game's",
+     "accessed": "2026-12-23"
+    },
+    "rain_days_by_month": {
+     "source": "Days with 0.1 mm or more, Monte Estoril 1931-1960, IPMA, as listed in Wikipedia: Cascais (https://en.wikipedia.org/wiki/Cascais)",
+     "accessed": "2026-12-23"
+    }
+   }
+  }
+ }
+]

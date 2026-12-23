@@ -40,6 +40,17 @@ const WATER := {
 	"evening": [Color(0.13, 0.31, 0.52), Color(0.44, 0.56, 0.74), Color(1.0, 0.84, 0.60), 0.6], "night": [Color(0.10, 0.21, 0.42), Color(0.26, 0.42, 0.62), Color(0.80, 0.90, 1.0), 0.45],
 }
 
+## How each weather (Weather.KINDS) changes the street, a design fill: a tint
+## over the slot's, how much of the sun is left, how fast clouds go over, the
+## rain and the fog.
+const SKIES := {
+	"clear": [Color(1.0, 1.0, 1.0), 1.0, 1.0, 0.0, 0.0],
+	"cloud": [Color(0.90, 0.93, 0.98), 0.25, 1.2, 0.0, 0.0],
+	"rain": [Color(0.76, 0.83, 0.93), 0.0, 1.5, 1.0, 0.0],
+	"fog": [Color(0.88, 0.92, 0.96), 0.0, 0.4, 0.0, 1.0],
+	"gale": [Color(0.90, 0.92, 0.96), 0.7, 7.0, 0.0, 0.0],
+}
+
 ## Which area to open (game/data/areas/<id>.json); set before setup().
 var area_id := "galata_bridge"
 ## The way of this area the player comes in by (set before setup()); empty: the start point.
@@ -174,11 +185,15 @@ func follow_clock() -> void:
 	if _clock_now["slot"] == _clock_applied.get("slot") and _clock_now["hour"] == _clock_applied.get("hour"):
 		return
 	var new_slot: bool = _clock_now["slot"] != _clock_applied.get("slot")
+	var new_weather: bool = _clock_now["weather"] != _clock_applied.get("weather", "clear")
 	_clock_applied = _clock_now
 	conditions.merge(_clock_now, true)
 	apply_conditions()
-	if new_slot:
+	if new_weather:
+		show_toast(WaitPanel.weather_text(String(_clock_now["weather"]), climate()), 5.0)
+	elif new_slot:
 		show_toast(tr("CLOCK_NOW_%s" % String(_clock_now["slot"]).to_upper()), 3.0)
+	if new_slot:
 		if _wait.visible:
 			open_wait()   # its keys were for the time of day that has just begun
 
@@ -190,7 +205,7 @@ func wait_for(slot: String) -> void:
 	Game.waited_s += waited
 	_clock_driven = true
 	follow_clock()
-	show_toast(WaitPanel.waited_text(slot, waited), 4.0)
+	show_toast(WaitPanel.waited_text(slot, waited, String(conditions.get("weather", "clear")), climate()), 4.0)
 
 
 ## The slots to wait for here, in the order they come (WorldClock.choices).
@@ -208,10 +223,18 @@ func stop_clock() -> void:
 	conditions.erase("minute")
 
 
+## The climate of the area's place (Weather).
+func climate() -> Dictionary:
+	return Weather.climate(Db.database(), Db.record("spot", area.spot_id))
+
+
 ## The time and slot now: "17:42 · Evening", or the slot alone when the
-## conditions are fixed.
+## conditions are fixed; with the weather when there is any to speak of.
 func clock_text() -> String:
 	var slot := tr("SLOT_%s" % String(conditions.get("slot", "day")).to_upper())
+	var weather := String(conditions.get("weather", "clear"))
+	if weather != "clear":
+		slot += "\n" + tr(Weather.name_key(weather, climate()))   # its own line: together they outgrow the key
 	if _clock_now.is_empty():
 		return slot
 	return "%02d:%02d · %s" % [int(_clock_now["hour"]), int(_clock_now["minute"]), slot]
@@ -223,7 +246,7 @@ func open_wait() -> void:
 	_talk.visible = false
 	_bag.visible = false
 	_album.visible = false
-	_wait.open(wait_choices(), clock_text())
+	_wait.open(wait_choices(), clock_text(), climate())
 
 
 ## Everyone gets their plan for the slot; someone who was away arrives from
@@ -269,6 +292,7 @@ func pause() -> void:
 	process_mode = Node.PROCESS_MODE_DISABLED
 	_canvas_tint.visible = false   # it would tint the fishing view's controls too
 	_lights.visible = false
+	_over.visible = false   # a layer of its own: hiding this node does not hide it
 	_audio.fade_out()
 	_hud.visible = false
 	_cam.enabled = false
@@ -284,6 +308,7 @@ func resume(result: Dictionary, earned: Array = [], up: Dictionary = {}) -> void
 	process_mode = Node.PROCESS_MODE_INHERIT
 	_canvas_tint.visible = true
 	_lights.visible = true
+	_over.visible = true
 	_audio.fade_in()
 	_hud.visible = true
 	_cam.enabled = true
@@ -556,7 +581,7 @@ func _pick_up() -> void:
 	var kind := String(finds[i]["kind"])
 	_audio.cue("find", 0.6)
 	if kind == "bottle":
-		var top: Dictionary = Almanac.today(Db.database(), Db.constants(), Db.record("spot", area.spot_id), int(conditions["month"]), String(conditions["slot"]))["species"][0]
+		var top: Dictionary = Almanac.today(Db.database(), Db.constants(), Db.record("spot", area.spot_id), int(conditions["month"]), String(conditions["slot"]), String(conditions.get("weather", "clear")))["species"][0]
 		show_toast(tr("WORLD_FIND_BOTTLE") % [tr(top["name_key"]), tr("SLOT_%s" % String(top["best_slot"]).to_upper())], 6.0)
 		return
 	var coins := ShoreFinds.coins(kind, Db.constants())
@@ -672,9 +697,9 @@ func _process(delta: float) -> void:
 	_toast_s = maxf(_toast_s - delta, 0.0)
 	_toast.visible = _toast_s > 0.0
 	if is_inside_tree():
-		var view := get_viewport().get_canvas_transform().affine_inverse()
-		_air.set_shader_parameter("view_m", view * Vector2.ZERO / area.px_per_m)
-		_air.set_shader_parameter("span_m", (view * get_viewport_rect().size - view * Vector2.ZERO) / area.px_per_m)
+		var seen := _seen_m()
+		_air.set_shader_parameter("view_m", seen.position)
+		_air.set_shader_parameter("span_m", seen.size)
 	queue_redraw()
 	_boats.queue_redraw()
 
@@ -752,10 +777,12 @@ var _canvas_tint: CanvasModulate
 var _hud_tint: CanvasModulate   ## the interface at night (UiTheme.NIGHT_DIM)
 var _tiles := {}                     ## kind -> TextureRect
 var _water_mats: Array[ShaderMaterial] = []
+var _ground_mats: Array[ShaderMaterial] = []
 var _boats: Node2D                   ## ferries, drawn under the bridge deck
 var _lights: CanvasLayer             ## lamp glow, outside the slot tint
 var _glows: Array[Sprite2D] = []
 var _pools: Array[Sprite2D] = []     ## the light the lamps and the kiosks throw on the ground
+var _over: CanvasLayer               ## the air over the street
 var _air: ShaderMaterial
 var _wet_lamps: Array[Vector2] = []  ## where a lamp's light lies on the water
 var _walk_phase := 0.0
@@ -832,6 +859,7 @@ func _build_art() -> void:
 		if kind in ["plaza", "walkway"]:
 			stone.set_shader_parameter("paving", WorldArea.PAVINGS.find(area.paving))
 		ground.material = stone
+		_ground_mats.append(stone)
 		add_child(ground)
 		_tiles[kind] = ground
 	# What lies on the ground, drawn once over the tiles (2026-12-18).
@@ -841,9 +869,9 @@ func _build_art() -> void:
 	add_child(details)
 	_canvas_tint = CanvasModulate.new()
 	add_child(_canvas_tint)
-	var over := CanvasLayer.new()
-	over.layer = 1
-	add_child(over)
+	_over = CanvasLayer.new()
+	_over.layer = 1
+	add_child(_over)
 	var air := ColorRect.new()
 	air.set_anchors_preset(Control.PRESET_FULL_RECT)
 	air.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -851,7 +879,7 @@ func _build_art() -> void:
 	_air.shader = AIR_SHADER
 	_air.set_shader_parameter("cloud_tex", SeaMaps.cloud())
 	air.material = _air
-	over.add_child(air)
+	_over.add_child(air)
 	_lights = CanvasLayer.new()
 	_lights.layer = 1
 	_lights.follow_viewport_enabled = true
@@ -897,10 +925,31 @@ func _build_art() -> void:
 	_player_frames = PixelArt.figure(PLAYER_FIGURE)
 
 
+## Where a wind from each quarter carries the rain across the picture: the
+## map's top is north, so an easterly blows it to the left.
+const WIND_X := {"N": 0.0, "NE": -0.7, "E": -1.0, "SE": -0.7, "S": 0.0, "SW": 0.7, "W": 1.0, "NW": 0.7}
+
+
+## What the camera shows, in metres of the area.
+func _seen_m() -> Rect2:
+	if not is_inside_tree():
+		return Rect2(Vector2.ZERO, area.size_m)
+	var view := get_viewport().get_canvas_transform().affine_inverse()
+	var from := view * Vector2.ZERO / area.px_per_m
+	return Rect2(from, view * get_viewport_rect().size / area.px_per_m - from)
+
+
+## The weather now, one of Weather.KINDS.
+func weather() -> String:
+	return String(conditions.get("weather", "clear"))
+
+
 func _apply_art_light() -> void:
 	var slot := String(conditions.get("slot", "day"))
+	var sky: Array = SKIES[weather()]
+	var wind := WIND_X.get(String(conditions.get("wind_dir", "N")), 0.0) as float
 	if _canvas_tint:
-		_canvas_tint.color = TINT.get(slot, Color.WHITE)
+		_canvas_tint.color = TINT.get(slot, Color.WHITE) * sky[0]
 	if _hud_tint:
 		_hud_tint.color = UiTheme.NIGHT_DIM if slot == "night" else Color.WHITE
 	for gl: Sprite2D in _glows:
@@ -913,9 +962,22 @@ func _apply_art_light() -> void:
 	for m: ShaderMaterial in _water_mats:
 		for i in 4:
 			m.set_shader_parameter(["deep", "shallow", "glint", "light"][i], sea[i])
+		m.set_shader_parameter("light", float(sea[3]) * lerpf(0.35, 1.0, sky[1]))
+		m.set_shader_parameter("rain", sky[3])
+		m.set_shader_parameter("rough", 1.0 if weather() == "gale" else 0.0)
+	for m: ShaderMaterial in _ground_mats:
+		m.set_shader_parameter("rained", sky[3])
 	if _air:
 		for i in 4:
 			_air.set_shader_parameter(["clouds", "rim", "sun", "sun_side"][i], AIR.get(slot, AIR["day"])[i])
+		var sun: Color = AIR.get(slot, AIR["day"])[2]
+		_air.set_shader_parameter("sun", Color(sun, sun.a * float(sky[1])))
+		_air.set_shader_parameter("clouds", float(AIR.get(slot, AIR["day"])[0]) * (1.5 if weather() == "gale" else sky[1]))
+		_air.set_shader_parameter("gust", sky[2])
+		_air.set_shader_parameter("rain", sky[3])
+		_air.set_shader_parameter("lean", wind * float(conditions.get("wind_ms", 3.0)) / 16.0)
+		_air.set_shader_parameter("fog", float(sky[4]) * (0.75 if slot == "night" else 1.0))
+		_air.set_shader_parameter("fog_colour", Color(0.80, 0.85, 0.89) * (TINT.get(slot, Color.WHITE) as Color))
 	if area:
 		_crowd = Crowd.passers_by(area, slot, hash(area.id + slot), Db.constants())
 		for w: Dictionary in _crowd:
@@ -954,9 +1016,9 @@ func _draw() -> void:
 			WorldPainter.car(self, c["x"], c["y"], c["dir"], c["colour"])
 	# Over the traffic, which leaves behind the far houses.
 	if area.backdrop == "mountains":
-		WorldPainter.far_mountains(self, -1.0, area.size_m.x + 1.0, -BACKDROP_M - 1.0, 0.5, hash(area.id), _time)
+		WorldPainter.far_mountains(self, -1.0, area.size_m.x + 1.0, -BACKDROP_M - 1.0, 0.5, hash(area.id), _time, 1.0 - float(SKIES[weather()][1]))
 	else:
-		WorldPainter.far_city(self, -1.0, area.size_m.x + 1.0, -BACKDROP_M - 1.0, 0.5, hash(area.id), _time)
+		WorldPainter.far_city(self, -1.0, area.size_m.x + 1.0, -BACKDROP_M - 1.0, 0.5, hash(area.id), _time, 1.0 - float(SKIES[weather()][1]))
 	for rail: Dictionary in area.rails:
 		WorldPainter.rail(self, rail["from"], rail["to"])
 	for r: Dictionary in area.rects:
@@ -1012,7 +1074,7 @@ func _draw() -> void:
 			items.append([(finds[i]["pos"] as Vector2).y, "find", finds[i]])
 	items.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	var sun: Vector2 = SUN.get(slot, Vector2.ZERO)
-	if sun != Vector2.ZERO:
+	if sun != Vector2.ZERO and float(SKIES[weather()][1]) > 0.5:   # under cloud nothing throws one
 		for it: Array in items:
 			_cast(it[1], it[2], sun)
 	for it: Array in items:
@@ -1020,6 +1082,9 @@ func _draw() -> void:
 	for b: Dictionary in life.birds:
 		if b["air"]:
 			WorldPainter.pigeon(self, b, _time)
+	if weather() == "gale":
+		var across := float(WIND_X[String(conditions["wind_dir"])])
+		WorldPainter.blown_leaves(self, _seen_m(), -1.0 if across < 0.0 else 1.0, _time)
 	for i in (mini(GULLS, area.gulls.size()) if GullFlock.flies_at(String(conditions.get("slot", "day"))) else 0):
 		var a := _time * (0.18 + i * 0.03) + i * 1.7
 		var centre := area.gulls[i]
@@ -1178,13 +1243,20 @@ func _draw_item(kind: String, data: Variant, lit: bool) -> void:
 			WorldPainter.person(self, data["frames"], st["pos"], face, float(st["phase"]), not arrived)
 			if arrived and st["fishing"] and st["facing"] == "E":
 				WorldPainter.rod_out(self, st["pos"], st["facing"], _time)
+			# Anglers fish on in the rain and shopkeepers stand under their awning.
+			if weather() == "rain" and not (arrived and st["fishing"]) and not area.shops.any(func(sh: Dictionary) -> bool: return (sh["pos"] as Vector2).distance_to(st["pos"]) < 2.0):
+				WorldPainter.umbrella(self, st["pos"], hash(data["id"]), float(st["phase"]), not arrived)
 		"walker":
 			var at: Dictionary = data[1]
 			WorldPainter.person(self, data[0]["frames"], at["pos"], at["facing"], at["phase"], true)
+			if weather() == "rain":
+				WorldPainter.umbrella(self, at["pos"], int(data[0]["palette"]), at["phase"], true)
 		"player":
 			# No rod while walking: the angler carries it packed (owner, 2026-11-18).
 			var f := walk.facing if walk.facing.length() > 0.01 else Vector2.DOWN
 			WorldPainter.person(self, _player_frames, walk.pos, f, _walk_phase, _moving)
+			if weather() == "rain":
+				WorldPainter.umbrella(self, walk.pos, 1, _walk_phase, _moving)
 
 
 # ------------------------------------------------------------------ controls

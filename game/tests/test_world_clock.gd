@@ -110,10 +110,12 @@ func test_the_world_shows_the_time_and_waits_for_the_evening() -> void:
 	assert_eq(world.conditions["slot"], "evening", "it is evening")
 	assert_true(Game.waited_s > 4.0 * 3600.0, "four hours later")
 	assert_true(world._toast_s > 0.0 and world._toast.text.begins_with(tr("CLOCK_NOW_EVENING")), "and the world says so: %s" % world._toast.text)
+	var sky := String(world.conditions["weather"])
 	Game.fixed_utc += 3.0 * 3600.0   # time passes while walking
 	world.follow_clock()
 	assert_eq(world.conditions["slot"], "night", "night falls by itself")
-	assert_eq(world._toast.text, tr("CLOCK_NOW_NIGHT"), "with a word")
+	var turned := String(world.conditions["weather"])
+	assert_eq(world._toast.text, tr("CLOCK_NOW_NIGHT") if turned == sky else WaitPanel.weather_text(turned, world.climate()), "with a word, of the weather if that turned too")
 	world.free()
 	_reset_clock()
 
@@ -194,7 +196,7 @@ func test_conditions_set_by_hand_stay_set() -> void:
 	Game.fixed_utc += 2.0 * 3600.0
 	world.follow_clock()
 	assert_eq(world.conditions["slot"], "night", "the clock does not undo a slot set by hand")
-	assert_eq(world.clock_text(), tr("SLOT_NIGHT"), "and no time is shown")
+	assert_true(world.clock_text().begins_with(tr("SLOT_NIGHT")), "and no time is shown")
 	assert_true(not world.conditions.has("minute"), "so the fishing view gets the conditions without a time")
 	world.free()
 	# With a save, the fishing view follows the clock unless its conditions
@@ -304,7 +306,7 @@ func test_waiting_takes_conditions_set_by_hand_back_to_the_clock() -> void:
 	world.wait_for("day")
 	assert_eq(world.conditions["slot"], "day", "back to the day it is")
 	assert_eq(Game.waited_s, 0.0, "without waiting for tomorrow's")
-	assert_eq(world._toast.text, tr("CLOCK_NOW_DAY"), "told in a word: %s" % world._toast.text)
+	assert_true(world._toast.text.begins_with(tr("CLOCK_NOW_DAY")), "told in a word: %s" % world._toast.text)
 	assert_true(world.clock_text().begins_with("12:00"), "and the time shows again: %s" % world.clock_text())
 	world.free()
 	_reset_clock()

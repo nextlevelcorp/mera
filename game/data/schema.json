@@ -241,6 +241,11 @@
      "pattern": "^[a-z][a-z0-9_]*$",
      "required": false
     },
+    "climate": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]*$",
+     "required": false
+    },
     "lat": {
      "type": "number",
      "min": -90,
@@ -925,6 +930,53 @@
     }
    },
    "optional_file": true
+  },
+  "climate": {
+   "file": "climates.json",
+   "optional_file": true,
+   "fields": {
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "rain_days_by_month": {
+     "type": "list",
+     "item": {
+      "type": "number",
+      "min": 0,
+      "max": 31
+     },
+     "min_items": 12,
+     "max_items": 12
+    },
+    "gale_name_key": {
+     "type": "string",
+     "pattern": "^[A-Z][A-Z0-9_]*$"
+    },
+    "gale_dir": {
+     "type": "enum",
+     "values": [
+      "N",
+      "NE",
+      "E",
+      "SE",
+      "S",
+      "SW",
+      "W",
+      "NW"
+     ]
+    },
+    "gale_days_by_month": {
+     "type": "list",
+     "item": {
+      "type": "number",
+      "min": 0,
+      "max": 31
+     },
+     "min_items": 12,
+     "max_items": 12
+    }
+   }
   },
   "jurisdiction": {
    "file": "jurisdictions.json",

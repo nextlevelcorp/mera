@@ -313,6 +313,15 @@ func _step_shoals(delta: float) -> void:
 		_toast(tr("FISH_SHOAL_HINT"), 5.0)
 
 
+## The time of day, the weather when there is any to speak of, and the wind.
+func sky_text() -> String:
+	var now := tr("SLOT_%s" % String(conditions["slot"]).to_upper())
+	var weather := String(conditions.get("weather", "clear"))
+	if weather != "clear":
+		now += " · " + tr(Weather.name_key(weather, Weather.climate(_db, spot())))
+	return tr("FISH_STATUS") % [now, conditions["wind_dir"], int(conditions["wind_ms"])]
+
+
 ## Recomputes the environment from the conditions and updates the water.
 func apply_conditions() -> void:
 	_ctx = _base_context(spot()["species"][0]["species_id"])
@@ -323,8 +332,9 @@ func apply_conditions() -> void:
 	_neighbours.set_pace(WaitSim.new(_ctx, _k, _db["species"], 15.0, 1).median_wait_s() * 1.3)
 	if _water:
 		if _sound:
-			_sound.set_conditions(float(conditions["wind_ms"]), float(_env["chop"]))
-		_water.set_conditions(conditions["slot"], clampf(float(_env["chop"]), 0.05, 1.0), float(_env["visibility"]), float(_env["light"]))
+			_sound.set_conditions(float(conditions["wind_ms"]), float(_env["chop"]), String(conditions.get("weather", "clear")))
+		_water.set_conditions(conditions["slot"], clampf(float(_env["chop"]), 0.05, 1.0), float(_env["visibility"]), float(_env["light"]),
+			String(conditions.get("weather", "clear")), wind_lean())
 	_ui.modulate = UiTheme.NIGHT_DIM if conditions["slot"] == "night" else Color.WHITE
 	_overlay.marks.modulate = _ui.modulate
 	_update_texts()
@@ -1343,6 +1353,14 @@ func _gui_input(event: InputEvent) -> void:
 		_rod.kick(-1.2)
 
 
+## How the rain leans in the wind: metres sideways for each metre it falls, x
+## to the right of where the angler faces, y towards the angler.
+func wind_lean() -> Vector2:
+	var dirs := CatchModel.WIND_DIRECTIONS
+	var from := deg_to_rad((dirs.find(String(conditions["wind_dir"])) - dirs.find(String(_ctx["position"]["facing"]))) * 45.0)
+	return Vector2(-sin(from), cos(from)) * float(conditions["wind_ms"]) / 14.0
+
+
 ## Wind across the screen in px/s^2: the part of the wind blowing from the
 ## left or right of where the angler faces, with gusts (pillar 3: noise).
 func wind_accel() -> float:
@@ -1674,18 +1692,23 @@ func _show_why() -> void:
 		"cap_applied": bool(_hud["cap_applied"]), "thrown_on_jump": bool(_hud["thrown_on_jump"]),
 		"cut_on_dive": bool(_hud["cut_on_dive"]), "thrown_on_shake": bool(_hud["thrown_on_shake"]),
 	}
-	var lines := WhyReport.lines(resolved, _fight_ctx, tr(_fight_ctx["species"]["name_key"]), tr("SLOT_%s" % String(conditions["slot"]).to_upper()), String(_result["outcome"]), stats)
+	var lines := WhyReport.lines(resolved, _fight_ctx, tr(_fight_ctx["species"]["name_key"]), tr("SLOT_%s" % String(conditions["slot"]).to_upper()), String(_result["outcome"]), stats, Weather.climate(_db, spot()))
 	var texts: Array[String] = []
 	for l: Dictionary in lines:
 		var args: Array = []
 		for a: Variant in l["args"]:
-			args.append(tr(a) if (typeof(a) == TYPE_STRING and (a as String).begins_with("WHY_")) else a)
+			args.append(tr(a) if (typeof(a) == TYPE_STRING and is_key(a)) else a)
 		texts.append(tr(l["key"]) % args if not args.is_empty() else tr(l["key"]))
 	texts.append(tr("FIGHT_DETAIL") % [_hud["time_s"], _hud["max_tension_kg"], _hud["line_strength_kg"]] + ("\n" + tr("FIGHT_CAP") if _hud["cap_applied"] else ""))
 	texts.append(tr("DATA_NOTE"))
 	_ui.why_text.text = "\n\n".join(texts)
 	_ui.result_panel.visible = false
 	_ui.why_panel.visible = true
+
+
+## Whether an argument of the why report is itself a translation key.
+static func is_key(a: String) -> bool:
+	return a.begins_with("WHY_") or a.begins_with("WEATHER_") or a.begins_with("WIND_")
 
 
 func _change_setting(key: String, value: Variant) -> void:
@@ -1776,11 +1799,15 @@ func follow_clock() -> void:
 	conditions["minute"] = now["minute"]
 	if phase == Phase.READY and (now["slot"] != _clock_applied.get("slot") or now["hour"] != _clock_applied.get("hour")):
 		var new_slot: bool = now["slot"] != _clock_applied.get("slot")
+		var new_weather: bool = now["weather"] != _clock_applied.get("weather", "clear")
 		_clock_applied = now
 		conditions.merge(now, true)
 		apply_conditions()
-		if new_slot:
+		if new_weather:
+			_toast(WaitPanel.weather_text(String(now["weather"]), Weather.climate(_db, spot())), 5.0)
+		elif new_slot:
 			_toast(tr("CLOCK_NOW_%s" % String(now["slot"]).to_upper()), 3.0)
+		if new_slot:
 			if _ui.wait_panel.visible:
 				open_wait()   # its keys were for the time of day that has just begun
 	_update_texts()
@@ -1793,7 +1820,7 @@ func wait_for(slot: String) -> void:
 	Game.waited_s += waited
 	_clock_driven = true
 	follow_clock()
-	_toast(WaitPanel.waited_text(slot, waited), 4.0)
+	_toast(WaitPanel.waited_text(slot, waited, String(conditions.get("weather", "clear")), Weather.climate(_db, spot())), 4.0)
 
 
 ## Opens the wait panel with the times of day still to come here.
@@ -1802,7 +1829,7 @@ func open_wait() -> void:
 	_ui.log_panel.visible = false
 	_ui.settings_panel.visible = false
 	var now := "%02d:%02d · %s" % [int(conditions.get("hour", 0)), int(conditions.get("minute", 0)), tr("SLOT_%s" % String(conditions["slot"]).to_upper())]
-	_ui.wait_panel.open(WorldClock.choices(_db, _k, spot(), Game.now_utc(), String(conditions["slot"])), now)
+	_ui.wait_panel.open(WorldClock.choices(_db, _k, spot(), Game.now_utc(), String(conditions["slot"])), now, Weather.climate(_db, spot()))
 
 
 ## The conditions stay as they are set (the debug menu): the clock no longer
@@ -1948,7 +1975,7 @@ func _update_log() -> void:
 	var lines: Array[String] = []
 	# What this place gives now (Almanac): a goal for the log this month.
 	var now := {}
-	for row: Dictionary in Almanac.today(_db, _k, spot(), int(conditions["month"]), String(conditions["slot"]))["species"]:
+	for row: Dictionary in Almanac.today(_db, _k, spot(), int(conditions["month"]), String(conditions["slot"]), String(conditions.get("weather", "clear")))["species"]:
 		now[row["species_id"]] = row
 	var missing := 0
 	var in_season := 0
@@ -2007,10 +2034,10 @@ func _update_texts() -> void:
 	var pos: Dictionary = _ctx["position"]
 	var clock := "%02d:%02d · " % [int(conditions["hour"]), int(conditions["minute"])] if conditions.has("minute") else ""
 	# Short (2026-12-12): the place, the time and the wind; the position is in the rig sheet.
-	_ui.status_label.text = tr(spot()["name_key"]) + " · " + clock + tr("FISH_STATUS") % [tr("SLOT_%s" % String(conditions["slot"]).to_upper()), conditions["wind_dir"], int(conditions["wind_ms"])]
+	_ui.status_label.text = tr(spot()["name_key"]) + " · " + clock + sky_text()
 	if not challenge.is_empty():
 		# The casts left in place of the place's name: the line keeps its length.
-		_ui.status_label.text = tr("CHALLENGE_CASTS_LEFT") % Challenge.casts_left(int(_k["CHALLENGE_CASTS"]), int(_session.trip["casts"])) + " · " + tr(spot()["name_key"]) + " · " + tr("FISH_STATUS") % [tr("SLOT_%s" % String(conditions["slot"]).to_upper()), conditions["wind_dir"], int(conditions["wind_ms"])]
+		_ui.status_label.text = tr("CHALLENGE_CASTS_LEFT") % Challenge.casts_left(int(_k["CHALLENGE_CASTS"]), int(_session.trip["casts"])) + " · " + tr(spot()["name_key"]) + " · " + sky_text()
 	_ui.rig_cycle.text = "%s: %s" % [tr("FIGHT_TACKLE"), tr(_ctx["rod"]["name_key"])]
 	_ui.position_cycle.text = "%s: %s" % [tr("FISH_POSITION"), tr(pos["name_key"])]
 	var cast_check := CatchModel.cast(_k, _ctx["rod"], _ctx["lure"], _ctx["angler"], pos, conditions, 1.0)
