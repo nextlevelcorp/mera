@@ -12,6 +12,8 @@ signal completed(quest: Dictionary, up: Dictionary)
 var npc := {}
 var quest := {}
 var quests: Array = []
+var legend := {}         ## the named big fish of this place (Legends)
+var clue := ""           ## the clue being told now, or ""
 var local_species: Array = Db.database()["species"]   ## with the size rules of the place (Regulations.species_at)
 
 var _name: Label
@@ -62,16 +64,31 @@ func _init() -> void:
 func open(npc_record: Dictionary) -> void:
 	npc = npc_record
 	visible = true
+	clue = Legends.clue_from(legend, npc["id"], Profile.save, quests)
+	if clue != "":
+		Legends.hear(Profile.save, legend["id"], clue)
+		Profile.flush()
 	_refresh()
 
 
 func _refresh() -> void:
 	var save := Profile.save
 	_name.text = tr(npc["name_key"])
+	if clue != "":
+		_title.text = tr(legend["name_key"])
+		_text.text = clue_text(legend, clue)
+		_info.text = heard_text(legend, save)
+		_act.visible = true
+		_act.disabled = false
+		_act.text = tr("LEGEND_NOTED")
+		return
 	quest = Quests.current(quests, npc["id"], save)
 	if quest.is_empty():
 		_title.text = ""
 		_text.text = tr("QUEST_NOTHING")
+		if not legend.is_empty() and Legends.has_heard(save, legend["id"], "where") and String(legend["tellers"]["where"]) == String(npc["id"]):
+			_title.text = tr(legend["name_key"])
+			_text.text = today_text(legend, save, Time.get_date_string_from_system())
 		_info.text = ""
 		_act.visible = false
 		return
@@ -98,6 +115,43 @@ func _refresh() -> void:
 	else:
 		_act.text = tr("QUEST_ACCEPT")
 		_act.disabled = false
+
+
+## What someone tells about the big fish: the fishmonger its story, the
+## others where, when and with what it is caught.
+static func clue_text(l: Dictionary, kind: String) -> String:
+	var who := TranslationServer.translate(l["name_key"])
+	match kind:
+		"who":
+			return TranslationServer.translate(l["story_key"])
+		"where":
+			var place := ""
+			for p: Dictionary in Db.record("spot", l["spot"])["positions"]:
+				if p["id"] == l["position"]:
+					place = TranslationServer.translate(p["name_key"])
+			return TranslationServer.translate("LEGEND_WHERE_%d" % (absi(hash(l["id"])) % 3)) % [who, place]
+		"when":
+			return TranslationServer.translate("LEGEND_WHEN_%s" % String(l["slot"]).to_upper()) % who
+	return TranslationServer.translate("LEGEND_HOW_%s" % String(l["rig"]).to_upper()) % who
+
+
+## How much of it is known: "Noted in the album · 2 of 4".
+static func heard_text(l: Dictionary, save: Dictionary) -> String:
+	return TranslationServer.translate("LEGEND_HEARD") % [(Legends.entry(save, l["id"])["heard"] as Array).size(), Legends.CLUES.size()]
+
+
+## Today's word on it from the angler who knows its place: about, away, met
+## already today, or landed for good.
+static func today_text(l: Dictionary, save: Dictionary, date: String) -> String:
+	var who := TranslationServer.translate(l["name_key"])
+	var key := "LEGEND_TODAY_AWAY"
+	if Legends.is_caught(save, l["id"]):
+		key = "LEGEND_TODAY_CAUGHT"
+	elif String(Legends.entry(save, l["id"])["last"]) == date:
+		key = "LEGEND_TODAY_MET"
+	elif Legends.is_about(Db.constants(), l["id"], date):
+		key = "LEGEND_TODAY_HERE"
+	return TranslationServer.translate(key) % who
 
 
 ## A quest for a deed in one trip: what to do and the reward; once taken
@@ -179,6 +233,10 @@ func _wanted() -> Dictionary:
 
 func _on_act() -> void:
 	var save := Profile.save
+	if clue != "":
+		clue = ""   # told; now what else they have to say
+		_refresh()
+		return
 	if quest.is_empty():
 		return
 	if Quests.is_active(save, quest["id"]):

@@ -105,9 +105,14 @@ func _init(ctx: Dictionary, k: Dictionary, hook_hold_value: float, seed_value: i
 	e0 = est["E0"]
 	b_eff = est["Beff"]
 	cut_rate = est["cut_rate_per_s"]
-	landing_q = CatchModel.landing(k, ctx["position"], env, weight_kg, b_eff)["landing_q"]
 	lift_height_m = lift_height(k, ctx["position"])
 	weight_share = float(k["BEACH_WEIGHT_SHARE"]) if String(ctx["position"].get("stage", "")) == "beach" else 1.0
+	# A named big fish comes up in the net a neighbour lowers: the line
+	# carries a share of it only (Legends, 2026-12-23).
+	var netted := bool(ctx["play"].get("net", false))
+	if netted:
+		weight_share = float(k["NET_WEIGHT_SHARE"])
+	landing_q = CatchModel.landing(k, ctx["position"], env, weight_kg * (weight_share if netted else 1.0), b_eff)["landing_q"]
 	hook_hold = hook_hold_value
 	run_speed = float(k["RUN_SPEED_BASE"]) + float(k["RUN_SPEED_RANGE"]) * CatchModel.n(float(sp["speed"]))
 	angler_pull_max = float(k["ANGLER_PULL_BASE"]) + float(k["ANGLER_PULL_RANGE"]) * CatchModel.n(float(ctx["rod"]["power"]))

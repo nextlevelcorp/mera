@@ -133,6 +133,7 @@ var _view_yaw := WaterView.BRIDGE_YAW
 var stage_override := ""
 var _last_contact_s := -99.0   ## when a fish last touched the lure (_time)
 var _strike_flash := 0.0
+var _signs_seen := 0            ## how often the big fish here showed itself this visit (Legends)
 var _motion: DeviceMotion
 var _gesture := MotionGesture.new()
 var _motion_state := {}
@@ -247,6 +248,9 @@ func setup(save_path: String = SaveFile.DEFAULT_PATH) -> void:
 		_neighbours.people.resize(mini((request["neighbours"] as Array).size(), NeighborAnglers.COUNT))
 	_session = FishingSession.new(_db, _k, rig, position_id, conditions, _shoals)
 	_session.save = save
+	if save_enabled and challenge.is_empty():
+		_session.legends = Db.legends()
+		_session.date = Time.get_date_string_from_system()
 	_water = WaterView.new()
 	add_child(_water)
 	_overlay = FishingOverlay.new(self)
@@ -860,9 +864,42 @@ func _on_wait_event(e: Dictionary) -> void:
 				_store()
 			_play("line_break")
 			_toast(tr("FOUL_SNAG_BREAK"), 3.0)
+		"legend_sign":
+			_show_sign(world + Vector2(float(e["beside_m"]), float(e["beyond_m"])), bool(e["shy"]))
+		"legend_gone":
+			_bitten = true
+			Legends.lost(save, e["id"], _session.date)
+			_store()
+			_toast(tr("LEGEND_SPOOKED"), 3.5)
 		"strike_empty":
 			_tip_vel += 10.0
 			_toast(tr("FISH_STRIKE_EMPTY"), 1.2)
+
+
+## The big fish turns over near the lure: a boil no other fish makes. The
+## first one is put in words; with the wrong rig so is the second.
+func _show_sign(at: Vector2, shy: bool) -> void:
+	_signs_seen += 1
+	_fx.add_ring(at, 0.9, 2.8, 1.0)
+	_fx.add_ring(at, 0.4, 1.7, 0.9)
+	_splash(at, 0.6)
+	_snd("splash", -7.0)
+	if _signs_seen == 1:
+		_toast(tr("LEGEND_SIGN"), 3.5)
+	elif _signs_seen == 2 and shy:
+		_toast(tr("LEGEND_SHY"), 4.0)
+
+
+## Debug menu: the big fish of this place takes now, whatever the day, the
+## place, the hour and the rig.
+func force_legend() -> void:
+	if phase in [Phase.READY, Phase.CHARGE]:
+		cast_with_power(0.7)
+		_flight_s = _flight_total_s
+		_land_lure()
+	var l := Legends.of_spot(Db.legends(), String(spot()["id"]))
+	if phase == Phase.WAIT and not l.is_empty():
+		_wait.force_legend(l)
 
 
 # ------------------------------------------------------------------ fight
@@ -905,6 +942,10 @@ func _start_fight(hooked: Dictionary) -> void:
 	_shake_t = 0.0
 	_unhooked = false
 	_snd("splash", -6.0)
+	if _fight_ctx.has("legend"):
+		word = ""   # the name says it all
+		_ui.show_name(tr(_fight_ctx["legend"]["name_key"]), tr(_fight_ctx["species"]["name_key"]))
+		Input.vibrate_handheld(260)
 	_set_phase(Phase.FIGHT)
 
 
@@ -962,6 +1003,13 @@ func _finish_fight() -> void:
 	_result["extra"] = extra
 	for x: Dictionary in extra:
 		SaveGame.record_catch(save, x["species_id"], x["length_cm"], x["weight_kg"], Time.get_date_string_from_system())
+	if _fight_ctx.has("legend"):
+		_result["legend"] = _fight_ctx["legend"]
+		if outcome == FightSim.OUTCOME_LANDED:
+			Legends.land(save, _result["legend"], _controller.sim.weight_kg, Time.get_date_string_from_system())
+		else:
+			Legends.lost(save, _result["legend"]["id"], Time.get_date_string_from_system())
+		_store()
 	# A broken line or a bitten-through leader takes the lure with it, now, so
 	# closing the tab does not bring it back.
 	# A bait was used on the cast already; a lure goes with the line.
@@ -975,7 +1023,9 @@ func _finish_fight() -> void:
 		_result["level_xp"] = AnglerLevel.total(AnglerLevel.gained(parts_before, AnglerLevel.parts(save, Db.goals(), _k))) + int(_k["LEVEL_XP_FISH"]) * (1 + extra.size())
 		_store()
 		_play("landed")
-		if Almanac.is_rare(_k, sp):
+		if _result.has("legend"):
+			pass   # the result says it
+		elif Almanac.is_rare(_k, sp):
 			_toast(tr("FISH_RARE_CATCH") % tr(sp["name_key"]), 3.0)
 		elif String(_result["medal"]) in ["silver", "gold"]:
 			_toast(tr("ALBUM_MEDAL_TOAST") % [tr("ALBUM_MEDAL_%s" % String(_result["medal"]).to_upper()), tr(sp["name_key"])], 3.0)
@@ -1032,6 +1082,10 @@ func _open_landing() -> void:
 	_swing_v = 0.0
 	_landing_view.open(String(_fight_ctx["species"]["id"]), float(_fight_ctx["play"]["fish_length_cm"]), FightSim.lift_height(_k, _fight_ctx["position"]), String(_fight_ctx["position"].get("stage", "bridge")))
 	_landing_view.thrash = CatchModel.n(float(_fight_ctx["species"]["surface_thrash"]))
+	_landing_view.net = bool(_fight_ctx["play"].get("net", false))
+	_ui.name_card.visible = false
+	if _landing_view.net:
+		_toast(tr("LEGEND_NET"), 3.0)
 
 
 func _open_unhook() -> void:
@@ -1966,6 +2020,14 @@ func _show_result() -> void:
 		_ui.result_label.pivot_offset = _ui.result_label.size / 2.0
 		_ui.result_label.scale = Vector2(0.6, 0.6)
 		create_tween().tween_property(_ui.result_label, "scale", Vector2.ONE, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if _result.has("legend"):
+		var name_text := tr(_result["legend"]["name_key"])
+		if outcome == FightSim.OUTCOME_LANDED:
+			_ui.result_label.text = tr("LEGEND_LANDED") % name_text
+			lines.append(tr("LEGEND_LET_GO"))
+			lines.append(tr("QUEST_REWARD") % WorldScreen.reward_text(_result["legend"]["reward"]))
+		else:
+			lines.append(tr("LEGEND_LOST") % name_text)
 	if outcome == FightSim.OUTCOME_LANDED:
 		lines.append(tr("FISH_CATCH") % [tr(_fight_ctx["species"]["name_key"]), _result["length_cm"], _result["weight_kg"]])
 		var extra: Array = _result.get("extra", [])
@@ -1987,7 +2049,8 @@ func _show_result() -> void:
 			lines.append(tr("FISH_UNDERSIZE") % float(rule["min_length_cm"]))
 		_ui.release_button.text = tr("FISH_RELEASE_SMALL") % small
 		_ui.release_button.visible = small > 0
-		_open_bucket(1 + extra.size())
+		if not _result.has("legend"):   # that one went back to the sea
+			_open_bucket(1 + extra.size())
 	var xp_parts: Array[String] = []
 	for skill: String in _xp["gained"]:
 		xp_parts.append("%s +%d" % [tr("SKILL_%s" % skill.to_upper()), int(_xp["gained"][skill])])

@@ -167,6 +167,15 @@ func _ready() -> void:
 		_screen.force_bite(_species_ids[_species_i], SIZES[_size_i])
 		_panel.visible = false)
 	box.add_child(bite)
+	# The named big fish of this place, whatever the day and the rig (2026-12-23).
+	var legend := Button.new()
+	legend.text = tr("DBG_LEGEND")
+	legend.add_theme_font_size_override("font_size", 20)
+	legend.custom_minimum_size = Vector2(0, 56)
+	legend.pressed.connect(func() -> void:
+		_screen.force_legend()
+		_panel.visible = false)
+	box.add_child(legend)
 	# Pulls that are not fish (2026-11-21): weed, or the bottom.
 	var fouls := HBoxContainer.new()
 	for kind: String in ["weed", "snag"]:

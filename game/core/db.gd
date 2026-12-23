@@ -14,6 +14,7 @@ static var _goals: Array = []
 static var _weekly: Array = []
 static var _unlocks: Array = []
 static var _levels := {}
+static var _legends: Array = []
 
 
 ## The validated records by kind (species, spot, rod, ...); empty if loading failed.
@@ -101,6 +102,19 @@ static func levels() -> Dictionary:
 	return _levels
 
 
+## The named big fish (Legends.load_legends); empty if they failed to load.
+static func legends() -> Array:
+	_load()
+	if _legends.is_empty() and errors.is_empty():
+		var loaded := Legends.load_legends(_database, shop())
+		if loaded["ok"]:
+			_legends = loaded["legends"]
+		else:
+			for e: Variant in loaded["errors"]:
+				errors.append(str(e))
+	return _legends
+
+
 static func ok() -> bool:
 	_load()
 	shop()
@@ -108,6 +122,7 @@ static func ok() -> bool:
 	weekly()
 	unlocks()
 	levels()
+	legends()
 	return errors.is_empty()
 
 

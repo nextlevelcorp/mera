@@ -49,6 +49,7 @@ var _pliers: MeshInstance3D
 var _grip := 0.0             ## the left hand: 0 away, 1 on the fish
 var _tool := 0.0             ## the right hand: 0 away, 1 at the hook
 var _fill: OmniLight3D
+var _net: Node3D             ## the drop net under a named big fish
 var _warm := 0               ## frames left of the first, hidden drawing (warm)
 var _grip_for := -1.0
 var _grip_xf := Transform3D.IDENTITY
@@ -85,6 +86,8 @@ func release() -> void:
 	ring = Vector4.ZERO
 	if _set != null:
 		_set.visible = false
+	if _net != null:
+		_net.visible = false
 
 
 func set_fish(species_id: String, length_cm: float) -> void:
@@ -150,6 +153,24 @@ func pose_landing(v: LandingView) -> void:
 		_pose_hanging(v, stage, edge)
 	if v.end() == "over":
 		_pose_over(v)
+	_pose_net(v)
+
+
+## The drop net a neighbour lowers for a big fish: its ring round the fish's
+## tail, the bag under it and three cords to one rope up the wall. It goes
+## with the fish over the rail and stays down if the fish falls off.
+func _pose_net(v: LandingView) -> void:
+	if _net == null:
+		if not v.net:
+			return
+		_net = DropNet.new()
+		add_child(_net)
+	_net.visible = v.net and not v.beach and (v.end() != "over" or v.end_t() < LandingView.OVER_S * 0.6)
+	if not _net.visible or v.end() == "fall":
+		return
+	var up := (mouth - tail).normalized()
+	var at := mouth.lerp(tail, 0.62)
+	_net.transform = Transform3D(Basis(Quaternion(Vector3.UP, up.lerp(Vector3.UP, 0.6).normalized())).scaled(Vector3.ONE * _length), at)
 
 
 ## Hung from the line, turning on it, kicking an S down its body.

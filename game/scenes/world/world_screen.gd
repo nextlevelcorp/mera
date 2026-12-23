@@ -574,6 +574,11 @@ func talk_target() -> Dictionary:
 	return {}
 
 
+## Whether this person has something new to tell about the big fish here.
+func has_story(npc_id: String) -> bool:
+	return Legends.clue_from(_shop.legend, npc_id, Profile.save, _quests) != ""
+
+
 ## The indices of today's finds here that were picked up.
 func _taken_here() -> Array:
 	var key := "%s %s" % [area.id, Time.get_date_string_from_system()]
@@ -1089,6 +1094,9 @@ func _draw() -> void:
 			_cast(it[1], it[2], sun)
 	for it: Array in items:
 		_draw_item(it[1], it[2], lit)
+	for n: Dictionary in _npcs:
+		if _npc_state[n["id"]]["present"] and has_story(n["id"]):
+			WorldPainter.story_mark(self, _npc_state[n["id"]]["pos"], _time)
 	for b: Dictionary in life.birds:
 		if b["air"]:
 			WorldPainter.pigeon(self, b, _time)
@@ -1391,10 +1399,12 @@ func _build_hud() -> void:
 	var local := Regulations.species_at(Db.database(), String(Db.record("spot", area.spot_id).get("jurisdiction", "")))
 	_shop = ShopPanel.new()
 	_shop.species = local
+	_shop.legend = Legends.of_spot(Db.legends(), area.spot_id)
 	_hud.add_child(_shop)
 	_talk = TalkPanel.new()
 	_talk.local_species = local
 	_talk.quests = _quests
+	_talk.legend = _shop.legend
 	_talk.completed.connect(func(q: Dictionary, up: Dictionary) -> void:
 		show_toast(tr("QUEST_DONE_TOAST") % tr(q["title_key"]), 4.0)
 		if int(up["to"]) > int(up["from"]):

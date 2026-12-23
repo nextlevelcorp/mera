@@ -39,6 +39,7 @@ var anchor_button: Button
 var drift_button: Button
 var status_label: Label
 var toast_label: Label
+var name_card: NameCard      ## a named big fish on the hook
 var hint_label: Label
 var move_label: Label   ## the fish's move in a fight: a jump, a dive, a head shake (2026-12-19)
 var tension_label: Label
@@ -141,6 +142,9 @@ func _build_hud() -> void:
 	toast_label = UiTheme.chip(_label(26))
 	toast_label.visible = false
 	column.add_child(toast_label)
+
+	name_card = NameCard.new()
+	add_child(name_card)
 
 	# Fight controls.
 	reel_pad = _pad(tr("FIGHT_REEL"))
@@ -584,3 +588,57 @@ func _label(font_size: int) -> Label:
 	label.add_theme_font_size_override("font_size", font_size)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return label
+
+
+func show_name(title: String, line: String) -> void:
+	name_card.show_name(title, line)
+
+
+## Who is on the hook, across the picture for a moment: a dark band with the
+## name large and the species under it. It opens from the middle, holds and
+## fades, and lets every touch through.
+class NameCard extends Control:
+	const HOLD_S := 2.6
+	const TALL := 132.0
+	var _title := ""
+	var _line := ""
+	var _t := 99.0
+
+	func _init() -> void:
+		set_anchors_preset(Control.PRESET_FULL_RECT)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		visible = false
+
+	func show_name(title: String, line: String) -> void:
+		_title = title
+		_line = line
+		_t = 0.0
+		visible = true
+
+	func _process(delta: float) -> void:
+		if not visible:
+			return
+		_t += delta
+		visible = _t < HOLD_S
+		queue_redraw()
+
+	func _draw() -> void:
+		var open := 1.0 - pow(1.0 - clampf(_t / 0.28, 0.0, 1.0), 3.0)
+		var alpha := smoothstep(HOLD_S, HOLD_S - 0.45, _t)
+		var mid := Vector2(size.x * 0.5, size.y * 0.47)   # under the words of the fight
+		var tall := TALL * open
+		var band := Color(UiTheme.INK, 0.86 * alpha)
+		var clear := Color(UiTheme.INK, 0.0)
+		# The band fades out towards both sides of the screen.
+		for side: float in [-1.0, 1.0]:
+			var near := mid.x + side * size.x * 0.22
+			var far := mid.x + side * size.x * 0.46
+			draw_polygon(PackedVector2Array([Vector2(near, mid.y - tall * 0.5), Vector2(far, mid.y - tall * 0.5), Vector2(far, mid.y + tall * 0.5), Vector2(near, mid.y + tall * 0.5)]), PackedColorArray([band, clear, clear, band]))
+		draw_rect(Rect2(mid.x - size.x * 0.22, mid.y - tall * 0.5, size.x * 0.44, tall), band)
+		if open < 0.6:
+			return
+		var font := get_theme_default_font()
+		var ink := smoothstep(0.15, 0.45, _t) * alpha
+		var big := UiTheme.fit_size(_title, size.x * 0.5, 54)
+		draw_string(font, Vector2(mid.x - size.x * 0.4, mid.y + 10.0), _title, HORIZONTAL_ALIGNMENT_CENTER, size.x * 0.8, big, Color(UiTheme.PEARL, ink))
+		draw_string(font, Vector2(mid.x - size.x * 0.4, mid.y + 46.0), _line, HORIZONTAL_ALIGNMENT_CENTER, size.x * 0.8, 24, Color(UiTheme.BUTTER, ink))

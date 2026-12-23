@@ -185,7 +185,7 @@ static func _catch_does(event: String, need: Dictionary, c: Dictionary) -> bool:
 		"turned_dive":
 			return int(c.get("dives", 0)) > 0
 		"release_undersize":
-			return not c.get("kept", true)
+			return not c.get("kept", true) and not c.has("legend")   # a legend is let go for another reason
 	return false
 
 
