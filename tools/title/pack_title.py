@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""Packs bake_title.gd's raw light layers into the files the title loads.
+
+    python3 -I tools/title/pack_title.py RAW_DIR OUT_DIR
+
+near_<home>.webp        the anglers under an open sky, their coverage in alpha
+near_<home>_light.webp  what each light adds, as a share of that: red the low
+                        sun, green the high one, blue the lamps
+far_<home>.webp, far_<home>_light.webp   the same for the far shore; blue is
+                        its lit windows, alpha how far off (1 near, 0 far)
+A share r is stored as sqrt(r / RANGE) (RANGE as in title.gdshader).
+Everything is mirrored: the bake looks along the rail with the water on the
+right, the title has it on the left.
+"""
+import glob
+import sys
+
+import numpy as np
+from PIL import Image
+from scipy.ndimage import distance_transform_edt
+
+NEAR = (1800, 800)
+FAR = (2048, 410)
+
+
+def linear(path, size):
+    img = np.asarray(Image.open(path).convert("RGBA").transpose(Image.FLIP_LEFT_RIGHT), dtype=np.float32) / 255.0
+    rgb, a = np.where(img[..., :3] <= 0.04045, img[..., :3] / 12.92, ((img[..., :3] + 0.055) / 1.055) ** 2.4), img[..., 3:]
+    h, w = a.shape[:2]
+    # Shrink premultiplied, in linear light, by area.
+    def shrink(x):
+        chans = [np.asarray(Image.fromarray(x[..., i]).resize(size, Image.BOX if w % size[0] == 0 else Image.LANCZOS)) for i in range(x.shape[2])]
+        return np.clip(np.stack(chans, -1), 0, None)
+    return shrink(rgb), shrink(a)[..., 0].clip(0, 1)
+
+
+def spread(rgb, a):
+    """Colour without its coverage; the empty parts take the nearest edge's, so no dark fringe shows."""
+    solid = a > 0.02
+    out = np.where(solid[..., None], rgb / np.maximum(a, 0.02)[..., None], 0)
+    near = distance_transform_edt(a < 0.6, return_distances=False, return_indices=True)
+    return np.where((a < 0.6)[..., None], out[near[0], near[1]], out)
+
+
+RANGE = 6.0
+
+
+def save(path, img, quality, **kw):
+    img.save(path, "WEBP", quality=quality, method=6, exact=True, alpha_quality=95, **kw)
+
+
+def main():
+    raw, out = sys.argv[1:3]
+    for home in sys.argv[3:] or ("istanbul", "sesimbra"):
+        for part, size in (("near", NEAR), ("far", FAR)):
+            stem = f"{raw}/{home}_{part}"
+            skies = sorted(glob.glob(stem + "_sky[0-9][0-9].png"))
+            if not skies:
+                continue
+            total, a = None, None
+            for p in skies:
+                rgb, a = linear(p, size)
+                total = rgb if total is None else total + rgb
+            sky = spread(total / len(skies), a)
+            gain = 0.85 / np.percentile(sky[a > 0.6], 99)
+            colour = Image.fromarray((np.clip(sky * gain, 0, 1) ** (1 / 2.2) * 255 + 0.5).astype(np.uint8), "RGB")
+            colour.putalpha(Image.fromarray((a * 255 + 0.5).astype(np.uint8)))
+            save(f"{out}/{part}_{home}.webp", colour, 88)
+            lum = sky.mean(-1) + 0.004
+            chans = []
+            for name in ("low", "high", "lamp" if part == "near" else "aux"):
+                rgb, _ = linear(f"{stem}_{name}.png", size)
+                rgb = spread(rgb, a)
+                if name == "aux":
+                    chans.append(np.where(a > 0.02, rgb[..., 0], 0) ** (1 / 2.2))
+                    depth = np.where(a > 0.5, rgb[..., 1] ** (1 / 2.2), 0)
+                    depth = 1.0 - depth
+                else:
+                    r = rgb.mean(-1) / lum
+                    print(home, part, name, "share 99%% %.2f" % np.percentile(r[a > 0.6], 99))
+                    chans.append(np.sqrt(np.clip(r / RANGE, 0, 1)))
+            light = Image.fromarray((np.clip(np.stack(chans, -1), 0, 1) * 255 + 0.5).astype(np.uint8), "RGB")
+            if part == "far":
+                light.putalpha(Image.fromarray((depth * 255 + 0.5).astype(np.uint8)))
+            save(f"{out}/{part}_{home}_light.webp", light, 88)
+
+
+main()

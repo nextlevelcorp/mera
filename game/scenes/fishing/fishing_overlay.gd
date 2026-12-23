@@ -44,11 +44,12 @@ func _draw() -> void:
 	_edge.visible = danger > 0.0
 	if danger > 0.0:
 		(_edge.material as ShaderMaterial).set_shader_parameter("amount", danger * (0.55 + 0.15 * sin(scr._time * 9.0)))
-	if scr._water.shot.is_on():
-		# The camera is at the fish: nothing here is where it draws it.
+	if scr._water.shot.is_on() or scr.arriving():
+		# The camera is at the fish, or not here yet: nothing is where this draws it.
 		if scr._water.stage != null:
 			scr._water.stage.pose(scr._neighbours.people, scr._time)
-		scr._water.rig3d.pose(scr._rig, scr._rod.points(), size)
+		if not scr.arriving() or scr._water.rig3d.visible:   # posing shows it
+			scr._water.rig3d.pose(scr._rig, scr._rod.points(), size)
 		return
 	draw_set_transform_matrix(scr.feel.transform(size))   # the camera's crop
 	match scr.phase:
