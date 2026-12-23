@@ -1,38 +1,211 @@
 class_name TitleScene
 extends Control
-## The title's backdrop (owner, 2026-12-12: "cuter, minimal, fun but
-## professional"): the Golden Horn at first light, drawn, not painted, in
-## the interface's pastels (docs/design/sedef.md). A pale sky over a skyline
-## of domes, minarets and the Galata Tower, the sun low on the water with its
-## glitter, a float bobbing in its rings, and now and then a small fish
-## jumping. Motion follows simple oscillation and
-## projectile paths (pillar 3). An illustration of the place, not a survey.
-## The skyline is the home shore's (Homes): Istanbul's, or Sesimbra's castle,
-## white town and fishing boats.
+## The title's picture (2026-12-23, over the drawn skyline of 2026-12-12):
+## anglers at the home shore's edge with the far shore behind them, in the
+## hour and weather it is there now. The people, the place and the far shore
+## are baked once into light layers (tools/title), and title.gdshader lights
+## them for any sky. What moves is drawn here: the gulls, the lines and their
+## floats, and the fish the second angler has on, which jumps now and then.
+## An illustration of the places, not a survey (design fill).
 
+## The catch card's sky, in the interface's pastels (docs/design/sedef.md).
 const SKY_TOP := Color("b9c4ec")
-const SKY_MID := Color("f1c5d3")
 const SKY_LOW := Color("fde6bf")
-const SEA_TOP := Color("b9dcdc")
-const SEA_LOW := Color("6fa3b8")
-const SKYLINE := Color("877ba5")
-const SUN := Color("fff1c4")
-const FLOAT_RED := Color("ee7f72")
-const FISH := Color("dbe9ee")
+
+const SHADER := preload("res://ui/title.gdshader")
+const DIR := "res://assets/title/"
+const WIDE := 2.25                  ## the picture's width over its height (title.gdshader)
+const HORIZON := 0.53
+const FOCUS := 0.38                 ## the first angler on the picture; kept in the screen's left third
+const JUMP_S := 0.9
+
+## Each home's picture: the rods' tips with where their lines meet the water
+## (Vector4 on the picture, as printed by the bake; the second is the one
+## with the fish) and the lamps' globes.
+const PLACES := {
+	"istanbul": {
+		"lines": [Vector4(0.0882, 0.3536, -0.05, 0.80), Vector4(0.2891, 0.4205, 0.225, 0.80), Vector4(0.3752, 0.4232, 0.262, 0.685), Vector4(0.4578, 0.4552, 0.149, 0.690), Vector4(0.5204, 0.467, 0.300, 0.625), Vector4(0.5743, 0.4883, 0.217, 0.612)],
+		"lamps": [Vector3(0.6967, 0.3425, 0.16), Vector3(0.718, 0.425, 0.08), Vector3(0.727, 0.46, 0.05)],
+	},
+	"sesimbra": {
+		"lines": [Vector4(0.0885, 0.3535, -0.05, 0.80), Vector4(0.3502, 0.435, 0.235, 0.80), Vector4(0.4587, 0.4472, 0.180, 0.685), Vector4(0.5455, 0.4778, 0.291, 0.655), Vector4(0.5871, 0.4856, 0.312, 0.618), Vector4(0.6316, 0.5021, 0.215, 0.605)],
+		"lamps": [],
+	},
+}
+const FISH_ON := 1
+
+## The light of each slot (design fill, tuned by eye on screenshots): the sky
+## from the top down, the clouds, the sea, the sun or moon and the light the
+## layers get. "dark": the title's words turn light.
+const SLOTS := {
+	"dawn": {
+		"sky_top": Color("90a6de"), "sky_mid": Color("eab6cd"), "sky_low": Color("ffdba6"),
+		"cloud_lit": Color("ffeeda"), "cloud_dark": Color("bf9fc4"), "cover": 0.36,
+		"sea_far": Color("a3b4cc"), "sea_near": Color("35657f"),
+		"sun_pos": Vector3(0.685, 0.405, 0.032), "sun_colour": Color(1.0, 0.82, 0.52), "sun_power": 1.0, "stars": 0.0,
+		"ambient": Color(0.27, 0.27, 0.42), "low": Color(1.25, 0.72, 0.38), "high": Color(0, 0, 0), "lamp": Color(0.12, 0.08, 0.04),
+		"windows": 0.30, "haze": Color("eec2cb"), "haze_far": 0.40, "dark": false,
+	},
+	"day": {
+		"sky_top": Color("4a93da"), "sky_mid": Color("8fc4ec"), "sky_low": Color("dceef2"),
+		"cloud_lit": Color("ffffff"), "cloud_dark": Color("b9cde2"), "cover": 0.34,
+		"sea_far": Color("64a8ca"), "sea_near": Color("15597c"),
+		"sun_pos": Vector3(0.62, -0.10, 0.03), "sun_colour": Color(1.0, 0.95, 0.80), "sun_power": 0.5, "stars": 0.0,
+		"ambient": Color(0.26, 0.32, 0.42), "low": Color(0, 0, 0), "high": Color(0.36, 0.33, 0.27), "lamp": Color(0, 0, 0),
+		"windows": 0.0, "haze": Color("c3dceb"), "haze_far": 0.30, "dark": false,
+	},
+	"evening": {
+		"sky_top": Color("4b4d96"), "sky_mid": Color("d47a8c"), "sky_low": Color("ffb765"),
+		"cloud_lit": Color("ffb98a"), "cloud_dark": Color("74558a"), "cover": 0.40,
+		"sea_far": Color("ad7886"), "sea_near": Color("2a3c62"),
+		"sun_pos": Vector3(0.685, 0.42, 0.038), "sun_colour": Color(1.0, 0.62, 0.28), "sun_power": 1.0, "stars": 0.10,
+		"ambient": Color(0.135, 0.115, 0.215), "low": Color(1.45, 0.62, 0.22), "high": Color(0, 0, 0), "lamp": Color(0.50, 0.32, 0.15),
+		"windows": 0.70, "haze": Color("d98a80"), "haze_far": 0.36, "dark": true,
+	},
+	"night": {
+		"sky_top": Color("0a1830"), "sky_mid": Color("142848"), "sky_low": Color("294468"),
+		"cloud_lit": Color("3a5278"), "cloud_dark": Color("13233b"), "cover": 0.30,
+		"sea_far": Color("1d3555"), "sea_near": Color("08172b"),
+		"sun_pos": Vector3(1.19, 0.13, 0.026), "sun_colour": Color(0.72, 0.80, 0.95), "sun_power": 0.62, "stars": 1.0,
+		"ambient": Color(0.030, 0.045, 0.082), "low": Color(0.12, 0.16, 0.24), "high": Color(0, 0, 0), "lamp": Color(0.95, 0.60, 0.29),
+		"windows": 1.0, "haze": Color("1d3454"), "haze_far": 0.36, "dark": true,
+	},
+}
+const COLOURS: Array[String] = ["sky_top", "sky_mid", "sky_low", "cloud_lit", "cloud_dark", "sea_far", "sea_near", "haze"]
+const LIGHTS := {"ambient": "ambient", "low": "low_light", "high": "high_light", "lamp": "lamp_light"}
 
 ## "istanbul" or "sesimbra" (Homes' look).
 var look := "istanbul":
 	set(value):
 		look = value
-		queue_redraw()
+		_dress()
+		set_sky(slot, weather)
+var slot := "dawn"
+var weather := "clear"
+var _mats: Array[ShaderMaterial] = []   # the sky, shore and sea; then the anglers, over what is drawn here
+var _dressed := ""                  # the look whose layers are loaded
 var _t := 0.0
 var _jump_at := 2.5
-var _jump_x := 0.62
+var _crop := Rect2(0, 0, 1, 1)
 
 
 func _init() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for front: bool in [false, true]:
+		var mat := ShaderMaterial.new()
+		mat.shader = SHADER
+		mat.set_shader_parameter("front", front)
+		_mats.append(mat)
+		var view := ColorRect.new()
+		view.material = mat
+		view.show_behind_parent = not front
+		view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		view.set_anchors_preset(Control.PRESET_FULL_RECT)
+		add_child(view)
+	_mats[0].set_shader_parameter("ripple", SeaMaps.ripple())
+	_mats[0].set_shader_parameter("cloud", SeaMaps.cloud())
+	set_sky(slot, weather)
+
+
+## The layers are big (24 MB of video memory), so they are held only while
+## the picture shows: fishing needs that memory.
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_VISIBILITY_CHANGED, NOTIFICATION_ENTER_TREE:
+			_dress()
+		NOTIFICATION_RESIZED:
+			_crop = crop_for(size)
+			_param("crop", Vector4(_crop.position.x, _crop.position.y, _crop.size.x, _crop.size.y))
+
+
+func _dress() -> void:
+	var want := look if is_inside_tree() and is_visible_in_tree() else ""
+	if want == _dressed or _mats.is_empty():
+		return
+	_dressed = want
+	for i in 2:
+		var part: String = ["far", "near"][i]
+		_mats[i].set_shader_parameter(part + "_tex", load(DIR + "%s_%s.webp" % [part, want]) if want != "" else null)
+		_mats[i].set_shader_parameter(part + "_light", load(DIR + "%s_%s_light.webp" % [part, want]) if want != "" else null)
+	_send_lamps()
+
+
+func _param(id: String, value: Variant) -> void:
+	for m in _mats:
+		m.set_shader_parameter(id, value)
+
+
+## The part of the picture a control of this size shows: all of its height
+## (or all of its width on a very wide one), with the first angler in the
+## left third.
+static func crop_for(area: Vector2) -> Rect2:
+	var aspect := area.x / maxf(area.y, 1.0)
+	if aspect >= WIDE:
+		var tall := WIDE / aspect
+		return Rect2(0.0, HORIZON * (1.0 - tall), 1.0, tall)
+	var across := aspect / WIDE
+	return Rect2(clampf(FOCUS - 0.30 * across, 0.0, 1.0 - across), 0.0, across, 1.0)
+
+
+## The hour (SLOTS) and the weather (Weather.KINDS) the picture shows.
+func set_sky(at_slot: String, kind: String = "clear", wind: float = 0.2) -> void:
+	slot = at_slot if SLOTS.has(at_slot) else "dawn"
+	weather = kind if WaterView.SKIES.has(kind) else "clear"
+	var s: Dictionary = SLOTS[slot]
+	var w: Dictionary = WaterView.SKIES[weather]
+	var grey := float(w["grey"])
+	for id in COLOURS:
+		_param(id, _vec(greyed(s[id], grey)))
+	# Under cloud the sun's own light is gone and the sky's evens out.
+	var open := pow(1.0 - grey, 1.5)
+	for id: String in LIGHTS:
+		var c: Color = s[id]
+		if id == "ambient":
+			c = greyed(c, grey * 0.8) * (1.0 + 0.25 * grey)
+		elif id != "lamp":
+			c = c * open
+		elif (PLACES[look]["lamps"] as Array).is_empty():
+			c = c * 0.45                 # only the angler's own lantern there
+		_param(LIGHTS[id], _vec(c))
+	_param("sun_pos", s["sun_pos"])
+	_param("sun_colour", _vec(s["sun_colour"]))
+	_param("sun_power", float(s["sun_power"]) * open)
+	_param("stars", float(s["stars"]) * open)
+	_param("cover", minf(float(s["cover"]) + float(w["cloud"]), 1.0))
+	_param("windows", s["windows"])
+	_param("haze_far", lerpf(float(s["haze_far"]), 0.62, float(w["rain"])))
+	_param("veil", float(w["veil"]) if weather == "fog" else 0.0)
+	_param("rain", w["rain"])
+	_param("wind", wind)
+	_send_lamps()
+	queue_redraw()
+
+
+## The words over the sky must be light ones.
+func is_dark() -> bool:
+	return bool(SLOTS[slot]["dark"])
+
+
+## A colour as it is under cloud: its own brightness, a little less, with
+## little of its hue.
+static func greyed(c: Color, grey: float) -> Color:
+	var l := c.get_luminance()
+	return c.lerp(Color(l * 0.90, l * 0.94, l * 1.0), grey * 0.85).lerp(Color.BLACK, grey * 0.12)
+
+
+static func _vec(c: Color) -> Vector3:
+	return Vector3(c.r, c.g, c.b)
+
+
+## The lamps' halos, once the lamps are on.
+func _send_lamps() -> void:
+	var on := (SLOTS[slot]["lamp"] as Color).r > 0.3
+	var out: Array[Vector3] = []
+	for i in 3:
+		var at: Array = PLACES[look]["lamps"]
+		out.append(at[i] if on and i < at.size() else Vector3.ZERO)
+	_param("lamps", out)
 
 
 func _process(delta: float) -> void:
@@ -41,237 +214,127 @@ func _process(delta: float) -> void:
 	_t += delta
 	if _t > _jump_at + JUMP_S:
 		_jump_at = _t + 4.0 + fmod(_t * 7.31, 3.0)   # every four to seven seconds
-		# Beside the keys, which cover the middle of the water: left or right.
-		var side := fmod(_t * 0.618, 1.0)
-		_jump_x = 0.07 + side * 0.12 if side < 0.5 else 0.81 + (side - 0.5) * 0.24
+	_param("time", _t)
 	queue_redraw()
 
 
-const JUMP_S := 0.9
+## Where the first angler stands on this control.
+func angler_on_screen() -> Vector2:
+	return _at(Vector2(FOCUS, 0.55))
+
+
+## A point of the picture on this control.
+func _at(p: Vector2) -> Vector2:
+	return (p - _crop.position) / _crop.size * size
 
 
 func _draw() -> void:
-	var w := size.x
-	var h := size.y
-	var horizon := h * 0.6
-	_gradient(Rect2(0, 0, w, horizon * 0.55), SKY_TOP, SKY_MID)
-	_gradient(Rect2(0, horizon * 0.55, w, horizon * 0.45), SKY_MID, SKY_LOW)
-	var sun := Vector2(w * 0.74, horizon - h * 0.035)
-	draw_circle(sun, h * 0.11, Color(SUN, 0.18))
-	draw_circle(sun, h * 0.075, Color(SUN, 0.35))
-	draw_circle(sun, h * 0.05, SUN)
-	_gulls(w, h)
-	if look == "sesimbra":
-		_skyline_sesimbra(w, horizon)
-	else:
-		_skyline(w, horizon)
-	_gradient(Rect2(0, horizon, w, h - horizon), SEA_TOP, SEA_LOW)
-	_glitter(sun.x, horizon, w, h)
-	if look == "sesimbra":
-		_boats(w, horizon)
-	_float(Vector2(w * 0.12, horizon + (h - horizon) * 0.45), h)
-	_jump(w, horizon, h)
+	var s := size.y / _crop.size.y / 720.0       # a design pixel here
+	_gulls(s)
+	var lines: Array = PLACES[look]["lines"]
+	for i in lines.size():
+		if i == FISH_ON:
+			_fish_line(lines[i], s)
+		else:
+			_float_line(lines[i], s, i)
 
 
-func _gradient(r: Rect2, top: Color, bottom: Color) -> void:
-	var pts := PackedVector2Array([r.position, r.position + Vector2(r.size.x, 0), r.end, r.position + Vector2(0, r.size.y)])
-	draw_polygon(pts, PackedColorArray([top, top, bottom, bottom]))
+func _ink(alpha: float) -> Color:
+	return Color(0.93, 0.95, 1.0, alpha) if is_dark() else Color(0.98, 0.99, 1.0, alpha)
 
 
-## Domes, minarets and the Galata Tower against the sky, low and soft.
-func _skyline(w: float, base: float) -> void:
-	var u := w / 1280.0
-	var far := Color(SKYLINE, 0.55)
-	# The far hills of the old city.
-	var hill := PackedVector2Array([Vector2(0, base)])
-	for i in 33:
-		var x := w * float(i) / 32.0
-		hill.append(Vector2(x, base - u * (18.0 + 10.0 * sin(float(i) * 0.9) + 6.0 * sin(float(i) * 2.3))))
-	hill.append(Vector2(w, base))
-	draw_colored_polygon(hill, far)
-	# A mosque: a great dome on its drum, half domes and four minarets.
-	var m := Vector2(w * 0.3, base)
-	_dome(m + Vector2(0, -u * 46), u * 38, SKYLINE)
-	draw_rect(Rect2(m.x - u * 40, m.y - u * 46, u * 80, u * 46), SKYLINE)
-	_dome(m + Vector2(-u * 52, -u * 26), u * 20, SKYLINE)
-	_dome(m + Vector2(u * 52, -u * 26), u * 20, SKYLINE)
-	draw_rect(Rect2(m.x - u * 74, m.y - u * 26, u * 148, u * 26), SKYLINE)
-	for dx: float in [-92.0, -62.0, 62.0, 92.0]:
-		_minaret(Vector2(m.x + u * dx, base), u * (96.0 if absf(dx) > 80.0 else 82.0), u)
-	# The Galata Tower on its hill across the water: a round shaft and a cone.
-	var g := Vector2(w * 0.58, base - u * 22)
-	var hill2 := PackedVector2Array([Vector2(w * 0.5, base), Vector2(w * 0.56, base - u * 24), Vector2(w * 0.62, base - u * 22), Vector2(w * 0.68, base)])
-	draw_colored_polygon(hill2, SKYLINE)
-	draw_rect(Rect2(g.x - u * 10, g.y - u * 66, u * 20, u * 66), SKYLINE)
-	draw_rect(Rect2(g.x - u * 13, g.y - u * 72, u * 26, u * 7), SKYLINE)
-	draw_colored_polygon(PackedVector2Array([Vector2(g.x - u * 12, g.y - u * 72), Vector2(g.x, g.y - u * 100), Vector2(g.x + u * 12, g.y - u * 72)]), SKYLINE)
-	# Roofs along the shore.
-	for i in 26:
-		var x := w * (0.02 + float(i) * 0.038)
-		var rh := u * (8.0 + fmod(float(i) * 5.7, 9.0))
-		draw_rect(Rect2(x, base - rh, u * 34, rh), Color(SKYLINE, 0.85))
+## A line from a rod's tip to its float, hanging a little, the float riding
+## the swell in its rings.
+func _float_line(l: Vector4, s: float, i: int) -> void:
+	var far := clampf((l.w - HORIZON) * 5.5, 0.25, 1.2)       # nearer is bigger
+	var tip := _at(Vector2(l.x, l.y))
+	var foot := _at(Vector2(l.z, l.w)) + Vector2(1.5 * sin(_t * 0.7 + i), 3.0 * sin(_t * 1.5 + i * 1.7)) * s * far
+	_hang(tip, foot, 14.0 * s, s)
+	for k in 2:
+		var age := fmod(_t * 0.45 + float(k) * 0.5 + i * 0.23, 1.0)
+		_ring(foot, (5.0 + 26.0 * age) * s * far, 0.42 * (1.0 - age))
+	draw_circle(foot, 4.6 * s * far, Color("e9685a").lerp(Color.BLACK, 0.45 if slot == "night" else 0.0))
+	draw_rect(Rect2(foot + Vector2(-0.8, -10.0) * s * far, Vector2(1.6, 7.0) * s * far), Color("fff4e0", 0.9))
 
 
-const TOWN := Color("fff3e6")   # whitewash in the first light
-const ROOF := Color("d99583")
-
-
-## Sesimbra: the castle's walls and towers on the hill, the town's white
-## houses stepping down to the bay, the fort on the front and fishing boats
-## at their moorings.
-func _skyline_sesimbra(w: float, base: float) -> void:
-	var u := w / 1280.0
-	# The hills behind the bay, higher than the Golden Horn's.
-	var hill := PackedVector2Array([Vector2(0, base)])
-	for i in 33:
-		var t := float(i) / 32.0
-		hill.append(Vector2(w * t, base - u * (30.0 + 74.0 * exp(-pow((t - 0.2) / 0.18, 2.0)) + 8.0 * sin(t * 11.0))))
-	hill.append(Vector2(w, base))
-	draw_colored_polygon(hill, Color(SKYLINE, 0.55))
-	# The castle hill, and the castle on it: a wall with merlons between
-	# square towers.
-	var c := Vector2(w * 0.2, base - u * 104.0)
-	draw_colored_polygon(PackedVector2Array([Vector2(w * 0.02, base), Vector2(c.x - u * 96, c.y + u * 8), Vector2(c.x + u * 96, c.y + u * 8), Vector2(w * 0.44, base)]), SKYLINE)
-	draw_rect(Rect2(c.x - u * 80, c.y - u * 22, u * 160, u * 30), SKYLINE)
-	for i in 16:
-		draw_rect(Rect2(c.x - u * 80 + float(i) * u * 10.0, c.y - u * 28, u * 5, u * 6), SKYLINE)
-	for dx: float in [-80.0, -24.0, 36.0, 76.0]:
-		var top := c.y - u * (40.0 if dx != -24.0 else 52.0)
-		draw_rect(Rect2(c.x + u * dx - u * 9, top, u * 18, c.y - top + u * 8), SKYLINE)
-		for m in 3:
-			draw_rect(Rect2(c.x + u * dx - u * 9 + float(m) * u * 7.0, top - u * 5, u * 4, u * 5), SKYLINE)
-	# White houses over the hillside below the castle, the far ones first,
-	# and a row along the front.
-	var houses: Array[Vector3] = []
-	for i in 110:
-		var x := w * (0.03 + _hash(float(i)) * 0.42)
-		var t := clampf(absf(x - c.x) / (w * 0.24), 0.0, 1.0)
-		var slope := lerpf(c.y + u * 16.0, base, t * t * (3.0 - 2.0 * t))
-		houses.append(Vector3(x, lerpf(slope + u * 6.0, base, sqrt(_hash(float(i) + 0.5))), float(i)))
-	for i in 18:
-		houses.append(Vector3(w * (0.44 + float(i) * 0.012), base, 200.0 + float(i)))
-	houses.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.y < b.y)
-	for hp: Vector3 in houses:
-		var hw := u * (8.0 + _hash(hp.z + 0.25) * 8.0)
-		var hh := u * (6.0 + _hash(hp.z + 0.75) * 7.0)
-		draw_rect(Rect2(hp.x - hw * 0.5, hp.y - hh, hw, hh + u), Color(TOWN, 0.95))
-		draw_rect(Rect2(hp.x - hw * 0.5 - u, hp.y - hh - u * 2.0, hw + u * 2.0, u * 2.5), ROOF)
-	# The fort on the front: low walls and a bastion at the water.
-	var f := Vector2(w * 0.5, base)
-	draw_rect(Rect2(f.x - u * 46, f.y - u * 16, u * 92, u * 16), Color(TOWN, 0.85))
-	draw_colored_polygon(PackedVector2Array([Vector2(f.x + u * 46, f.y), Vector2(f.x + u * 46, f.y - u * 16), Vector2(f.x + u * 64, f.y - u * 8), Vector2(f.x + u * 64, f.y)]), Color(TOWN, 0.85))
-	for i in 9:
-		draw_rect(Rect2(f.x - u * 46 + float(i) * u * 11.0, f.y - u * 20, u * 6, u * 4), Color(TOWN, 0.85))
-
-
-## Sesimbra's fishing boats at their moorings, on the water: a hull, a
-## wheelhouse and a mast each, bobbing.
-func _boats(w: float, base: float) -> void:
-	var u := w / 1280.0
-	for i in 5:
-		var b := Vector2(w * (0.6 + float(i) * 0.075), base + u * (10.0 + fmod(float(i) * 7.0, 9.0)))
-		var bob := sin(_t * 1.3 + float(i)) * u * 1.5
-		var hull := PackedVector2Array([b + Vector2(-u * 22, bob), b + Vector2(u * 22, bob), b + Vector2(u * 15, u * 8 + bob), b + Vector2(-u * 16, u * 8 + bob)])
-		draw_colored_polygon(hull, SKYLINE)
-		draw_rect(Rect2(b.x - u * 6, b.y - u * 8 + bob, u * 12, u * 8), SKYLINE)
-		draw_line(b + Vector2(u * 2, -u * 8 + bob), b + Vector2(u * 2, -u * 34 + bob), SKYLINE, maxf(u * 2.0, 1.0))
-
-
-## A steady pseudo-random number in [0, 1) for a drawing's details.
-static func _hash(v: float) -> float:
-	var x := sin(v * 12.9898) * 43758.5453
-	return x - floorf(x)
-
-
-func _dome(c: Vector2, r: float, col: Color) -> void:
+func _hang(from: Vector2, to: Vector2, sag: float, s: float) -> void:
 	var pts := PackedVector2Array()
-	for i in 17:
-		var a := PI + PI * float(i) / 16.0
-		pts.append(c + Vector2(cos(a), sin(a)) * r)
-	draw_colored_polygon(pts, col)
-	draw_line(c + Vector2(0, -r), c + Vector2(0, -r - r * 0.35), col, maxf(r * 0.08, 1.5))
+	for k in 13:
+		var t := k / 12.0
+		pts.append(from.lerp(to, t) + Vector2(0, sag * 4.0 * t * (1.0 - t)))
+	draw_polyline(pts, _ink(0.20 if is_dark() else 0.38), maxf(1.0 * s, 0.8), true)
 
 
-func _minaret(foot: Vector2, height: float, u: float) -> void:
-	draw_rect(Rect2(foot.x - u * 3, foot.y - height, u * 6, height), SKYLINE)
-	draw_rect(Rect2(foot.x - u * 5, foot.y - height * 0.72, u * 10, u * 3), SKYLINE)
-	draw_colored_polygon(PackedVector2Array([Vector2(foot.x - u * 3.5, foot.y - height), Vector2(foot.x, foot.y - height - u * 18), Vector2(foot.x + u * 3.5, foot.y - height)]), SKYLINE)
+func _ring(at: Vector2, r: float, alpha: float) -> void:
+	var pts := PackedVector2Array()
+	for k in 25:
+		var a := TAU * k / 24.0
+		pts.append(at + Vector2(cos(a) * r, sin(a) * r * 0.32))
+	draw_polyline(pts, _ink(alpha), 1.4, true)
 
 
-## The sun's path on the water: short strokes that shimmer.
-func _glitter(x: float, horizon: float, w: float, h: float) -> void:
-	for i in 26:
-		var k := float(i) / 25.0
-		var y := horizon + 4.0 + (h - horizon) * k * k * 0.9
-		var spread := 12.0 + 140.0 * k
-		var r := fposmod(sin(float(i) * 12.9898) * 43758.5453, 1.0) * 2.0 - 1.0
-		var dx := spread * r + 6.0 * sin(_t * 0.7 + float(i))
-		var len := (10.0 + 40.0 * k) * (0.6 + 0.4 * sin(_t * 2.1 + float(i)))
-		draw_line(Vector2(x + dx - len * 0.5, y), Vector2(x + dx + len * 0.5, y), Color(SUN, 0.4 * (1.0 - k * 0.6)), 1.5 + 1.5 * k, true)
-	# Soft swells across the bay.
-	for j in 6:
-		var y := horizon + (h - horizon) * (0.18 + 0.15 * float(j))
-		var pts := PackedVector2Array()
-		for i in 41:
-			var px := w * float(i) / 40.0
-			pts.append(Vector2(px, y + 3.0 * sin(px * 0.012 + _t * 0.8 + float(j))))
-		draw_polyline(pts, Color(1, 1, 1, 0.05 + 0.015 * float(j)), 2.0, true)
-
-
-## A red and white float riding the swell, with rings spreading from it.
-func _float(at: Vector2, h: float) -> void:
-	var s := h / 720.0
-	var bob := 4.0 * s * sin(_t * 1.6)
-	for i in 3:
-		var age := fmod(_t * 0.5 + float(i) / 3.0, 1.0)
-		var r := (14.0 + 70.0 * age) * s
-		draw_arc(at + Vector2(0, 6.0 * s), r, 0, TAU, 40, Color(1, 1, 1, 0.35 * (1.0 - age)), 2.0, true)
-	var p := at + Vector2(0, bob)
-	draw_line(p + Vector2(0, -44 * s), p + Vector2(0, -20 * s), Color("fff4e0"), 3.0 * s, true)
-	# The float's top above the water: a red cap over a cream band, and the
-	# dark line where it meets the sea.
-	var top := PackedVector2Array()
-	for i in 17:
-		var a := PI + PI * float(i) / 16.0
-		top.append(p + Vector2(cos(a), sin(a)) * 12.0 * s)
-	draw_colored_polygon(top, FLOAT_RED)
-	draw_rect(Rect2(p.x - 12 * s, p.y - 1 * s, 24 * s, 6 * s), Color("fff4e0"))
-	draw_colored_polygon(_ellipse(p + Vector2(0, 6 * s), 17.0 * s, 4.0 * s), Color(SEA_LOW, 0.45))
-
-
-## Now and then a small fish leaps out of the water and back.
-func _jump(w: float, horizon: float, h: float) -> void:
+## The second angler's tight line: it cuts about in the water, and every few
+## seconds the fish on it leaps.
+func _fish_line(l: Vector4, s: float) -> void:
+	var tip := _at(Vector2(l.x, l.y))
+	var base := _at(Vector2(l.z + 0.012 * sin(_t * 0.9) + 0.006 * sin(_t * 2.3), l.w + 0.008 * sin(_t * 0.6)))
 	var k := (_t - _jump_at) / JUMP_S
 	if k < 0.0 or k > 1.0:
+		_hang(tip, base, 0.0, s)
+		for i in 2:
+			var age := fmod(_t * 1.1 + float(i) * 0.5, 1.0)
+			_ring(base, (4.0 + 20.0 * age) * s, 0.55 * (1.0 - age))
 		return
-	var s := h / 720.0
-	var base := Vector2(w * _jump_x, horizon + (h - horizon) * 0.35)
-	var p := base + Vector2(90.0 * s * (k - 0.5), -110.0 * s * 4.0 * k * (1.0 - k))
-	var angle := atan2(-110.0 * 4.0 * (1.0 - 2.0 * k), 90.0)
-	draw_set_transform(p, angle, Vector2.ONE)
-	draw_colored_polygon(_ellipse(Vector2.ZERO, 18.0 * s, 8.0 * s), FISH)
-	draw_colored_polygon(PackedVector2Array([Vector2(-15 * s, 0), Vector2(-28 * s, -9 * s), Vector2(-28 * s, 9 * s)]), FISH)
-	draw_circle(Vector2(9 * s, -2 * s), 2.2 * s, SEA_LOW)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	var p := base + Vector2(80.0 * (k - 0.5), -96.0 * 4.0 * k * (1.0 - k)) * s
+	_hang(tip, p, 0.0, s)
+	_fish(p, atan2(-96.0 * 4.0 * (1.0 - 2.0 * k), 80.0) + 0.25 * sin(_t * 26.0), s)
 	for e: float in [0.0, 1.0]:
-		var age := absf(k - e)
-		if age < 0.35:
-			draw_arc(base + Vector2(90.0 * s * (e - 0.5), 0), (8.0 + 60.0 * age) * s, PI, TAU, 20, Color(1, 1, 1, 0.6 * (1.0 - age / 0.35)), 2.0, true)
+		var age := absf(k - e) / 0.4
+		if age < 1.0:
+			var from := base + Vector2(80.0 * (e - 0.5), 0) * s
+			_ring(from, (8.0 + 34.0 * age) * s, 0.8 * (1.0 - age))
+			for i in 7:
+				var a := -PI * (0.15 + 0.7 * i / 6.0)
+				var d := from + (Vector2(cos(a), sin(a)) * 52.0 * age + Vector2(0, 46.0 * age * age)) * s
+				draw_circle(d, 2.0 * s * (1.0 - age), _ink(0.8 * (1.0 - age)))
 
 
-func _ellipse(c: Vector2, rx: float, ry: float) -> PackedVector2Array:
+## A silver fish, dark along the back, pointing along angle.
+func _fish(at: Vector2, angle: float, s: float) -> void:
+	var dim := 0.45 if slot == "night" else 0.9
+	var back := Color(0.36, 0.47, 0.56) * dim
+	var belly := Color(0.96, 0.97, 0.98) * dim
+	draw_set_transform(at, angle, Vector2(s, s) * (1.0 if cos(angle) >= 0.0 else 1.0))
 	var pts := PackedVector2Array()
-	for i in 20:
-		var a := TAU * float(i) / 20.0
-		pts.append(c + Vector2(cos(a) * rx, sin(a) * ry))
-	return pts
+	var cols := PackedColorArray()
+	for i in 24:
+		var a := TAU * i / 24.0
+		var x := cos(a)
+		var r := 7.4 * (1.0 - 0.28 * x * absf(x)) * (0.55 + 0.45 * (1.0 + x) * 0.5 + 0.18 * (1.0 - x * x))
+		pts.append(Vector2(x * 19.0, sin(a) * r))
+		cols.append(Color(back.lerp(belly, clampf(0.5 + sin(a) * 1.1, 0.0, 1.0)), 1.0))
+	draw_polygon(pts, cols)
+	draw_colored_polygon(PackedVector2Array([Vector2(-16, 0), Vector2(-28, -9), Vector2(-24, 0), Vector2(-28, 9)]), Color(back, 1.0))
+	draw_colored_polygon(PackedVector2Array([Vector2(5, -6.6), Vector2(-3, -11), Vector2(-7, -5.4)]), Color(back, 1.0))
+	draw_circle(Vector2(13.5, -1.6), 1.5, Color("1c2733"))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-func _gulls(w: float, h: float) -> void:
-	for i in 2:
-		# Over the sun's side of the sky, clear of the name.
-		var x := w * 0.66 + fposmod(w * 0.1 * float(i) + _t * (14.0 + 5.0 * float(i)), w * 0.38)
-		var y := h * (0.1 + 0.08 * float(i)) + 6.0 * sin(_t * 0.9 + float(i))
-		var flap := 5.0 * sin(_t * 5.0 + float(i) * 2.0)
-		var c := Color(SKY_TOP.darkened(0.3), 0.7)
-		draw_polyline(PackedVector2Array([Vector2(x - 12, y - flap), Vector2(x, y), Vector2(x + 12, y - flap)]), c, 2.5, true)
+## Gulls gliding over the water: long bent wings that beat a few times, then
+## hold still.
+func _gulls(s: float) -> void:
+	if weather == "fog":
+		return
+	var c: Color = (Color("ffffff") if not is_dark() else Color("aab6cc")).lerp(SLOTS[slot]["sky_mid"], 0.2)
+	var tip := Color(c.lerp(Color("2b3542"), 0.75), 0.95)
+	for i in 3:
+		var u := fposmod(0.31 * i + _t * (0.012 + 0.003 * i), 1.25) - 0.1
+		var at := _at(Vector2(0.98 - u, 0.20 + 0.055 * i + 0.012 * sin(_t * 0.5 + i * 2.0)))
+		var lift := 0.55 + sin(_t * 6.5 + i * 2.0) * smoothstep(0.1, 0.5, sin(_t * 0.55 + i * 1.9))
+		var k := s * (1.9 - 0.4 * i)
+		for side: float in [-1.0, 1.0]:
+			var elbow := Vector2(side * 8.0, -8.5 * lift)
+			var hand := Vector2(side * 21.0, -6.5 * lift + 2.5)
+			draw_colored_polygon(PackedVector2Array([at + Vector2(0, -1.4) * k, at + elbow * k, at + hand * k, at + (elbow + Vector2(-side, 3.4)) * k, at + Vector2(0, 2.0) * k]), c)
+			draw_line(at + elbow.lerp(hand, 0.70) * k, at + hand * k, tip, 1.3 * k, true)
+		draw_colored_polygon(PackedVector2Array([at + Vector2(-6.0, 0.6) * k, at + Vector2(-1, -1.8) * k, at + Vector2(5.0, 0.2) * k, at + Vector2(-1, 2.4) * k]), c)

@@ -377,6 +377,11 @@ func set_fish_shadow(spine: PackedVector2Array, radius_m: float, strength: float
 	_sea.set_shader_parameter("shadow_count", out.size())
 
 
+## A node of its own in the 3D scene (Arrival).
+func add_to_scene(node: Node3D) -> void:
+	_root.add_child(node)
+
+
 func set_view_yaw(yaw: float) -> void:
 	view_yaw = yaw
 	if not shot.is_on():

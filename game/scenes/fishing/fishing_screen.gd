@@ -63,6 +63,7 @@ var _fish: FishBody
 var _water: WaterView
 var _overlay: FishingOverlay
 var _ui: FishingHud
+var _arrival: Arrival            # the camera on its way down to the angler
 ## Widgets the tests and the debug menu read; they live on the HUD.
 var _reel_pad: Control:
 	get: return _ui.reel_pad
@@ -1091,6 +1092,35 @@ func _step_shot(delta: float) -> void:
 	shot.step(delta)
 
 
+## The camera comes down to the water from above (Arrival), with nothing but
+## the place in view; a tap goes straight to the end. Not for a player whose
+## device asks for less motion.
+func arrive() -> void:
+	if _water == null or feel.calm:
+		return
+	_view_yaw = _ready_yaw()
+	_water.set_view_yaw(_view_yaw)
+	_arrival = Arrival.new(_water)
+	_water.add_to_scene(_arrival)
+	_ui.visible = false
+	_overlay.marks.visible = false
+
+
+func arriving() -> bool:
+	return _arrival != null
+
+
+func _step_arrival(delta: float) -> void:
+	if _arrival == null or not _arrival.step(minf(delta, 0.1)):   # a load's long frame does not eat the way down
+		return
+	_arrival.queue_free()
+	_arrival = null
+	_ui.visible = true
+	_ui.modulate.a = 0.0
+	_overlay.marks.visible = true
+	create_tween().tween_property(_ui, "modulate:a", 1.0, 0.35)
+
+
 ## Fish and water effects in the 3D scene this frame (roadmap R6): a fish
 ## under the water is a shadow in the sea shader, one in the air (a jump) is
 ## a lit mesh, and the rings and boils are drawn by the sea itself. A fish on
@@ -1336,6 +1366,10 @@ func _update_motion(delta: float) -> void:
 ## title's root control behind it would also stop it before any unhandled
 ## input (found on 2026-11-20: the two-thumb aim did not work in the browser).
 func _gui_input(event: InputEvent) -> void:
+	if _arrival != null:
+		if (event is InputEventScreenTouch or event is InputEventMouseButton) and event.is_pressed():
+			_arrival.finish()
+		return
 	# The left thumb aims on the gauge at the bottom left, before and while
 	# Cast is held (R19; moved to the left 2026-11-21). The aim stays for the
 	# next cast. Mouse drags count too, for desktop testing.
@@ -1602,6 +1636,7 @@ func _process(delta: float) -> void:
 	_fx.step(delta)
 	_water.splash.step(delta)
 	_step_shot(delta)
+	_step_arrival(real_delta)
 	_step_feel(real_delta)
 	_update_scene_effects()
 	_update_texts()

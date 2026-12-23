@@ -300,6 +300,16 @@ func pause() -> void:
 	_touching = false
 
 
+## The keys and the clock go, the street stays (Main takes its still).
+func pause_hud() -> void:
+	_hud.visible = false
+
+
+## Where the player stands on the screen, the camera's limits included.
+func player_on_screen() -> Vector2:
+	return get_viewport().get_canvas_transform() * (walk.pos * area.px_per_m)
+
+
 ## Back from fishing: the result of the visit as a short toast, the
 ## experience it brought, and a level-up banner when it raised the level.
 ## up: Profile.apply's result ({from, to, money, items, xp}).
@@ -714,7 +724,7 @@ func _update_guide() -> void:
 	if not _guide.visible or not is_inside_tree():
 		return
 	var to: Vector2 = (m["pos"] as Vector2) - walk.pos
-	var player_px := get_viewport().get_canvas_transform() * (walk.pos * area.px_per_m)   # the camera's limits included
+	var player_px := player_on_screen()
 	var dir := to.normalized()
 	_guide.position = player_px + dir * 110.0
 	_guide.rotation = dir.angle()
