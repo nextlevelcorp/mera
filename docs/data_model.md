@@ -322,6 +322,8 @@ A challenge is `CHALLENGE_CASTS` (10) casts at one spot, position and rig under 
 
 `FightFeel.step`: no pulse while `tension_ratio < FEEL_BUZZ_FROM` (0.75). Above it, `u = (ratio - FEEL_BUZZ_FROM) / (1 - FEEL_BUZZ_FROM)`; a pulse of `lerp(FEEL_BUZZ_MS_MIN, FEEL_BUZZ_MS_MAX, u)` ms (12 to 35) fires each time a countdown of `lerp(FEEL_BUZZ_GAP_SLOW_S, FEEL_BUZZ_GAP_FAST_S, u)` s (0.7 to 0.18) runs out, so the rate does not depend on the frame rate. `FightFeel.landing_scale(t)`: the game speed for `t` real seconds after a catch, `lerp(FEEL_LAND_SLOW, 1, (t / FEEL_LAND_S)^2)` (0.35 to 1 over 0.7 s), then 1.
 
+`FightFeel.moment_scale(moment, t)` (2026-12-23) names the moments that slow the clock, `t` in real seconds: `strike` holds FEEL_STRIKE_SLOW (0.06) for FEEL_STRIKE_HOLD_S (0.08 s) and is back at 1 by FEEL_STRIKE_S (0.32 s); `jump` holds FEEL_JUMP_SLOW (0.45) for FEEL_JUMP_HOLD_S (0.7 s) and is back by FEEL_JUMP_S (1.2 s); `land` is `landing_scale`. The way back is `smoothstep`. Only the clock changes: the fight runs on game time with a fixed step, so its result does not. The slowed jump also gives the player about twice the real time to ease the rod. `FightFeel.strike_word(timing_quality)`: "perfect" from FEEL_STRIKE_PERFECT (0.8), "hooked" from FEEL_STRIKE_GOOD (0.45), else "only just". The picture's own reactions (zoom, jolt, shake, the coral edge, splashes, the line's hum) are presentation and hold no rule: `ViewFeel`, `Splash3D`, `SoundDirector`.
+
 ### 5.7.3 Rare fish (2026-12-12, design fill)
 
 `Almanac.is_rare(species)`: `rarity >= RARE_FROM` (15). Today the brown meagre (17), the common pandora (16) and the shi drum (19). The log hides a rare fish's name until it is caught; nothing else uses `rarity`.

@@ -8,6 +8,7 @@ extends Node
 ##   reel loop     line coming in: slower with less effort
 ##   drag clicker  line going out against the drag: faster and louder with speed
 ##   rod creak     tension above 75 % of the line's strength, now and then
+##   strain hum    a tight line sings, higher the nearer it is to breaking
 ##   one-shots     cast swish, lure landing, splashes, line zip on a fast run
 ## Visual only in the sense of pillar 4: calm sounds while waiting, the reel
 ## takes over in the fight. The browser starts audio after the first tap.
@@ -17,10 +18,14 @@ const WAVES: Array[String] = ["wave_01", "wave_02", "wave_03", "wave_04"]
 const ONE_SHOTS: Array[String] = ["lure_drop", "splash", "splash_heavy", "wind_gust", "cast_swish", "rod_creak", "line_zip", "drag_click"]
 const CREAK_SHARE := 0.75
 const ZIP_SPEED_M_S := 1.2
+const HUM_FROM := 0.55
 
 var _wind: AudioStreamPlayer
 var _reel: AudioStreamPlayer
 var _drag: AudioStreamPlayer
+var _hum: AudioStreamPlayer
+var _hum_target_db := -80.0
+var _hum_target_pitch := 1.0
 var _drag_target_db := -80.0
 var _drag_target_pitch := 1.0
 var _creak_clock := 0.0
@@ -44,13 +49,15 @@ func _ready() -> void:
 	_reel.volume_db = -80.0
 	_drag = _player(_load("drag_click", true))
 	_drag.volume_db = -80.0
+	_hum = _player(CueSynth.make("strain"))
+	_hum.volume_db = -80.0
 	for w: String in WAVES:
 		_waves.append(_player(_load(w)))
 	for s: String in ONE_SHOTS:
 		_shots[s] = _player(_load(s))
 	for p: AudioStreamPlayer in [_wind] + _waves:
 		p.bus = AudioBuses.AMBIENCE
-	for p: AudioStreamPlayer in [_reel, _drag] + _shots.values():
+	for p: AudioStreamPlayer in [_reel, _drag, _hum] + _shots.values():
 		p.bus = AudioBuses.EFFECTS
 	_wind.play()
 	set_conditions(_wind_ms, _chop)
@@ -84,6 +91,9 @@ func set_reel(line_rate_m_s: float, active: bool) -> void:
 
 ## tension_ratio: tension over line strength. The rod creaks when it is high.
 func set_tension(tension_ratio: float) -> void:
+	var tight := clampf((tension_ratio - HUM_FROM) / (1.0 - HUM_FROM), 0.0, 1.0)
+	_hum_target_db = linear_to_db(0.04 + 0.30 * tight * tight) if tight > 0.0 else -80.0
+	_hum_target_pitch = 0.9 + 0.8 * tight
 	if tension_ratio >= CREAK_SHARE and _creak_clock <= 0.0:
 		_creak_clock = _rng.randf_range(1.6, 3.0)
 		play("rod_creak", linear_to_db(clampf((tension_ratio - 0.5) * 1.6, 0.3, 0.9)))
@@ -120,6 +130,12 @@ func _process(delta: float) -> void:
 		_drag.play()
 	elif _drag.volume_db <= -70.0 and _drag.playing:
 		_drag.stop()
+	_hum.volume_db = lerpf(_hum.volume_db, _hum_target_db, k)
+	_hum.pitch_scale = lerpf(_hum.pitch_scale, _hum_target_pitch, k)
+	if _hum.volume_db > -60.0 and not _hum.playing:
+		_hum.play()
+	elif _hum.volume_db <= -70.0 and _hum.playing:
+		_hum.stop()
 	_reel.volume_db = lerpf(_reel.volume_db, _reel_target_db, k)
 	_reel.pitch_scale = lerpf(_reel.pitch_scale, _reel_target_pitch, k)
 	if _reel.volume_db > -60.0 and not _reel.playing:

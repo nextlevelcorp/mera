@@ -27,6 +27,11 @@ func splash(screen_pos: Vector2, world: Vector2, strength: float) -> void:
 			"pos": screen_pos, "vel": Vector2(cos(angle), sin(angle)) * speed,
 			"life": life, "max_life": life, "size": _rng.randf_range(1.2, 2.6) * (0.7 + strength),
 		})
+	surface(world, strength)
+
+
+## Only the two rings a splash leaves on the water (Splash3D throws the drops).
+func surface(world: Vector2, strength: float) -> void:
 	add_ring(world, 0.6 + 1.2 * strength, 2.2, 0.9)
 	add_ring(world, 0.3 + 0.6 * strength, 1.6, 0.6)
 

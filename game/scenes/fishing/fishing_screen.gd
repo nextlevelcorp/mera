@@ -18,6 +18,9 @@ const DEBUG_MENU := "res://debug/debug_menu.gd"
 const NEAR_DRAW_M := 4.6  ## drawing depth of the angler's feet; the camera cannot see nearer
 ## The fish body is drawn this many times its size: at true scale a 20 cm fish
 ## seen head-on from the shore is a few pixels across and cannot be read.
+const JUMP_VIEW_SHARE := 0.17   ## how much of the picture's width a jumping fish takes
+const JUMP_SHAKES := 2.5      ## bends to one side and back in one jump
+const JUMP_POINTS := 8
 const FISH_DRAW_SCALE := 2.0
 const POWER_PERIOD_S := 1.4
 const SPEED_UP := 4.0
@@ -153,7 +156,11 @@ var _audio: Dictionary = {}
 var _sound: SoundDirector
 var _last_distance := -1.0
 var _buzz_clock := 0.0     # countdown to the next tension pulse (FightFeel)
-var _land_slow_t := -1.0   # real seconds since the catch; < 0 when not slowed
+var _moment := ""          # the moment the clock slows for (FightFeel.moment_scale), "" when none
+var _moment_t := 0.0       # real seconds into it
+var feel := ViewFeel.new() ## how the picture leans in, jolts and trembles
+var word := ""             ## the big word over the water (the strike), and its age in real seconds
+var word_t := 0.0
 var _stats := FrameStats.new(60.0)
 
 var _was_jumping := false
@@ -268,6 +275,7 @@ func setup(save_path: String = SaveFile.DEFAULT_PATH) -> void:
 	add_child(_motion)
 	apply_conditions()
 	_water.shot.warm()
+	feel.calm = ViewFeel.asked_for_calm()
 	_apply_settings()
 	_build_debug()
 	_set_phase(Phase.READY)
@@ -287,7 +295,7 @@ func _step_shoals(delta: float) -> void:
 	_gulls.update(delta, _shoals)
 	for hit: Vector2 in _gulls.take_dives():
 		_fx.add_ring(hit, 0.3, 1.2, 0.7)
-		_fx.splash(WaterView.project(hit, 0.0, _overlay.size), hit, 0.25)
+		_splash(hit, 0.25)
 	_boil_clock -= delta
 	if _boil_clock <= 0.0:
 		_boil_clock = 0.22
@@ -682,7 +690,7 @@ func _land_lure() -> void:
 		_drift_hint_shown = true
 		_toast(tr("FISH_DRIFT_HINT"), 4.0)
 	var world := Vector2(_lure_x(cast_m), NEAR_DRAW_M + cast_m)
-	_fx.splash(WaterView.project(world, 0.0, _overlay.size), world, 0.4)
+	_splash(world, 0.4)
 	_fx.add_ring(world, 0.6, 1.4, 0.6)
 	_snd("lure_drop", -4.0)
 	_snd("drag_click", -18.0)   # the bail snaps shut
@@ -805,7 +813,8 @@ func _on_wait_event(e: Dictionary) -> void:
 			_tip_vel -= 22.0
 			_rod.kick(6.0)
 			_fx.add_ring(world, 0.7, 1.2, 0.9)
-			_fx.splash(WaterView.project(world, 0.0, _overlay.size), world, 0.35)
+			_splash(world, 0.35)
+			feel.jolt(0.35)
 			_play("take")
 			Input.vibrate_handheld(60)
 			_speed_on = false
@@ -852,6 +861,13 @@ func _start_fight(hooked: Dictionary) -> void:
 	Input.vibrate_handheld(45)
 	_rod.kick(7.0)
 	_buzz_clock = 0.0
+	_toast_s = 0.0   # the call to strike is over
+	_begin_moment("strike")
+	feel.jolt(1.0)
+	if not bool(hooked.get("self_hooked", false)):
+		word = tr(FightFeel.strike_word(float(hooked["timing_quality"]), _k))
+		word_t = 0.0
+		_snd("cast_swish", -8.0)
 	_award({"type": "hooked", "timing": float(hooked["timing_quality"])})
 	_hook_drift_m = float(hooked.get("float_drift_m", 0.0))
 	_hook_distance_m = float(hooked.get("distance_m", 0.0))
@@ -954,7 +970,7 @@ func _finish_fight() -> void:
 			_toast(tr("ALBUM_MEDAL_TOAST") % [tr("ALBUM_MEDAL_%s" % String(_result["medal"]).to_upper()), tr(sp["name_key"])], 3.0)
 		# The catch: a firm buzz and a moment of slow motion.
 		Input.vibrate_handheld(90)
-		_land_slow_t = 0.0
+		_begin_moment("land")
 		if not _landing_view.visible:
 			_open_landing()   # the debug menu lands a fish that is still in the water
 			_landing_view.lift = 1.0
@@ -962,6 +978,7 @@ func _finish_fight() -> void:
 		_set_phase(Phase.LIFT)
 		return
 	if outcome in [FightSim.OUTCOME_LINE_BREAK, FightSim.OUTCOME_LEADER_CUT]:
+		feel.jolt(0.8)
 		# Felt as well as read: the crack, the rod springing back, a buzz.
 		_play("line_break")
 		_rod.kick(-9.0)
@@ -1026,6 +1043,13 @@ func debug_land() -> void:
 		_controller.sim.outcome = FightSim.OUTCOME_LANDED
 
 
+## Debug menu: the fish on the line jumps.
+func debug_jump() -> void:
+	if phase == Phase.FIGHT and _controller != null and not _controller.sim.is_over():
+		_controller.sim.jumping = true
+		_controller.sim.jump_left_s = float(_k["JUMP_S"])
+
+
 ## Debug menu: the unhooking screen for a species without landing one; the
 ## hook's place goes lip, mouth, deep on each press. Nothing is saved.
 func debug_unhook(species_id: String) -> void:
@@ -1079,7 +1103,7 @@ func _update_scene_effects() -> void:
 		if not line_gone:
 			var spine := _fish_spine()
 			if bool(_hud["jumping"]):
-				_show_jumping_fish(spine)
+				_show_jumping_fish()
 			elif _hud["fish_visible"]:
 				shadow = spine
 				shadow_strength = 0.5 + 0.4 * float(_env.get("visibility", 0.5))
@@ -1105,17 +1129,81 @@ func _fish_spine() -> PackedVector2Array:
 	return out
 
 
-## A jump: the fish arcs above the water, nose up on the way up, down on the way down.
-func _show_jumping_fish(spine: PackedVector2Array) -> void:
-	var h := _jump_height()
-	var length := _fish.length_m * FISH_DRAW_SCALE
-	var phase_t := clampf(1.0 - float(_hud["jump_left_s"]) / float(_k["JUMP_S"]), 0.0, 1.0)
-	var pitch := cos(PI * phase_t)
-	var pts := PackedVector3Array()
-	for i in spine.size():
-		var s := float(i) / float(spine.size() - 1)
-		pts.append(Vector3(spine[i].x, h + (0.5 - s) * length * 0.5 * pitch, -spine[i].y))
-	_water.fish_world.show_along(pts, Vector3.UP, length)
+## A jump: the fish clears the water side on, nose up as it leaves and down as
+## it falls back, rolling a little and bending from side to side to throw the
+## hook. The line holds its mouth, so the body swings from there.
+func _show_jumping_fish() -> void:
+	var length := _jump_length()
+	var left := clampf(1.0 - float(_hud["jump_left_s"]) / float(_k["JUMP_S"]), 0.0, 1.0)
+	var pitch := cos(PI * left) * 1.05
+	var side := -1.0 if _fish.heading.x < 0.0 else 1.0
+	var ahead := Vector3(side * cos(pitch), sin(pitch), 0.0)
+	var up := ahead.cross(Vector3(0.0, 0.0, -side)).rotated(ahead, 0.5 * sin(left * 5.0))
+	var across := ahead.cross(up)
+	var whip := 1.25 * sin(left * TAU * JUMP_SHAKES)
+	var at := _fish_world()
+	var p := Vector3(at.x, _jump_height(), -at.y)
+	var pts := PackedVector3Array([p])
+	for i in JUMP_POINTS:
+		var a := whip * (float(i) / JUMP_POINTS - 0.25)
+		p -= (ahead * cos(a) + across * sin(a)) * length / JUMP_POINTS
+		pts.append(p)
+	_water.fish_world.show_along(pts, up, length)
+
+
+## A jumping fish is drawn larger the farther out it is, like the splash it
+## makes (Splash3D.scale_at), so that a jump at 30 m can be read on a phone.
+func _jump_length() -> float:
+	return _fish.length_m * FISH_DRAW_SCALE * Splash3D.scale_at(_fish_world().length())
+
+
+func _begin_moment(moment: String) -> void:
+	_moment = moment
+	_moment_t = 0.0
+
+
+## Water thrown up at a place on the sea, with its rings.
+func _splash(world: Vector2, strength: float) -> void:
+	_water.splash.burst(Vector3(world.x, 0.0, -world.y), strength)
+	_fx.surface(world, strength)
+
+
+## How near the line is to its limit, 0..1, from where the phone starts to buzz.
+func danger() -> float:
+	if phase != Phase.FIGHT or _hud.is_empty() or _hud["outcome"] != "":
+		return 0.0
+	var from := float(_k["FEEL_BUZZ_FROM"])
+	return clampf((float(_hud["tension_ratio"]) - from) / (1.0 - from), 0.0, 1.0)
+
+
+## Where the picture leans this frame: to the flying lure, to a take, to the
+## fish, close in on a jump. Nowhere while the camera is at the fish.
+func _step_feel(dt: float) -> void:
+	var size := _overlay.size
+	if size.x < 2.0:
+		return
+	var zoom := 1.0
+	var at := size * 0.5
+	if not _water.shot.is_on():
+		match phase:
+			Phase.CHARGE:
+				zoom = 1.0 + 0.05 * power_at(_charge_s)
+			Phase.FLIGHT:
+				zoom = 1.10
+				at = at.lerp(_end_pos, 0.6)
+			Phase.WAIT:
+				if _wait_state.get("phase", "") == WaitSim.PHASE_TAKE:
+					zoom = 1.16
+					at = _end_pos
+			Phase.FIGHT:
+				at = WaterView.project(_fish_world(), _jump_height(), size)
+				zoom = 1.08 + 0.06 * danger()
+				if _hud["jumping"]:   # until the fish is JUMP_VIEW_SHARE of the picture's width
+					var wide := (_fish_world().y * WaterView.FOV) * size.x / size.y
+					zoom = clampf(JUMP_VIEW_SHARE * wide / _jump_length(), 1.5, 3.0)
+				feel.shake(0.6 * danger())
+	feel.step(dt, zoom, at / size)
+	_water.set_crop(feel.zoom, feel.looked_at())
 
 
 func _fight_effects(delta: float) -> void:
@@ -1126,18 +1214,21 @@ func _fight_effects(delta: float) -> void:
 	# A jump: the fish leaves the water; the player should ease the rod.
 	var jumping: bool = _hud["jumping"]
 	if jumping != _was_jumping:
-		_fx.splash(WaterView.project(pos, 0.0, _overlay.size), pos, 1.0)
+		_splash(pos, 0.9 if jumping else 1.2)   # it falls back harder than it leaves
 		_fx.add_ring(pos, 0.6, 2.0, 0.8)
+		feel.jolt(0.5)
 		_snd("splash_heavy", -3.0)
 		if jumping:
 			Input.vibrate_handheld(40)
 			_rod.kick(5.0)
+			_begin_moment("jump")
 		_was_jumping = jumping
 	# A dive (owner 2026-12-19: each species reacts its own way): the rod
 	# slams over and the drag gives line as the fish bores for the rocks.
 	var diving: bool = _hud["diving"]
 	if diving and not _was_diving:
 		_rod.kick(6.0)
+		feel.jolt(0.4)
 		_snd("drag_click", -2.0)
 		Input.vibrate_handheld(70)
 	_was_diving = diving
@@ -1167,6 +1258,8 @@ func _fight_effects(delta: float) -> void:
 			Input.vibrate_handheld(int(25.0 + 25.0 * thrash))
 			if float(_hud["lift"]) < 0.2:
 				_snd("splash", -10.0)
+				var at := _water.shot.ring
+				_water.splash.burst(Vector3(at.x, 0.0, at.y), 0.15 + 0.25 * thrash)
 		_was_kicking = _hud["kicking"]
 		return
 	if state == "run" and not _steer_hint_shown and float(_hud["time_s"]) > 1.0:
@@ -1180,7 +1273,7 @@ func _fight_effects(delta: float) -> void:
 	_splash_clock -= delta
 	if _splash_clock <= 0.0 and (state == "thrash" or (_hud["in_landing"] and state != "rest")):
 		_splash_clock = 0.45
-		_fx.splash(WaterView.project(pos, 0.0, _overlay.size), pos, 0.7)
+		_splash(pos, 0.7)
 		_snd("splash_heavy", -8.0)
 		_rod.kick(2.5 if int(_time * 7.0) % 2 == 0 else -2.5)
 
@@ -1421,11 +1514,13 @@ func _step_rod_and_line(delta: float) -> void:
 # ------------------------------------------------------------------ frame
 
 func _process(delta: float) -> void:
-	if _land_slow_t >= 0.0:
-		_land_slow_t += delta / maxf(Engine.time_scale, 0.01)   # real time
-		Engine.time_scale = FightFeel.landing_scale(_land_slow_t, _k)
+	var real_delta := delta / maxf(Engine.time_scale, 0.01)
+	if _moment != "":
+		_moment_t += real_delta
+		Engine.time_scale = FightFeel.moment_scale(_moment, _moment_t, _k)
 		if Engine.time_scale >= 1.0:
-			_land_slow_t = -1.0
+			_moment = ""
+	word_t += real_delta
 	_time += delta
 	_session.add_time(delta)
 	_clock_check_s -= delta
@@ -1484,9 +1579,12 @@ func _process(delta: float) -> void:
 		for e: Dictionary in _neighbours.take_events():
 			_snd("splash", -24.0)   # a neighbour lifts a fish: a distant splash
 	_toast_s = maxf(_toast_s - delta, 0.0)
-	_ui.toast_label.visible = _toast_s > 0.0
+	# Nothing but the jump's own call while a fish is in the air.
+	_ui.toast_label.visible = _toast_s > 0.0 and not (phase == Phase.FIGHT and bool(_hud.get("jumping", false)))
 	_fx.step(delta)
+	_water.splash.step(delta)
 	_step_shot(delta)
+	_step_feel(real_delta)
 	_update_scene_effects()
 	_update_texts()
 	var striking: bool = phase == Phase.WAIT and _wait_state.get("phase", "") == WaitSim.PHASE_TAKE
@@ -1657,7 +1755,7 @@ func _exit_tree() -> void:
 
 func leave() -> void:
 	Engine.time_scale = 1.0
-	_land_slow_t = -1.0
+	_moment = ""
 	if not _session.live.is_empty():
 		_session.release_live()   # a live bait still alive goes back into the bag
 		_store()
