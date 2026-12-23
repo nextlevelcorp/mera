@@ -70,10 +70,10 @@ static func lines(save: Dictionary, species_list: Array = Db.database()["species
 	for item: Dictionary in Db.shop()["lures"]:
 		if Inventory.count(save, item["id"]) == 0:
 			continue
-		var record := Db.record("lure", item["id"])
-		if record.is_empty():
-			record = Db.record("bait", item["id"])
-		tackle.append(TranslationServer.translate("BAG_TACKLE_LINE") % [TranslationServer.translate(record["name_key"]), Inventory.count(save, item["id"])])
+		tackle.append(TranslationServer.translate("BAG_TACKLE_LINE") % [TranslationServer.translate(Db.item(item["id"])["name_key"]), Inventory.count(save, item["id"])])
+	for outfit: Dictionary in Db.shop()["gear"]:
+		if Inventory.count(save, outfit["id"]) > 0:
+			tackle.append(TranslationServer.translate(Db.item(outfit["id"])["name_key"]))
 	var goals := Db.goals()
 	var got := Mastery.badges(goals, save, k)
 	var badges: Array[String] = []

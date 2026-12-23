@@ -24,13 +24,14 @@ static func build(database: Dictionary, species_id: String, tackle: String, posi
 		if p["id"] == position_id:
 			position = p
 	var species := _by_id(database["species"], species_id)
-	var rod := _by_id(database["rod"], "%s_rod" % tackle)
-	var reel := _by_id(database["reel"], "%s_reel" % tackle)
+	var grade := int(play_overrides.get("gear", 1))
+	var rod := Gear.part(database, "rod", tackle, grade)
+	var reel := Gear.part(database, "reel", tackle, grade)
 	var ctx := {
 		"species": species, "spot": spot, "position": position,
 		"rod": rod, "reel": reel,
 		"line": _by_id(database["line"], "%s_line" % tackle),
-		"leader": _by_id(database["leader"], "%s_leader" % tackle),
+		"leader": _by_id(database["leader"], String(play_overrides.get("leader_id", "%s_leader" % tackle))),
 		"lure": lure_of(database, tackle, play_overrides),
 		"angler": database["angler"][0],
 		"conditions": conditions,
@@ -58,6 +59,8 @@ static func build(database: Dictionary, species_id: String, tackle: String, posi
 	ctx["play"].erase("float_vigor")
 	ctx["play"].erase("rig_quality")
 	ctx["play"].erase("lure_id")
+	ctx["play"].erase("gear")
+	ctx["play"].erase("leader_id")
 	return ctx
 
 

@@ -100,5 +100,221 @@
     "design_fill": true
    }
   }
+ },
+ {
+  "id": "lrf_rod_2",
+  "name_key": "TACKLE_ROD_LRF_2",
+  "length_m": 2.2,
+  "power": 5,
+  "action": 8,
+  "cast_weight_min_g": 1,
+  "cast_weight_max_g": 8,
+  "sensitivity": 18,
+  "durability": 12,
+  "blank_colour": "#173a5e",
+  "provenance": {
+   "default": {
+    "design_fill": true
+   }
+  },
+  "grade": 2
+ },
+ {
+  "id": "lrf_rod_3",
+  "name_key": "TACKLE_ROD_LRF_3",
+  "length_m": 2.3,
+  "power": 6,
+  "action": 8,
+  "cast_weight_min_g": 1,
+  "cast_weight_max_g": 8,
+  "sensitivity": 20,
+  "durability": 14,
+  "blank_colour": "#f0ede4",
+  "provenance": {
+   "default": {
+    "design_fill": true
+   }
+  },
+  "grade": 3
+ },
+ {
+  "id": "spin_rod_2",
+  "name_key": "TACKLE_ROD_SPIN_2",
+  "length_m": 2.8,
+  "power": 11,
+  "action": 10,
+  "cast_weight_min_g": 7,
+  "cast_weight_max_g": 31,
+  "sensitivity": 14,
+  "durability": 14,
+  "blank_colour": "#1d2730",
+  "provenance": {
+   "default": {
+    "design_fill": true
+   }
+  },
+  "grade": 2
+ },
+ {
+  "id": "spin_rod_3",
+  "name_key": "TACKLE_ROD_SPIN_3",
+  "length_m": 3.0,
+  "power": 12,
+  "action": 10,
+  "cast_weight_min_g": 7,
+  "cast_weight_max_g": 34,
+  "sensitivity": 17,
+  "durability": 16,
+  "blank_colour": "#0f3d33",
+  "provenance": {
+   "default": {
+    "design_fill": true
+   }
+  },
+  "grade": 3
+ },
+ {
+  "id": "capari_rod_2",
+  "name_key": "TACKLE_ROD_CAPARI_2",
+  "length_m": 3.2,
+  "power": 9,
+  "action": 10,
+  "cast_weight_min_g": 10,
+  "cast_weight_max_g": 44,
+  "sensitivity": 15,
+  "durability": 14,
+  "blank_colour": "#28303a",
+  "provenance": {
+   "default": {
+    "design_fill": true
+   }
+  },
+  "grade": 2
+ },
+ {
+  "id": "capari_rod_3",
+  "name_key": "TACKLE_ROD_CAPARI_3",
+  "length_m": 3.4,
+  "power": 10,
+  "action": 10,
+  "cast_weight_min_g": 10,
+  "cast_weight_max_g": 48,
+  "sensitivity": 18,
+  "durability": 16,
+  "blank_colour": "#7a1420",
+  "provenance": {
+   "default": {
+    "design_fill": true
+   }
+  },
+  "grade": 3
+ },
+ {
+  "id": "float_rod_2",
+  "name_key": "TACKLE_ROD_FLOAT_2",
+  "length_m": 4.2,
+  "power": 6,
+  "action": 6,
+  "cast_weight_min_g": 3,
+  "cast_weight_max_g": 22,
+  "sensitivity": 18,
+  "durability": 12,
+  "blank_colour": "#2b2f36",
+  "provenance": {
+   "default": {
+    "design_fill": true
+   }
+  },
+  "grade": 2
+ },
+ {
+  "id": "float_rod_3",
+  "name_key": "TACKLE_ROD_FLOAT_3",
+  "length_m": 4.5,
+  "power": 7,
+  "action": 6,
+  "cast_weight_min_g": 3,
+  "cast_weight_max_g": 24,
+  "sensitivity": 20,
+  "durability": 14,
+  "blank_colour": "#6b4420",
+  "provenance": {
+   "default": {
+    "design_fill": true
+   }
+  },
+  "grade": 3
+ },
+ {
+  "id": "bottom_rod_2",
+  "name_key": "TACKLE_ROD_BOTTOM_2",
+  "length_m": 4.1,
+  "power": 15,
+  "action": 7,
+  "cast_weight_min_g": 30,
+  "cast_weight_max_g": 132,
+  "sensitivity": 12,
+  "durability": 16,
+  "blank_colour": "#20262c",
+  "provenance": {
+   "default": {
+    "design_fill": true
+   }
+  },
+  "grade": 2
+ },
+ {
+  "id": "bottom_rod_3",
+  "name_key": "TACKLE_ROD_BOTTOM_3",
+  "length_m": 4.2,
+  "power": 16,
+  "action": 7,
+  "cast_weight_min_g": 30,
+  "cast_weight_max_g": 144,
+  "sensitivity": 15,
+  "durability": 18,
+  "blank_colour": "#14305a",
+  "provenance": {
+   "default": {
+    "design_fill": true
+   }
+  },
+  "grade": 3
+ },
+ {
+  "id": "egi_rod_2",
+  "name_key": "TACKLE_ROD_EGI_2",
+  "length_m": 2.5,
+  "power": 7,
+  "action": 10,
+  "cast_weight_min_g": 8,
+  "cast_weight_max_g": 28,
+  "sensitivity": 17,
+  "durability": 12,
+  "blank_colour": "#2a2140",
+  "provenance": {
+   "default": {
+    "design_fill": true
+   }
+  },
+  "grade": 2
+ },
+ {
+  "id": "egi_rod_3",
+  "name_key": "TACKLE_ROD_EGI_3",
+  "length_m": 2.6,
+  "power": 8,
+  "action": 10,
+  "cast_weight_min_g": 8,
+  "cast_weight_max_g": 30,
+  "sensitivity": 20,
+  "durability": 14,
+  "blank_colour": "#c2456b",
+  "provenance": {
+   "default": {
+    "design_fill": true
+   }
+  },
+  "grade": 3
  }
 ]

@@ -10,6 +10,7 @@ extends RefCounted
 const GOOD := 0.75
 const FAIR := 0.4
 const GLARE := 0.85     ## bright metal that costs more than this is worth a line
+const SEEN := 0.15      ## a steel leader that makes the fish this suspicious (0..1) is worth a line
 const BRIGHT_M := 0.5   ## daylight that moves the feeding depth by this much is worth a line
 
 
@@ -45,6 +46,8 @@ static func lines(resolved: Dictionary, ctx: Dictionary, species_name: String, s
 	out.append({"key": "WHY_FOOD", "args": [species_name, food_key(sp["diet_tags"][0]), food_key(_offered(sp["diet_tags"], lure["imitates"])), grade_key(float(attr["M"]))]})
 	if float(attr["B"]) < GLARE:
 		out.append({"key": "WHY_GLARE", "args": [species_name]})
+	if (ctx["leader"] as Dictionary)["type"] == "wire" and float(resolved["commit"]["suspicion"]) > SEEN:
+		out.append({"key": "WHY_WIRE", "args": [species_name]})
 	out.append({"key": "WHY_TIME", "args": [
 		species_name, 100.0 * float(pres["inputs"]["activity"]), slot_name, grade_key(float(pres["inputs"]["activity"]))]})
 	var weather := String(pres["inputs"]["weather"])

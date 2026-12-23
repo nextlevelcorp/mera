@@ -1140,3 +1140,30 @@ FOOD_PLANKTON,plankton,plankton,plancton,plâncton
 FOOD_SQUID,squid,kalamar,calamar,lula
 FOOD_INSECT,insects,böcek,insectos,insetos
 FOOD_MOLLUSC,mussels and shellfish,midye ve kabuklular,mejillones y mariscos,mexilhões e marisco
+TACKLE_ROD_LRF_2,Carbon light rod (2.2 m),Karbon hafif olta (2.2 m),"Caña ligera de carbono (2,2 m)","Cana leve de carbono (2,2 m)"
+TACKLE_ROD_LRF_3,Handbuilt light rod (2.3 m),El yapımı hafif olta (2.3 m),"Caña ligera artesanal (2,3 m)","Cana leve artesanal (2,3 m)"
+TACKLE_ROD_SPIN_2,Carbon spin rod (2.8 m),Karbon spin oltası (2.8 m),"Caña de spinning de carbono (2,8 m)","Cana de spinning de carbono (2,8 m)"
+TACKLE_ROD_SPIN_3,Handbuilt spin rod (3 m),El yapımı spin oltası (3 m),Caña de spinning artesanal (3 m),Cana de spinning artesanal (3 m)
+TACKLE_ROD_CAPARI_2,Carbon sabiki rod (3.2 m),Karbon çapari kamışı (3.2 m),"Caña de sabiki de carbono (3,2 m)","Cana de sabiki de carbono (3,2 m)"
+TACKLE_ROD_CAPARI_3,Handbuilt sabiki rod (3.4 m),El yapımı çapari kamışı (3.4 m),"Caña de sabiki artesanal (3,4 m)","Cana de sabiki artesanal (3,4 m)"
+TACKLE_ROD_FLOAT_2,Carbon float rod (4.2 m),Karbon şamandıra kamışı (4.2 m),"Caña de boya de carbono (4,2 m)","Cana de boia de carbono (4,2 m)"
+TACKLE_ROD_FLOAT_3,Handbuilt float rod (4.5 m),El yapımı şamandıra kamışı (4.5 m),"Caña de boya artesanal (4,5 m)","Cana de boia artesanal (4,5 m)"
+TACKLE_ROD_BOTTOM_2,Carbon bottom rod (4.1 m),Karbon dip kamışı (4.1 m),"Caña de fondo de carbono (4,1 m)","Cana de fundo de carbono (4,1 m)"
+TACKLE_ROD_BOTTOM_3,Handbuilt bottom rod (4.2 m),El yapımı dip kamışı (4.2 m),"Caña de fondo artesanal (4,2 m)","Cana de fundo artesanal (4,2 m)"
+TACKLE_ROD_EGI_2,Carbon squid rod (2.5 m),Karbon kalamar oltası (2.5 m),"Caña de calamar de carbono (2,5 m)","Cana de lula de carbono (2,5 m)"
+TACKLE_ROD_EGI_3,Handbuilt squid rod (2.6 m),El yapımı kalamar oltası (2.6 m),"Caña de calamar artesanal (2,6 m)","Cana de lula artesanal (2,6 m)"
+TACKLE_REEL_2,Smooth reel,Yumuşak makara,Carrete suave,Carreto suave
+TACKLE_REEL_3,Precision reel,Hassas makara,Carrete de precisión,Carreto de precisão
+TACKLE_TIP_WIRE_LEADER,"Wire leader: teeth cannot cut it, but wary fish see it. Spin, float and bottom rods.","Çelik lider: diş kesemez ama ürkek balık görür. Spin, şamandıra ve dip oltası için.","Bajo de acero: los dientes no lo cortan, pero el pez desconfiado lo ve. Para spinning, boya y fondo.","Baixada de aço: os dentes não a cortam, mas o peixe desconfiado vê-a. Para spinning, boia e fundo."
+GEAR_LEADER,Leader: %s,Lider: %s,Bajo: %s,Baixada: %s
+LEADER_LOST,The wire leader went too. %d left.,Çelik lider de gitti. %d kaldı.,También se fue el bajo de acero. Quedan %d.,A baixada de aço também se foi. Restam %d.
+LEADER_NONE,No wire leader in the bag. The tackle shop sells them.,Çantada çelik lider yok. Olta dükkânında satılıyor.,No llevas bajos de acero. Los venden en la tienda de pesca.,Não tens baixadas de aço. A loja de pesca vende-as.
+SHOP_SHELF_LEADER,Leaders,Liderler,Bajos de línea,Baixadas
+SHOP_TAB_LURES,Lures and bait,Yemler,Señuelos y cebos,Amostras e iscos
+SHOP_TAB_GEAR,Rods and reels,Kamış ve makara,Cañas y carretes,Canas e carretos
+GEAR_WITH,With a %s,Yanında: %s,Con %s,Com %s
+GEAR_GAINS,Casts %.1f m farther · %.2f s more to strike · holds %.2f kg more,%.1f m daha uzağa atar · vuruşa %.2f sn daha · %.2f kg daha fazla çeker,Lanza %.1f m más · %.2f s más para clavar · aguanta %.2f kg más,Lança mais %.1f m · mais %.2f s para ferrar · aguenta mais %.2f kg
+GEAR_HAVE,You have: %s,Sende: %s,Tienes: %s,Tens: %s
+GEAR_BEST,There is no better one.,Daha iyisi yok.,No hay otra mejor.,Não há melhor.
+WHY_WIRE,"The wire leader shows in this water, and %s is wary: fewer of them take.",Çelik lider bu suda görünüyor ve %s ürkek: daha azı yemi alıyor.,El bajo de acero se ve en esta agua y %s es un pez desconfiado: pican menos.,A baixada de aço vê-se nesta água e %s é desconfiado: pegam menos.
+DBG_GEAR,Rods: grade %d,Kamış sınıfı: %d,Cañas: grado %d,Canas: grau %d

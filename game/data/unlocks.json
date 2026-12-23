@@ -1,18 +1,30 @@
 {
   "design_fill": true,
-  "note": "What opens with the angler's level (roadmap R22, owner decision D8; by level since 2026-12-18, AnglerLevel). Which rig, bait or lure opens at which level is a game-design fill. One not listed is open from the start.",
+  "note": "What opens with the angler's level (roadmap R22, owner decision D8; by level since 2026-12-18, AnglerLevel). Which rig, bait, lure or better outfit (gear) opens at which level is a game-design fill. One not listed is open from the start.",
   "unlocks": [
     {"id": "rig_spin", "kind": "rig", "target": "spin", "level": 2, "name_key": "TACKLE_ROD_SPIN"},
     {"id": "rig_float", "kind": "rig", "target": "float", "level": 3, "name_key": "TACKLE_ROD_FLOAT"},
     {"id": "rig_egi", "kind": "rig", "target": "egi", "level": 4, "name_key": "TACKLE_ROD_EGI"},
     {"id": "rig_bottom", "kind": "rig", "target": "bottom", "level": 5, "name_key": "TACKLE_ROD_BOTTOM"},
     {"id": "lure_spoon", "kind": "lure", "target": "spin_spoon", "level": 6, "name_key": "TACKLE_LURE_SPOON"},
+    {"id": "gear_lrf_2", "kind": "gear", "target": "lrf_rod_2", "level": 6, "name_key": "TACKLE_ROD_LRF_2"},
     {"id": "lure_lrf_metal", "kind": "lure", "target": "lrf_metal", "level": 7, "name_key": "TACKLE_LURE_LRF_METAL"},
     {"id": "bait_live", "kind": "bait", "target": "live_istavrit", "level": 8, "name_key": "TACKLE_BAIT_LIVE_ISTAVRIT"},
+    {"id": "gear_capari_2", "kind": "gear", "target": "capari_rod_2", "level": 8, "name_key": "TACKLE_ROD_CAPARI_2"},
     {"id": "lure_popper", "kind": "lure", "target": "spin_popper", "level": 9, "name_key": "TACKLE_LURE_POPPER"},
     {"id": "boat", "kind": "boat", "target": "boat", "level": 10, "name_key": "UNLOCK_BOAT"},
+    {"id": "gear_spin_2", "kind": "gear", "target": "spin_rod_2", "level": 10, "name_key": "TACKLE_ROD_SPIN_2"},
     {"id": "lure_capari_big", "kind": "lure", "target": "capari_big", "level": 11, "name_key": "TACKLE_LURE_CAPARI_BIG"},
     {"id": "lure_spin_jig", "kind": "lure", "target": "spin_jig", "level": 12, "name_key": "TACKLE_LURE_SPIN_JIG"},
-    {"id": "lure_egi_glow", "kind": "lure", "target": "egi_glow", "level": 14, "name_key": "TACKLE_LURE_EGI_GLOW"}
+    {"id": "gear_float_2", "kind": "gear", "target": "float_rod_2", "level": 13, "name_key": "TACKLE_ROD_FLOAT_2"},
+    {"id": "lure_egi_glow", "kind": "lure", "target": "egi_glow", "level": 14, "name_key": "TACKLE_LURE_EGI_GLOW"},
+    {"id": "gear_egi_2", "kind": "gear", "target": "egi_rod_2", "level": 15, "name_key": "TACKLE_ROD_EGI_2"},
+    {"id": "gear_bottom_2", "kind": "gear", "target": "bottom_rod_2", "level": 16, "name_key": "TACKLE_ROD_BOTTOM_2"},
+    {"id": "gear_lrf_3", "kind": "gear", "target": "lrf_rod_3", "level": 18, "name_key": "TACKLE_ROD_LRF_3"},
+    {"id": "gear_capari_3", "kind": "gear", "target": "capari_rod_3", "level": 20, "name_key": "TACKLE_ROD_CAPARI_3"},
+    {"id": "gear_spin_3", "kind": "gear", "target": "spin_rod_3", "level": 22, "name_key": "TACKLE_ROD_SPIN_3"},
+    {"id": "gear_float_3", "kind": "gear", "target": "float_rod_3", "level": 25, "name_key": "TACKLE_ROD_FLOAT_3"},
+    {"id": "gear_egi_3", "kind": "gear", "target": "egi_rod_3", "level": 28, "name_key": "TACKLE_ROD_EGI_3"},
+    {"id": "gear_bottom_3", "kind": "gear", "target": "bottom_rod_3", "level": 30, "name_key": "TACKLE_ROD_BOTTOM_3"}
   ]
 }

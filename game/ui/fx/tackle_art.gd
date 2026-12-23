@@ -5,6 +5,7 @@ extends RefCounted
 ## the middle of the left edge, the tail to the right.
 
 const DIR := "res://assets/tackle/"
+const OUTFIT := Vector2(14.0, 8.6)
 ## What each picture shows, in centimetres.
 const FRAME := {
 	"lrf_soft": Vector2(5.9, 2.2), "lrf_worm": Vector2(7.0, 2.0), "lrf_metal": Vector2(4.2, 1.8),
@@ -16,6 +17,10 @@ const FRAME := {
 	# On the bait board, laid straight and without a hook.
 	"lrf_soft_body": Vector2(5.9, 1.4), "lrf_worm_body": Vector2(7.0, 1.0), "shrimp_whole": Vector2(7.1, 1.9), "shrimp_peeled": Vector2(7.1, 1.9),
 	"ragworm_body": Vector2(7.9, 1.0), "mussel_shut": Vector2(5.2, 3.0), "mussel_open": Vector2(5.2, 5.0), "mussel_meat": Vector2(4.2, 1.8),
+	"wire_leader": Vector2(4.2, 3.0),
+	# The better outfits: a handle's length with its reel, a tenth of RigParts' units.
+	"lrf_rod_2": OUTFIT, "lrf_rod_3": OUTFIT, "spin_rod_2": OUTFIT, "spin_rod_3": OUTFIT, "capari_rod_2": OUTFIT, "capari_rod_3": OUTFIT,
+	"float_rod_2": OUTFIT, "float_rod_3": OUTFIT, "bottom_rod_2": OUTFIT, "bottom_rod_3": OUTFIT, "egi_rod_2": OUTFIT, "egi_rod_3": OUTFIT,
 }
 
 

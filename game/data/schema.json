@@ -511,6 +511,12 @@
      "type": "string",
      "pattern": "^#[0-9a-f]{6}$",
      "required": false
+    },
+    "grade": {
+     "type": "int",
+     "min": 2,
+     "max": 3,
+     "required": false
     }
    }
   },
@@ -636,6 +642,21 @@
      "type": "int",
      "min": 1,
      "max": 20
+    },
+    "rigs": {
+     "type": "list",
+     "item": {
+      "type": "enum",
+      "values": [
+       "lrf",
+       "spin",
+       "capari",
+       "float",
+       "bottom",
+       "egi"
+      ]
+     },
+     "required": false
     }
    }
   },

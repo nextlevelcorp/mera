@@ -14,6 +14,7 @@ extends Control
 signal chosen(option: Dictionary)
 signal done(quality: float)
 signal cancelled
+signal leader_pressed
 
 const HOOK_OFFSET := Vector2(0, -0.05)   ## the point sits above the thumb so the thumb does not hide it
 const CARD := Vector2(272, 424)            ## a compartment; a tray holds up to four
@@ -44,6 +45,8 @@ var _hint: Label
 var _tabs: HBoxContainer
 var _cards: HBoxContainer
 var _back: Button
+var _leader: Button              ## which leader the hook hangs on; hidden when the rig takes only its own
+var _wire := false               ## a steel one
 
 
 func _init() -> void:
@@ -68,6 +71,18 @@ func _init() -> void:
 		visible = false
 		cancelled.emit())
 	add_child(_back)
+	_leader = Button.new()
+	_leader.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_leader.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_leader.offset_left = 16.0
+	_leader.offset_right = 110.0
+	_leader.offset_top = -148.0
+	_leader.offset_bottom = -24.0
+	_leader.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_leader.focus_mode = Control.FOCUS_NONE
+	_leader.add_theme_font_size_override("font_size", 17)
+	_leader.pressed.connect(func() -> void: leader_pressed.emit())
+	add_child(_leader)
 	_tabs = HBoxContainer.new()
 	_cards = HBoxContainer.new()
 	for row: HBoxContainer in [_tabs, _cards]:
@@ -89,6 +104,7 @@ func open_choose(list: Array[Dictionary], current_rig: String, current_item: Str
 	here = species_here
 	_current = [current_rig, current_item]
 	stage = "choose"
+	_leader.visible = false
 	visible = true
 	_title.text = tr("BAIT_CHOOSE_TITLE")
 	_hint.text = tr("BAIT_CHOOSE_HINT")
@@ -147,6 +163,13 @@ func open_rig(bait_kind: String, title_text: String, item_id: String) -> void:
 func _show_step() -> void:
 	var s: Dictionary = Baiting.strokes(kind)[stroke]
 	_hint.text = "%d/%d · %s" % [stroke + 1, Baiting.strokes(kind).size(), tr(s["key"])]
+
+
+## The leader's key beside the board ("" hides it), and whether it is a steel one.
+func show_leader(text: String, wire: bool) -> void:
+	_leader.text = text
+	_leader.visible = text != "" and stage == "rig"
+	_wire = wire
 
 
 ## One compartment of the tackle box: the lure or bait as a picture, its
@@ -493,13 +516,26 @@ func _draw_hook(s: float) -> void:
 func _draw_hook_at(point: Vector2, angle: float, s: float) -> void:
 	var pts := hook_points(point, angle, s * 0.0026)
 	var eye: Vector2 = pts[pts.size() - 1]
-	draw_line(eye, Vector2(eye.x + 0.02 * s, 100.0), Color(0.85, 0.9, 0.95, 0.55), 1.5, true)   # the leader
+	_draw_leader(Vector2(eye.x + 0.02 * s, 100.0), eye, s)
 	var w := maxf(s * 0.006, 3.0)
 	draw_polyline(pts, Color(0.08, 0.09, 0.1), w + 2.5, true)
 	draw_polyline(pts, Color(0.55, 0.59, 0.64), w, true)
 	draw_polyline(pts, Color(0.9, 0.94, 1.0, 0.75), maxf(w * 0.3, 1.0), true)
 	draw_arc(eye, w * 1.6, 0.0, TAU, 18, Color(0.08, 0.09, 0.1), 2.5, true)
 	draw_arc(eye, w * 1.6, 0.0, TAU, 18, Color(0.62, 0.66, 0.72), 1.5, true)
+
+
+## The leader down to the hook: clear line, or steel with its crimp.
+func _draw_leader(from: Vector2, to: Vector2, s: float) -> void:
+	if not _wire:
+		draw_line(from, to, Color(0.85, 0.9, 0.95, 0.6), 1.5, true)
+		return
+	draw_line(from, to, Color(0.10, 0.11, 0.13), 0.0062 * s, true)
+	draw_line(from, to, Color(0.62, 0.66, 0.71), 0.0040 * s, true)
+	draw_dashed_line(from, to, Color(0.92, 0.95, 1.0, 0.8), 0.0016 * s, 0.006 * s, true, true)
+	var up := (from - to).normalized() * s
+	draw_line(to + up * 0.016, to + up * 0.040, Color(0.12, 0.10, 0.08), 0.0135 * s, true)
+	draw_line(to + up * 0.0175, to + up * 0.0385, Color("a8936a"), 0.0105 * s, true)
 
 
 ## The hook's centreline in screen pixels, from the point to the eye.
@@ -659,7 +695,7 @@ func _draw_lure(s: float) -> void:
 ## lure, and the arm that opens, its end at `arm`.
 func _draw_snap(at: Vector2, arm: Vector2, s: float) -> void:
 	var p := to_px(at)
-	draw_line(Vector2(p.x - 0.02 * s, 100.0), p, Color(0.85, 0.9, 0.95, 0.6), 1.5, true)
+	_draw_leader(Vector2(p.x - 0.02 * s, 100.0), p, s)
 	var loop := PackedVector2Array([p, p + Vector2(0.012, 0.010) * s, p + Vector2(0.034, 0.012) * s, p + Vector2(0.045, 0.004) * s, p + Vector2(0.043, -0.004) * s])
 	var free := PackedVector2Array([p, p.lerp(to_px(arm), 0.35) + Vector2(0, -0.006) * s, to_px(arm)])
 	for w: Array in [[0.0075, Color(0.12, 0.13, 0.15)], [0.0045, Color(0.70, 0.74, 0.79)], [0.0014, Color(1, 1, 1, 0.8)]]:

@@ -82,5 +82,173 @@
     "design_fill": true
    }
   }
+ },
+ {
+  "id": "lrf_reel_2",
+  "name_key": "TACKLE_REEL_2",
+  "size": 2000,
+  "drag_max_kg": 3,
+  "retrieve_m_per_s": 1.0,
+  "smoothness": 15,
+  "line_capacity_m": 150,
+  "provenance": {
+   "default": {
+    "design_fill": true
+   }
+  }
+ },
+ {
+  "id": "lrf_reel_3",
+  "name_key": "TACKLE_REEL_3",
+  "size": 2000,
+  "drag_max_kg": 3,
+  "retrieve_m_per_s": 1.0,
+  "smoothness": 18,
+  "line_capacity_m": 150,
+  "provenance": {
+   "default": {
+    "design_fill": true
+   }
+  }
+ },
+ {
+  "id": "spin_reel_2",
+  "name_key": "TACKLE_REEL_2",
+  "size": 4000,
+  "drag_max_kg": 6,
+  "retrieve_m_per_s": 1.2,
+  "smoothness": 13,
+  "line_capacity_m": 200,
+  "provenance": {
+   "default": {
+    "design_fill": true
+   }
+  }
+ },
+ {
+  "id": "spin_reel_3",
+  "name_key": "TACKLE_REEL_3",
+  "size": 4000,
+  "drag_max_kg": 6,
+  "retrieve_m_per_s": 1.2,
+  "smoothness": 17,
+  "line_capacity_m": 200,
+  "provenance": {
+   "default": {
+    "design_fill": true
+   }
+  }
+ },
+ {
+  "id": "capari_reel_2",
+  "name_key": "TACKLE_REEL_2",
+  "size": 3000,
+  "drag_max_kg": 5,
+  "retrieve_m_per_s": 0.8,
+  "smoothness": 14,
+  "line_capacity_m": 200,
+  "provenance": {
+   "default": {
+    "design_fill": true
+   }
+  }
+ },
+ {
+  "id": "capari_reel_3",
+  "name_key": "TACKLE_REEL_3",
+  "size": 3000,
+  "drag_max_kg": 5,
+  "retrieve_m_per_s": 0.8,
+  "smoothness": 17,
+  "line_capacity_m": 200,
+  "provenance": {
+   "default": {
+    "design_fill": true
+   }
+  }
+ },
+ {
+  "id": "float_reel_2",
+  "name_key": "TACKLE_REEL_2",
+  "size": 2500,
+  "drag_max_kg": 3,
+  "retrieve_m_per_s": 0.7,
+  "smoothness": 15,
+  "line_capacity_m": 150,
+  "provenance": {
+   "default": {
+    "design_fill": true
+   }
+  }
+ },
+ {
+  "id": "float_reel_3",
+  "name_key": "TACKLE_REEL_3",
+  "size": 2500,
+  "drag_max_kg": 3,
+  "retrieve_m_per_s": 0.7,
+  "smoothness": 18,
+  "line_capacity_m": 150,
+  "provenance": {
+   "default": {
+    "design_fill": true
+   }
+  }
+ },
+ {
+  "id": "bottom_reel_2",
+  "name_key": "TACKLE_REEL_2",
+  "size": 5000,
+  "drag_max_kg": 8,
+  "retrieve_m_per_s": 1.1,
+  "smoothness": 13,
+  "line_capacity_m": 250,
+  "provenance": {
+   "default": {
+    "design_fill": true
+   }
+  }
+ },
+ {
+  "id": "bottom_reel_3",
+  "name_key": "TACKLE_REEL_3",
+  "size": 5000,
+  "drag_max_kg": 8,
+  "retrieve_m_per_s": 1.1,
+  "smoothness": 17,
+  "line_capacity_m": 250,
+  "provenance": {
+   "default": {
+    "design_fill": true
+   }
+  }
+ },
+ {
+  "id": "egi_reel_2",
+  "name_key": "TACKLE_REEL_2",
+  "size": 2500,
+  "drag_max_kg": 3.5,
+  "retrieve_m_per_s": 0.9,
+  "smoothness": 16,
+  "line_capacity_m": 150,
+  "provenance": {
+   "default": {
+    "design_fill": true
+   }
+  }
+ },
+ {
+  "id": "egi_reel_3",
+  "name_key": "TACKLE_REEL_3",
+  "size": 2500,
+  "drag_max_kg": 3.5,
+  "retrieve_m_per_s": 0.9,
+  "smoothness": 19,
+  "line_capacity_m": 150,
+  "provenance": {
+   "default": {
+    "design_fill": true
+   }
+  }
  }
 ]

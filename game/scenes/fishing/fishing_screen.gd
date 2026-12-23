@@ -253,6 +253,8 @@ func setup(save_path: String = SaveFile.DEFAULT_PATH) -> void:
 	_session.save = save
 	if save_enabled and challenge.is_empty():
 		_session.lures = Game.lures
+		_session.wired = Game.wired
+		_session.own_gear = true
 		_session.rigged = _session.lure_id()
 		_session.legends = Db.legends()
 		_session.date = Time.get_date_string_from_system()
@@ -264,6 +266,7 @@ func setup(save_path: String = SaveFile.DEFAULT_PATH) -> void:
 	add_child(_ui)
 	_bait_screen = BaitScreen.new()
 	_bait_screen.chosen.connect(_on_bait_chosen)
+	_bait_screen.leader_pressed.connect(switch_leader)
 	_bait_screen.done.connect(_on_baited)
 	_ui.add_child(_bait_screen)
 	# Under every control: the close-up landing, then the bucket.
@@ -371,7 +374,7 @@ func apply_rig_look() -> void:
 	if _water == null or _water.rig3d == null or _ctx.is_empty():
 		return
 	var rod: Dictionary = _ctx["rod"]
-	_water.rig3d.set_look(Color.html(String(rod.get("blank_colour", "#121214"))), int(rod["power"]), int(_ctx["reel"]["size"]))
+	_water.rig3d.set_look(Color.html(String(rod.get("blank_colour", "#121214"))), int(rod["power"]), int(_ctx["reel"]["size"]), int(rod.get("grade", 1)))
 
 
 ## A damped spring (stiffness k, damping c) moved towards target over delta
@@ -631,6 +634,32 @@ func begin_charge() -> void:
 	_set_phase(Phase.CHARGE)
 
 
+## Puts a steel leader on, or the rig's own back.
+func switch_leader() -> void:
+	if not _session.switch_leader():
+		_toast(tr("LEADER_NONE"), 2.6)
+		return
+	apply_conditions()
+	_show_leader()
+	if _session.has_wire():
+		_toast(tr("TACKLE_TIP_WIRE_LEADER"), 3.2)
+
+
+## The leader's key, in the rig panel and by the bait board.
+func _show_leader() -> void:
+	var on := _session.has_wire()
+	var text := ""
+	if _session.own_gear and Gear.takes_wire(_db, rig):
+		text = tr("GEAR_LEADER") % tr(_ctx["leader"]["name_key"]) + (" (%d)" % Inventory.count(save, Gear.LEADER) if on else "")
+	_ui.leader_key.text = text
+	_ui.leader_key.visible = text != ""
+	_bait_screen.show_leader(text, on)
+
+
+func leader_lost_text() -> String:
+	return tr("LEADER_LOST") % Inventory.count(save, Gear.LEADER)
+
+
 ## What can go on the hook (Baiting.options), the ones a level still closes marked.
 func bait_options() -> Array[Dictionary]:
 	var options := Baiting.options(_db, save)
@@ -662,6 +691,7 @@ func _on_bait_chosen(option: Dictionary) -> void:
 		_session.rig_changed()
 		apply_conditions()
 	_bait_screen.open_rig(String(option["kind"]), tr("BAIT_TITLE") % tr(option["name_key"]), String(option["item_id"]))
+	_show_leader()
 
 
 func _on_baited(quality: float) -> void:
@@ -888,10 +918,11 @@ func _on_wait_event(e: Dictionary) -> void:
 			_toast(tr("FOUL_SNAG_FREED"), 2.2)
 		"snag_break":
 			_session.lose_to_snag(_ctx)
-			if not Presentation.is_bait(_ctx["lure"]) and Economy.lose_lure(save, _ctx["lure"]["id"]):
+			var lost_leader := _session.lose_leader()
+			if (not Presentation.is_bait(_ctx["lure"]) and Economy.lose_lure(save, _ctx["lure"]["id"])) or lost_leader:
 				_store()
 			_play("line_break")
-			_toast(tr("FOUL_SNAG_BREAK"), 3.0)
+			_toast(tr("FOUL_SNAG_BREAK") + (" " + leader_lost_text() if lost_leader else ""), 3.0)
 		"legend_sign":
 			_show_sign(world + Vector2(float(e["beside_m"]), float(e["beyond_m"])), bool(e["shy"]))
 		"legend_gone":
@@ -1042,7 +1073,8 @@ func _finish_fight() -> void:
 	# closing the tab does not bring it back.
 	# A bait was used on the cast already; a lure goes with the line.
 	_result["lure_lost"] = outcome in [FightSim.OUTCOME_LINE_BREAK, FightSim.OUTCOME_LEADER_CUT] and not Presentation.is_bait(_fight_ctx["lure"]) and Economy.lose_lure(save, _fight_ctx["lure"]["id"])
-	if _result["lure_lost"]:
+	_result["leader_lost"] = outcome == FightSim.OUTCOME_LINE_BREAK and _session.lose_leader()
+	if _result["lure_lost"] or _result["leader_lost"]:
 		_store()
 	if outcome == FightSim.OUTCOME_LANDED:
 		_award({"type": "landed", "peak_ratio": _controller.max_tension_kg / maxf(_controller.sim.b_eff, 0.001)})
@@ -2131,6 +2163,8 @@ func _show_result() -> void:
 		lines.append(tr("FISH_ALBUM_MEDAL") % tr("ALBUM_MEDAL_%s" % String(_result["medal"]).to_upper()))
 	if _result.get("lure_lost", false):
 		lines.append(tr("LURE_LOST") % lure_stock())
+	if _result.get("leader_lost", false):
+		lines.append(leader_lost_text())
 	# The fight's numbers and the data note are in the why view (proof
 	# sprint: the result fits the screen and leads with the fish).
 	_ui.result_detail.text = "\n".join(lines)
@@ -2213,6 +2247,7 @@ func _update_texts() -> void:
 	if is_float():
 		_ui.float_label.text = tr("RIG_FLOAT_DEPTH") % float_depth()
 	_ui.bait_cycle.text = "%s: %s" % [tr("RIG_BAIT"), tr(_ctx["lure"]["name_key"])]
+	_show_leader()
 	if cast_check["lure_out_of_range"]:
 		_ui.rig_label.text += "\n" + tr("RIG_WARN_RANGE")
 	_ui.speed_button.button_pressed = _speed_on

@@ -24,6 +24,9 @@ static func load_catalog(database: Dictionary) -> Dictionary:
 		lure_ids[l["id"]] = true
 	for b: Dictionary in database.get("bait", []):
 		lure_ids[b["id"]] = true   # baits are sold and stocked like lures
+	for l: Dictionary in database.get("leader", []):
+		if l.has("rigs"):
+			lure_ids[l["id"]] = true   # a leader sold by the piece
 	var species_ids := {}
 	for s: Dictionary in database.get("species", []):
 		species_ids[s["id"]] = true
@@ -37,6 +40,11 @@ static func load_catalog(database: Dictionary) -> Dictionary:
 			errors.append("shop: unknown lure %s" % str(l["id"]))
 		if int(l.get("price", 0)) <= 0:
 			errors.append("shop: lure %s needs a positive price" % str(l["id"]))
+	for g: Dictionary in c.get("gear", []):
+		if FightSetup._by_id(database.get("rod", []), String(g["id"])).is_empty() or FightSetup._by_id(database.get("reel", []), String(g["id"]).replace("_rod_", "_reel_")).is_empty():
+			errors.append("shop: no rod and reel for %s" % str(g["id"]))
+		if int(g.get("price", 0)) <= 0:
+			errors.append("shop: %s needs a positive price" % str(g["id"]))
 	for id: String in c.get("starting_stock", {}):
 		if not lure_ids.has(id):
 			errors.append("shop: starting stock of unknown lure %s" % id)
@@ -118,18 +126,25 @@ static func release(save: Dictionary, index: int) -> void:
 		items.remove_at(index)
 
 
-## Price of a lure in the shop, or 0 if it is not sold.
+## Price of a lure or an outfit in the shop, or 0 if it is not sold.
 static func lure_price(catalog: Dictionary, lure_id: String) -> int:
-	for l: Dictionary in catalog["lures"]:
+	for l: Dictionary in catalog["lures"] + catalog.get("gear", []):
 		if l["id"] == lure_id:
 			return int(l["price"])
 	return 0
 
 
-## Buys qty of a lure. False (and nothing changes) if it is not sold or the money is short.
+## True for an outfit (a rod with its reel), which is bought once.
+static func is_gear(catalog: Dictionary, id: String) -> bool:
+	return (catalog.get("gear", []) as Array).any(func(g: Dictionary) -> bool: return g["id"] == id)
+
+
+## Buys qty of a lure. False (and nothing changes) if it is not sold, the money is short or it is an outfit already owned.
 static func buy(save: Dictionary, catalog: Dictionary, lure_id: String, qty: int = 1) -> bool:
 	var price := lure_price(catalog, lure_id) * qty
 	if price <= 0 or qty <= 0 or money(save) < price:
+		return false
+	if is_gear(catalog, lure_id) and (qty > 1 or Inventory.count(save, lure_id) > 0):
 		return false
 	save["money"] = money(save) - price
 	Inventory.add(save, lure_id, qty)

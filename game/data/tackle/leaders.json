@@ -39,7 +39,12 @@
    "default": {
     "design_fill": true
    }
-  }
+  },
+  "rigs": [
+   "spin",
+   "float",
+   "bottom"
+  ]
  },
  {
   "id": "capari_leader",
