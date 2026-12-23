@@ -14,6 +14,17 @@
    "night": 0.25
   },
   "CHOP_CLARITY": 8,
+  "WEATHER": {
+   "clear": {"light": 1.0, "clarity": 0, "dull": 0.0, "rough": 0.0},
+   "cloud": {"light": 0.85, "clarity": 0, "dull": 0.35, "rough": 0.0},
+   "rain": {"light": 0.7, "clarity": -1.5, "dull": 0.7, "rough": 0.0},
+   "fog": {"light": 0.65, "clarity": 0, "dull": 0.6, "rough": 0.0},
+   "gale": {"light": 0.85, "clarity": -1, "dull": 0.35, "rough": 0.45}
+  },
+  "WEATHER_CLOUD_P": 0.3,
+  "WEATHER_FOG_DAYS": [3, 3, 3, 2, 1.5, 0.5, 0.2, 0.2, 0.7, 2, 3, 3],
+  "WEATHER_FOG_WIND_MS": 1.5,
+  "WEATHER_GALE_MS": [8.0, 12.0],
   "STRUCT_BASE": 0.7,
   "TEMP_M": 3.0,
   "REACH_BASE": 0.5,

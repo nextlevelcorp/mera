@@ -174,11 +174,15 @@ func follow_clock() -> void:
 	if _clock_now["slot"] == _clock_applied.get("slot") and _clock_now["hour"] == _clock_applied.get("hour"):
 		return
 	var new_slot: bool = _clock_now["slot"] != _clock_applied.get("slot")
+	var new_weather: bool = _clock_now["weather"] != _clock_applied.get("weather", "clear")
 	_clock_applied = _clock_now
 	conditions.merge(_clock_now, true)
 	apply_conditions()
-	if new_slot:
+	if new_weather:
+		show_toast(WaitPanel.weather_text(String(_clock_now["weather"]), climate()), 5.0)
+	elif new_slot:
 		show_toast(tr("CLOCK_NOW_%s" % String(_clock_now["slot"]).to_upper()), 3.0)
+	if new_slot:
 		if _wait.visible:
 			open_wait()   # its keys were for the time of day that has just begun
 
@@ -190,7 +194,7 @@ func wait_for(slot: String) -> void:
 	Game.waited_s += waited
 	_clock_driven = true
 	follow_clock()
-	show_toast(WaitPanel.waited_text(slot, waited), 4.0)
+	show_toast(WaitPanel.waited_text(slot, waited, String(conditions.get("weather", "clear")), climate()), 4.0)
 
 
 ## The slots to wait for here, in the order they come (WorldClock.choices).
@@ -208,10 +212,18 @@ func stop_clock() -> void:
 	conditions.erase("minute")
 
 
+## The climate of the area's place (Weather).
+func climate() -> Dictionary:
+	return Weather.climate(Db.database(), Db.record("spot", area.spot_id))
+
+
 ## The time and slot now: "17:42 · Evening", or the slot alone when the
-## conditions are fixed.
+## conditions are fixed; with the weather when there is any to speak of.
 func clock_text() -> String:
 	var slot := tr("SLOT_%s" % String(conditions.get("slot", "day")).to_upper())
+	var weather := String(conditions.get("weather", "clear"))
+	if weather != "clear":
+		slot += " · " + tr(Weather.name_key(weather, climate()))
 	if _clock_now.is_empty():
 		return slot
 	return "%02d:%02d · %s" % [int(_clock_now["hour"]), int(_clock_now["minute"]), slot]
@@ -223,7 +235,7 @@ func open_wait() -> void:
 	_talk.visible = false
 	_bag.visible = false
 	_album.visible = false
-	_wait.open(wait_choices(), clock_text())
+	_wait.open(wait_choices(), clock_text(), climate())
 
 
 ## Everyone gets their plan for the slot; someone who was away arrives from
@@ -556,7 +568,7 @@ func _pick_up() -> void:
 	var kind := String(finds[i]["kind"])
 	_audio.cue("find", 0.6)
 	if kind == "bottle":
-		var top: Dictionary = Almanac.today(Db.database(), Db.constants(), Db.record("spot", area.spot_id), int(conditions["month"]), String(conditions["slot"]))["species"][0]
+		var top: Dictionary = Almanac.today(Db.database(), Db.constants(), Db.record("spot", area.spot_id), int(conditions["month"]), String(conditions["slot"]), String(conditions.get("weather", "clear")))["species"][0]
 		show_toast(tr("WORLD_FIND_BOTTLE") % [tr(top["name_key"]), tr("SLOT_%s" % String(top["best_slot"]).to_upper())], 6.0)
 		return
 	var coins := ShoreFinds.coins(kind, Db.constants())

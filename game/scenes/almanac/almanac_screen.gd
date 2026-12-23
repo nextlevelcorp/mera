@@ -112,7 +112,7 @@ func step(by: int) -> void:
 ## The almanac of the place, month and slot as text.
 func refresh() -> void:
 	var spot: Dictionary = Db.database()["spot"][spot_index]
-	var a := Almanac.today(Db.database(), Db.constants(), spot, month, slot)
+	var a := Almanac.today(Db.database(), Db.constants(), spot, month, slot, String(clock.get("weather", "clear")) if clock.has("minute") else "clear")
 	_title.text = tr("ALMANAC_TITLE") % tr(String(spot["name_key"]))
 	var sub: Array[String] = [tr("MONTH_%d" % month), tr("SLOT_%s" % slot.to_upper())]
 	if clock.has("minute"):
@@ -122,6 +122,12 @@ func refresh() -> void:
 	if not is_nan(float(a["temp_c"])):
 		sub.append(tr("ALMANAC_TEMP") % float(a["temp_c"]))
 	_sub.text = " · ".join(sub)
+	if clock.has("minute"):
+		var clim := Weather.climate(Db.database(), spot)
+		var sky: Array[String] = []
+		for f: Dictionary in Almanac.forecast(Db.database(), Db.constants(), spot, Game.now_utc()):
+			sky.append("%s %s" % [tr("SLOT_%s" % String(f["slot"]).to_upper()), tr(Weather.name_key(String(f["weather"]), clim))])
+		_sub.text += "\n" + tr("ALMANAC_WEATHER") % " · ".join(sky)
 	var parts: Array[String] = []
 	for row: Dictionary in a["species"]:
 		var c: Color = LEVEL_COLOURS[row["level"]]

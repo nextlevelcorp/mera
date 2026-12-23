@@ -37,7 +37,7 @@ static func depth_at(profile: Array, distance_m: float) -> float:
 
 ## ctx keys:
 ##   species, spot, position, rod, reel, line, leader, lure, angler (records)
-##   conditions {slot, month, wind_dir, wind_ms}
+##   conditions {slot, month, wind_dir, wind_ms, weather (clear if absent)}
 ##   play {cast_m, lure_depth_m, retrieve_speed, timing_quality, fish_length_cm, drag_kg, hook_distance_m}
 ## k: the constants block of data/constants.json.
 static func resolve(ctx: Dictionary, k: Dictionary) -> Dictionary:
@@ -95,10 +95,11 @@ static func median_wait_s(rate_per_s: float) -> float:
 static func environment(k: Dictionary, spot: Dictionary, position: Dictionary, cond: Dictionary) -> Dictionary:
 	var exposure: float = float(position["exposure_by_wind"][cond["wind_dir"]])
 	var chop: float = exposure * minf(float(cond["wind_ms"]) / 10.0, 1.0)
-	var clarity: float = clampf(float(spot["typical_clarity"]) - float(k["CHOP_CLARITY"]) * chop, 1.0, 20.0)
-	var light: float = float(k["LIGHT"][cond["slot"]])
+	var sky := Weather.effect(k, cond)
+	var clarity: float = clampf(float(spot["typical_clarity"]) - float(k["CHOP_CLARITY"]) * chop + float(sky["clarity"]), 1.0, 20.0)
+	var light: float = float(k["LIGHT"][cond["slot"]]) * float(sky["light"])
 	return {
-		"inputs": {"exposure": exposure, "wind_ms": float(cond["wind_ms"]), "typical_clarity": float(spot["typical_clarity"]), "slot": cond["slot"]},
+		"inputs": {"weather": String(cond.get("weather", "clear")), "exposure": exposure, "wind_ms": float(cond["wind_ms"]), "typical_clarity": float(spot["typical_clarity"]), "slot": cond["slot"]},
 		"chop": chop, "clarity_eff": clarity, "light": light, "visibility": n(clarity) * light,
 	}
 
@@ -142,7 +143,11 @@ static func presence(k: Dictionary, sp: Dictionary, spot: Dictionary, position: 
 	for entry: Dictionary in spot["species"]:
 		if entry["species_id"] == sp["id"]:
 			abundance = float(entry["abundance_by_month"][int(cond["month"]) - 1])
-	var activity: float = float(sp["activity_by_slot"][cond["slot"]])
+	var sky := Weather.effect(k, cond)
+	var activity := Weather.activity(sp, cond, float(sky["dull"]))
+	var rough := Weather.rough_factor(n(float(sp["aggression"])), float(sky["rough"]))
+	# The weather's share alone, for the player's "why" panel.
+	var in_clear := float(sp["activity_by_slot"][cond["slot"]])
 	var d_min: float = float(sp["feeding_depth_min_m"])
 	var d_max: float = float(sp["feeding_depth_max_m"])
 	var depth_fit: float = clampf((water_depth - d_min) / (0.5 * (d_max - d_min)), 0.0, 1.0)
@@ -150,9 +155,10 @@ static func presence(k: Dictionary, sp: Dictionary, spot: Dictionary, position: 
 	var temp_fit := band(water_temp, float(sp["temp_min_c"]), float(sp["temp_max_c"]), float(k["TEMP_M"]))
 	var structure: float = float(k["STRUCT_BASE"]) + (1.0 - float(k["STRUCT_BASE"])) * n(float(position["structure"]))
 	return {
-		"inputs": {"abundance": abundance, "activity": activity, "water_depth_m": water_depth, "water_temp_c": water_temp, "structure": float(position["structure"])},
+		"inputs": {"abundance": abundance, "activity": activity, "water_depth_m": water_depth, "water_temp_c": water_temp, "structure": float(position["structure"]),
+			"weather": String(cond.get("weather", "clear")), "weather_k": rough * activity / in_clear if in_clear > 0.0 else 1.0},
 		"D": depth_fit, "Theta": temp_fit, "S": structure,
-		"presence": abundance * activity * depth_fit * temp_fit * structure,
+		"presence": abundance * activity * depth_fit * temp_fit * structure * rough,
 	}
 
 

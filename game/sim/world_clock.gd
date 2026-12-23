@@ -81,13 +81,13 @@ static func slot_at(k: Dictionary, sun_times: Dictionary, minute: float) -> Stri
 
 
 ## The conditions at a place at a moment: the slot from the sun, the month and
-## the wind of that local date and hour (SessionConditions), with the local
+## the wind and the weather of that local date and hour (SessionConditions), with the local
 ## day, hour and minute and the sun's times for the clock and the almanac.
 static func at(db: Dictionary, k: Dictionary, spot: Dictionary, utc_s: float) -> Dictionary:
 	var t := _local(db, spot, utc_s)
 	var s := sun(float(spot["lat"]), float(spot["lon"]), int(t["year"]), int(t["month"]), int(t["day"]), float(t["offset_h"]))
 	var minute := fposmod(utc_s + float(t["offset_h"]) * 3600.0, DAY_S) / 60.0
-	var c := SessionConditions.from_clock(t, slot_at(k, s, minute))
+	var c := SessionConditions.from_clock(t, slot_at(k, s, minute), Weather.climate(db, spot), k)
 	c["day"] = int(t["day"])
 	c["hour"] = int(t["hour"])
 	c["minute"] = int(t["minute"])
@@ -119,14 +119,16 @@ static func until(db: Dictionary, k: Dictionary, spot: Dictionary, utc_s: float,
 
 
 ## The times of day to wait for at a place, all but now_slot, in the order
-## they come: [{slot, at: "HH:MM" there, in_s: the seconds to wait}].
+## they come: [{slot, at: "HH:MM" there, in_s: the seconds to wait, weather:
+## the weather then}].
 static func choices(db: Dictionary, k: Dictionary, spot: Dictionary, utc_s: float, now_slot: String) -> Array:
 	var out: Array = []
 	for slot: String in SLOTS:
 		if slot != now_slot:
 			var wait_s := until(db, k, spot, utc_s, slot)
 			var t := _local(db, spot, utc_s + wait_s)
-			out.append({"slot": slot, "at": "%02d:%02d" % [int(t["hour"]), int(t["minute"])], "in_s": wait_s})
+			out.append({"slot": slot, "at": "%02d:%02d" % [int(t["hour"]), int(t["minute"])], "in_s": wait_s,
+				"weather": Weather.kind_at(k, Weather.climate(db, spot), t)})
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["in_s"]) < float(b["in_s"]))
 	return out
 

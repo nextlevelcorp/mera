@@ -22,8 +22,9 @@ static func grade_key(fit: float) -> String:
 
 ## resolved: CatchModel.resolve for the fight's context. species_name and
 ## slot_name are already translated. stats: max_tension_kg, drag_kg,
-## line_strength_kg, distance_m, cap_applied. Returns [{key, args}].
-static func lines(resolved: Dictionary, ctx: Dictionary, species_name: String, slot_name: String, outcome: String, stats: Dictionary) -> Array[Dictionary]:
+## line_strength_kg, distance_m, cap_applied. clim: the place's climate, for
+## the name of its wind. Returns [{key, args}].
+static func lines(resolved: Dictionary, ctx: Dictionary, species_name: String, slot_name: String, outcome: String, stats: Dictionary, clim: Dictionary = {}) -> Array[Dictionary]:
 	var sp: Dictionary = ctx["species"]
 	var lure: Dictionary = ctx["lure"]
 	var pres: Dictionary = resolved["presence"]
@@ -37,6 +38,10 @@ static func lines(resolved: Dictionary, ctx: Dictionary, species_name: String, s
 		float(ctx["play"]["lure_depth_m"]), grade_key(depth_fit)]})
 	out.append({"key": "WHY_TIME", "args": [
 		species_name, 100.0 * float(pres["inputs"]["activity"]), slot_name, grade_key(float(pres["inputs"]["activity"]))]})
+	var weather := String(pres["inputs"]["weather"])
+	var weather_pct := 100.0 * (float(pres["inputs"]["weather_k"]) - 1.0)
+	if absf(weather_pct) >= 1.0:
+		out.append({"key": "WHY_WEATHER", "args": [Weather.name_key(weather, clim), species_name, weather_pct]})
 	out.append({"key": "WHY_TACKLE", "args": [
 		float(lure["length_cm"]), float(sp["mouth_gape_mm"]), grade_key(float(attr["Z"])),
 		float(lure["hook_gape_mm"]), grade_key(float(hk["H1"]))]})
