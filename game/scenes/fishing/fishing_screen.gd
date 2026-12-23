@@ -180,6 +180,8 @@ var _unhook_view: UnhookView
 var _unhook: Unhook
 var _unhooked := false
 var _debug_site := -1
+var _photo_view: PhotoView
+var _photo: PhotoShot         ## the photo mode's scene while it is open
 var _bucket_view: BucketView
 var _bitten := false          ## a fish mouthed the live bait this cast
 var float_dip := 0.0
@@ -270,6 +272,12 @@ func setup(save_path: String = SaveFile.DEFAULT_PATH) -> void:
 	_unhook_view.shot = _water.shot
 	_ui.add_child(_unhook_view)   # over the keys: it has its own
 	_unhook_view.finished.connect(_on_unhooked)
+	_photo_view = PhotoView.new()
+	_photo_view.closed.connect(_close_photo)
+	_photo_view.shutter.connect(func() -> void:
+		_play("shutter")
+		Input.vibrate_handheld(20))
+	add_child(_photo_view)
 	_bucket_view = BucketView.new()
 	_ui.add_child(_bucket_view)
 	_ui.move_child(_bucket_view, 1)
@@ -1136,6 +1144,9 @@ func _landing_now() -> bool:
 ## The camera's close shots: to the fish while it is lifted out and unhooked,
 ## back to the angler's eye after.
 func _step_shot(delta: float) -> void:
+	if _photo != null:
+		_photo_view.step(delta)
+		return
 	var shot := _water.shot
 	if _unhook_view.is_open():
 		shot.pose_unhook(_unhook_view, delta)
@@ -1823,7 +1834,7 @@ func _apply_settings() -> void:
 
 func _build_audio() -> void:
 	AudioBuses.ensure()
-	for cue: String in ["nibble", "take", "landed", "line_break"]:
+	for cue: String in ["nibble", "take", "landed", "line_break", "shutter"]:
 		var player := AudioStreamPlayer.new()
 		player.stream = CueSynth.make(cue)
 		player.bus = AudioBuses.INTERFACE
@@ -1993,21 +2004,51 @@ func save_card() -> void:
 	vp.queue_free()
 	if img == null:
 		return
-	if OS.has_feature("web"):
-		var png := img.save_png_to_buffer()
-		if not _can_share:
-			JavaScriptBridge.download_buffer(png, String(info["file"]), "image/png")
-		elif CardShare.share(png, String(info["file"]), CatchCard.share_text(info)) == "sharing":
-			return   # the share sheet is the answer
-	else:
-		DirAccess.make_dir_recursive_absolute("user://cards")
-		img.save_png("user://cards/" + String(info["file"]))
+	if CardShare.hand_over(img, String(info["file"]), CatchCard.share_text(info), _can_share):
+		return   # the share sheet is the answer
 	# Said on the key itself: a toast would sit under the result panel.
 	_ui.card_button.text = tr("CARD_SAVED")
 
 
+func has_photo() -> bool:
+	return String(_result.get("outcome", "")) == FightSim.OUTCOME_LANDED
+
+
+## The photo mode for the fish just landed.
+func open_photo() -> void:
+	if has_photo():
+		_open_photo(card_info())
+
+
+func _open_photo(info: Dictionary) -> void:
+	_photo = PhotoShot.new(_water)
+	_photo.set_fish(String(info["species_id"]), float(info["length_cm"]))
+	_water.add_to_scene(_photo)
+	_ui.visible = false
+	_overlay.visible = false
+	_photo_view.open(_photo, info, _can_share)
+
+
+func _close_photo() -> void:
+	_photo.queue_free()
+	_photo = null
+	_ui.visible = true
+	_overlay.visible = true
+
+
+## Debug menu: the photo mode with a species, without landing one.
+func debug_photo(species_id: String, share: float) -> void:
+	if phase != Phase.READY or arriving():
+		return
+	var sp := _species_by_id(species_id)
+	var cm := lerpf(float(sp["length_min_cm"]), float(sp["length_max_cm"]), share)
+	var kg := float(sp["lw_a"]) * pow(cm, float(sp["lw_b"])) / 1000.0
+	_open_photo(CatchCard.info_of(sp, cm, kg, spot(), _ctx["position"], String(conditions.get("slot", "day")), Time.get_date_string_from_system()))
+
+
 func _show_result() -> void:
 	_ui.release_button.visible = false
+	_ui.photo_button.visible = has_photo()
 	_ui.card_button.visible = String(_result.get("outcome", "")) == FightSim.OUTCOME_LANDED
 	_ui.card_button.text = tr("CARD_SHARE") if _can_share else tr("CARD_SAVE")
 	var outcome: String = _result["outcome"]

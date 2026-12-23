@@ -70,6 +70,9 @@ static func _build(cue: String) -> AudioStreamWAV:
 		"plop":
 			# Something small into the water: a drop's rising note and a splash.
 			return _to_wav(_mix(_chirp(0.11, 340.0, 980.0, 0.34), _tick(0.05, 1400.0, 0.14, 83)))
+		"shutter":
+			# A camera: the mirror up, and down again.
+			return _to_wav(_mix(_tick(0.030, 4200.0, 0.55, 101), _delay(_tick(0.045, 2600.0, 0.40, 103), 0.075)))
 		"bubbles":
 			# The tank's air stone: small bubbles one after another, looped.
 			var rng := RandomNumberGenerator.new()

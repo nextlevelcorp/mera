@@ -1081,3 +1081,12 @@ HUT_BIG,too long for the tank (over %d cm),akvaryuma sığmaz (%d cm'den uzun),d
 HUT_FULL,the tank is full,akvaryum dolu,el acuario está lleno,o aquário está cheio
 WORLD_ENTER,Go in,İçeri gir,Entrar,Entrar
 DBG_HUT,Fill the hut and open it,Kulübeyi doldur ve aç,Llenar la cabaña y abrirla,Encher a cabana e abri-la
+PHOTO_OPEN,Take a photo,Fotoğraf çek,Hacer una foto,Tirar uma fotografia
+PHOTO_HINT,Drag to go round · two fingers to come nearer,Sürükle: etrafında dön · iki parmak: yaklaş,Arrastra para girar · dos dedos para acercarte,Arrasta para rodar · dois dedos para aproximar
+PHOTO_TAKE,Take the picture,Çek,Disparar,Disparar
+PHOTO_POSE,Pose,Poz,Pose,Pose
+PHOTO_AGAIN,Again,Yeniden çek,Otra vez,Outra vez
+PHOTO_SAVE,Save the photo,Fotoğrafı kaydet,Guardar la foto,Guardar a fotografia
+PHOTO_SHARE,Share the photo,Fotoğrafı paylaş,Compartir la foto,Partilhar a fotografia
+PHOTO_SAVED,Photo saved,Fotoğraf kaydedildi,Foto guardada,Fotografia guardada
+DBG_PHOTO,Photo mode,Fotoğraf modu,Modo foto,Modo de fotografia

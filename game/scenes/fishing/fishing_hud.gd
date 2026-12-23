@@ -54,6 +54,7 @@ var position_cycle: Button
 var result_panel: Control
 var release_button: Button
 var card_button: Button
+var photo_button: Button
 var result_scroll: ScrollContainer
 var result_label: Label
 var result_detail: Label
@@ -307,6 +308,9 @@ func _build_result() -> void:
 	release_button = _button("", 24, scr.release_small)
 	release_button.visible = false
 	box.add_child(release_button)
+	photo_button = _button(tr("PHOTO_OPEN"), 24, scr.open_photo)
+	photo_button.visible = false
+	box.add_child(photo_button)
 	var pair := HBoxContainer.new()
 	pair.add_theme_constant_override("separation", 12)
 	card_button = _button(tr("CARD_SAVE"), 22, scr.save_card)
@@ -319,6 +323,7 @@ func _build_result() -> void:
 	box.add_child(pair)
 	result_detail.resized.connect(_fit_result)
 	release_button.visibility_changed.connect(_fit_result)
+	photo_button.visibility_changed.connect(_fit_result)
 	var again := _button(tr("FISH_CAST_AGAIN"), 28, func() -> void:
 		scr._hud = {}
 		scr._set_phase(FishingScreen.Phase.READY))
@@ -328,7 +333,7 @@ func _build_result() -> void:
 
 
 func _fit_result() -> void:
-	var room := RESULT_WORDS_H - (90.0 if release_button.visible else 0.0)
+	var room := RESULT_WORDS_H - (90.0 if release_button.visible else 0.0) - (80.0 if photo_button.visible else 0.0)
 	result_scroll.custom_minimum_size.y = minf(result_detail.size.y, room)
 
 
