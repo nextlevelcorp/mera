@@ -164,6 +164,7 @@ Converted to mono 22.05 kHz Ogg Vorbis; cuts and loops made with ffmpeg and nump
 | `drag_click.ogg` | https://opengameart.org/content/mechanical-sounds (`rattle1.wav`) | BMacZero | CC0 | mono; looped and pitched with line-out speed in the game |
 | `rod_creak.ogg` | https://opengameart.org/content/tree-creaking | AntumDeluge, cleaned from a recording by Department64 (original page not checked) | CC0 as stated on the page | first 2.5 s |
 | `line_zip.ogg` | https://opengameart.org/content/zipper | AntumDeluge (recording of a jacket zipper) | CC0 | mono |
+| `rain_loop.ogg` | https://opengameart.org/content/amb-rain-loop-1 | Kresiek The Furry (asks to be credited as "XeonFolf" if at all) | CC0 (as shown on the page on 2026-12-23) | 3.0-15.2 s, mono, level raised, 1.2 s crossfade loop |
 
 ## Music in `game/audio/music/` (2026-12-13, owner approved CC0 and CC-BY assets that day)
 Converted from the source MP3 to stereo Ogg Vorbis (quality 1, about 75 kbit/s) with ffmpeg; nothing else changed. Both pieces are credited in the game's Credits panel.
@@ -392,3 +393,6 @@ Files in `.claude/skills/`; licences and copyright lines in `.claude/skills/THIR
 | Shi drum TL 4.8-94 cm, W=0.009 L^3.0541 | Aydın & Sözer (2020) Aquatic Sciences and Engineering 35(4): 100-104, https://dergipark.org.tr/en/download/article-file/1141057 | Open-access article; values cited |
 | Common pandora FL 5.1-22.0 cm, a=0.0301, b=2.691 (North Aegean) | Akalın, İlhan & Özaydın (2015) Croatian Journal of Fisheries 73: 73-76, https://hrcak.srce.hr/file/208317 | Open-access article; values cited |
 | Which place gets which fish, the monthly abundances, behaviour, depths, temperatures, rarity and colours | Design fill | n/a |
+
+## Climates (2026-12-23)
+`game/data/climates.json` holds the days of rain in each month for thirteen climates and the direction of each shore's named wind. The numbers are facts taken from climate tables as Wikipedia lists them (CC BY-SA text; only the figures are used), each table naming its own source: the Turkish State Meteorological Service, AEMET, IPMA, ISPRA, NOAA, Météo Climat, the Hellenic National Meteorological Service and the Kavala Weather Station. Every record carries its page and the date it was read. The winds come from the pages Lodos, Bora (wind), Libeccio, Etesian, Nortada and List of local winds. Two limits: the tables do not count a rainy day alike (0.1 mm or more in some, 1 mm in others), and no table was found for Patras, whose rainy days are a design fill estimated from its monthly rainfall. The days of gale, fog and cloud, and everything the weather does to the fish, are design fills.

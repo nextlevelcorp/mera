@@ -16,6 +16,7 @@ uniform vec3 tint : source_color = vec3(0.95, 0.9, 0.82);
 uniform float tile_m = 2.0;           // metres one repeat of the texture covers
 uniform float slope = 0.12;           // rise of the sand per metre
 uniform float wash_s = 7.0;           // seconds for the wash to run up and back
+uniform float rained = 0.0;           // rain: the whole beach is damp
 uniform float wash_run = 1.75;        // how far up the sand it runs, so how wide the wet band is (m)
 uniform float wet_dark = 0.30;        // how much darker wet sand is
 uniform float wet_rough = 0.18;       // roughness of sand the water has just left
@@ -80,8 +81,8 @@ void fragment() {
 	float since = up <= 0.0 || (now > covered && now < 6.2831853 - covered) ? 0.0
 		: mod(now - (6.2831853 - covered), 6.2831853) * wash_s / 6.2831853;
 	float band = 1.0 - smoothstep(-0.05, 0.4, up - reach + 0.3 * (noise(p / 1.7) - 0.5));
-	float damp = band * mix(0.45, 1.0, exp(-since / dry_s));
-	float gloss = band * exp(-since / sheen_s);
+	float damp = max(band * mix(0.45, 1.0, exp(-since / dry_s)), rained * 0.8);
+	float gloss = max(band * exp(-since / sheen_s), rained * 0.3);
 	albedo *= 1.0 - wet_dark * damp;
 	// The blue of the open sky evens out the red of a low sun.
 	albedo *= mix(vec3(1.0), low_sun_tint, night);

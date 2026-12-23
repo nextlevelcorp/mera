@@ -279,6 +279,46 @@ static func person(ci: CanvasItem, frames: Array[ImageTexture], foot_m: Vector2,
 	ci.draw_texture(tex, at)
 
 
+## Leaves and scraps carried across what is seen (view, metres) by a gale:
+## each one hops along at its own pace, the wind's way (dir -1 or 1 across).
+static func blown_leaves(ci: CanvasItem, view: Rect2, dir: float, t: float) -> void:
+	const TINTS: Array[Color] = [Color("b9853f"), Color("8f9a4b"), Color("c25b36"), Color("e8e2d2")]
+	for i in 26:
+		var r := fposmod(sin(i * 91.7) * 43758.5, 1.0)
+		var wide := view.size.x + 4.0
+		var gone := t * (6.0 + 5.0 * r) + i * 7.3
+		var x := fposmod(gone * dir, wide) + view.position.x - 2.0
+		var y := view.position.y + fposmod(r * 97.0 + floorf(gone / wide) * 3.7, 1.0) * view.size.y
+		var hop := absf(sin(t * (3.0 + 2.0 * r) + i)) * (0.5 + 0.9 * r)
+		shadow(ci, Vector2(x, y), 0.3)
+		var flat := fposmod(t * 6.0 + i, 2.0) < 1.0
+		var c := TINTS[i % TINTS.size()]
+		box(ci, x, y - hop, 0.3125 if flat else 0.1875, 0.125 if flat else 0.25, c)
+		box(ci, x + 0.0625, y - hop, 0.125, 0.0625, c.lightened(0.3))
+
+
+const UMBRELLAS: Array[Color] = [Color("e8625a"), Color("f2b84b"), Color("4d8fc9"), Color("5aa67c"), Color("8a6bb8"), Color("3b4a63")]
+
+
+## An open umbrella over someone whose feet are at foot_m: a dome in two tones
+## with its scalloped edge and the tip on top, in art pixels.
+static func umbrella(ci: CanvasItem, foot_m: Vector2, which: int, phase: float, moving: bool) -> void:
+	var colour := UMBRELLAS[absi(which) % UMBRELLAS.size()]
+	var at := (foot_m * PX).round() + Vector2(0, -25 - (1 if moving and fposmod(phase, 2.0) < 1.0 else 0))
+	const HALF: Array[int] = [2, 5, 7, 9, 10, 11, 11]
+	ci.draw_rect(Rect2(at + Vector2(0, -2), Vector2(1, 11)), Color(0.24, 0.2, 0.2))
+	ci.draw_rect(Rect2(at + Vector2(0, -11), Vector2(1, 2)), INK)
+	for i in HALF.size():
+		var y := float(i - 9)
+		var h := float(HALF[i])
+		ci.draw_rect(Rect2(at + Vector2(-h - 1, y), Vector2(h * 2 + 3, 1)), INK)
+		ci.draw_rect(Rect2(at + Vector2(-h, y), Vector2(h * 2 + 1, 1)), colour)
+		ci.draw_rect(Rect2(at + Vector2(-h, y), Vector2(roundf(h * 0.55), 1)), colour.lightened(0.22))
+		ci.draw_rect(Rect2(at + Vector2(roundf(h * 0.55), y), Vector2(h - roundf(h * 0.55) + 1, 1)), colour.darkened(0.16))
+	for i in 4:
+		ci.draw_rect(Rect2(at + Vector2(-11 + i * 6, -2), Vector2(5, 1)), colour.darkened(0.28))
+
+
 ## An angler at the rail: the rod held out over the water, the line down to
 ## it, and a bucket beside them.
 static func rod_out(ci: CanvasItem, foot_m: Vector2, facing: String, t: float) -> void:
@@ -567,10 +607,11 @@ static func ferry(ci: CanvasItem, x: float, y: float, dir: float, t: float) -> v
 
 ## The sky over a street: paler towards the roofs, with a few flat clouds
 ## that drift by.
-static func sky(ci: CanvasItem, x0: float, x1: float, top_m: float, y_m: float, t: float) -> void:
+static func sky(ci: CanvasItem, x0: float, x1: float, top_m: float, y_m: float, t: float, grey: float) -> void:
+	var dull := Color(0.74, 0.77, 0.80)
 	for band in 5:
 		var y := lerpf(top_m, y_m, band / 5.0)
-		box(ci, x0, y, x1 - x0, (y_m - top_m) / 5.0 + 0.1, Color(0.58, 0.78, 0.92).lerp(Color(0.80, 0.89, 0.92), band / 4.0))
+		box(ci, x0, y, x1 - x0, (y_m - top_m) / 5.0 + 0.1, Color(0.58, 0.78, 0.92).lerp(Color(0.80, 0.89, 0.92), band / 4.0).lerp(dull, grey))
 	for i in 7:
 		var w := 4.0 + float((i * 5) % 4) * 1.3
 		var x := x0 + fposmod(i * 17.3 + t * (0.16 + 0.05 * (i % 3)), x1 - x0 + w) - w
@@ -579,15 +620,15 @@ static func sky(ci: CanvasItem, x0: float, x1: float, top_m: float, y_m: float, 
 			var left := maxf(x + w * float(part[0]), x0)
 			var right := minf(x + w * (float(part[0]) + float(part[2])), x1)
 			if right > left:
-				box(ci, left, y + float(part[1]), right - left, part[3], Color(0.90, 0.95, 0.98).lerp(Color.WHITE, part[4]))
+				box(ci, left, y + float(part[1]), right - left, part[3], Color(0.90, 0.95, 0.98).lerp(Color.WHITE, part[4]).lerp(dull.darkened(0.06), grey))
 
 
 # --------------------------------------------------------------- buildings
 
 ## The city beyond the end of the area: sky and the far houses on the hill,
 ## from the top of the drawing down to the line y_m.
-static func far_city(ci: CanvasItem, x0: float, x1: float, top_m: float, y_m: float, seed_value: int, t: float) -> void:
-	sky(ci, x0, x1, top_m, y_m, t)
+static func far_city(ci: CanvasItem, x0: float, x1: float, top_m: float, y_m: float, seed_value: int, t: float, grey := 0.0) -> void:
+	sky(ci, x0, x1, top_m, y_m, t, grey)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var x := x0
@@ -609,8 +650,8 @@ static func far_city(ci: CanvasItem, x0: float, x1: float, top_m: float, y_m: fl
 
 ## Mountains behind a village (2026-12-22): sky, two pale ranges and the green
 ## foothills in front of them, down to the line y_m.
-static func far_mountains(ci: CanvasItem, x0: float, x1: float, top_m: float, y_m: float, seed_value: int, t: float) -> void:
-	sky(ci, x0, x1, top_m, y_m, t)
+static func far_mountains(ci: CanvasItem, x0: float, x1: float, top_m: float, y_m: float, seed_value: int, t: float, grey := 0.0) -> void:
+	sky(ci, x0, x1, top_m, y_m, t, grey)
 	var phase := float(seed_value % 100)
 	for layer in 3:
 		var c: Color = [Color(0.68, 0.75, 0.84), Color(0.58, 0.66, 0.72), Color(0.5, 0.58, 0.44)][layer]

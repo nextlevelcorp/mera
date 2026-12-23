@@ -332,8 +332,9 @@ func apply_conditions() -> void:
 	_neighbours.set_pace(WaitSim.new(_ctx, _k, _db["species"], 15.0, 1).median_wait_s() * 1.3)
 	if _water:
 		if _sound:
-			_sound.set_conditions(float(conditions["wind_ms"]), float(_env["chop"]))
-		_water.set_conditions(conditions["slot"], clampf(float(_env["chop"]), 0.05, 1.0), float(_env["visibility"]), float(_env["light"]))
+			_sound.set_conditions(float(conditions["wind_ms"]), float(_env["chop"]), String(conditions.get("weather", "clear")))
+		_water.set_conditions(conditions["slot"], clampf(float(_env["chop"]), 0.05, 1.0), float(_env["visibility"]), float(_env["light"]),
+			String(conditions.get("weather", "clear")), wind_lean())
 	_ui.modulate = UiTheme.NIGHT_DIM if conditions["slot"] == "night" else Color.WHITE
 	_overlay.marks.modulate = _ui.modulate
 	_update_texts()
@@ -1350,6 +1351,14 @@ func _gui_input(event: InputEvent) -> void:
 	if pressed:
 		_tap_jig = minf(_tap_jig + 0.35, 1.0)
 		_rod.kick(-1.2)
+
+
+## How the rain leans in the wind: metres sideways for each metre it falls, x
+## to the right of where the angler faces, y towards the angler.
+func wind_lean() -> Vector2:
+	var dirs := CatchModel.WIND_DIRECTIONS
+	var from := deg_to_rad((dirs.find(String(conditions["wind_dir"])) - dirs.find(String(_ctx["position"]["facing"]))) * 45.0)
+	return Vector2(-sin(from), cos(from)) * float(conditions["wind_ms"]) / 14.0
 
 
 ## Wind across the screen in px/s^2: the part of the wind blowing from the

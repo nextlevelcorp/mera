@@ -3,6 +3,7 @@ extends Node
 ## Plays the recorded sounds of the slice (CC0 files in res://audio, listed in
 ## docs/reference_docs.md) and follows the simulation:
 ##   wind loop     volume from the wind speed
+##   rain loop     while it rains
 ##   waves         single waves at random, more often and louder with chop
 ##   gusts         now and then when the wind is 5 m/s or more
 ##   reel loop     line coming in: slower with less effort
@@ -19,8 +20,10 @@ const ONE_SHOTS: Array[String] = ["lure_drop", "splash", "splash_heavy", "wind_g
 const CREAK_SHARE := 0.75
 const ZIP_SPEED_M_S := 1.2
 const HUM_FROM := 0.55
+const RAIN_LEVEL := 0.7
 
 var _wind: AudioStreamPlayer
+var _rain: AudioStreamPlayer
 var _reel: AudioStreamPlayer
 var _drag: AudioStreamPlayer
 var _hum: AudioStreamPlayer
@@ -45,6 +48,7 @@ func _ready() -> void:
 	AudioBuses.ensure()
 	_rng.seed = 11
 	_wind = _player(_load("wind_loop", true))
+	_rain = _player(_load("rain_loop", true))
 	_reel = _player(_load("reel_loop", true))
 	_reel.volume_db = -80.0
 	_drag = _player(_load("drag_click", true))
@@ -55,7 +59,7 @@ func _ready() -> void:
 		_waves.append(_player(_load(w)))
 	for s: String in ONE_SHOTS:
 		_shots[s] = _player(_load(s))
-	for p: AudioStreamPlayer in [_wind] + _waves:
+	for p: AudioStreamPlayer in [_wind, _rain] + _waves:
 		p.bus = AudioBuses.AMBIENCE
 	for p: AudioStreamPlayer in [_reel, _drag, _hum] + _shots.values():
 		p.bus = AudioBuses.EFFECTS
@@ -63,11 +67,14 @@ func _ready() -> void:
 	set_conditions(_wind_ms, _chop)
 
 
-func set_conditions(wind_ms: float, chop: float) -> void:
+func set_conditions(wind_ms: float, chop: float, weather := "clear") -> void:
 	_wind_ms = wind_ms
 	_chop = clampf(chop, 0.0, 1.0)
 	if _wind:
 		_wind.volume_db = linear_to_db(clampf(0.08 + wind_ms / 12.0, 0.05, 0.9))
+		_rain.volume_db = linear_to_db(RAIN_LEVEL)
+		if _rain.playing != (weather == "rain"):
+			_rain.playing = weather == "rain"
 
 
 ## line_rate_m_s: positive while line goes out, negative while it comes in;

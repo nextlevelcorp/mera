@@ -119,3 +119,36 @@ func test_the_forecast_is_what_comes() -> void:
 		assert_eq(c["weather"], WorldClock.at(db, _k(), spot, utc + float(c["in_s"]))["weather"], "the %s's weather" % c["slot"])
 	var f := Almanac.forecast(db, _k(), spot, utc)
 	assert_eq(f.map(func(x: Dictionary) -> String: return x["slot"]), ["dawn", "day", "evening", "night"], "a line for each time of day")
+
+
+func test_the_sky_goes_grey_with_the_weather() -> void:
+	for kind: String in Weather.KINDS:
+		assert_true(WaterView.SKIES.has(kind), "the sea has a look for %s" % kind)
+		assert_true(WorldScreen.SKIES.has(kind), "the streets have a look for %s" % kind)
+	var day: Array = WaterView.PALETTES["day"]
+	assert_eq(WaterView.grey_palette(day, 0.0), day, "a clear sky keeps its colours")
+	var wet := WaterView.grey_palette(day, 1.0)
+	assert_true((wet[0] as Color).s < (day[0] as Color).s * 0.6, "the sky loses its blue under cloud")
+
+
+func test_rain_leans_with_the_wind() -> void:
+	var screen := FishingScreen.new()
+	screen._ctx = {"position": {"facing": "N"}}
+	screen.conditions = {"wind_dir": "W", "wind_ms": 7.0}
+	assert_near(screen.wind_lean().x, 0.5, "a westerly carries it to the right of someone facing north", 0.01)
+	screen.conditions["wind_dir"] = "N"
+	assert_near(screen.wind_lean().y, 0.5, "a wind in the face carries it towards the angler", 0.01)
+	screen.free()
+
+
+func test_nothing_of_the_street_is_left_over_the_fishing_view() -> void:
+	var w := WorldScreen.new()
+	w.profile_path = ""
+	w.conditions = {"slot": "day", "month": 12, "hour": 12, "wind_dir": "W", "wind_ms": 4.0, "weather": "rain"}
+	w.setup()
+	w.pause()
+	var layers := w.find_children("*", "CanvasLayer", true, false)
+	assert_true(layers.size() >= 3, "the street has its layers")
+	for layer: CanvasLayer in layers:
+		assert_true(not layer.visible, "layer %d of the street is hidden" % layer.layer)
+	w.free()

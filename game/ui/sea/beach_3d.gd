@@ -83,6 +83,12 @@ func set_sea(chop: float) -> void:
 		(_sand_mat as ShaderMaterial).set_shader_parameter("chop", clampf(chop, 0.0, 1.0))
 
 
+func set_wet(wet: float) -> void:
+	super.set_wet(wet)
+	if _sand_mat is ShaderMaterial:
+		(_sand_mat as ShaderMaterial).set_shader_parameter("rained", wet)
+
+
 ## The neighbours stand on the slope, a little higher the further back.
 func arrange(spots: Array[Dictionary]) -> void:
 	super.arrange(spots)

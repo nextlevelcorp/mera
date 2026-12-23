@@ -15,6 +15,8 @@ uniform vec4 foam_edges = vec4(0.0);   // left, top, right, bottom: 1 where ston
 uniform vec3 deep : source_color = vec3(0.10, 0.36, 0.54);
 uniform vec3 shallow : source_color = vec3(0.34, 0.70, 0.76);
 uniform vec3 glint : source_color = vec3(0.86, 0.97, 1.0);
+uniform float rain = 0.0;              // drops ring the water
+uniform float rough = 0.0;             // a gale: white crests running in
 uniform float light = 1.0;             // how strong the net and the glints are
 
 float hash(vec2 p) {
@@ -48,10 +50,29 @@ void fragment() {
 	float x_in = mod(cell.x + drift, 30.0);
 	float on = step(0.74, r) * step(x_in, 2.0 + floor(r * 6.0)) * (mod(cell.y, 9.0) < 1.0 ? 1.0 : 0.0);
 	col = mix(col, glint, on * (0.30 + 0.70 * light) * (0.5 + 0.5 * sin(TIME * 1.3 + r * 40.0)));
+	if (rough > 0.0) {
+		float swell = sin(w.y * 1.9 - TIME * 1.7 + 2.6 * a + 0.5 * sin(w.x * 0.35));
+		float torn = texture(noise_tex, w * vec2(0.055, 0.13) + vec2(TIME * 0.012, 0.0)).r;
+		col = mix(col, deep * 0.86, step(swell, -0.45) * 0.45 * rough);
+		col = mix(col, vec3(0.93, 0.98, 1.0), step(0.86 + dither * 0.05, swell) * step(0.47, torn) * 0.85 * rough);
+	}
+	if (rain > 0.0) {
+		for (int i = 0; i < 2; i++) {
+			vec2 q = w * (i == 0 ? 1.15 : 1.75) + float(i) * 9.7;
+			vec2 cell_at = floor(q);
+			float when = TIME * 1.6 + hash(cell_at);
+			float turn = floor(when);
+			vec2 at = 0.5 + 0.45 * vec2(hash(cell_at + turn) - 0.5, hash(cell_at - turn) - 0.5);
+			float e = length((fract(q) - at) * vec2(1.0, 1.6));
+			float ring = step(abs(e - fract(when) * 0.40), 0.05) * (1.0 - fract(when));
+			col = mix(col, glint, ring * 0.55 * rain);
+		}
+	}
 	// The quay's own shade under it, then foam that breathes.
 	float quay = foam_edges.y * step(p.y, 2.2);
 	col = mix(col, col * vec3(0.62, 0.70, 0.80), quay);
 	float lap = 0.10 + 0.10 * sin(TIME * 1.1 + w.x * 0.7 + w.y * 0.7) + 0.16 * (b - 0.5);
+	lap += rough * (0.22 + 0.16 * sin(TIME * 1.7 + w.x * 0.9));
 	float foam_at = quay > 0.5 ? p.y - 0.86 : d;
 	col = mix(col, vec3(0.93, 0.98, 1.0), step(0.0, foam_at) * step(foam_at, lap) * 0.9);
 	COLOR = vec4(col, 1.0);

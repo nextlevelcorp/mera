@@ -40,6 +40,10 @@ const REEL := Vector3(0.05, -0.08, 0.10)   ## the reel under the rod: aside, bel
 ## y 300 to 853, at 5.0 m from 293 to 635).
 const NEAREST_M := 4.5
 
+## Rain on the place: how dark and how smooth it goes, as shares of dry.
+const WET_DARK := 0.62
+const WET_ROUGH := 0.38
+
 ## Set by the subclass before build().
 var kind := ""
 var edge_z := 0.844                 ## how far out from the angler the edge is
@@ -62,6 +66,7 @@ var _tips: Array[Vector3] = [] # local tip of each rod
 var _lamp_mat: StandardMaterial3D
 var _lights: Array[OmniLight3D] = []
 var _steel: StandardMaterial3D
+var _wet := 0.0
 ## The debug menu can switch the lamps' real lights off to measure their cost.
 var lights_enabled := true
 
@@ -117,6 +122,25 @@ func set_light(light: float) -> void:
 ## The sea's chop (0 to 1), for a place whose look follows the waves (Rocks3D).
 func set_sea(_chop: float) -> void:
 	pass
+
+
+## Rain on the place, 0..1: its stone, wood and metal darken and shine.
+func set_wet(wet: float) -> void:
+	if wet == _wet:
+		return
+	_wet = wet
+	var done := {}
+	for mi: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		var mat := mi.material_override as StandardMaterial3D
+		if mat == null or mat == _lamp_mat or done.has(mat):
+			continue
+		done[mat] = true
+		if not mat.has_meta("dry"):
+			mat.set_meta("dry", [mat.albedo_color, mat.roughness, mat.metallic_specular])
+		var dry: Array = mat.get_meta("dry")
+		var c: Color = dry[0]
+		mat.albedo_color = c.lerp(Color(c.r * WET_DARK, c.g * WET_DARK, c.b * WET_DARK, c.a), wet)
+		mat.roughness = lerpf(float(dry[1]), float(dry[1]) * WET_ROUGH, wet)
 
 
 ## The anglers beside the player, from the world (FishingRequest.neighbours):

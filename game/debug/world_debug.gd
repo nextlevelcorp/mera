@@ -10,6 +10,7 @@ const SLOTS: Array[String] = ["dawn", "day", "evening", "night"]
 var _world: WorldScreen
 var _panel: PanelContainer
 var _slot: Button
+var _weather: Button
 var _marker_i := 0
 var _shop_i := 0
 var _way_i := 0
@@ -64,6 +65,16 @@ func _ready() -> void:
 		_world.apply_conditions()
 		_refresh())
 	box.add_child(_slot)
+	_weather = Button.new()
+	_weather.add_theme_font_size_override("font_size", 20)
+	_weather.custom_minimum_size = Vector2(340, 50)
+	_weather.pressed.connect(func() -> void:
+		var i := Weather.KINDS.find(_world.weather())
+		_world.stop_clock()
+		DebugMenu.set_weather(_world.conditions, Db.record("spot", _world.area.spot_id), Weather.KINDS[(i + 1) % Weather.KINDS.size()])
+		_world.apply_conditions()
+		_refresh())
+	box.add_child(_weather)
 	var jump := Button.new()
 	jump.text = tr("DBG_NEXT_MARKER")
 	jump.add_theme_font_size_override("font_size", 20)
@@ -218,3 +229,4 @@ func _give(which: int) -> void:
 
 func _refresh() -> void:
 	_slot.text = "%s: %s" % [tr("DBG_SLOT"), tr("SLOT_%s" % String(_world.conditions["slot"]).to_upper())]
+	_weather.text = "%s: %s" % [tr("DBG_WEATHER"), tr(Weather.name_key(_world.weather(), _world.climate()))]

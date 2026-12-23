@@ -10,6 +10,8 @@ uniform int paving = 0;         // WorldArea.PAVINGS
 uniform float mean_light = 0.62;  // the tile's own mean
 uniform vec3 shore = vec3(0.0);   // sand: 1 where its left, right and lower side meet the sea
 uniform vec3 dry_m = vec3(0.0);   // where those sides lie, metres
+uniform float rained = 0.0;       // rain: the stones darken, puddles lie in the low patches
+uniform vec3 sky : source_color = vec3(0.60, 0.67, 0.74);   // what the puddles mirror
 varying vec2 art;
 
 void vertex() {
@@ -18,6 +20,10 @@ void vertex() {
 
 float line(float v, float period, float width) {
 	return step(fract(v / period) * period, width);
+}
+
+float line_hash(vec2 p) {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }
 
 void fragment() {
@@ -46,6 +52,24 @@ void fragment() {
 	float n = texture(noise_tex, p * 0.021).r * 0.65 + texture(noise_tex, p * 0.09).r * 0.35;
 	n = floor(clamp((n - 0.30) / 0.40, 0.0, 1.0) * 5.0 + 0.5) / 5.0;   // in steps, as a brush would
 	c *= 0.90 + 0.17 * n;
+	if (rained > 0.0) {
+		c *= mix(vec3(1.0), vec3(0.70, 0.73, 0.79), rained);
+		float low = texture(noise_tex, p * vec2(0.034, 0.050) + 0.37).r + 0.10 * (texture(noise_tex, p * 0.21).r - 0.5);
+		float edge = mod(floor(art.x) + floor(art.y), 2.0) * 0.008;
+		if (low > 0.632 + edge) {
+			// A puddle: the sky in it, a pale rim, and the rings of the drops.
+			c = mix(c, sky, 0.50 * rained);
+			c = low < 0.644 + edge ? mix(c, vec3(1.0), 0.16) : c;
+			vec2 cell = floor(p * 1.6);
+			float when = TIME * 1.7 + line_hash(cell);
+			float r = fract(when) * 0.42;
+			vec2 at = 0.5 + 0.3 * vec2(line_hash(cell + floor(when)) - 0.5, line_hash(cell - floor(when)) - 0.5);
+			float d = length((fract(p * 1.6) - at) * vec2(1.0, 1.7));
+			c = abs(d - r) < 0.05 ? mix(c, vec3(1.0), 0.45 * (1.0 - fract(when))) : c;
+		} else if (line_hash(floor(art * 0.5) + floor(TIME * 9.0)) > 0.9965) {
+			c = mix(c, vec3(0.92, 0.95, 1.0), 0.6);   // a drop bursting on the stone
+		}
+	}
 	float alpha = tile.a;
 	if (shore.x + shore.y + shore.z > 0.0) {
 		// In from the sea: the wash runs up and back, foam at its lip, and
