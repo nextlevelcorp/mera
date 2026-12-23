@@ -1,377 +1,514 @@
 class_name MapScreen
 extends Control
-## The map (roadmap R17, owner decision D6): first the countries, as cards
-## with how many spots each has and whose legal rules hold there (a country
-## whose rules are read but has no spot yet says it is coming); then a
-## country's chart: a graticule, a compass rose and a pin per spot at
-## its real coordinates (MapModel.chart_point). Tapping a pin shows the
-## spot: its coordinates, the kind of shore, its species and positions, and
-## "Fish here". No coastline is drawn yet (a coastline needs a licensed
-## data source). Emits spot_chosen(spot_id) or closed.
+## The map (roadmap R17, owner decision D6; one living chart since
+## 2026-12-23): the whole coast at once, a tab per country that the view flies
+## to, and every place as a small picture of its own street with a ring that
+## fills with the species found there. Tapping a place opens its card: what
+## lives there, what runs this week, who waits for the player, and "Fish
+## here", which flies in and emits spot_chosen(spot_id). SeaChart draws the
+## chart and moves the view; what a place has to tell is MapModel.place_state.
 
 signal spot_chosen(spot_id: String)
 signal closed
 
-var country := ""            ## "" on the countries step
-var selected := ""           ## the spot whose card is open
+const PLACES := "res://assets/map/places/"
+const PIN_R := 32.0                 ## a place's picture on a country's chart
+const FAR_PIN_R := 20.0             ## and seen from afar
+const FAR_SCALE := 60.0             ## px per degree: below it the whole coast is in view
+const NEAREST := 150.0               ## px per degree on a country's chart: nearer, the relief blurs
+const CARD_W := 392.0
+const FLY_S := 1.1
+const FISH_PER_ROW := 5
+## Where a country's name stands, [lat, lon], clear of its places (design fill).
+const NAMES := {"TR": [38.5, 30.0], "GR": [36.0, 21.3], "IT": [42.7, 12.6], "ES": [40.1, -3.6], "PT": [41.0, -8.0]}
+
+var country := ""            ## "" with the whole coast in view
+var selected := ""           ## the place whose card is open
+var chart: SeaChart
 var _title: Label
 var _hint: Label
-var _cards: HBoxContainer
+var _tabs: HBoxContainer
+var _pins: Control
 var _info: PanelContainer
+var _picture: TextureRect
 var _info_text: RichTextLabel
+var _fish: GridContainer
 var _go: Button
 var _back: Button
+var _veil: ColorRect
 var _t := 0.0
-var _land_key := ""
-var _land_polys: Array[PackedVector2Array] = []
-var _land_tris: Array[PackedInt32Array] = []
-var _land_lines: Array[PackedVector2Array] = []
-## The chart's water and land.
-const SEA := Color("d3e8f2")
-const LAND := Color("f3e7cc")
-const LAND_FILE := "res://data/map/land.json"
-static var _land_cache: Array[PackedVector2Array] = []
+var _leaving := -1.0         ## seconds since "Fish here", < 0 while staying
+var _state := {}             ## spot id -> MapModel.place_state
+var _roads: Array = []       ## the coach lines, [spot id, spot id]
+var _pressed_at := Vector2.INF
+var _size_seen := Vector2.ZERO
 
 
 func _init() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	_title = _label(32)
-	_title.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	_title.offset_top = 22.0
-	_title.offset_bottom = 66.0
-	add_child(_title)
-	_hint = _label(20)
-	_hint.add_theme_color_override("font_color", UiTheme.INK_SOFT)
-	_hint.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	_hint.offset_top = 66.0
-	_hint.offset_bottom = 98.0
-	add_child(_hint)
+	chart = SeaChart.new()
+	chart.gui_input.connect(_on_chart_input)
+	chart.moved_by_hand.connect(func() -> void: _pressed_at = Vector2.INF)
+	add_child(chart)
+	_pins = _layer(Control.new())
+	_pins.draw.connect(_draw_pins)
+	var head := UiTheme.chip_column(18.0)
+	add_child(head)
+	_title = UiTheme.chip(_label(28))
+	_hint = UiTheme.chip(_label(18))
+	head.add_child(_title)
+	head.add_child(_hint)
+	_tabs = HBoxContainer.new()
+	_tabs.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_tabs.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_tabs.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_tabs.offset_bottom = -20.0
+	_tabs.add_theme_constant_override("separation", 10)
+	add_child(_tabs)
+	add_child(_build_card())
 	_back = Instrument.back_key(back)
 	add_child(_back)
-	_cards = HBoxContainer.new()
-	_cards.set_anchors_preset(Control.PRESET_CENTER)
-	_cards.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_cards.grow_vertical = Control.GROW_DIRECTION_BOTH
-	_cards.add_theme_constant_override("separation", 16)
-	add_child(_cards)
+	_veil = _layer(ColorRect.new())
+	_veil.color = Color(UiTheme.PEARL, 0.0)
+
+
+## The place's card, at the right.
+func _build_card() -> PanelContainer:
 	_info = PanelContainer.new()
 	_info.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
 	_info.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_info.grow_vertical = Control.GROW_DIRECTION_BOTH
-	_info.offset_right = -24.0
+	_info.offset_right = -20.0
 	_info.visible = false
-	add_child(_info)
+	var frame := UiTheme.panel_box()
+	frame.set_content_margin_all(18.0)
+	_info.add_theme_stylebox_override("panel", frame)
 	var box := VBoxContainer.new()
-	box.custom_minimum_size = Vector2(380, 0)
-	box.add_theme_constant_override("separation", 12)
+	box.custom_minimum_size = Vector2(CARD_W - 36.0, 0)
+	box.add_theme_constant_override("separation", 10)
 	_info.add_child(box)
+	_picture = TextureRect.new()
+	_picture.custom_minimum_size = Vector2(0, 150)
+	_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var round_off := ShaderMaterial.new()
+	round_off.shader = preload("res://scenes/map/round_corners.gdshader")
+	round_off.set_shader_parameter("size_px", Vector2(CARD_W - 36.0, 150.0))
+	_picture.material = round_off
+	box.add_child(_picture)
 	_info_text = RichTextLabel.new()
 	_info_text.bbcode_enabled = true
 	_info_text.fit_content = true
 	_info_text.scroll_active = false
-	_info_text.add_theme_font_size_override("normal_font_size", 19)
+	_info_text.custom_minimum_size = Vector2(CARD_W - 36.0, 0)
+	_info_text.add_theme_font_size_override("normal_font_size", 17)
+	_info_text.add_theme_font_size_override("bold_font_size", 26)
 	box.add_child(_info_text)
+	_fish = GridContainer.new()
+	_fish.columns = FISH_PER_ROW
+	_fish.add_theme_constant_override("h_separation", 4)
+	_fish.add_theme_constant_override("v_separation", 0)
+	box.add_child(_fish)
 	_go = Button.new()
 	_go.text = tr("MAP_FISH_HERE")
 	_go.theme_type_variation = UiTheme.PRIMARY
-	_go.custom_minimum_size = Vector2(0, 90)
+	_go.custom_minimum_size = Vector2(0, 76)
 	_go.add_theme_font_size_override("font_size", 26)
-	_go.pressed.connect(func() -> void: spot_chosen.emit(selected))
+	_go.pressed.connect(_leave)
 	box.add_child(_go)
+	return _info
 
 
 func _ready() -> void:
 	open_countries()
 
 
-## The first step: one card per country.
+## The whole coast.
 func open_countries() -> void:
 	country = ""
-	selected = ""
 	_title.text = tr("MAP_TITLE")
 	_hint.text = tr("MAP_HINT")
-	_info.visible = false
-	for c in _cards.get_children():
-		c.queue_free()
-	for c: Dictionary in MapModel.countries(Db.database()):
-		_cards.add_child(_country_card(c))
-	_cards.visible = true
-	queue_redraw()
+	_close_card()
+	if _tabs.get_child_count() == 0:
+		_read_places()
+		_build_tabs()
+	_mark_tab()
+	chart.go(_whole_view(), 0.0 if _size_seen == Vector2.ZERO else FLY_S)
 
 
-## The second step: a country's chart and its spots.
+## A country's own chart.
 func open_country(code: String) -> void:
 	country = code
-	selected = ""
+	_close_card()
 	for c: Dictionary in MapModel.countries(Db.database()):
 		if c["country"] == code:
 			_title.text = tr(c["name_key"])
-	_hint.text = tr("MAP_PICK_SPOT")
-	_cards.visible = false
-	_info.visible = false
-	var spots := MapModel.spots_in(Db.database(), code)
-	if spots.size() == 1:
-		select(String(spots[0]["id"]))
-	queue_redraw()
+			_hint.text = tr("MAP_RULES_READ") if c["official"] else tr("MAP_RULES_UNOFFICIAL")
+	_mark_tab()
+	chart.go(_country_view(), FLY_S)
 
 
-## Opens a spot's card on the chart.
+## Opens a place's card.
 func select(spot_id: String) -> void:
 	selected = spot_id
 	var spot := MapModel.spot(Db.database(), spot_id)
-	var names: Array[String] = []
+	var state: Dictionary = _state.get(spot_id, {"found": 0, "total": 0, "quests": [], "event": {}})
+	_picture.texture = _picture_of(spot_id)
+	_info_text.text = _card_text(spot, state)
+	for c in _fish.get_children():
+		_fish.remove_child(c)
+		c.queue_free()
+	var log: Dictionary = Profile.save.get("log", {})
 	for e: Dictionary in spot.get("species", []):
-		for sp: Dictionary in Db.database()["species"]:
-			if sp["id"] == e["species_id"]:
-				names.append(tr(sp["name_key"]))
-	_info_text.text = "[b][font_size=26]%s[/font_size][/b]\n%s\n\n%s\n%s\n%s" % [
-		tr(spot["name_key"]), "%.4f° %s, %.4f° %s" % [absf(float(spot["lat"])), "N" if float(spot["lat"]) >= 0.0 else "S", absf(float(spot["lon"])), "E" if float(spot["lon"]) >= 0.0 else "W"],
-		tr("MAP_SHORE_%s" % String(spot.get("shore_type", "pier")).to_upper()),
-		tr("MAP_SPECIES") % ", ".join(names),
-		tr("MAP_POSITIONS") % (spot["positions"] as Array).filter(func(p: Dictionary) -> bool: return not BoatDrift.is_boat(p)).size()]
-	# A boat for rent there (R23).
+		var id := String(e["species_id"])
+		var cell := Control.new()
+		cell.custom_minimum_size = Vector2((CARD_W - 36.0) / FISH_PER_ROW - 4.0, 32.0)
+		cell.tooltip_text = tr(Almanac._species(Db.database(), id)["name_key"])
+		cell.add_child(FishPicture.make(id, cell.custom_minimum_size * 0.5, 54.0, Color.TRANSPARENT if log.has(id) else Color(UiTheme.INK_SOFT, 0.45)))
+		_fish.add_child(cell)
+	_info.visible = true
+	_tabs.visible = false
+	_info.reset_size()
+	if is_inside_tree():
+		chart.go(_country_view(), FLY_S * 0.6)
+
+
+func _card_text(spot: Dictionary, state: Dictionary) -> String:
+	var soft := UiTheme.INK_SOFT.to_html(false)
+	var lines: Array[String] = ["[b]%s[/b]" % tr(spot["name_key"]),
+		"[color=#%s]%s · %.2f° %s, %.2f° %s[/color]" % [soft, tr("MAP_SHORE_%s" % String(spot.get("shore_type", "pier")).to_upper()),
+			absf(float(spot["lat"])), "N" if float(spot["lat"]) >= 0.0 else "S", absf(float(spot["lon"])), "E" if float(spot["lon"]) >= 0.0 else "W"]]
+	var event: Dictionary = state["event"]
+	if not event.is_empty():
+		lines.append("[color=#2c7862]%s[/color]" % (tr("MAP_RUN_HERE") % tr(event["name_key"])))
+	for id: String in state["quests"].slice(0, 2):
+		for q: Dictionary in Quests.all():
+			if q["id"] == id:
+				lines.append(tr("MAP_WAITS") % [tr(NpcRoster.name_key(q["giver"])), tr(q["title_key"])])
+	var stands := (spot["positions"] as Array).filter(func(p: Dictionary) -> bool: return not BoatDrift.is_boat(p)).size()
+	var where := tr("MAP_POSITIONS") % stands
 	for p: Dictionary in spot["positions"]:
 		if BoatDrift.is_boat(p):
-			_info_text.text += "\n" + tr("MAP_BOAT") % int(p.get("rent_tl", 0))
-	_info.visible = true
-	queue_redraw()
+			where += " · " + tr("MAP_BOAT") % int(p.get("rent_tl", 0))
+	lines.append(where)
+	lines.append(tr("MAP_FOUND") % [state["found"], state["total"]])
+	return "\n".join(lines)
 
 
-## Back: from a spot's card to the chart, from the chart to the countries,
-## from the countries out of the map.
+## Back: from a place's card to the country, from the country to the whole
+## coast, from there out of the map.
 func back() -> void:
-	if selected != "" and MapModel.spots_in(Db.database(), country).size() > 1:
-		selected = ""
-		_info.visible = false
-		queue_redraw()
+	if selected != "":
+		_close_card()
+		chart.go(_country_view(), FLY_S * 0.6)
 	elif country != "":
 		open_countries()
 	else:
 		closed.emit()
 
 
-func _country_card(c: Dictionary) -> Button:
-	var b := Button.new()
-	b.custom_minimum_size = Vector2(200, 230)
-	b.focus_mode = Control.FOCUS_NONE
-	var n := (c["spots"] as Array).size()
-	b.disabled = n == 0
-	var words := Label.new()
-	words.text = "%s\n\n%s\n%s" % [tr(c["name_key"]), tr("MAP_SPOTS") % n if n > 0 else tr("MAP_COMING"),
-		tr("MAP_RULES_READ") if c["official"] else tr("MAP_RULES_UNOFFICIAL")]
-	words.add_theme_font_size_override("font_size", 19)
-	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	words.set_anchors_preset(Control.PRESET_FULL_RECT)
-	words.offset_left = 10.0
-	words.offset_right = -10.0
-	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	b.add_child(words)
-	if n > 0:
-		b.theme_type_variation = UiTheme.PRIMARY if c["country"] == "TR" else &""
-	var code := String(c["country"])
-	b.pressed.connect(func() -> void: open_country(code))
-	return b
+func _close_card() -> void:
+	selected = ""
+	_info.visible = false
+	_tabs.visible = true
+
+
+## "Fish here": the view flies in and pales, then the place opens.
+func _leave() -> void:
+	if not is_inside_tree() or ViewFeel.asked_for_calm():
+		spot_chosen.emit(selected)
+		return
+	if _leaving >= 0.0:
+		return
+	_leaving = 0.0
+	chart.go(chart.clamped(_xy(MapModel.spot(Db.database(), selected)), SeaChart.MOST), 0.7)
 
 
 func _process(delta: float) -> void:
 	_t += delta
-	if country != "":
-		queue_redraw()
+	if size != _size_seen:   # the first layout, and a phone turned round
+		_size_seen = size
+		chart.go(_whole_view() if country == "" else _country_view(), 0.0)
+	if _leaving >= 0.0:
+		_leaving += delta
+		_veil.color.a = smoothstep(0.3, 0.7, _leaving)
+		if _leaving >= 0.72:
+			_leaving = -1.0
+			spot_chosen.emit(selected)
+			return
+	_pins.queue_redraw()
 
 
-func _gui_input(event: InputEvent) -> void:
-	if country == "":
+## A tap that was not a drag: a place, or from afar the country it is in.
+func _on_chart_input(event: InputEvent) -> void:
+	if not event is InputEventMouseButton or (event as InputEventMouseButton).button_index != MOUSE_BUTTON_LEFT:
 		return
-	var pressed: bool = (event is InputEventMouseButton and event.pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT) or (event is InputEventScreenTouch and event.pressed)
-	if not pressed:
-		return
-	var at: Vector2 = event.position
+	if event.pressed:
+		_pressed_at = event.position
+	elif _pressed_at.distance_to(event.position) < 14.0:
+		var id := spot_at(event.position)
+		if id == "":
+			return
+		var code := _country_of(id)
+		if code != country:
+			open_country(code)
+		else:
+			select(id)
+
+
+## The place under a point of the screen, "" for none.
+func spot_at(px: Vector2) -> String:
 	var best := ""
-	var best_d := 44.0
-	for s: Dictionary in MapModel.spots_in(Db.database(), country):
-		var d := pin(s).distance_to(at)
+	var best_d := 50.0
+	var shown := pins()
+	for id: String in shown:
+		var d := (shown[id] as Vector2).distance_to(px)
 		if d < best_d:
-			best = String(s["id"])
+			best = id
 			best_d = d
-	if best != "":
-		select(best)
-		accept_event()
+	return best
 
 
-## The chart's rectangle on screen: the left part when a spot's card is open.
-func chart_rect() -> Rect2:
-	return Rect2(Vector2(40, 110), Vector2(size.x - 80.0 - (440.0 if _info.visible else 0.0), size.y - 150.0))
+func _country_of(spot_id: String) -> String:
+	for c: Dictionary in MapModel.countries(Db.database()):
+		for s: Dictionary in c["spots"]:
+			if s["id"] == spot_id:
+				return c["country"]
+	return ""
 
 
-func _bounds() -> Array[float]:
-	return MapModel.bounds(MapModel.spots_in(Db.database(), country), MapModel.margin_deg(MapModel.spots_in(Db.database(), country)))
+static func _xy(spot: Dictionary) -> Vector2:
+	return MapModel.chart_xy(float(spot["lat"]), float(spot["lon"]))
 
 
-## A spot's pin on screen.
-func pin(spot: Dictionary) -> Vector2:
-	var spots := MapModel.spots_in(Db.database(), country)
-	var shown := MapModel.spread(_true_points(spots), 46.0)
-	for i in spots.size():
-		if spots[i]["id"] == spot["id"]:
-			return shown[i]
-	return true_point(spot)
-
-
-## Where a spot really is on the chart (its pin may be moved aside).
-func true_point(spot: Dictionary) -> Vector2:
-	return MapModel.chart_point(float(spot["lat"]), float(spot["lon"]), _bounds(), chart_rect().grow(-60.0))
-
-
-func _true_points(spots: Array) -> Array[Vector2]:
-	var out: Array[Vector2] = []
-	for s: Dictionary in spots:
-		out.append(true_point(s))
+## Where each place's picture is on the screen now: its own point, or moved
+## aside so that close ones can each be tapped.
+func pins() -> Dictionary:
+	var ids: Array[String] = []
+	var at: Array[Vector2] = []
+	for s: Dictionary in Db.database()["spot"]:
+		ids.append(s["id"])
+		at.append(chart.to_screen(_xy(s)))
+	var out := {}
+	var apart := _pin_r() * 2.3
+	# Country by country: a crowded city must not push the next one's places.
+	for c: Dictionary in MapModel.countries(Db.database()):
+		var own: Array[Vector2] = []
+		var own_ids: Array[String] = []
+		for s: Dictionary in c["spots"]:
+			own_ids.append(s["id"])
+			own.append(at[ids.find(s["id"])])
+		var shown := MapModel.spread(own, apart)
+		for i in own_ids.size():
+			out[own_ids[i]] = shown[i]
 	return out
 
 
-func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), UiTheme.MIST)
-	if country == "":
-		return
-	var r := chart_rect()
-	var paper := StyleBoxFlat.new()
-	paper.bg_color = SEA
-	paper.border_color = UiTheme.LINE
-	paper.set_border_width_all(2)
-	draw_style_box(paper, r)
-	var b := _bounds()
-	var inner := r.grow(-60.0)
-	_draw_land(b, inner, r)
+## How near the view is: 0 with the whole coast in it, 1 on a country.
+func _nearness() -> float:
+	return smoothstep(FAR_SCALE * 0.7, FAR_SCALE * 1.6, chart.scale_px)
+
+
+func _pin_r() -> float:
+	return lerpf(FAR_PIN_R, PIN_R, _nearness())
+
+
+func _whole_view() -> Array:
+	return chart.fitting(_box_of(Db.database()["spot"], 1.0), Rect2(90.0, 130.0, size.x - 180.0, size.y - 260.0))
+
+
+func _country_view() -> Array:
+	var spots := MapModel.spots_in(Db.database(), country)
+	var right := CARD_W + 30.0 if _info.visible else 0.0
+	var into := Rect2(150.0, 262.0, size.x - 300.0 - right, size.y - 422.0)
+	var box := _box_of(spots, 0.0)
+	var least := into.size / NEAREST
+	return chart.fitting(box.grow_individual(maxf(least.x - box.size.x, 0.0) * 0.5, maxf(least.y - box.size.y, 0.0) * 0.5, maxf(least.x - box.size.x, 0.0) * 0.5, maxf(least.y - box.size.y, 0.0) * 0.5), into)
+
+
+static func _box_of(spots: Array, margin: float) -> Rect2:
+	var box := Rect2(_xy(spots[0]), Vector2.ZERO)
+	for s: Dictionary in spots:
+		box = box.expand(_xy(s))
+	return box.grow(margin)
+
+
+func _read_places() -> void:
+	var errors: Array[String] = []
+	var npcs: Array = (DataStore.read_json(NpcRoster.FILE, errors) as Dictionary).get("npcs", [])
+	var today := Time.get_date_dict_from_system()
+	for s: Dictionary in Db.database()["spot"]:
+		var street: Dictionary = DataStore.read_json("res://data/areas/%s.json" % s["id"], errors)
+		for way: Dictionary in street.get("ways", []):
+			if way["kind"] == "coach" and String(s["id"]) < String(way["to"]):
+				_roads.append([s["id"], way["to"]])
+		_state[s["id"]] = MapModel.place_state(Db.database(), Db.constants(), Profile.save, npcs, Quests.all(), s["id"], today)
+
+
+## One tab per country, from west to east as they lie, each with a bar of how
+## many of its species are in the log.
+func _build_tabs() -> void:
+	var list := MapModel.countries(Db.database()).filter(func(c: Dictionary) -> bool: return not (c["spots"] as Array).is_empty())
+	list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["spots"][0]["lon"]) < float(b["spots"][0]["lon"]))
+	var log: Dictionary = Profile.save.get("log", {})
+	for c: Dictionary in list:
+		var b := Button.new()
+		b.text = tr(c["name_key"])
+		b.name = String(c["country"])
+		b.toggle_mode = true
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size = Vector2(150, 70)
+		b.add_theme_font_size_override("font_size", 20)
+		var species := {}
+		for s: Dictionary in c["spots"]:
+			for e: Dictionary in s["species"]:
+				species[e["species_id"]] = log.has(e["species_id"])
+		var bar := ProgressBar.new()
+		bar.show_percentage = false
+		bar.max_value = species.size()
+		bar.value = species.values().count(true)
+		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+		bar.offset_left = 18.0
+		bar.offset_right = -18.0
+		bar.offset_top = -18.0
+		bar.offset_bottom = -12.0
+		b.add_child(bar)
+		var code := String(c["country"])
+		b.pressed.connect(func() -> void: open_country(code))
+		_tabs.add_child(b)
+
+
+func _mark_tab() -> void:
+	for b: Button in _tabs.get_children():
+		b.set_pressed_no_signal(String(b.name) == country)
+		b.theme_type_variation = UiTheme.PRIMARY if String(b.name) == country else &""
+
+
+static var _pictures := {}
+static func _picture_of(spot_id: String) -> Texture2D:
+	if not _pictures.has(spot_id):
+		var path := PLACES + spot_id + ".webp"
+		_pictures[spot_id] = load(path) if ResourceLoader.exists(path) else null
+	return _pictures[spot_id]
+
+
+func _draw_pins() -> void:
 	var font := get_theme_default_font()
-	# Graticule: a line every hundredth of a degree, labelled on the edges.
-	# A line every step, with the labels at least 90 px apart along a parallel.
-	var px_per_deg := MapModel.chart_point(b[1], b[0] + 1.0, b, inner).x - MapModel.chart_point(b[1], b[0], b, inner).x
-	var step := _grid_step_px(px_per_deg)
-	var lat := ceilf(b[1] / step) * step
-	while lat <= b[3]:
-		var y := MapModel.chart_point(lat, b[0], b, inner).y
-		if y > r.position.y and y < r.end.y:
-			draw_line(Vector2(r.position.x, y), Vector2(r.end.x, y), Color(UiTheme.INK, 0.08), 1.0)
-			draw_string(font, Vector2(r.position.x + 8, y - 4), _deg(absf(lat), step) + ("° N" if lat >= 0.0 else "° S"), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(UiTheme.INK, 0.6))
-		lat += step
-	var lon := ceilf(b[0] / step) * step
-	while lon <= b[2]:
-		var x := MapModel.chart_point(b[1], lon, b, inner).x
-		if x > r.position.x and x < r.end.x:
-			draw_line(Vector2(x, r.position.y), Vector2(x, r.end.y), Color(UiTheme.INK, 0.08), 1.0)
-			draw_string(font, Vector2(x + 4, r.end.y - 8), _deg(absf(lon), step) + ("° E" if lon >= 0.0 else "° W"), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(UiTheme.INK, 0.6))
-		lon += step
-	_draw_rose(r.end - Vector2(70, 70), 40.0)
-	for s: Dictionary in MapModel.spots_in(Db.database(), country):
-		var p := pin(s)
-		var real := true_point(s)
-		if p.distance_to(real) > 1.0:
-			draw_line(real, p, UiTheme.INK_SOFT, 1.5, true)   # moved aside: a leader to the real place
-			draw_circle(real, 3.0, UiTheme.INK_SOFT)
-		var on := String(s["id"]) == selected
-		var pulse := 1.0 + 0.12 * sin(_t * 3.0) if on else 1.0
-		if on:
-			draw_circle(p, 24.0 * pulse, Color(UiTheme.CORAL, 0.35))
-		draw_circle(p, 13.0, UiTheme.INK)
-		draw_circle(p, 11.0, UiTheme.CORAL if on else UiTheme.APRICOT)
-		draw_circle(p, 4.0, UiTheme.PEARL)
-		var name := tr(s["name_key"])
-		var w := font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
-		# A label that would run off the chart goes on the pin's other side;
-		# a pin moved aside onto a ring writes away from its real place, so
-		# the labels of a crowded city do not cover each other.
-		var right := p.x + 18.0 + w < chart_rect().end.x - 8.0
-		if p.distance_to(real) > 1.0 and p.x < real.x - 1.0 and p.x - 18.0 - w > chart_rect().position.x + 8.0:
-			right = false
-		var at := p + (Vector2(18, -14) if right else Vector2(-18.0 - w, -14))
-		draw_string_outline(font, at, name, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 8, Color(UiTheme.PEARL, 0.9))
-		draw_string(font, at, name, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, UiTheme.INK)
+	var near := _nearness()
+	if near < 1.0:
+		for c: Dictionary in MapModel.countries(Db.database()):
+			if NAMES.has(c["country"]):
+				var at := chart.to_screen(MapModel.chart_xy(NAMES[c["country"]][0], NAMES[c["country"]][1]))
+				var name := tr(c["name_key"]).get_slice(",", 0)
+				var w := font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+				_pins.draw_string_outline(font, at - Vector2(w * 0.5, -8), name, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, 8, Color(UiTheme.PEARL, 0.65 * (1.0 - near)))
+				_pins.draw_string(font, at - Vector2(w * 0.5, -8), name, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(UiTheme.INK, 0.8 * (1.0 - near)))
+	var shown := pins()
+	var order := shown.keys()
+	order.sort_custom(func(a: String, b: String) -> bool: return b == selected or (a != selected and (shown[a] as Vector2).y < (shown[b] as Vector2).y))
+	for road: Array in _roads:
+		if near > 0.5 and (country == "" or _country_of(road[0]) == country):
+			_draw_road(shown[road[0]], shown[road[1]])
+	var view := Rect2(Vector2.ZERO, size).grow(PIN_R * 2.0)
+	for id: String in order:
+		if view.has_point(shown[id]):
+			var spot := MapModel.spot(Db.database(), id)
+			# Another country's places stay small and unnamed until it is chosen.
+			_draw_place(id, spot, shown[id], chart.to_screen(_xy(spot)), near if country == "" or _country_of(id) == country else 0.0)
 
 
-## Land from Natural Earth (public domain, game/data/map/land.json), filled
-## and outlined, then the frame around the chart is painted over so nothing
-## spills out. The triangulation is cached for the chart's current view.
-func _draw_land(b: Array[float], inner: Rect2, r: Rect2) -> void:
-	var key := "%s|%s|%s" % [country, str(inner), str(b)]
-	if key != _land_key:
-		_land_key = key
-		_land_polys.clear()
-		_land_tris.clear()
-		# Cut each ring to the view first (Clipper gives clean, simple pieces).
-		# The chart shows more than the bounds on its long side: cut wide.
-		var pad := 4.0 * maxf(b[2] - b[0], b[3] - b[1]) + 0.5
-		var view := PackedVector2Array([Vector2(b[0] - pad, b[1] - pad), Vector2(b[2] + pad, b[1] - pad), Vector2(b[2] + pad, b[3] + pad), Vector2(b[0] - pad, b[3] + pad)])
-		_land_lines.clear()
-		for ring: PackedVector2Array in MapModel.rings_in(_land(), b):
-			var line := PackedVector2Array()
-			for v: Vector2 in ring:
-				line.append(MapModel.chart_point(v.y, v.x, b, inner))
-			line.append(line[0])
-			_land_lines.append(line)
-			for piece: PackedVector2Array in Geometry2D.intersect_polygons(ring, view):
-				var pts := PackedVector2Array()
-				for v: Vector2 in piece:
-					pts.append(MapModel.chart_point(v.y, v.x, b, inner))
-				_land_polys.append(pts)
-				_land_tris.append(Geometry2D.triangulate_polygon(pts))
-	var land_c := LAND
-	for i in _land_polys.size():
-		var pts: PackedVector2Array = _land_polys[i]
-		var tris: PackedInt32Array = _land_tris[i]
-		if tris.size() >= 3:
-			var cols := PackedColorArray()
-			cols.resize(pts.size())
-			cols.fill(land_c)
-			RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), tris, pts, cols)
-	for line: PackedVector2Array in _land_lines:
-		draw_polyline(line, LAND.darkened(0.3), 1.5, true)   # the coast, not the cut
-	# Paint the frame back over anything outside the chart.
-	var bg := UiTheme.MIST
-	draw_rect(Rect2(0, 0, size.x, r.position.y), bg)
-	draw_rect(Rect2(0, r.end.y, size.x, size.y - r.end.y), bg)
-	draw_rect(Rect2(0, r.position.y, r.position.x, r.size.y), bg)
-	draw_rect(Rect2(r.end.x, r.position.y, size.x - r.end.x, r.size.y), bg)
-	draw_rect(r, UiTheme.LINE, false, 2.0)
+## A coach line between two places: dashes that run along a slight bow.
+func _draw_road(a: Vector2, b: Vector2) -> void:
+	var bow := (a + b) * 0.5 + (b - a).orthogonal() * 0.14
+	var long := a.distance_to(b)
+	var at := fposmod(_t * 14.0, 18.0)
+	while at < long:
+		var p := _on_bow(a, bow, b, at / long)
+		var q := _on_bow(a, bow, b, minf((at + 9.0) / long, 1.0))
+		_pins.draw_line(p, q, Color(UiTheme.PEARL, 0.9), 6.0, true)
+		_pins.draw_line(p, q, UiTheme.APRICOT_EDGE.darkened(0.25), 3.0, true)
+		at += 18.0
 
 
-## The land rings, read once.
-static func _land() -> Array[PackedVector2Array]:
-	if _land_cache.is_empty():
-		var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(LAND_FILE))
-		if typeof(raw) == TYPE_DICTIONARY:
-			for flat: Array in raw.get("rings", []):
-				var ring := PackedVector2Array()
-				for i in range(0, flat.size() - 1, 2):
-					ring.append(Vector2(float(flat[i]), float(flat[i + 1])))
-				_land_cache.append(ring)
-	return _land_cache
+static func _on_bow(a: Vector2, bow: Vector2, b: Vector2, k: float) -> Vector2:
+	return a.lerp(bow, k).lerp(bow.lerp(b, k), k)
 
 
-## A grid label with as many decimals as the step needs.
-static func _deg(v: float, step: float) -> String:
-	return ("%.3f" if step < 0.01 else "%.2f" if step < 0.1 else "%.1f") % v
+func _draw_place(id: String, spot: Dictionary, at: Vector2, real: Vector2, near: float) -> void:
+	var on := id == selected
+	var r := lerpf(FAR_PIN_R, PIN_R, near) * (1.18 + 0.03 * sin(_t * 3.0) if on else 1.0)
+	var state: Dictionary = _state.get(id, {})
+	if at.distance_to(real) > 3.0:   # moved aside: a thread to the real place
+		_pins.draw_line(real, at, Color(UiTheme.INK, 0.6 * near), 2.0, true)
+		_pins.draw_circle(real, 4.5, Color(UiTheme.PEARL, near))
+		_pins.draw_circle(real, 3.0, Color(UiTheme.CORAL_INK, near))
+	var event: Dictionary = state.get("event", {})
+	_pins.draw_circle(at + Vector2(0, 4), r + 6.0, Color(UiTheme.INK, 0.25))
+	_pins.draw_circle(at, r + 5.0, UiTheme.APRICOT if on else UiTheme.PEARL)
+	# The ring: how many of the place's species are in the log.
+	_pins.draw_arc(at, r + 2.0, 0.0, TAU, 48, Color(UiTheme.INK, 0.12), 3.5, true)
+	var share := float(state.get("found", 0)) / maxf(float(state.get("total", 0)), 1.0)
+	if share > 0.0:
+		_pins.draw_arc(at, r + 2.0, -PI * 0.5, -PI * 0.5 + TAU * share, 48, Color("4fae93"), 3.5, true)
+	var picture := _picture_of(id)
+	if picture != null:
+		var pts := PackedVector2Array()
+		var uvs := PackedVector2Array()
+		var square := picture.get_height() / float(picture.get_width()) * 0.5
+		for i in 40:
+			var v := Vector2.from_angle(TAU * i / 40.0)
+			pts.append(at + v * r)
+			uvs.append(Vector2(0.5 + v.x * square, 0.5 + v.y * 0.5))
+		_pins.draw_colored_polygon(pts, Color.WHITE, uvs, picture)
+	if not (state.get("quests", []) as Array).is_empty() and near > 0.5:
+		var b := at + Vector2(r * 0.78, -r * 0.78)
+		_pins.draw_circle(b, 12.0, UiTheme.PEARL)
+		_pins.draw_circle(b, 10.0, UiTheme.BUTTER)
+		_pins.draw_rect(Rect2(b + Vector2(-1.5, -6.0), Vector2(3.0, 7.0)), UiTheme.INK)
+		_pins.draw_circle(b + Vector2(0, 4.0), 1.8, UiTheme.INK)
+	if not event.is_empty() and near > 0.5:
+		_draw_run(String(event["species_id"]), at, r)
+	if near > 0.0:
+		_draw_name(tr(spot["name_key"]), at, real, r, near)
 
 
-## The smallest grid step whose lines are at least 90 px apart.
-static func _grid_step_px(px_per_deg: float) -> float:
-	for st: float in [0.005, 0.01, 0.05, 0.1, 0.5, 1.0, 2.0, 5.0]:
-		if st * px_per_deg >= 90.0:
-			return st
-	return 10.0
+## A place's name under its picture; a moved one's on its outer side.
+func _draw_name(name: String, at: Vector2, real: Vector2, r: float, near: float) -> void:
+	var font := get_theme_default_font()
+	var w := font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + 20.0
+	var c := at + Vector2(0.0, r + 24.0)
+	if at.distance_to(real) > 3.0:
+		if absf(at.x - real.x) > 8.0:
+			c = at + Vector2(signf(at.x - real.x) * (r + 14.0 + w * 0.5), 0.0)
+		elif at.y < real.y:
+			c = at - Vector2(0.0, r + 24.0)
+	c.x = clampf(c.x, w * 0.5 + 8.0, maxf(size.x - w * 0.5 - 8.0, w * 0.5 + 8.0))
+	var tag := UiTheme.chip_box(Color(UiTheme.PEARL, 0.93 * near))
+	_pins.draw_style_box(tag, Rect2(c - Vector2(w * 0.5, 14.0), Vector2(w, 28.0)))
+	_pins.draw_string(font, c + Vector2(-w * 0.5 + 10.0, 6.5), name, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(UiTheme.INK, near))
 
 
-## A compass rose: north up, as on a chart.
-func _draw_rose(c: Vector2, r: float) -> void:
-	draw_arc(c, r, 0.0, TAU, 40, Color(UiTheme.INK, 0.4), 1.5, true)
-	for i in 16:
-		var a := TAU * float(i) / 16.0
-		var reach := r * (1.0 if i % 4 == 0 else 0.55)
-		draw_line(c, c + Vector2(sin(a), -cos(a)) * reach, Color(UiTheme.INK, 0.5 if i % 4 == 0 else 0.25), 1.5, true)
-	draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r), c + Vector2(6, 0), c + Vector2(-6, 0)]), UiTheme.CORAL_INK)
-	draw_string(get_theme_default_font(), c + Vector2(-6, -r - 6), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, UiTheme.INK)
+## This week's fish swims round the picture of its place.
+func _draw_run(species_id: String, at: Vector2, r: float) -> void:
+	var long := 46.0
+	var round_r := r + 17.0
+	var a := _t * 0.55 + at.x * 0.01
+	var spine := PackedVector2Array()
+	for i in 7:
+		var k := i / 6.0
+		var sway := 2.4 * k * k * sin(_t * 7.0 - k * 4.0)
+		spine.append(at + Vector2.from_angle(a - k * long / round_r) * (round_r + sway))
+	FishPicture.draw_bent(_pins, FishPicture.held_by(_pins, species_id), spine, long, true, Color.WHITE)
+
+
+func _layer(c: Control) -> Control:
+	c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(c)
+	return c
 
 
 func _label(font_size: int) -> Label:
