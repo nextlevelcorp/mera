@@ -80,6 +80,12 @@ var look := "istanbul":
 		look = value
 		_dress()
 		set_sky(slot, weather)
+## Only the far shore, the sky and the sea, with nobody on the near one: the
+## view from the hut's window (HutRoom).
+var far_only := false:
+	set(value):
+		far_only = value
+		(get_child(1) as CanvasItem).visible = not value
 var slot := "dawn"
 var weather := "clear"
 var _mats: Array[ShaderMaterial] = []   # the sky, shore and sea; then the anglers, over what is drawn here
@@ -231,6 +237,8 @@ func _at(p: Vector2) -> Vector2:
 func _draw() -> void:
 	var s := size.y / _crop.size.y / 720.0       # a design pixel here
 	_gulls(s)
+	if far_only:
+		return
 	var lines: Array = PLACES[look]["lines"]
 	for i in lines.size():
 		if i == FISH_ON:

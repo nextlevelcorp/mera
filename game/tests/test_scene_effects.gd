@@ -225,14 +225,15 @@ func test_the_cc0_texture_sets_are_complete_and_credited() -> void:
 	var sets := 0
 	for name_id: String in dir.get_directories():
 		sets += 1
-		for map in ["diff", "nor", "rough"]:
+		# The hut's woods are pictures only (HutRoom._planks).
+		for map: String in (["diff"] if name_id in ["weathered_brown_planks", "wood_floor_deck"] else ["diff", "nor", "rough"]):
 			var tex := load("res://assets/3d/%s/%s.webp" % [name_id, map]) as Texture2D
 			assert_true(tex != null, "%s/%s imports as a texture" % [name_id, map])
 			if tex != null:
 				assert_eq(tex.get_width(), 512, "%s/%s is 512 px (phone memory)" % [name_id, map])
 		var source := FileAccess.get_file_as_string("res://assets/3d/%s/source.txt" % name_id)
 		assert_true(source.contains("CC0") and source.contains("polyhaven.com/a/%s" % name_id), "%s names its source and licence" % name_id)
-	assert_eq(sets, 8, "the six sets of roadmap R7, the beach sand and the shore rock")
+	assert_eq(sets, 10, "the six sets of roadmap R7, the beach sand, the shore rock and the hut's two woods")
 
 
 func test_the_stages_use_the_textures_and_fall_back_without_them() -> void:

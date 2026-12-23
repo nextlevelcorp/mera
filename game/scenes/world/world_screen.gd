@@ -12,6 +12,8 @@ extends Node2D
 
 signal fish_requested(request: Dictionary)
 signal closed
+## The door of the player's own hut (HutScreen).
+signal hut_requested
 ## The player took a way on to another area: main.gd opens it, with the
 ## player at its way `arrive` (2026-12-19).
 signal way_taken(to_area: String, arrive: String)
@@ -90,8 +92,6 @@ var _time := 0.0
 var _moving := false
 var life: StreetLife                ## the animals, and prints on the sand
 var finds: Array[Dictionary] = []   ## what the sea left today (ShoreFinds)
-## Finds picked up since the game was opened: "area date" -> indices.
-static var _taken := {}
 var _audio: WorldAudio
 ## The conditions follow Game's clock at this place (not fixed by a test).
 var _clock_driven := false
@@ -310,10 +310,8 @@ func player_on_screen() -> Vector2:
 	return get_viewport().get_canvas_transform() * (walk.pos * area.px_per_m)
 
 
-## Back from fishing: the result of the visit as a short toast, the
-## experience it brought, and a level-up banner when it raised the level.
-## up: Profile.apply's result ({from, to, money, items, xp}).
-func resume(result: Dictionary, earned: Array = [], up: Dictionary = {}) -> void:
+## The street again after pause().
+func wake() -> void:
 	visible = true
 	process_mode = Node.PROCESS_MODE_INHERIT
 	_canvas_tint.visible = true
@@ -329,6 +327,18 @@ func resume(result: Dictionary, earned: Array = [], up: Dictionary = {}) -> void
 	# catches up now, so the clock's next tick does not cover the summary.
 	follow_clock()
 	_clock.text = clock_text()
+
+
+## Whether this is the player's own shore: only there does the hut open.
+func is_home() -> bool:
+	return Homes.chosen(Profile.save, Db.constants())["spot_id"] == area.spot_id
+
+
+## Back from fishing: the result of the visit as a short toast, the
+## experience it brought, and a level-up banner when it raised the level.
+## up: Profile.apply's result ({from, to, money, items, xp}).
+func resume(result: Dictionary, earned: Array = [], up: Dictionary = {}) -> void:
+	wake()
 	var text := tr("TRIP_SUMMARY") % [int(result["casts"]), (result["catches"] as Array).size()]
 	for id: String in earned:
 		if id.begins_with("week:"):
@@ -580,11 +590,8 @@ func has_story(npc_id: String) -> bool:
 
 
 ## The indices of today's finds here that were picked up.
-func _taken_here() -> Array:
-	var key := "%s %s" % [area.id, Time.get_date_string_from_system()]
-	if not _taken.has(key):
-		_taken[key] = []
-	return _taken[key]
+func _taken_here() -> Array[int]:
+	return ShoreFinds.taken(Profile.save, area.id, Time.get_date_string_from_system())
 
 
 ## Walking over something the sea left picks it up: a few coins, or a note.
@@ -592,10 +599,11 @@ func _pick_up() -> void:
 	var i := ShoreFinds.in_reach(finds, _taken_here(), walk.pos, float(Db.constants()["FIND_REACH_M"]))
 	if i < 0:
 		return
-	_taken_here().append(i)
 	var kind := String(finds[i]["kind"])
+	ShoreFinds.take(Profile.save, area.id, Time.get_date_string_from_system(), i, kind)
 	_audio.cue("find", 0.6)
 	if kind == "bottle":
+		Profile.flush()
 		var top: Dictionary = Almanac.today(Db.database(), Db.constants(), Db.record("spot", area.spot_id), int(conditions["month"]), String(conditions["slot"]), String(conditions.get("weather", "clear")))["species"][0]
 		show_toast(tr("WORLD_FIND_BOTTLE") % [tr(top["name_key"]), tr("SLOT_%s" % String(top["best_slot"]).to_upper())], 6.0)
 		return
@@ -623,6 +631,8 @@ func act() -> void:
 		Input.vibrate_handheld(60)
 	elif not way.is_empty():
 		take_way(way)
+	elif is_home() and walk.at_hut():
+		hut_requested.emit()
 	else:
 		fish()
 
@@ -683,7 +693,8 @@ func _process(delta: float) -> void:
 	var person := talk_target()
 	var way := walk.nearest_way()
 	var cat := life.cat_near(walk.pos, CAT_REACH_M)
-	_action.visible = (not m.is_empty() or not shop.is_empty() or not person.is_empty() or not way.is_empty() or cat >= 0) and not _shop.visible and not _talk.visible and not _bag.visible and not _album.visible and not _wait.visible
+	var hut := is_home() and walk.at_hut()
+	_action.visible = (hut or not m.is_empty() or not shop.is_empty() or not person.is_empty() or not way.is_empty() or cat >= 0) and not _shop.visible and not _talk.visible and not _bag.visible and not _album.visible and not _wait.visible
 	if not shop.is_empty():
 		_prompt.text = tr("SHOP_%s" % String(shop["id"]).to_upper())
 		_action.text = tr("WORLD_OPEN_SHOP")
@@ -699,6 +710,9 @@ func _process(delta: float) -> void:
 		if trip != "":
 			_prompt.text += " · " + trip
 		_action.text = tr("WORLD_GO_%s" % String(way["kind"]).to_upper())
+	elif hut:
+		_prompt.text = tr("MAIN_HUT")
+		_action.text = tr("WORLD_ENTER")
 	elif m.is_empty():
 		_prompt.text = tr("WORLD_WALK_HINT")
 	else:
@@ -773,7 +787,7 @@ const TILES := {"plaza": "cobble", "walkway": "paving", "road": "asphalt", "buil
 ## Looks with no ground tile of their own: they stand in the sea (the water
 ## shows round them), on the sand (the beach shows round them), on rocks or
 ## on a square.
-const NO_TILE := ["ore_loader", "armour_blocks", "moored_boats", "sea_fort", "striped_lighthouse", "clock_tower", "yali_mosque", "pier_hall", "rhino_statue", "lighthouse", "wind_rose", "lido", "gozzi", "sea_wall", "faros", "white_tower"]
+const NO_TILE := ["ore_loader", "armour_blocks", "moored_boats", "sea_fort", "striped_lighthouse", "clock_tower", "yali_mosque", "pier_hall", "rhino_statue", "lighthouse", "wind_rose", "lido", "gozzi", "sea_wall", "faros", "white_tower", "hut"]
 const WATER_SHADER := preload("res://scenes/world/world_water.gdshader")
 const GROUND_SHADER := preload("res://scenes/world/world_ground.gdshader")
 const AIR_SHADER := preload("res://scenes/world/world_air.gdshader")
@@ -1166,6 +1180,8 @@ func _draw_item(kind: String, data: Variant, lit: bool) -> void:
 					WorldPainter.palace(self, fp, int(data["seed"]))
 				"lighthouse":
 					WorldPainter.lighthouse(self, fp, lit)
+				"hut":
+					WorldPainter.hut(self, fp, lit, is_home(), _time)
 				"clock_tower":
 					WorldPainter.clock_tower(self, fp)
 				"yali_mosque":

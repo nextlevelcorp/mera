@@ -122,7 +122,7 @@ func test_only_sand_keeps_a_print() -> void:
 
 func test_the_street_pays_a_find_once() -> void:
 	Profile.open("")
-	WorldScreen._taken.clear()
+	Profile.save["finds"] = ShoreFinds.none()
 	var w := WorldScreen.new()
 	w.area_id = "moda"
 	w.profile_path = ""
@@ -141,4 +141,4 @@ func test_the_street_pays_a_find_once() -> void:
 	w.act()
 	assert_true(float(w.life.cats[0]["heart_s"]) > 0.0, "the action button strokes a cat in reach")
 	w.free()
-	WorldScreen._taken.clear()
+	Profile.save["finds"] = ShoreFinds.none()

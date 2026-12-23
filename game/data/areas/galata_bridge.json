@@ -7,6 +7,7 @@
   60.0,
   110.0
  ],
+ "hut_m": [11.3, 18.0],
  "px_per_m": 16.0,
  "paving": "granite",
  "start_m": [
@@ -14,6 +15,7 @@
   7.0
  ],
  "rects": [
+  {"kind": "building", "rect": [9.0, 14.8, 4.6, 2.4], "blocked": true, "look": "hut", "seed": 8},
   {
    "kind": "building",
    "rect": [

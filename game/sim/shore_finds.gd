@@ -5,6 +5,8 @@ extends RefCounted
 ## them. Where and what follow from the place and the date, so everybody
 ## finds the same ones. Kinds and coins are design fills (FIND_* in
 ## constants.json); a bottle holds no coins but a note on today's fish.
+## The save keeps the day's taken ones and how many of each kind there are in
+## all, which fill the hut's shelf: {day, taken: {area id: [index]}, counts}.
 ## Pure: no nodes, seeded.
 
 const KINDS: Array[String] = ["sea_glass", "shell", "float", "coin", "bottle"]
@@ -43,6 +45,37 @@ static func in_reach(finds: Array[Dictionary], taken: Array, p: Vector2, reach_m
 		if not i in taken and p.distance_to(finds[i]["pos"]) <= reach_m:
 			return i
 	return -1
+
+
+## The save's finds before the first one.
+static func none() -> Dictionary:
+	return {"day": "", "taken": {}, "counts": {}}
+
+
+## The indices of a day's finds taken in an area. date: "YYYY-MM-DD".
+static func taken(save: Dictionary, area_id: String, date: String) -> Array[int]:
+	var out: Array[int] = []
+	var f: Dictionary = save["finds"]
+	if String(f["day"]) == date:
+		for i: Variant in (f["taken"] as Dictionary).get(area_id, []):
+			out.append(int(i))
+	return out
+
+
+## Picks one up: gone for the day, and one more of its kind on the shelf.
+static func take(save: Dictionary, area_id: String, date: String, index: int, kind: String) -> void:
+	var f: Dictionary = save["finds"]
+	var here := taken(save, area_id, date)
+	if String(f["day"]) != date:
+		f["day"] = date
+		f["taken"] = {}
+	here.append(index)
+	f["taken"][area_id] = here
+	f["counts"][kind] = count(save, kind) + 1
+
+
+static func count(save: Dictionary, kind: String) -> int:
+	return int((save["finds"]["counts"] as Dictionary).get(kind, 0))
 
 
 static func coins(kind: String, k: Dictionary) -> int:

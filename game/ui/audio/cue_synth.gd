@@ -67,6 +67,22 @@ static func _build(cue: String) -> AudioStreamWAV:
 			return _to_wav(_tick(0.06, 700.0, 0.5, 31))
 		"step_stone":
 			return _to_wav(_tick(0.05, 1500.0, 0.45, 37))
+		"plop":
+			# Something small into the water: a drop's rising note and a splash.
+			return _to_wav(_mix(_chirp(0.11, 340.0, 980.0, 0.34), _tick(0.05, 1400.0, 0.14, 83)))
+		"bubbles":
+			# The tank's air stone: small bubbles one after another, looped.
+			var rng := RandomNumberGenerator.new()
+			rng.seed = 89
+			var air := PackedFloat32Array()
+			for i in 44:
+				var from := rng.randf_range(420.0, 1100.0)
+				air = _mix(air, _delay(_chirp(rng.randf_range(0.03, 0.07), from, from * 1.5, rng.randf_range(0.04, 0.13)), 0.065 * i + rng.randf() * 0.05))
+			air.resize(int(3.0 * MIX_RATE))
+			var stone := _to_wav(air)
+			stone.loop_mode = AudioStreamWAV.LOOP_FORWARD
+			stone.loop_end = int(3.0 * MIX_RATE)
+			return stone
 		"flutter":
 			# Wings going up: a run of soft beats that quickens and fades.
 			var beats := PackedFloat32Array()

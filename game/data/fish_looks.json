@@ -1,6 +1,6 @@
 {
   "design_fill": true,
-  "note": "How each species is drawn: a game-design fill after the usual look of the species, for the painter (tools/fish/build_fish.py) and the model (FishModel). Not measurements: sizes, seasons and rules live in species.json. Lengths are shares of the body from the snout to the tail base; heights are shares of the body's depth.",
+  "note": "How each species is drawn: a game-design fill after the usual look of the species, for the painter (tools/fish/build_fish.py) and the model (FishModel). Not measurements: sizes, seasons and rules live in species.json. Lengths are shares of the body from the snout to the tail base; heights are shares of the body's depth. tank: where it keeps in the hut's tank, 0 the sand to 1 the surface, and 1 when it mostly lies still.",
   "outlines": {
     "jack": {
       "top": [[0, 0.05], [0.03, 0.13], [0.08, 0.25], [0.15, 0.37], [0.25, 0.46], [0.36, 0.5], [0.48, 0.48], [0.62, 0.39], [0.76, 0.24], [0.87, 0.12], [0.95, 0.075], [1, 0.1]],
@@ -75,6 +75,7 @@
   },
   "species": {
     "istavrit": {
+      "tank": [0.7, 0],
       "outline": "jack",
       "depth": 0.215,
       "back": "#3f6b74",
@@ -97,6 +98,7 @@
       "silver": 0.8
     },
     "lufer": {
+      "tank": [0.6, 0],
       "outline": "jack",
       "depth": 0.25,
       "back": "#3d6c70",
@@ -120,6 +122,7 @@
       "teeth": 1
     },
     "palamut": {
+      "tank": [0.65, 0],
       "outline": "tuna",
       "depth": 0.235,
       "back": "#1f3a55",
@@ -143,6 +146,7 @@
       "silver": 0.85
     },
     "uskumru": {
+      "tank": [0.75, 0],
       "outline": "tuna",
       "depth": 0.185,
       "back": "#1f5d5c",
@@ -166,6 +170,7 @@
       "silver": 0.82
     },
     "hamsi": {
+      "tank": [0.85, 0],
       "outline": "anchovy",
       "depth": 0.155,
       "back": "#33566a",
@@ -188,6 +193,7 @@
       "silver": 1.0
     },
     "izmarit": {
+      "tank": [0.45, 0],
       "outline": "picarel",
       "depth": 0.235,
       "back": "#5c6a78",
@@ -210,6 +216,7 @@
       "silver": 0.75
     },
     "istrongilos": {
+      "tank": [0.5, 0],
       "outline": "picarel",
       "depth": 0.29,
       "back": "#4d6076",
@@ -232,6 +239,7 @@
       "silver": 0.62
     },
     "cipura": {
+      "tank": [0.3, 0],
       "outline": "bream",
       "depth": 0.375,
       "back": "#66757f",
@@ -254,6 +262,7 @@
       "silver": 0.78
     },
     "sargoz": {
+      "tank": [0.4, 0],
       "outline": "bream",
       "depth": 0.43,
       "back": "#7d8489",
@@ -276,6 +285,7 @@
       "silver": 0.72
     },
     "isparoz": {
+      "tank": [0.45, 0],
       "outline": "bream",
       "depth": 0.42,
       "back": "#8b8c74",
@@ -298,6 +308,7 @@
       "silver": 0.62
     },
     "karagoz": {
+      "tank": [0.4, 0],
       "outline": "bream",
       "depth": 0.415,
       "back": "#7c7c6a",
@@ -320,6 +331,7 @@
       "silver": 0.66
     },
     "mirmir": {
+      "tank": [0.1, 0],
       "outline": "bream",
       "depth": 0.315,
       "back": "#7f8780",
@@ -342,6 +354,7 @@
       "silver": 0.78
     },
     "melanur": {
+      "tank": [0.8, 0],
       "outline": "bream",
       "depth": 0.335,
       "back": "#4a5d72",
@@ -364,6 +377,7 @@
       "silver": 0.86
     },
     "mercan": {
+      "tank": [0.3, 0],
       "outline": "bream",
       "depth": 0.355,
       "back": "#cf6f66",
@@ -386,6 +400,7 @@
       "silver": 0.5
     },
     "levrek": {
+      "tank": [0.5, 0],
       "outline": "bass",
       "depth": 0.245,
       "back": "#5b6a72",
@@ -408,6 +423,7 @@
       "silver": 0.86
     },
     "hani": {
+      "tank": [0.05, 1],
       "outline": "bass",
       "depth": 0.275,
       "back": "#8a5c3e",
@@ -430,6 +446,7 @@
       "silver": 0.12
     },
     "mezgit": {
+      "tank": [0.25, 0],
       "outline": "cod",
       "depth": 0.21,
       "back": "#7d7a62",
@@ -452,6 +469,7 @@
       "silver": 0.45
     },
     "barbunya": {
+      "tank": [0, 0],
       "outline": "goatfish",
       "depth": 0.245,
       "back": "#c4604a",
@@ -475,6 +493,7 @@
       "silver": 0.35
     },
     "kefal": {
+      "tank": [0.8, 0],
       "outline": "mullet",
       "depth": 0.215,
       "back": "#4c5a60",
@@ -497,6 +516,7 @@
       "silver": 0.72
     },
     "zargana": {
+      "tank": [0.95, 0],
       "outline": "needle",
       "depth": 0.066,
       "back": "#2b6a58",
@@ -520,6 +540,7 @@
       "teeth": 1
     },
     "iskorpit": {
+      "tank": [0, 1],
       "outline": "scorpion",
       "depth": 0.345,
       "back": "#6b4030",
@@ -543,6 +564,7 @@
       "silver": 0
     },
     "eskina": {
+      "tank": [0.2, 0],
       "outline": "drum",
       "depth": 0.345,
       "back": "#4a3a2c",
@@ -566,6 +588,7 @@
       "white_edge": 1
     },
     "minekop": {
+      "tank": [0.15, 0],
       "outline": "drum",
       "depth": 0.31,
       "back": "#7a745c",
@@ -589,6 +612,7 @@
       "silver": 0.5
     },
     "kayabaligi": {
+      "tank": [0, 1],
       "outline": "goby",
       "depth": 0.205,
       "back": "#4d4434",
@@ -611,6 +635,7 @@
       "silver": 0
     },
     "gunbaligi": {
+      "tank": [0.25, 0],
       "outline": "wrasse",
       "depth": 0.205,
       "back": "#2e6b63",
@@ -633,6 +658,7 @@
       "silver": 0.18
     },
     "kalamar": {
+      "tank": [0.7, 0],
       "squid": true,
       "body": 0.62,
       "back": "#b0545a",

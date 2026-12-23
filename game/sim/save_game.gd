@@ -3,14 +3,15 @@ extends RefCounted
 ## The player's save as plain data (PRD F9, F14; owner decision 15): the catch
 ## log (first-seen date, count, biggest length and weight per species), the
 ## last rig and the last standing position, and from version 2 the bag, money
-## and session counters, from version 3 the best score of today's water
-## from version 4 the days fished (Streak) and from version 5 the wall of
+## and session counters, from version 3 the best score of today's water,
+## from version 4 the days fished (Streak), from version 5 the wall of
 ## records: the named big fish, what was heard of them and which were landed
-## (Legends; data_model.md 12).
+## (Legends), and from version 6 the hut's tank (Hut) and what was picked up
+## along the shore (ShoreFinds; data_model.md 12).
 ## Pure functions: reading and writing the file is SaveFile's job, so the
 ## migration and record rules are unit-tested headless.
 
-const VERSION := 5
+const VERSION := 6
 
 const STATUS_NEW := "new"
 const STATUS_OK := "ok"
@@ -23,6 +24,7 @@ static func fresh() -> Dictionary:
 		"version": VERSION, "revision": 0, "log": {}, "last_rig": "lrf", "last_position": "", "settings": default_settings(),
 		"inventory": {"items": []}, "money": 0, "stats": default_stats(), "daily": {},
 		"days": {"last": "", "streak": 0, "best": 0, "total": 0}, "wall": {"legends": {}},
+		"hut": {"tank": []}, "finds": ShoreFinds.none(),
 	}
 
 
@@ -109,6 +111,14 @@ static func is_valid(d: Dictionary) -> bool:
 		var fish: Variant = d["wall"]["legends"][id]
 		if typeof(fish) != TYPE_DICTIONARY or typeof((fish as Dictionary).get("heard")) != TYPE_ARRAY or typeof((fish as Dictionary).get("caught")) != TYPE_DICTIONARY:
 			return false
+	if typeof(d.get("hut")) != TYPE_DICTIONARY or typeof((d["hut"] as Dictionary).get("tank")) != TYPE_ARRAY:
+		return false
+	for f: Variant in d["hut"]["tank"]:
+		if typeof(f) != TYPE_DICTIONARY or typeof((f as Dictionary).get("species_id")) != TYPE_STRING or not (f as Dictionary).has("length_cm"):
+			return false
+	var finds: Variant = d.get("finds")
+	if typeof(finds) != TYPE_DICTIONARY or typeof((finds as Dictionary).get("taken")) != TYPE_DICTIONARY or typeof((finds as Dictionary).get("counts")) != TYPE_DICTIONARY:
+		return false
 	for id: Variant in d["log"]:
 		var e: Variant = d["log"][id]
 		if typeof(e) != TYPE_DICTIONARY:
@@ -172,6 +182,11 @@ static func _migrate(d: Dictionary, from_version: int) -> Dictionary:
 	# Version 4 to 5 (2026-12-23): the wall of records, empty.
 	if typeof(out.get("wall")) != TYPE_DICTIONARY:
 		out["wall"] = {"legends": {}}
+	# Version 5 to 6 (2026-12-23): the hut's tank and the finds, none yet.
+	if typeof(out.get("hut")) != TYPE_DICTIONARY:
+		out["hut"] = {"tank": []}
+	if typeof(out.get("finds")) != TYPE_DICTIONARY:
+		out["finds"] = ShoreFinds.none()
 	out["version"] = VERSION
 	return out
 
