@@ -164,13 +164,35 @@ static func presence(k: Dictionary, sp: Dictionary, spot: Dictionary, position: 
 
 # ------------------------------------------------------------------ stage 2
 
+## The shallow edge of where a kind feeds in this light: in full daylight it
+## moves down by K.DAY_DEEP of its range here, at dawn, in the evening and
+## under a dull sky it is the species' own (U7, design fill).
+static func feeding_from(k: Dictionary, sp: Dictionary, env: Dictionary, water_depth: float) -> float:
+	var d_min := float(sp["feeding_depth_min_m"])
+	var bright := clampf((float(env.get("light", 0.0)) - float(k["DAY_LIGHT_FROM"])) / (1.0 - float(k["DAY_LIGHT_FROM"])), 0.0, 1.0)
+	return d_min + float(k["DAY_DEEP"]) * bright * maxf(minf(float(sp["feeding_depth_max_m"]), water_depth) - d_min, 0.0)
+
+
+## What it offers against what the species eats: its main food (the first of
+## diet_tags) draws it fully, its other foods less, anything else little.
+static func diet_fit(k: Dictionary, sp: Dictionary, offered: Array) -> float:
+	var eats: Array = sp["diet_tags"]
+	if not eats.is_empty() and eats[0] in offered:
+		return 1.0
+	return float(k["DIET_SECOND"]) if _shares_tag(offered, eats) else float(k["DIET_MISS"])
+
+
 static func attraction(k: Dictionary, sp: Dictionary, lure: Dictionary, play: Dictionary, env: Dictionary, water_depth: float) -> Dictionary:
 	var d_min: float = float(sp["feeding_depth_min_m"])
 	var d_max: float = float(sp["feeding_depth_max_m"])
 	var lure_depth: float = float(play["lure_depth_m"])
 	var margin: float = float(k["REACH_BASE"]) + float(k["REACH_CLAR"]) * n(float(env["clarity_eff"]))
-	var reach := band(lure_depth, d_min, minf(d_max, water_depth), margin)
-	var diet_match := 1.0 if _shares_tag(lure["imitates"], sp["diet_tags"]) else float(k["DIET_MISS"])
+	# A popper's noise calls up fish that feed a little deeper than it runs (call_m, U7).
+	var call := float(lure.get("call_m", 0.0))
+	var from := feeding_from(k, sp, env, water_depth)
+	# In bright daylight most of a kind lie deeper; some still feed high (U7).
+	var reach := maxf(band(lure_depth, from - call, minf(d_max, water_depth), margin), float(k["DAY_HIGH"]) * band(lure_depth, d_min - call, minf(d_max, water_depth), margin))
+	var diet_match := diet_fit(k, sp, lure["imitates"])
 	var gape_cm: float = float(sp["mouth_gape_mm"]) / 10.0
 	var size_fit := band(float(lure["length_cm"]), float(k["SIZE_LO"]) * gape_cm, float(k["SIZE_HI"]) * gape_cm, float(k["SIZE_M"]) * gape_cm)
 	var speed_fit: float = 1.0 - float(k["SPEED_PEN"]) * absf(n(float(play["retrieve_speed"])) - n(float(sp["speed"])))
@@ -184,11 +206,14 @@ static func attraction(k: Dictionary, sp: Dictionary, lure: Dictionary, play: Di
 	var detect: float = float(k["DETECT_BASE"]) + (1.0 - float(k["DETECT_BASE"])) * (vis + (1.0 - vis) * cue)
 	# How well the hook was baited or the lure rigged (R20): a crooked bait looks wrong.
 	var rig_q: float = float(k.get("RIG_Q_MIN", 1.0)) + (1.0 - float(k.get("RIG_Q_MIN", 1.0))) * clampf(float(lure.get("rig_quality", 1.0)), 0.0, 1.0)
+	# Bright metal in clear daylight puts a wary fish off; in murk or low light it does not (U7, design fill).
+	var over := clampf((float(lure["flash"]) - float(k["FLASH_SHY_FROM"])) / (20.0 - float(k["FLASH_SHY_FROM"])), 0.0, 1.0)
+	var glare: float = clampf(1.0 - float(k["FLASH_SHY"]) * over * n(float(sp["caution"])) * vis, 0.0, 1.0)
 	return {
-		"inputs": {"lure_depth_m": lure_depth, "lure_length_cm": float(lure["length_cm"]), "retrieve_speed": float(play["retrieve_speed"]), "visibility": vis},
+		"inputs": {"lure_depth_m": lure_depth, "lure_length_cm": float(lure["length_cm"]), "retrieve_speed": float(play["retrieve_speed"]), "visibility": vis, "feeding_from_m": from},
 		"G": reach, "M": diet_match, "Z": size_fit, "V": speed_fit, "F": detect,
-		"Q": rig_q,
-		"attraction": reach * diet_match * size_fit * speed_fit * detect * rig_q,
+		"Q": rig_q, "B": glare,
+		"attraction": reach * diet_match * size_fit * speed_fit * detect * rig_q * glare,
 	}
 
 

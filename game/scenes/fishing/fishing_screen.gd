@@ -90,6 +90,7 @@ var _clock_check_s := 0.0
 ## The browser can hand the catch card to other apps (CardShare).
 var _can_share := false
 var _splash_clock := 0.0
+var _pop_clock := 0.0        ## until a wound popper spits again
 var _last_state := ""
 var _last_event_count := 0
 var _cast := {}
@@ -251,6 +252,8 @@ func setup(save_path: String = SaveFile.DEFAULT_PATH) -> void:
 	_session = FishingSession.new(_db, _k, rig, position_id, conditions, _shoals)
 	_session.save = save
 	if save_enabled and challenge.is_empty():
+		_session.lures = Game.lures
+		_session.rigged = _session.lure_id()
 		_session.legends = Db.legends()
 		_session.date = Time.get_date_string_from_system()
 	_water = WaterView.new()
@@ -581,11 +584,6 @@ func skills_text() -> String:
 	return " · ".join(parts)
 
 
-## The lure the current rig fishes with, and how many are left in the bag.
-func lure_id() -> String:
-	return FightSetup.lure_id(rig)
-
-
 func is_float() -> bool:
 	return not _ctx.is_empty() and Presentation.is_float(_ctx["lure"])
 
@@ -608,24 +606,18 @@ func change_float_depth(step_m: float) -> void:
 	apply_conditions()
 
 
+## How many of the lure or bait in hand are left in the bag.
 func lure_stock() -> int:
-	return _session.stock(_ctx) if not _ctx.is_empty() else Inventory.count(save, lure_id())
-
-
-## The bait rig's next bait in baits.json order (rig panel).
-func cycle_bait() -> void:
-	if not is_bait():
-		return
-	var ids: Array = _db.get("bait", []).map(func(b: Dictionary) -> String: return b["id"])
-	_session.float_bait = ids[(ids.find(_session.float_bait) + 1) % ids.size()]
-	_session.rig_changed()
-	apply_conditions()
+	return _session.stock(_ctx)
 
 
 func begin_charge() -> void:
 	if phase != Phase.READY or challenge_over():
 		return
 	if lure_stock() <= 0:
+		if bait_options().any(func(o: Dictionary) -> bool: return o["rig"] == rig and int(o["stock"]) > 0 and not o.has("locked")):
+			open_baiting()   # this one is used up, but the tray holds others
+			return
 		var key := "NO_LURES"
 		if is_bait():
 			key = "NO_LIVE_BAIT" if String(_ctx["lure"]["id"]) != FightSetup.FLOAT_BAIT else "NO_BAIT"
@@ -639,20 +631,25 @@ func begin_charge() -> void:
 	_set_phase(Phase.CHARGE)
 
 
-## The baiting screen for the rig in hand (R20).
+## What can go on the hook (Baiting.options), the ones a level still closes marked.
+func bait_options() -> Array[Dictionary]:
+	var options := Baiting.options(_db, save)
+	for o: Dictionary in options:
+		var level := Db.opens_at(save, o["rig"], o["item_id"])
+		if level > 0:
+			o["locked"] = tr("UNLOCK_SHORT") % level
+	return options
+
+
 ## The baiting screen (R20): choose what goes on, then put it on by hand.
 func open_baiting() -> void:
 	_ui.toast_label.visible = false
 	_toast_s = 0.0
-	var options := Baiting.options(_db, save)
-	for o: Dictionary in options:
-		var u := Mastery.unlock_for(Db.unlocks(), "rig", o["rig"]) if not Db.is_open(save, "rig", o["rig"]) else Mastery.unlock_for(Db.unlocks(), "bait", o["item_id"])
-		if not u.is_empty() and not Db.is_open(save, String(u["kind"]), String(u["target"])):
-			o["locked"] = tr("UNLOCK_SHORT") % int(u["level"])
-	_bait_screen.open_choose(options, rig, _session.float_bait if is_bait() else lure_id())
+	var here: Array = (spot()["species"] as Array).map(func(s: Dictionary) -> String: return s["species_id"])
+	_bait_screen.open_choose(bait_options(), rig, _ctx["lure"]["id"], here)
 
 
-## A bait or lure was picked: switch to its rig (and float bait), then the hook.
+## A bait or lure was picked: switch to its rig (and bait or lure), then the hook.
 func _on_bait_chosen(option: Dictionary) -> void:
 	if String(option["rig"]) != rig:
 		set_rig(String(option["rig"]), position_id)
@@ -660,7 +657,11 @@ func _on_bait_chosen(option: Dictionary) -> void:
 		_session.float_bait = String(option["float_bait"])
 		_session.rig_changed()
 		apply_conditions()
-	_bait_screen.open_rig(String(option["kind"]), tr("BAIT_TITLE") % tr(option["name_key"]))
+	if not is_bait() and String(option["item_id"]) != _session.lure_id():
+		_session.lures[rig] = String(option["item_id"])
+		_session.rig_changed()
+		apply_conditions()
+	_bait_screen.open_rig(String(option["kind"]), tr("BAIT_TITLE") % tr(option["name_key"]), String(option["item_id"]))
 
 
 func _on_baited(quality: float) -> void:
@@ -789,6 +790,7 @@ func _step_wait(delta: float) -> void:
 	_strike_queued = false
 	_wait_state = _wait.advance(delta, input, SPEED_UP if _speed_on else 1.0)
 	_reel_idle_s = 0.0 if float(input["reel"]) > 0.0 else _reel_idle_s + delta
+	_work_popper(delta, float(input["reel"]) > 0.0)
 	if not _reel_hint_shown and _toast_s <= 0.0 and needs_reel_hint(first_trip(), float(_wait_state["depth_m"]), float(_wait_state["water_depth_m"]), _reel_idle_s):
 		_reel_hint_shown = true
 		_toast(tr("FISH_FIRST_REEL_HINT"), 4.0)
@@ -804,6 +806,17 @@ func _step_wait(delta: float) -> void:
 			_toast(tr("FISH_RETRIEVED"), 2.5)
 		_end_cast_live()
 		_set_phase(Phase.READY)
+
+
+## A popper that is wound in spits water at every pull.
+func _work_popper(delta: float, moving: bool) -> void:
+	_pop_clock -= delta
+	if moving and _pop_clock <= 0.0 and _ctx["lure"]["id"] == "spin_popper":
+		_pop_clock = 0.9
+		var at := _wait_lure_world()
+		_splash(at, 0.16)
+		_fx.add_ring(at, 0.25, 0.7, 0.6)
+		_snd("lure_drop", -16.0)
 
 
 ## A newcomer who never turns the reel lets the lure sink to the bottom,
@@ -838,7 +851,12 @@ func _on_wait_event(e: Dictionary) -> void:
 			_tip_vel -= 22.0
 			_rod.kick(6.0)
 			_fx.add_ring(world, 0.7, 1.2, 0.9)
-			_splash(world, 0.35)
+			if _ctx["lure"]["id"] == "spin_popper":   # taken on top: the water opens
+				_fx.add_ring(world, 0.4, 2.2, 1.0)
+				_splash(world, 1.1)
+				_snd("splash", -4.0)
+			else:
+				_splash(world, 0.35)
 			feel.jolt(0.35)
 			_play("take")
 			Input.vibrate_handheld(60)
@@ -1812,7 +1830,7 @@ func _show_why() -> void:
 
 ## Whether an argument of the why report is itself a translation key.
 static func is_key(a: String) -> bool:
-	return a.begins_with("WHY_") or a.begins_with("WEATHER_") or a.begins_with("WIND_")
+	return a.begins_with("WHY_") or a.begins_with("FOOD_") or a.begins_with("WEATHER_") or a.begins_with("WIND_")
 
 
 func _change_setting(key: String, value: Variant) -> void:
@@ -2192,11 +2210,9 @@ func _update_texts() -> void:
 	var cast_check := CatchModel.cast(_k, _ctx["rod"], _ctx["lure"], _ctx["angler"], pos, conditions, 1.0)
 	_ui.rig_label.text = tr("FISH_RIG_INFO") % [tr(_ctx["lure"]["name_key"]), float(cast_check["cast_max_m"])] + "\n" + tr("RIG_STOCK") % lure_stock()
 	_ui.float_row.visible = is_float()
-	_ui.bait_cycle.visible = is_bait()
 	if is_float():
 		_ui.float_label.text = tr("RIG_FLOAT_DEPTH") % float_depth()
-	if is_bait():
-		_ui.bait_cycle.text = "%s: %s" % [tr("RIG_BAIT"), tr(_ctx["lure"]["name_key"])]
+	_ui.bait_cycle.text = "%s: %s" % [tr("RIG_BAIT"), tr(_ctx["lure"]["name_key"])]
 	if cast_check["lure_out_of_range"]:
 		_ui.rig_label.text += "\n" + tr("RIG_WARN_RANGE")
 	_ui.speed_button.button_pressed = _speed_on

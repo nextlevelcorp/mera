@@ -120,7 +120,7 @@ static func earned(before: Array, after: Array) -> Array[String]:
 # ------------------------------------------------------------------ unlocks
 
 const UNLOCKS_FILE := "res://data/unlocks.json"
-const UNLOCK_KINDS: Array[String] = ["rig", "bait", "boat"]
+const UNLOCK_KINDS: Array[String] = ["rig", "bait", "lure", "boat"]
 
 
 ## Reads and checks what opens with the angler's level. Returns {"ok", "errors", "unlocks"}.
@@ -142,7 +142,7 @@ static func load_unlocks(k: Dictionary) -> Dictionary:
 	return {"ok": errors.is_empty(), "errors": errors, "unlocks": d.get("unlocks", [])}
 
 
-## The unlock entry for a rig, bait or the boat, or empty when it is open from the start.
+## The unlock entry for a rig, bait, lure or the boat, or empty when it is open from the start.
 static func unlock_for(unlocks: Array, kind: String, target: String) -> Dictionary:
 	for u: Dictionary in unlocks:
 		if u["kind"] == kind and u["target"] == target:
@@ -150,7 +150,7 @@ static func unlock_for(unlocks: Array, kind: String, target: String) -> Dictiona
 	return {}
 
 
-## True when the angler's level opens this rig, bait or the boat.
+## True when the angler's level opens this rig, bait, lure or the boat.
 static func is_open(unlocks: Array, goals: Array, save: Dictionary, k: Dictionary, kind: String, target: String) -> bool:
 	var u := unlock_for(unlocks, kind, target)
 	return u.is_empty() or AnglerLevel.level_of(save, goals, k) >= int(u["level"])

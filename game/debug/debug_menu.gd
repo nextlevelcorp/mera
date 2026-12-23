@@ -149,6 +149,11 @@ func _ready() -> void:
 	_add(grid, "photo", func() -> void:
 		_screen.debug_photo(_species_ids[_species_i], absf(SIZES[_size_i]))
 		_panel.visible = false)
+	# Every lure and bait, with the level locks off for this run (2026-12-23).
+	_add(grid, "tackle", func() -> void:
+		give_tackle(_screen.save)
+		_panel.visible = false
+		_screen.open_baiting())
 	_add(grid, "motion", func() -> void:
 		if _screen._motion:
 			_screen._motion.invert = not _screen._motion.invert
@@ -245,6 +250,12 @@ func _add(grid: GridContainer, id: String, on_press: Callable) -> void:
 	_buttons[id] = b
 
 
+static func give_tackle(save: Dictionary) -> void:
+	Db.locks_off = true
+	for l: Dictionary in Db.shop()["lures"]:
+		Inventory.add(save, l["id"], 5)
+
+
 ## Puts a kind of weather into conditions, with the wind that comes with it.
 static func set_weather(c: Dictionary, spot: Dictionary, kind: String) -> void:
 	if String(c.get("weather", "")) == "gale":
@@ -277,6 +288,7 @@ func _refresh() -> void:
 	_buttons["challenge"].text = tr("DBG_CHALLENGE_END")
 	_buttons["unhook"].text = tr("DBG_UNHOOK")
 	_buttons["photo"].text = tr("DBG_PHOTO")
+	_buttons["tackle"].text = tr("DBG_GIVE_LURES")
 	_buttons["land"].text = tr("DBG_LAND")
 	_buttons["jump"].text = tr("DBG_JUMP")
 	var inverted: bool = _screen._motion != null and _screen._motion.invert

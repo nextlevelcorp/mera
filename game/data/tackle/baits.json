@@ -18,6 +18,42 @@
   }
  },
  {
+  "id": "ragworm",
+  "name_key": "TACKLE_BAIT_RAGWORM",
+  "type": "worm",
+  "size_cm": 5,
+  "scent": 18,
+  "durability": 5,
+  "target_diet_tags": [
+   "worm"
+  ],
+  "effective_depth_min_m": 0,
+  "effective_depth_max_m": 30,
+  "provenance": {
+   "default": {
+    "design_fill": true
+   }
+  }
+ },
+ {
+  "id": "mussel",
+  "name_key": "TACKLE_BAIT_MUSSEL",
+  "type": "shellfish",
+  "size_cm": 3,
+  "scent": 17,
+  "durability": 2,
+  "target_diet_tags": [
+   "mollusc"
+  ],
+  "effective_depth_min_m": 0,
+  "effective_depth_max_m": 30,
+  "provenance": {
+   "default": {
+    "design_fill": true
+   }
+  }
+ },
+ {
   "id": "live_istavrit",
   "name_key": "TACKLE_BAIT_LIVE_ISTAVRIT",
   "type": "live_fish",

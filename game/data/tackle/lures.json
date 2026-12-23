@@ -3,6 +3,7 @@
   "id": "lrf_soft",
   "name_key": "TACKLE_LURE_LRF",
   "type": "soft_plastic",
+  "rig": "lrf",
   "length_cm": 5,
   "weight_g": 3,
   "flash": 5,
@@ -25,9 +26,60 @@
   }
  },
  {
+  "id": "lrf_worm",
+  "name_key": "TACKLE_LURE_LRF_WORM",
+  "type": "soft_plastic",
+  "rig": "lrf",
+  "length_cm": 6,
+  "weight_g": 5,
+  "flash": 2,
+  "action": 8,
+  "scent": 10,
+  "durability": 5,
+  "imitates": [
+   "worm"
+  ],
+  "run_depth_min_m": 1,
+  "run_depth_max_m": 20,
+  "sink_rate_m_per_s": 0.5,
+  "hook_gape_mm": 5,
+  "hook_pattern": "jig_head",
+  "provenance": {
+   "default": {
+    "design_fill": true
+   }
+  }
+ },
+ {
+  "id": "lrf_metal",
+  "name_key": "TACKLE_LURE_LRF_METAL",
+  "type": "metal_jig",
+  "rig": "lrf",
+  "length_cm": 4,
+  "weight_g": 7,
+  "flash": 17,
+  "action": 13,
+  "scent": 1,
+  "durability": 16,
+  "imitates": [
+   "small_fish"
+  ],
+  "run_depth_min_m": 0.5,
+  "run_depth_max_m": 30,
+  "sink_rate_m_per_s": 1.0,
+  "hook_gape_mm": 8,
+  "hook_pattern": "assist",
+  "provenance": {
+   "default": {
+    "design_fill": true
+   }
+  }
+ },
+ {
   "id": "spin_minnow",
   "name_key": "TACKLE_LURE_SPIN",
   "type": "minnow",
+  "rig": "spin",
   "length_cm": 12,
   "weight_g": 18,
   "flash": 14,
@@ -49,9 +101,88 @@
   }
  },
  {
+  "id": "spin_spoon",
+  "name_key": "TACKLE_LURE_SPOON",
+  "type": "spoon",
+  "rig": "spin",
+  "length_cm": 7,
+  "weight_g": 21,
+  "flash": 19,
+  "action": 9,
+  "scent": 1,
+  "durability": 17,
+  "imitates": [
+   "small_fish"
+  ],
+  "run_depth_min_m": 0.5,
+  "run_depth_max_m": 12,
+  "sink_rate_m_per_s": 0.7,
+  "hook_gape_mm": 11,
+  "hook_pattern": "treble",
+  "provenance": {
+   "default": {
+    "design_fill": true
+   }
+  }
+ },
+ {
+  "id": "spin_popper",
+  "name_key": "TACKLE_LURE_POPPER",
+  "type": "popper",
+  "rig": "spin",
+  "length_cm": 10,
+  "weight_g": 24,
+  "flash": 9,
+  "action": 20,
+  "scent": 1,
+  "durability": 12,
+  "imitates": [
+   "small_fish",
+   "squid"
+  ],
+  "run_depth_min_m": 0,
+  "run_depth_max_m": 0.3,
+  "sink_rate_m_per_s": 0,
+  "call_m": 2.5,
+  "hook_gape_mm": 14,
+  "hook_pattern": "treble",
+  "provenance": {
+   "default": {
+    "design_fill": true
+   }
+  }
+ },
+ {
+  "id": "spin_jig",
+  "name_key": "TACKLE_LURE_SPIN_JIG",
+  "type": "metal_jig",
+  "rig": "spin",
+  "length_cm": 8,
+  "weight_g": 28,
+  "flash": 15,
+  "action": 13,
+  "scent": 1,
+  "durability": 18,
+  "imitates": [
+   "small_fish",
+   "squid"
+  ],
+  "run_depth_min_m": 1,
+  "run_depth_max_m": 40,
+  "sink_rate_m_per_s": 1.5,
+  "hook_gape_mm": 13,
+  "hook_pattern": "assist",
+  "provenance": {
+   "default": {
+    "design_fill": true
+   }
+  }
+ },
+ {
   "id": "capari_rig",
   "name_key": "TACKLE_LURE_CAPARI",
   "type": "sabiki",
+  "rig": "capari",
   "length_cm": 2,
   "weight_g": 20,
   "flash": 15,
@@ -74,9 +205,61 @@
   }
  },
  {
+  "id": "capari_fine",
+  "name_key": "TACKLE_LURE_CAPARI_FINE",
+  "type": "sabiki",
+  "rig": "capari",
+  "length_cm": 1.2,
+  "weight_g": 15,
+  "flash": 10,
+  "action": 5,
+  "scent": 2,
+  "durability": 6,
+  "imitates": [
+   "plankton",
+   "crustacean"
+  ],
+  "run_depth_min_m": 0,
+  "run_depth_max_m": 30,
+  "sink_rate_m_per_s": 0.8,
+  "hook_gape_mm": 3,
+  "hook_pattern": "multi_hook_sabiki",
+  "provenance": {
+   "default": {
+    "design_fill": true
+   }
+  }
+ },
+ {
+  "id": "capari_big",
+  "name_key": "TACKLE_LURE_CAPARI_BIG",
+  "type": "sabiki",
+  "rig": "capari",
+  "length_cm": 5,
+  "weight_g": 40,
+  "flash": 17,
+  "action": 9,
+  "scent": 1,
+  "durability": 10,
+  "imitates": [
+   "small_fish"
+  ],
+  "run_depth_min_m": 0,
+  "run_depth_max_m": 40,
+  "sink_rate_m_per_s": 1.6,
+  "hook_gape_mm": 11,
+  "hook_pattern": "multi_hook_sabiki",
+  "provenance": {
+   "default": {
+    "design_fill": true
+   }
+  }
+ },
+ {
   "id": "egi_jig",
   "name_key": "TACKLE_LURE_EGI",
   "type": "squid_jig",
+  "rig": "egi",
   "length_cm": 9,
   "weight_g": 15,
   "flash": 8,
@@ -90,6 +273,32 @@
   "run_depth_min_m": 0.5,
   "run_depth_max_m": 10,
   "sink_rate_m_per_s": 0.33,
+  "hook_gape_mm": 10,
+  "hook_pattern": "squid_jig",
+  "provenance": {
+   "default": {
+    "design_fill": true
+   }
+  }
+ },
+ {
+  "id": "egi_glow",
+  "name_key": "TACKLE_LURE_EGI_GLOW",
+  "type": "squid_jig",
+  "rig": "egi",
+  "length_cm": 9,
+  "weight_g": 16,
+  "flash": 19,
+  "action": 11,
+  "scent": 2,
+  "durability": 12,
+  "imitates": [
+   "crustacean",
+   "small_fish"
+  ],
+  "run_depth_min_m": 0.5,
+  "run_depth_max_m": 12,
+  "sink_rate_m_per_s": 0.35,
   "hook_gape_mm": 10,
   "hook_pattern": "squid_jig",
   "provenance": {

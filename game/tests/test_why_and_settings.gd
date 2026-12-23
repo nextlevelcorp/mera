@@ -27,13 +27,13 @@ func test_grades_use_words_not_colour() -> void:
 	assert_eq(WhyReport.grade_key(0.1), "WHY_POOR", "low fit is poor")
 
 
-func test_why_has_five_lines_with_matching_arguments() -> void:
+func test_why_has_a_line_for_each_part_with_matching_arguments() -> void:
 	var ctx := _ctx("istavrit", "lrf")
 	var resolved := CatchModel.resolve(ctx, _k)
 	var csv := FileAccess.get_file_as_string("res://locale/translations.csv")
 	for outcome: String in [FightSim.OUTCOME_LANDED, FightSim.OUTCOME_LINE_BREAK, FightSim.OUTCOME_LEADER_CUT, FightSim.OUTCOME_HOOK_PULLED, FightSim.OUTCOME_LOST_AT_EDGE]:
 		var lines := WhyReport.lines(resolved, ctx, "Horse mackerel", "Evening", outcome, _stats())
-		assert_eq(lines.size(), 5, "%s: depth, time, tackle, line and the reason" % outcome)
+		assert_eq(lines.size(), 6, "%s: the reason, depth, food, time, tackle and line" % outcome)
 		for l: Dictionary in lines:
 			assert_true(csv.contains("\n%s," % l["key"]), "%s is in translations.csv" % l["key"])
 			for a: Variant in l["args"]:
@@ -80,19 +80,19 @@ func _format_problem(text: String, args: Array) -> String:
 func test_reason_follows_the_outcome() -> void:
 	var ctx := _ctx("istavrit", "lrf")
 	var resolved := CatchModel.resolve(ctx, _k)
-	var slack := WhyReport.lines(resolved, ctx, "H", "E", FightSim.OUTCOME_HOOK_PULLED, _stats())[4]
+	var slack := WhyReport.lines(resolved, ctx, "H", "E", FightSim.OUTCOME_HOOK_PULLED, _stats())[0]
 	assert_eq(slack["key"], "WHY_OUT_HOOK_SLACK", "a pulled hook without the cap is the slack-line reason")
-	var cap := WhyReport.lines(resolved, ctx, "H", "E", FightSim.OUTCOME_HOOK_PULLED, _stats({"cap_applied": true, "distance_m": 38.0}))[4]
+	var cap := WhyReport.lines(resolved, ctx, "H", "E", FightSim.OUTCOME_HOOK_PULLED, _stats({"cap_applied": true, "distance_m": 38.0}))[0]
 	assert_eq(cap["key"], "WHY_OUT_HOOK_CAP", "with the cap it is the 90 s reason")
 	assert_near(float(cap["args"][0]), 38.0, "and names the distance", 0.001)
-	var brk := WhyReport.lines(resolved, ctx, "H", "E", FightSim.OUTCOME_LINE_BREAK, _stats({"max_tension_kg": 2.4}))[4]
+	var brk := WhyReport.lines(resolved, ctx, "H", "E", FightSim.OUTCOME_LINE_BREAK, _stats({"max_tension_kg": 2.4}))[0]
 	assert_near(float(brk["args"][0]), 2.4, "a line break names the peak tension", 0.001)
 
 
 func test_depth_line_reads_the_models_numbers() -> void:
 	var ctx := _ctx("istavrit", "lrf")
 	var resolved := CatchModel.resolve(ctx, _k)
-	var l := WhyReport.lines(resolved, ctx, "H", "E", FightSim.OUTCOME_LANDED, _stats())[0]
+	var l := WhyReport.lines(resolved, ctx, "H", "E", FightSim.OUTCOME_LANDED, _stats())[1]
 	assert_near(float(l["args"][2]), float(ctx["species"]["feeding_depth_min_m"]), "feeding depth floor from the species data", 0.001)
 	assert_near(float(l["args"][4]), float(ctx["play"]["lure_depth_m"]), "lure depth from the play", 0.001)
 
@@ -162,7 +162,7 @@ func test_why_panel_explains_a_lost_fish() -> void:
 	screen._show_why()
 	assert_true(screen._why_panel.visible and not screen._result_panel.visible, "the why panel replaces the result panel")
 	var parts: PackedStringArray = screen._why_text.text.split("\n\n")
-	assert_eq(parts.size(), 7, "five reasons, the fight's numbers and the data note")
+	assert_eq(parts.size(), 8, "six reasons, the fight's numbers and the data note")
 	assert_true(screen._why_text.text.contains("2.60"), "the peak tension is named")
 	assert_true(not screen._why_text.text.contains("WHY_"), "no raw translation key leaks through")
 	screen.free()
@@ -189,7 +189,7 @@ func test_a_thrown_hook_on_a_jump_has_its_own_reason() -> void:
 	var resolved := CatchModel.resolve(ctx, _k)
 	var stats := _stats()
 	stats["thrown_on_jump"] = true
-	var last: Dictionary = WhyReport.lines(resolved, ctx, "X", "Y", FightSim.OUTCOME_HOOK_PULLED, stats)[4]
+	var last: Dictionary = WhyReport.lines(resolved, ctx, "X", "Y", FightSim.OUTCOME_HOOK_PULLED, stats)[0]
 	assert_eq(last["key"], "WHY_OUT_JUMP", "the reason names the jump")
 	for locale: String in ["en", "tr", "es", "pt"]:
 		TranslationServer.set_locale(locale)

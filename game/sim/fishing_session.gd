@@ -25,8 +25,11 @@ var float_bait := FightSetup.FLOAT_BAIT
 ## The live bait on the hook between casts (R12): the fish's length_cm,
 ## weight_kg, caught_at and its vigor 1..0. Empty when none is out.
 var live := {}
-## Baiting (R20): a shrimp on the hook, the rig whose lure was last rigged by
-## hand, and the quality 0..1 of that baiting. A lure rig starts rigged.
+## The lure chosen for each rig (rig: lures.json id), kept by the caller for
+## the run; a rig not in it fishes its first lure (FightSetup.lure_id).
+var lures := {}
+## Baiting (R20): a cut bait (shrimp, worm, mussel) on the hook, the lure last
+## tied on by hand, and the quality 0..1 of that baiting. A lure rig starts rigged.
 var shrimp_on := false
 var rigged := ""
 ## The rented boat lies at anchor (R23 part 2): it does not drift.
@@ -44,7 +47,7 @@ func _init(database: Dictionary, constants: Dictionary, rig_id: String, position
 	db = database
 	k = constants
 	rig = rig_id
-	rigged = rig_id
+	rigged = lure_id()
 	_rng.seed = 4241
 	position_id = position
 	conditions = session_conditions
@@ -62,6 +65,9 @@ func context(species_id: String, overrides: Dictionary = {}) -> Dictionary:
 			o["float_bait"] = float_bait
 		if not live.is_empty():
 			o["float_vigor"] = float(live["vigor"])
+	elif lures.has(rig) and not o.has("lure_id"):
+		o = overrides.duplicate()
+		o["lure_id"] = lures[rig]
 	if not o.has("rig_quality") and rig_quality < 1.0:
 		if o == overrides:
 			o = overrides.duplicate()
@@ -87,7 +93,7 @@ func cast(ctx: Dictionary, power: float) -> Dictionary:
 		c["cast_m"] = float(k["BOAT_DROP_M"])   # from a boat the lure goes straight down (R23)
 	# A natural bait that was badly put on may fly off the hook (R20).
 	c["bait_lost"] = false
-	if Presentation.is_bait(ctx["lure"]) and _bait_out() and _rng.randf() < float(k["BAIT_FLYOFF"]) * (1.0 - rig_quality):
+	if Presentation.is_bait(ctx["lure"]) and _bait_out() and _rng.randf() < float(k["BAIT_FLYOFF"]) * (1.0 - rig_quality) * _softness():
 		_lose_bait()
 		c["bait_lost"] = true
 	return c
@@ -98,7 +104,12 @@ func cast(ctx: Dictionary, power: float) -> Dictionary:
 func needs_baiting(ctx: Dictionary) -> bool:
 	if Presentation.is_bait(ctx["lure"]):
 		return not _bait_out()
-	return rigged != rig
+	return rigged != lure_id()
+
+
+## The lure this rig fishes now: the chosen one, else its first.
+func lure_id() -> String:
+	return String(lures.get(rig, FightSetup.lure_id(rig)))
 
 
 ## The baiting is done with this quality: a shrimp or a live fish goes on the
@@ -114,15 +125,15 @@ func bait_hook(ctx: Dictionary, quality: float) -> bool:
 			if save.is_empty() or not Presentation.use_bait(save, bait, db["species"]):
 				return false
 			shrimp_on = true
-	rigged = rig
+	rigged = lure_id()
 	rig_quality = clampf(quality, 0.0, 1.0)
 	return true
 
 
-## A fish mouthed the natural bait without being hooked: a shrimp may be
-## stolen, more likely when it was badly put on.
+## A fish mouthed the natural bait without being hooked: a cut bait may be
+## stolen, more likely when it was badly put on or is soft (a mussel).
 func bait_mouthed() -> bool:
-	if shrimp_on and _rng.randf() < float(k["BAIT_STEAL"]) * (1.2 - rig_quality):
+	if shrimp_on and _rng.randf() < float(k["BAIT_STEAL"]) * (1.2 - rig_quality) * _softness():
 		shrimp_on = false
 		return true
 	return false
@@ -134,6 +145,12 @@ func rig_changed() -> void:
 	release_live()
 	shrimp_on = false
 	rig_quality = 1.0
+
+
+## How easily the bait in use comes off: 1 for one of BAIT_TOUGH durability
+## (the shrimp), more for a softer one, less for a live fish.
+func _softness() -> float:
+	return float(k["BAIT_TOUGH"]) / float(_bait(float_bait).get("durability", k["BAIT_TOUGH"]))
 
 
 func _bait_out() -> bool:

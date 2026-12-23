@@ -14,6 +14,9 @@ static var waited_s := 0.0
 ## A link challenge the page was opened with (Challenge.decode), until it is
 ## taken up at the title; {} when none.
 static var challenge := {}
+## The lure chosen for each rig since the game started (FishingSession.lures).
+## Not saved: every start ties on the rig's first lure.
+static var lures := {}
 ## Tests: the real time is read as this instead (NAN: the phone's clock).
 static var fixed_utc := NAN
 

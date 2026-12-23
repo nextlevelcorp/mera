@@ -50,15 +50,14 @@ func test_the_squid_rod_is_a_rig_with_its_own_look() -> void:
 	assert_true("egi" in FightSetup.TACKLES, "a fifth rig")
 	var lure: Dictionary = _ctx("kalamar", "egi")["lure"]
 	assert_eq(lure["id"], "egi_jig", "it fishes the squid jig")
-	assert_eq(TerminalTackle.look_of(lure, "shrimp", true), "egi", "it looks like one at the rod tip")
-	assert_eq(Baiting.kind_of(lure), "egi", "and is clipped on its snap")
-	assert_eq(Baiting.strokes("egi"), Baiting.strokes("minnow"), "the same strokes as a minnow's snap")
+	assert_eq(TerminalTackle.look_of(lure, true), "egi_jig", "it looks like one at the rod tip")
+	assert_eq(Baiting.kind_of(lure), "minnow", "and is clipped on its snap like a minnow")
 
 
 func test_the_tackle_box_names_the_squid_only_for_the_squid_jig() -> void:
 	for o: Dictionary in Baiting.options(Db.database(), Profile.save):
-		var names := Baiting.good_for(Db.database(), o)
-		if o["item_id"] == "egi_jig":
+		var names := Baiting.good_for(Db.database(), Db.constants(), o)
+		if o["rig"] == "egi":
 			assert_eq(names, ["SPECIES_SQUID"] as Array[String], "the jig is for squid")
 		else:
 			assert_true(not "SPECIES_SQUID" in names, "%s is not offered for squid" % o["item_id"])

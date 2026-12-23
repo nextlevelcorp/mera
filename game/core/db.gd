@@ -13,6 +13,8 @@ static var _shop := {}
 static var _goals: Array = []
 static var _weekly: Array = []
 static var _unlocks: Array = []
+## The debug menu: everything is open, whatever the level.
+static var locks_off := false
 static var _levels := {}
 static var _legends: Array = []
 
@@ -83,7 +85,17 @@ static func unlocks() -> Array:
 
 ## True when the player's level opens this rig, bait or the boat (R22).
 static func is_open(save: Dictionary, kind: String, target: String) -> bool:
-	return Mastery.is_open(unlocks(), goals(), save, constants(), kind, target)
+	return locks_off or Mastery.is_open(unlocks(), goals(), save, constants(), kind, target)
+
+
+## The level that still closes this lure or bait on this rig (the rig's own
+## level counts too), or 0 when the player can use it.
+static func opens_at(save: Dictionary, rig: String, item_id: String) -> int:
+	var level := 0
+	for pair: Array in [["rig", rig], ["bait", item_id], ["lure", item_id]]:
+		if not is_open(save, pair[0], pair[1]):
+			level = maxi(level, int(Mastery.unlock_for(unlocks(), pair[0], pair[1])["level"]))
+	return level
 
 
 ## What each angler level pays and its titles (AnglerLevel.load_levels); empty if it failed to load.

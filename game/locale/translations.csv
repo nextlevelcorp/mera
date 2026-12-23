@@ -204,7 +204,7 @@ WORLD_BAG,%d fish in the bag,Çantada %d balık,%d peces en la bolsa,%d peixes n
 WORLD_BAG_ONE,%d fish in the bag,Çantada %d balık,%d pez en la bolsa,%d peixe no saco
 DBG_GIVE_MONEY,+100 money,+100 para,+100 dinero,+100 dinheiro
 DBG_GIVE_FISH,+3 fish,+3 balık,+3 peces,+3 peixes
-DBG_GIVE_LURES,+5 lures,+5 yem,+5 señuelos,+5 amostras
+DBG_GIVE_LURES,+5 of all tackle,Tüm yemlerden +5,+5 de cada aparejo,+5 de cada material
 SKILL_CAST,Casting,Atış,Lance,Lançamento
 SKILL_STRIKE,Strike,Kanca vurma,Clavada,Ferragem
 SKILL_KNOTS,Knots,Düğüm,Nudos,Nós
@@ -258,13 +258,11 @@ TACKLE_REEL_BOTTOM,Large spinning reel,Büyük makara,Carrete grande,Carreto de 
 TACKLE_LINE_BOTTOM,Strong monofilament line,Kalın monofilament misina,Sedal monofilamento grueso,Monofilamento forte
 TACKLE_LEADER_BOTTOM,Monofilament hook length,Monofilament köstek,Bajo de monofilamento,Estralho de monofilamento
 TACKLE_BOTTOM_RIG,Pear lead with a hook length,Armut kurşun ve köstekli iğne,Plomo de pera con bajo y anzuelo,Chumbo em pera com um estralho
-BAIT_ON_FLOAT,under a float,şamandırada,bajo boya,debaixo de uma boia
-BAIT_ON_BOTTOM,on the bottom,dipte,a fondo,no fundo
 TACKLE_BAIT_SHRIMP,Shrimp (bait),Karides (yem),Gamba (cebo),Camarão (isco)
 RIG_FLOAT_DEPTH,Float depth: %.1f m,Şamandıra derinliği: %.1f m,Profundidad de la boya: %.1f m,Profundidade da boia: %.1f m
 RIG_DEEPER,Deeper,Derine,Más hondo,Mais fundo
 RIG_SHALLOWER,Shallower,Sığa,Menos hondo,Menos fundo
-NO_BAIT,No bait left: buy shrimp at the tackle shop,Yem kalmadı: olta dükkânından karides al,No queda cebo: compra gambas en la tienda,Acabou o isco: compra camarão na loja de pesca
+NO_BAIT,No bait left: buy some at the tackle shop,Yem kalmadı: olta dükkânından al,No queda cebo: compra en la tienda,Acabou o isco: compra na loja de pesca
 TACKLE_BAIT_LIVE_ISTAVRIT,Live horse mackerel (from your bag),Canlı istavrit (çantandan),Jurel vivo (de tu bolsa),Carapau vivo (do teu saco)
 RIG_BAIT,Bait,Yem,Cebo,Isco
 NO_LIVE_BAIT,No legal-size horse mackerel in your bag for live bait,Canlı yem için çantanda yasal boy istavrit yok,No tienes jureles de talla legal en la bolsa para cebo vivo,Não tens carapau de tamanho legal no saco para isco vivo
@@ -1091,3 +1089,54 @@ PHOTO_SAVE,Save the photo,Fotoğrafı kaydet,Guardar la foto,Guardar a fotografi
 PHOTO_SHARE,Share the photo,Fotoğrafı paylaş,Compartir la foto,Partilhar a fotografia
 PHOTO_SAVED,Photo saved,Fotoğraf kaydedildi,Foto guardada,Fotografia guardada
 DBG_PHOTO,Photo mode,Fotoğraf modu,Modo foto,Modo de fotografia
+TACKLE_LURE_LRF_WORM,Soft sandworm,Silikon kurt,Gusano de vinilo,Minhoca de vinil
+TACKLE_LURE_LRF_METAL,Small metal jig,Küçük metal jig,Jig metálico pequeño,Jig metálico pequeno
+TACKLE_LURE_SPOON,Spoon,Kaşık,Cucharilla ondulante,Colher
+TACKLE_LURE_POPPER,Popper,Popper,Popper,Popper
+TACKLE_LURE_SPIN_JIG,Heavy metal jig,Ağır metal jig,Jig metálico pesado,Jig metálico pesado
+TACKLE_LURE_CAPARI_FINE,Fine sabiki,İnce çapari,Sabiki fino,Sabiki fino
+TACKLE_LURE_CAPARI_BIG,Bonito sabiki,Palamut çaparisi,Sabiki para bonito,Sabiki para bonito
+TACKLE_LURE_EGI_GLOW,Glow squid jig,Fosforlu kalamar zokası,Jibionera luminosa,Toneira luminosa
+TACKLE_BAIT_RAGWORM,Ragworm (bait),Deniz kurdu (yem),Gusano de mar (cebo),Minhoca do mar (isco)
+TACKLE_BAIT_MUSSEL,Mussel (bait),Midye (yem),Mejillón (cebo),Mexilhão (isco)
+RIG_SHORT_LRF,Light,Hafif,Ligera,Leve
+RIG_SHORT_SPIN,Spinning,Spin,Spinning,Spinning
+RIG_SHORT_CAPARI,Sabiki,Çapari,Sabiki,Sabiki
+RIG_SHORT_FLOAT,Float,Şamandıra,Boya,Boia
+RIG_SHORT_BOTTOM,Bottom,Dip,Fondo,Fundo
+RIG_SHORT_EGI,Squid,Kalamar,Calamar,Lula
+SHOP_SHELF_BAIT,"Bait, for the float and the bottom","Yemler, şamandıra ve dip için","Cebo, para boya y fondo","Isco, para boia e fundo"
+TACKLE_FACTS,%s cm · %s g · %s–%s m,%s cm · %s g · %s–%s m,%s cm · %s g · %s–%s m,%s cm · %s g · %s–%s m
+TACKLE_FACTS_BAIT,%s cm,%s cm,%s cm,%s cm
+TACKLE_TIP_LRF_SOFT,Swims like a small fish. An all-rounder for the shore.,Küçük balık gibi yüzer. Kıyının her işe yarayanı.,Nada como un pececillo. Sirve para todo desde la orilla.,Nada como um peixinho. Serve para tudo a partir da margem.
+TACKLE_TIP_LRF_WORM,Smells and crawls like a worm near the bottom.,"Dibe yakın sürünür, kurt gibi kokar.",Huele y se arrastra como un gusano cerca del fondo.,Cheira e rasteja como uma minhoca junto ao fundo.
+TACKLE_TIP_LRF_METAL,Drops fast and flashes. Best in low light; wary fish shy from it by day.,"Hızlı iner, parlar. Loş ışıkta en iyisi; gündüz ürkek balığı kaçırır.",Baja rápido y destella. Mejor con poca luz; de día espanta a los desconfiados.,Desce depressa e brilha. Melhor com pouca luz; de dia afasta os desconfiados.
+TACKLE_TIP_SPIN_MINNOW,"A small fish swimming just under the surface, for the hunters.",Yüzeyin hemen altında yüzen küçük balık; avcı balıklar için.,"Un pececillo justo bajo la superficie, para los cazadores.","Um peixinho logo abaixo da superfície, para os caçadores."
+TACKLE_TIP_SPIN_SPOON,Flutters like a hurt fish and reaches deeper than a minnow.,"Yaralı balık gibi çırpınır, minnow'dan derine iner.",Aletea como un pez herido y baja más que un minnow.,Esvoaça como um peixe ferido e desce mais do que um minnow.
+TACKLE_TIP_SPIN_POPPER,Splashes on top and calls hunters up. Keep it moving.,"Su üstünde şapırdar, avcıları yukarı çağırır. Hep hareket ettir.",Chapotea arriba y llama a los cazadores. No lo pares.,Chapinha à superfície e chama os caçadores. Não o pares.
+TACKLE_TIP_SPIN_JIG,"Casts far and sinks fast, for hunters that lie deep.","Uzağa gider, hızlı batar; derindeki avcılar için.","Llega lejos y se hunde rápido, para cazadores hondos.","Vai longe e afunda depressa, para caçadores fundos."
+TACKLE_TIP_CAPARI_RIG,Several feathered hooks for shoals of horse mackerel.,İstavrit sürüsü için bir dizi tüylü iğne.,Varios anzuelos con pluma para bancos de jureles.,Vários anzóis com penas para cardumes de carapau.
+TACKLE_TIP_CAPARI_FINE,Tiny hooks for small mouths: anchovy and other plankton eaters.,Küçük ağızlar için minik iğneler: hamsi ve diğer plankton yiyenler.,Anzuelos diminutos para bocas pequeñas: boquerón y otros que comen plancton.,Anzóis minúsculos para bocas pequenas: biqueirão e outros que comem plâncton.
+TACKLE_TIP_CAPARI_BIG,Large feathers and strong hooks for bonito and mackerel.,"Palamut ve uskumru için iri tüyler, sağlam iğneler.",Plumas grandes y anzuelos fuertes para bonito y caballa.,Penas grandes e anzóis fortes para bonito e sarda.
+TACKLE_TIP_SHRIMP,Almost every shore fish eats it.,Hemen her kıyı balığı yer.,Lo come casi cualquier pez de orilla.,Quase todos os peixes da margem o comem.
+TACKLE_TIP_RAGWORM,"Wriggles and smells strong, and holds well on the hook.","Kıvranır, güçlü kokar, iğnede sağlam durur.","Se retuerce, huele fuerte y aguanta bien en el anzuelo.","Contorce-se, cheira forte e aguenta-se bem no anzol."
+TACKLE_TIP_MUSSEL,"The bream's own food, but soft: it comes off easily.","Çipura ve sargozun öz yemi; ama yumuşak, kolay düşer.","La comida propia de doradas y sargos, pero blanda: se suelta fácil.","A comida própria de douradas e sargos, mas mole: solta-se facilmente."
+TACKLE_TIP_LIVE_ISTAVRIT,A live fish for the big hunters. It tires with every cast.,Büyük avcılar için canlı balık. Her atışta yorulur.,Un pez vivo para los grandes cazadores. Se cansa con cada lance.,Um peixe vivo para os grandes caçadores. Cansa-se a cada lançamento.
+TACKLE_TIP_EGI_JIG,"A cloth prawn with a crown of pins, for squid only.","İğne taçlı kumaş karides, yalnız kalamar için.","Una gamba de tela con corona de agujas, solo para calamar.","Um camarão de pano com coroa de agulhas, só para lula."
+TACKLE_TIP_EGI_GLOW,"Glows in the dark, for squid at night.","Karanlıkta parlar, gece kalamarı için.","Brilla en la oscuridad, para el calamar de noche.","Brilha no escuro, para a lula de noite."
+BAIT_STEP_WORM_HOLD,Hold the worm behind its head until it calms down,"Kurdu başının arkasından tut, sakinleşsin",Sujeta el gusano tras la cabeza hasta que se calme,Segura a minhoca atrás da cabeça até acalmar
+BAIT_STEP_WORM_THREAD,Slide the hook in at the head and along the body,"İğneyi baştan sok, gövde boyunca kaydır",Mete el anzuelo por la cabeza y a lo largo del cuerpo,Enfia o anzol pela cabeça e ao longo do corpo
+BAIT_STEP_WORM_TAIL,Bring the point out and leave the tail to wriggle,"Ucu çıkar, kuyruk serbest kıvransın",Saca la punta y deja la cola suelta,Tira a ponta e deixa a cauda solta
+BAIT_STEP_MUSSEL_OPEN,Run the knife along the edge to open it,"Bıçağı kenar boyunca gezdir, aç",Pasa el cuchillo por el borde para abrirlo,Passa a faca pela borda para o abrir
+BAIT_STEP_MUSSEL_HOOK,Push the hook through the firm dark foot,"İğneyi koyu, sert ayağından geçir",Clava el anzuelo por el pie oscuro y firme,Espeta o anzol pelo pé escuro e firme
+BAIT_STEP_MUSSEL_TIE,Wind the thread round the meat so it stays on,"İpliği etin çevresine sar, düşmesin",Enrolla el hilo en la carne para que aguante,Enrola a linha à volta da carne para segurar
+WHY_BRIGHT,Bright daylight: %s stays deeper than at dawn or in the evening.,"Parlak gündüz: %s, şafaktaki ve akşamki hâline göre daha derinde duruyor.",Plena luz: %s se queda más hondo que al alba o al anochecer.,Luz forte: %s fica mais fundo do que ao amanhecer ou ao fim do dia.
+WHY_FOOD,Food: %s eats mostly %s; your bait passes for %s. Fit: %s.,Yem: %s en çok şunu yiyor: %s; senin yemin şunun yerine geçiyor: %s. Uyum: %s.,Comida: %s come sobre todo %s; tu cebo pasa por %s. Ajuste: %s.,Comida: %s come sobretudo %s; o teu isco passa por %s. Adequação: %s.
+WHY_GLARE,"Bright metal in clear daylight puts a wary %s off; try it at dawn, or take a duller lure.",Berrak gündüzde parlak metal ürkek balığı (%s) kaçırıyor; şafakta dene ya da daha mat bir sahte seç.,El metal brillante a plena luz espanta a un pez desconfiado (%s); pruébalo al alba o usa un señuelo más mate.,O metal brilhante em plena luz afasta um peixe desconfiado (%s); experimenta ao amanhecer ou usa uma amostra mais baça.
+FOOD_SMALL_FISH,small fish,küçük balık,pececillos,peixinhos
+FOOD_CRUSTACEAN,shrimp and crabs,karides ve yengeç,gambas y cangrejos,camarões e caranguejos
+FOOD_WORM,worms,kurt,gusanos,minhocas
+FOOD_PLANKTON,plankton,plankton,plancton,plâncton
+FOOD_SQUID,squid,kalamar,calamar,lula
+FOOD_INSECT,insects,böcek,insectos,insetos
+FOOD_MOLLUSC,mussels and shellfish,midye ve kabuklular,mejillones y mariscos,mexilhões e marisco

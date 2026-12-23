@@ -31,7 +31,7 @@ static func build(database: Dictionary, species_id: String, tackle: String, posi
 		"rod": rod, "reel": reel,
 		"line": _by_id(database["line"], "%s_line" % tackle),
 		"leader": _by_id(database["leader"], "%s_leader" % tackle),
-		"lure": _lure(database, tackle, play_overrides),
+		"lure": lure_of(database, tackle, play_overrides),
 		"angler": database["angler"][0],
 		"conditions": conditions,
 		"play": {
@@ -57,17 +57,30 @@ static func build(database: Dictionary, species_id: String, tackle: String, posi
 	ctx["play"].erase("float_bait")
 	ctx["play"].erase("float_vigor")
 	ctx["play"].erase("rig_quality")
+	ctx["play"].erase("lure_id")
 	return ctx
 
 
-static func _lure(database: Dictionary, tackle: String, play_overrides: Dictionary) -> Dictionary:
+## The lure-shaped record of a rig: its lure (lure_id), or the bait (float_bait)
+## under its float or on the bottom.
+static func lure_of(database: Dictionary, tackle: String, play_overrides: Dictionary) -> Dictionary:
 	match tackle:
 		"float":
 			return float_lure(database, play_overrides)
 		"bottom":
 			var bait := _by_id(database.get("bait", []), String(play_overrides.get("float_bait", FLOAT_BAIT)))
 			return Presentation.bottom_lure(bait, _by_id(database.get("sinker", []), BOTTOM_RIG), float(play_overrides.get("float_vigor", 1.0)))
-	return _by_id(database["lure"], lure_id(tackle))
+	var wanted := String(play_overrides.get("lure_id", ""))
+	return _by_id(database["lure"], wanted if wanted != "" else lure_id(tackle))
+
+
+## The lures this rig can cast, in lures.json order; none for a bait rig.
+static func lures_of(database: Dictionary, tackle: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for l: Dictionary in database.get("lure", []):
+		if String(l.get("rig", "")) == tackle:
+			out.append(l)
+	return out
 
 
 ## True for a rig that fishes a natural bait (the float and the bottom rig).
@@ -93,7 +106,7 @@ static func spot_of(database: Dictionary, position_id: String) -> Dictionary:
 	return database["spot"][0]
 
 
-## Lure id of a rig (the demo has one lure per rig).
+## The item a rig starts with: its first lure, or the bait of a bait rig.
 static func lure_id(tackle: String) -> String:
 	return {"lrf": "lrf_soft", "spin": "spin_minnow", "capari": "capari_rig", "float": FLOAT_BAIT, "bottom": FLOAT_BAIT, "egi": "egi_jig"}.get(tackle, "lrf_soft")
 

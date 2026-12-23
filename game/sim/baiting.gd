@@ -20,6 +20,8 @@ const FINISH := 0.92
 ## A steady hand (2026-11-21): the point ignores finger tremble smaller than
 ## this (work units), so a shaking thumb does not shake the hook.
 const STEADY := 0.006
+## How well a bait must fit a species to be named as good for it.
+const GOOD_FOR_FIT := 0.3
 
 ## Strokes per kind: {key, type "trace" (path, tol) or "hold" (at, hold_s, tol)}.
 const STROKES := {
@@ -37,6 +39,16 @@ const STROKES := {
 		{"key": "BAIT_STEP_SOFT_THREAD", "type": "trace", "tol": 0.028, "path": [Vector2(0.27, 0.28), Vector2(0.46, 0.28)]},
 		{"key": "BAIT_STEP_SOFT_STRAIGHT", "type": "trace", "tol": 0.03, "path": [Vector2(0.46, 0.28), Vector2(0.50, 0.20)]},
 	],
+	"ragworm": [
+		{"key": "BAIT_STEP_WORM_HOLD", "type": "hold", "at": Vector2(0.33, 0.30), "hold_s": 0.9, "tol": 0.08},
+		{"key": "BAIT_STEP_WORM_THREAD", "type": "trace", "tol": 0.035, "path": [Vector2(0.27, 0.30), Vector2(0.36, 0.31), Vector2(0.46, 0.33), Vector2(0.56, 0.32)]},
+		{"key": "BAIT_STEP_WORM_TAIL", "type": "trace", "tol": 0.035, "path": [Vector2(0.56, 0.32), Vector2(0.60, 0.23)]},
+	],
+	"mussel": [
+		{"key": "BAIT_STEP_MUSSEL_OPEN", "type": "trace", "tol": 0.05, "path": [Vector2(0.80, 0.34), Vector2(0.72, 0.41), Vector2(0.60, 0.43), Vector2(0.48, 0.41), Vector2(0.32, 0.35)]},
+		{"key": "BAIT_STEP_MUSSEL_HOOK", "type": "trace", "tol": 0.03, "path": [Vector2(0.31, 0.36), Vector2(0.39, 0.38), Vector2(0.48, 0.40), Vector2(0.55, 0.42)]},
+		{"key": "BAIT_STEP_MUSSEL_TIE", "type": "trace", "tol": 0.05, "path": [Vector2(0.36, 0.20), Vector2(0.41, 0.38), Vector2(0.47, 0.20), Vector2(0.53, 0.38), Vector2(0.59, 0.20)]},
+	],
 	"minnow": [
 		{"key": "BAIT_STEP_SNAP_OPEN", "type": "trace", "tol": 0.04, "path": [Vector2(0.30, 0.30), Vector2(0.33, 0.20)]},
 		{"key": "BAIT_STEP_SNAP_CLIP", "type": "trace", "tol": 0.03, "path": [Vector2(0.33, 0.20), Vector2(0.43, 0.25), Vector2(0.49, 0.29)]},
@@ -48,67 +60,74 @@ const STROKES := {
 }
 
 
-## The kind of baiting a lure-shaped record needs.
-static func kind_of(lure: Dictionary, bait_record: Dictionary = {}) -> String:
-	if Presentation.is_bait(lure):
-		return "live" if bait_record.has("from_species") else "shrimp"
+## The kind of baiting a natural bait (baits.json) needs.
+static func bait_kind(bait: Dictionary) -> String:
+	if bait.has("from_species"):
+		return "live"
+	return {"worm": "ragworm", "shellfish": "mussel"}.get(String(bait.get("type", "")), "shrimp")
+
+
+## The kind of baiting a lure (lures.json) needs.
+static func kind_of(lure: Dictionary) -> String:
 	var t := String(lure.get("type", ""))
 	if t == "sabiki":
 		return "sabiki"
 	if t == "soft_plastic":
 		return "soft_plastic"
-	if t == "squid_jig":
-		return "egi"   # clipped on a snap like a minnow (Baiting.strokes falls back to it)
-	return "minnow"
+	return "minnow"   # everything else clips onto a snap by its eye
 
 
 static func strokes(kind: String) -> Array:
-	return STROKES.get(kind, STROKES["minnow"])
+	return STROKES[kind]
 
 
-## What can go on the hook, for the choosing step: one entry per lure rig
-## and per bait on each bait rig (under a float, on the bottom), with how
+## What can go on the hook, for the choosing step: one entry per lure of a
+## rig and per bait on each bait rig (under a float, on the bottom), with how
 ## many are in the bag. {rig, float_bait (a bait rig's bait id, else ""),
-## item_id, name_key, rig_key (a bait rig's "under a float" or "on the
-## bottom", else ""), kind, stock}.
+## item_id, name_key, kind, stock}.
 static func options(database: Dictionary, save: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for rig: String in FightSetup.TACKLES:
 		if FightSetup.is_bait_rig(rig):
 			for bait: Dictionary in database.get("bait", []):
 				out.append({"rig": rig, "float_bait": String(bait["id"]), "item_id": String(bait["id"]), "name_key": String(bait["name_key"]),
-					"rig_key": "BAIT_ON_%s" % rig.to_upper(),
-					"kind": "live" if bait.has("from_species") else "shrimp", "stock": Presentation.bait_stock(save, bait, database["species"])})
+					"kind": bait_kind(bait), "stock": Presentation.bait_stock(save, bait, database["species"])})
 		else:
-			var id := FightSetup.lure_id(rig)
-			for lure: Dictionary in database.get("lure", []):
-				if lure["id"] == id:
-					out.append({"rig": rig, "float_bait": "", "item_id": id, "name_key": String(lure["name_key"]), "rig_key": "", "kind": kind_of(lure), "stock": Inventory.count(save, id)})
+			for lure: Dictionary in FightSetup.lures_of(database, rig):
+				out.append({"rig": rig, "float_bait": "", "item_id": String(lure["id"]), "name_key": String(lure["name_key"]), "kind": kind_of(lure), "stock": Inventory.count(save, lure["id"])})
 	return out
 
 
-## The species a bait or lure suits, by what it imitates (a lure) or what
-## it smells of (a bait) against each species' diet. Name keys, for the
-## choosing step's "good for" line (2026-11-21).
-static func good_for(database: Dictionary, option: Dictionary) -> Array[String]:
-	var tags: Array = []
-	var squid_jig := false
-	for b: Dictionary in database.get("bait", []):
-		if b["id"] == option["item_id"]:
-			tags = b.get("target_diet_tags", [])
-	for l: Dictionary in database.get("lure", []):
-		if l["id"] == option["item_id"]:
-			tags = l.get("imitates", [])
-			squid_jig = String(l.get("hook_pattern", "")) == "squid_jig"
-	var out: Array[String] = []
+## The species a bait or lure suits, best first, as name keys for the
+## choosing step's "good for" line (2026-11-21; ranked since U7): what it
+## offers against the diet, its size and its hook against the mouth, and
+## whether it reaches the depth they feed at. With `here` (species ids) only
+## those of the place count.
+static func good_for(database: Dictionary, k: Dictionary, option: Dictionary, here: Array = []) -> Array[String]:
+	var item := FightSetup.lure_of(database, option["rig"], {"float_bait": option["float_bait"], "lure_id": option["item_id"], "float_depth_m": 99.0})
+	var squid_jig := String(item["hook_pattern"]) == "squid_jig"
+	var rows: Array = []
 	for sp: Dictionary in database.get("species", []):
+		if not here.is_empty() and not sp["id"] in here:
+			continue
 		# A squid is landed on a squid jig's pins and a fish on a hook (CatchModel.hook).
 		if bool(sp.get("cephalopod", false)) != squid_jig:
 			continue
-		for tag: Variant in sp.get("diet_tags", []):
-			if tag in tags:
-				out.append(String(sp["name_key"]))
-				break
+		var food := CatchModel.diet_fit(k, sp, item["imitates"])
+		if food <= float(k["DIET_MISS"]):
+			continue
+		var gape := float(sp["mouth_gape_mm"])
+		var fit := food * CatchModel.band(float(item["length_cm"]), float(k["SIZE_LO"]) * gape / 10.0, float(k["SIZE_HI"]) * gape / 10.0, float(k["SIZE_M"]) * gape / 10.0)
+		if not squid_jig:
+			fit *= CatchModel.band(float(item["hook_gape_mm"]), float(k["GAPE_LO"]) * gape, float(k["GAPE_HI"]) * gape, float(k["GAPE_M"]) * gape)
+		if float(item["run_depth_max_m"]) + float(item.get("call_m", 0.0)) < float(sp["feeding_depth_min_m"]):
+			fit = 0.0
+		if fit >= GOOD_FOR_FIT:
+			rows.append([fit, rows.size(), String(sp["name_key"])])
+	rows.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0] if a[0] != b[0] else a[1] < b[1])
+	var out: Array[String] = []
+	for r: Array in rows:
+		out.append(r[2])
 	return out
 
 

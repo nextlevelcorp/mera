@@ -1,6 +1,6 @@
 {
  "design_fill": true,
- "note": "Prices are game-design fills, not market prices: no source for real fish or tackle prices was used. The currency is neutral coins, not a real currency, since the prices are not real ones (2026-12-19: the game opens to the world). Bait (shrimp) is sold by the piece; one piece is used on every cast.",
+ "note": "Prices are game-design fills, not market prices: no source for real fish or tackle prices was used. The currency is neutral coins, not a real currency, since the prices are not real ones (2026-12-19: the game opens to the world). Bait (shrimp, ragworm, mussel) is sold by the piece; one piece is used on every cast.",
  "price_per_kg": {
   "istavrit": 90,
   "lufer": 160,
@@ -21,27 +21,70 @@
    "price": 30
   },
   {
+   "id": "lrf_worm",
+   "price": 35
+  },
+  {
+   "id": "lrf_metal",
+   "price": 55
+  },
+  {
    "id": "spin_minnow",
    "price": 60
+  },
+  {
+   "id": "spin_spoon",
+   "price": 70
+  },
+  {
+   "id": "spin_popper",
+   "price": 110
+  },
+  {
+   "id": "spin_jig",
+   "price": 95
   },
   {
    "id": "capari_rig",
    "price": 45
   },
   {
+   "id": "capari_fine",
+   "price": 40
+  },
+  {
+   "id": "capari_big",
+   "price": 90
+  },
+  {
    "id": "shrimp",
    "price": 4
   },
   {
+   "id": "ragworm",
+   "price": 5
+  },
+  {
+   "id": "mussel",
+   "price": 3
+  },
+  {
    "id": "egi_jig",
    "price": 120
+  },
+  {
+   "id": "egi_glow",
+   "price": 160
   }
  ],
  "starting_stock": {
   "lrf_soft": 6,
+  "lrf_worm": 2,
   "spin_minnow": 3,
   "capari_rig": 3,
   "shrimp": 10,
+  "ragworm": 5,
+  "mussel": 5,
   "egi_jig": 2
  }
 }
