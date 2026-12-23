@@ -23,15 +23,117 @@ func test_countries_with_spots_come_first_and_the_rest_are_coming() -> void:
 
 
 func test_the_chart_keeps_north_up_and_east_right() -> void:
-	var spots := MapModel.spots_in(Db.database(), "TR")
-	var b := MapModel.bounds(spots, 0.01)
-	var rect := Rect2(0, 0, 800, 600)
-	var galata := MapModel.chart_point(41.02, 28.973056, b, rect)
-	var saray := MapModel.chart_point(41.01714, 28.98605, b, rect)
+	var galata := MapModel.chart_xy(41.02, 28.973056)
+	var saray := MapModel.chart_xy(41.01714, 28.98605)
 	assert_true(saray.x > galata.x, "Sarayburnu lies east of the bridge")
 	assert_true(saray.y > galata.y, "and a little south, lower on the chart")
-	for s: Dictionary in spots:
-		assert_true(rect.has_point(MapModel.chart_point(float(s["lat"]), float(s["lon"]), b, rect)), "%s is on the chart" % s["id"])
+	assert_near(MapModel.chart_xy(49.0, -14.0).length(), 0.0, "the box's corner is the chart's corner", 1e-6)
+	var whole := Rect2(Vector2.ZERO, MapModel.chart_size())
+	for s: Dictionary in Db.database()["spot"]:
+		assert_true(whole.has_point(MapScreen._xy(s)), "%s is on the chart" % s["id"])
+
+
+## How far a chart point is inside the land, in degrees; negative at sea
+## (chart_distance.png: 128 on the coast, 8 per pixel of 52 to a degree).
+func _inland(sheet: Image, at: Vector2) -> float:
+	var whole := MapModel.chart_size()
+	var px := Vector2i((at / whole * Vector2(sheet.get_size())).floor())
+	return (sheet.get_pixelv(px.clamp(Vector2i.ZERO, sheet.get_size() - Vector2i.ONE)).r8 - 128) / 8.0 / 52.0
+
+
+func test_places_lie_on_the_coast_and_ships_keep_to_the_sea() -> void:
+	var sheet := Image.load_from_file(ProjectSettings.globalize_path("res://assets/map/chart_distance.png"))
+	for s: Dictionary in Db.database()["spot"]:
+		assert_true(absf(_inland(sheet, MapScreen._xy(s))) < 0.13, "%s is by the coast (%.2f degrees)" % [s["id"], _inland(sheet, MapScreen._xy(s))])
+	for i in SeaChart.LANES.size():
+		var worst := -INF
+		for step in 240:
+			worst = maxf(worst, _inland(sheet, SeaChart.ship_at(SeaChart.LANES[i], step * 0.15)[0]))
+		assert_true(worst < 0.0, "lane %d stays off the land (%.2f)" % [i, worst])
+
+
+func test_a_ship_goes_its_lane_there_and_back() -> void:
+	var lane := [[40.0, 0.0], [40.0, 4.0]]
+	var out := SeaChart.ship_at(lane, 1.0)
+	assert_near((out[0] as Vector2).x, 15.0, "a degree along", 1e-4)
+	assert_true((out[1] as Vector2).x > 0.0, "heading east")
+	var home := SeaChart.ship_at(lane, 5.0)
+	assert_near((home[0] as Vector2).x, 17.0, "turned at the end, a degree back", 1e-4)
+	assert_true((home[1] as Vector2).x < 0.0, "heading west")
+
+
+func test_a_place_tells_what_was_found_who_waits_and_what_runs() -> void:
+	var errors: Array[String] = []
+	var npcs: Array = (DataStore.read_json(NpcRoster.FILE, errors) as Dictionary)["npcs"]
+	var save := SaveGame.fresh()
+	var day := {"year": 2026, "month": 10, "day": 12}
+	var st := MapModel.place_state(Db.database(), Db.constants(), save, npcs, Quests.all(), "galata_bridge", day)
+	assert_eq(st["found"], 0, "a new angler has found nothing")
+	assert_eq(st["total"], 9, "of Galata's nine")
+	assert_true("hasan_supper" in st["quests"], "Hasan waits on the bridge")
+	SaveGame.record_catch(save, "istavrit", 14.0, 0.03, "2026-10-12")
+	Quests.state(save)["done"].append("hasan_supper")
+	st = MapModel.place_state(Db.database(), Db.constants(), save, npcs, Quests.all(), "galata_bridge", day)
+	assert_eq(st["found"], 1, "a horse mackerel in the log")
+	assert_true(not "hasan_supper" in st["quests"], "a finished quest waits no more")
+	for month in range(1, 13):
+		var e: Dictionary = MapModel.place_state(Db.database(), Db.constants(), save, npcs, Quests.all(), "sarayburnu", {"year": 2026, "month": month, "day": 12})["event"]
+		assert_true(e.is_empty() or e["spot_id"] == "sarayburnu" and e["kind"] != "closed", "the news is the place's own, and good")
+
+
+## A full-screen chart at a size, outside a tree that would lay it out.
+func _sized(c: SeaChart, size: Vector2) -> void:
+	c.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	c.size = size
+
+
+func test_the_view_never_leaves_the_chart_and_a_flight_lands_where_it_should() -> void:
+	var c := SeaChart.new()
+	_sized(c, Vector2(1560, 720))
+	var whole := MapModel.chart_size()
+	for wish: Array in [[Vector2.ZERO, 1.0], [whole, 60.0], [Vector2(-90, 90), 9000.0]]:
+		var v := c.clamped(wish[0], wish[1])
+		c.go(v, 0.0)
+		assert_true(c.to_chart(Vector2.ZERO).x >= -1e-3 and c.to_chart(Vector2.ZERO).y >= -1e-3, "nothing past the top left")
+		assert_true(c.to_chart(c.size).x <= whole.x + 1e-3 and c.to_chart(c.size).y <= whole.y + 1e-3, "or the bottom right")
+	c.go(c.clamped(Vector2(20, 10), 40.0), 0.0)
+	var to := c.clamped(MapModel.chart_xy(41.0, 29.0), 120.0)
+	c.go(to, 1.0)
+	for i in 25:
+		c._process(0.05)
+	assert_true(not c.is_flying(), "the flight is over")
+	assert_near(c.scale_px, to[1], "at its scale", 1e-3)
+	assert_near(c.middle.distance_to(to[0]), 0.0, "and its middle", 1e-3)
+	c.free()
+
+
+func test_every_country_shows_all_its_places_apart_and_clear_of_the_title() -> void:
+	for size: Vector2 in [Vector2(1280, 720), Vector2(1560, 720)]:
+		var m := MapScreen.new()
+		m.size = size
+		_sized(m.chart, size)
+		m.open_countries()
+		for c: Dictionary in MapModel.countries(Db.database()):
+			if (c["spots"] as Array).is_empty():
+				continue
+			assert_true(MapScreen.NAMES.has(c["country"]), "%s has its name on the chart" % c["country"])
+			m.open_country(c["country"])
+			for card in [false, true]:
+				m._info.visible = card
+				m.chart.go(m._country_view(), 0.0)
+				var shown := m.pins()
+				var free := Rect2(20, 128, size.x - 40.0 - (MapScreen.CARD_W + 20.0 if card else 0.0), size.y - 128 - (20 if card else 92))
+				for s: Dictionary in c["spots"]:
+					assert_true(free.has_point(shown[s["id"]]), "%s is in view (%s, card %s)" % [s["id"], shown[s["id"]], card])
+					for o: Dictionary in c["spots"]:
+						if o["id"] != s["id"]:
+							assert_true((shown[s["id"]] as Vector2).distance_to(shown[o["id"]]) > 60.0, "%s and %s are apart" % [s["id"], o["id"]])
+		m.free()
+
+
+func test_every_place_has_its_picture() -> void:
+	for s: Dictionary in Db.database()["spot"]:
+		assert_true(ResourceLoader.exists(MapScreen.PLACES + String(s["id"]) + ".webp"), "%s has a picture (tools/map/render_places.gd)" % s["id"])
 
 
 func test_an_undersize_fish_is_judged_by_the_rules_of_the_place() -> void:
@@ -60,22 +162,30 @@ func test_the_map_screen_goes_from_a_country_to_a_spot() -> void:
 	m.free()
 
 
-func test_the_land_file_covers_the_countries_and_says_where_it_comes_from() -> void:
-	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map/land.json"))
-	assert_true(String(raw["source"]).contains("Natural Earth"), "Natural Earth, public domain")
-	var rings: Array[PackedVector2Array] = []
-	for flat: Array in raw["rings"]:
-		var ring := PackedVector2Array()
-		for i in range(0, flat.size() - 1, 2):
-			ring.append(Vector2(float(flat[i]), float(flat[i + 1])))
-		rings.append(ring)
-	var b := MapModel.bounds(MapModel.spots_in(Db.database(), "TR"), 0.05)
-	assert_true(not MapModel.rings_in(rings, b).is_empty(), "there is coast round Istanbul")
-	var pieces := 0
-	var view := PackedVector2Array([Vector2(b[0], b[1]), Vector2(b[2], b[1]), Vector2(b[2], b[3]), Vector2(b[0], b[3])])
-	for ring: PackedVector2Array in MapModel.rings_in(rings, b):
-		pieces += Geometry2D.intersect_polygons(ring, view).size()
-	assert_true(pieces >= 2, "Europe and Asia on either side of the Strait (%d pieces)" % pieces)
+func test_a_tap_from_afar_opens_the_country_and_a_near_one_the_place() -> void:
+	var m := MapScreen.new()
+	m.size = Vector2(1280, 720)
+	_sized(m.chart, m.size)
+	m.open_countries()
+	m.chart.go(m._whole_view(), 0.0)
+	var tap := func(at: Vector2) -> void:
+		for down in [true, false]:
+			var e := InputEventMouseButton.new()
+			e.button_index = MOUSE_BUTTON_LEFT
+			e.pressed = down
+			e.position = at
+			m._on_chart_input(e)
+	tap.call(m.pins()["napoli_moli"])
+	assert_eq(m.country, "IT", "a tap on Naples from afar goes to Italy")
+	m.chart.go(m._country_view(), 0.0)
+	tap.call(m.pins()["napoli_moli"])
+	assert_eq(m.selected, "napoli_moli", "then the place's card opens")
+	assert_true(m._info.visible and not m._tabs.visible, "with the tabs out of its way")
+	tap.call(Vector2(640, 300))
+	assert_eq(m.selected, "napoli_moli", "a tap on open water changes nothing")
+	m.back()
+	assert_true(m._tabs.visible and m.country == "IT", "back leaves the card, not the country")
+	m.free()
 
 
 func test_izmir_has_its_own_fish_and_its_own_water() -> void:

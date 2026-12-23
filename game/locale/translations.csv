@@ -372,14 +372,13 @@ TACKLE_LEADER_EGI,Squid leader,Kalamar lideri,Bajo de línea de calamar,Baixada 
 TACKLE_LURE_EGI,Squid jig (egi),Kalamar zokası (egi),Jibionera (egi),Toneira (egi)
 MAIN_MAP,Map,Harita,Mapa,Mapa
 MAP_TITLE,Where to fish?,Nerede balık tutacaksın?,¿Dónde pescar?,Onde pescar?
-MAP_HINT,Pick a country; its own rules decide the legal sizes,Bir ülke seç; yasal boyları oranın kuralları belirler,Elige un país; sus normas fijan las tallas legales,Escolhe um país; as suas regras decidem os tamanhos legais
-MAP_PICK_SPOT,Tap a pin on the chart,Haritada bir iğneye dokun,Toca un alfiler en la carta,Toca num pino da carta
+MAP_HINT,Tap a country or a place,Bir ülkeye ya da yere dokun,Toca un país o un lugar,Toca num país ou num lugar
 MAP_FISH_HERE,Fish here,Burada balık tut,Pescar aquí,Pescar aqui
-MAP_SPOTS,%d spots,%d yer,%d lugares,%d pesqueiros
-MAP_COMING,Spots coming,Yerler yakında,Lugares próximamente,Pesqueiros a caminho
+MAP_FOUND,%d of %d species found,%d / %d tür bulundu,%d de %d especies encontradas,%d de %d espécies encontradas
+MAP_RUN_HERE,Running this week: %s,Bu haftanın akını: %s,Esta semana pasa: %s,A passar esta semana: %s
+MAP_WAITS,%s is waiting: %s,%s seni bekliyor: %s,%s te espera: %s,%s está à tua espera: %s
 MAP_RULES_READ,Rules read from the official text,Kurallar resmî metinden okundu,Normas leídas del texto oficial,Regras lidas do texto oficial
 MAP_RULES_UNOFFICIAL,Rules from guides (unofficial),Kurallar rehberlerden (resmî değil),Normas de guías (no oficial),Regras de guias (não oficiais)
-MAP_SPECIES,Species: %s,Türler: %s,Especies: %s,Espécies: %s
 MAP_POSITIONS,%d places to stand,%d durulacak yer,%d puestos,%d sítios para pescar
 MAP_SHORE_PIER,A bridge over the water,Suyun üstünde bir köprü,Un puente sobre el agua,Uma ponte sobre a água
 MAP_SHORE_ROCK,A rocky shore,Kayalık bir kıyı,Una costa rocosa,Uma costa rochosa

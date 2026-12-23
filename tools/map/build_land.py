@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Builds game/data/map/land.json from Natural Earth 1:10m land polygons.
+"""Builds tools/map/land.json from Natural Earth 1:10m land polygons.
 
 Natural Earth is public domain (https://www.naturalearthdata.com/about/terms-of-use/).
 Input: ne_10m_land.geojson from
 https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_land.geojson
-Usage: python3 tools/map/build_land.py <ne_10m_land.geojson> game/data/map/land.json
+Usage: python3 tools/map/build_land.py <ne_10m_land.geojson> tools/map/land.json
 
 Each polygon ring is clipped to the box the game's countries need
 (Sutherland-Hodgman against the four edges), simplified with Douglas-Peucker

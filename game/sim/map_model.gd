@@ -3,9 +3,25 @@ extends RefCounted
 ## The map (roadmap R17, owner decision D6: pick a country, then a spot).
 ## Countries come from the jurisdictions' records, spots from spots.json
 ## through their `jurisdiction`; a country with rules but no spot yet is
-## listed as coming. Positions on the chart are an equirectangular projection
-## of the real coordinates, squeezed by the cosine of the middle latitude so
-## the shapes keep their proportions. Pure.
+## listed after them. The chart is a Mercator one. Pure.
+
+
+## The chart's box: min lon, min lat, max lon, max lat (tools/map/build_land.py).
+const BOX: Array[float] = [-14.0, 30.0, 40.0, 49.0]
+
+
+## Where (lat, lon) lies on the chart, in degrees of longitude from its top
+## left corner. Mercator, so shapes keep their proportions at every zoom.
+static func chart_xy(lat: float, lon: float) -> Vector2:
+	return Vector2(lon - BOX[0], _mercator(BOX[3]) - _mercator(lat))
+
+
+static func chart_size() -> Vector2:
+	return chart_xy(BOX[1], BOX[2])
+
+
+static func _mercator(lat: float) -> float:
+	return rad_to_deg(log(tan(PI * 0.25 + deg_to_rad(lat) * 0.5)))
 
 
 ## One entry per country: {country, name_key, jurisdictions, spots, official}.
@@ -42,58 +58,34 @@ static func spot(database: Dictionary, spot_id: String) -> Dictionary:
 	return {}
 
 
+## What the map tells about a place, from the save and the date ({year,
+## month, day}): {found, total: its species in the log and in all; quests: the
+## ids its people have open for the player; event: this week's run or season
+## that opened there (CalendarEvents), or {}}.
+static func place_state(database: Dictionary, k: Dictionary, save: Dictionary, npcs: Array, quests: Array, spot_id: String, date: Dictionary) -> Dictionary:
+	var out := {"found": 0, "total": 0, "quests": [] as Array[String], "event": {}}
+	for e: Dictionary in spot(database, spot_id).get("species", []):
+		out["total"] += 1
+		if (save.get("log", {}) as Dictionary).has(e["species_id"]):
+			out["found"] += 1
+	for n: Dictionary in npcs:
+		if String(n.get("area", NpcRoster.DEFAULT_AREA)) == spot_id:
+			var q := Quests.current(quests, String(n["id"]), save)
+			if not q.is_empty():
+				(out["quests"] as Array[String]).append(String(q["id"]))
+	for e: Dictionary in CalendarEvents.current(database, k, [spot_id], date):
+		if e["kind"] != "closed":
+			out["event"] = e
+			break
+	return out
+
+
 ## The spots of one country.
 static func spots_in(database: Dictionary, country: String) -> Array:
 	for c: Dictionary in countries(database):
 		if c["country"] == country:
 			return c["spots"]
 	return []
-
-
-## The chart's bounds around points {lat, lon}: [min_lon, min_lat, max_lon,
-## max_lat], with a margin in degrees so the pins are not on the edge.
-static func bounds(points: Array, margin_deg: float) -> Array[float]:
-	var b: Array[float] = [INF, INF, -INF, -INF]
-	for p: Dictionary in points:
-		b[0] = minf(b[0], float(p["lon"]))
-		b[1] = minf(b[1], float(p["lat"]))
-		b[2] = maxf(b[2], float(p["lon"]))
-		b[3] = maxf(b[3], float(p["lat"]))
-	return [b[0] - margin_deg, b[1] - margin_deg, b[2] + margin_deg, b[3] + margin_deg]
-
-
-## Where (lat, lon) falls in a rectangle, keeping proportions (north up).
-static func chart_point(lat: float, lon: float, b: Array[float], rect: Rect2) -> Vector2:
-	var squeeze := cos(deg_to_rad((b[1] + b[3]) * 0.5))
-	var w_deg := maxf((b[2] - b[0]) * squeeze, 1e-6)
-	var h_deg := maxf(b[3] - b[1], 1e-6)
-	var scale := minf(rect.size.x / w_deg, rect.size.y / h_deg)
-	var centre := rect.get_center()
-	var mid_lon := (b[0] + b[2]) * 0.5
-	var mid_lat := (b[1] + b[3]) * 0.5
-	return centre + Vector2((lon - mid_lon) * squeeze * scale, -(lat - mid_lat) * scale)
-
-
-## A margin round the spots that grows with their spread, so the chart shows
-## some coast around a single spot as well as round a whole country.
-static func margin_deg(points: Array) -> float:
-	var b := bounds(points, 0.0)
-	return maxf(0.02, 0.25 * maxf(b[2] - b[0], b[3] - b[1]))
-
-
-## The rings (lon, lat) that reach into the bounds, for drawing.
-static func rings_in(rings: Array[PackedVector2Array], b: Array[float]) -> Array[PackedVector2Array]:
-	var out: Array[PackedVector2Array] = []
-	var box := Rect2(b[0], b[1], b[2] - b[0], b[3] - b[1])
-	for ring: PackedVector2Array in rings:
-		var lo := Vector2(INF, INF)
-		var hi := Vector2(-INF, -INF)
-		for v: Vector2 in ring:
-			lo = lo.min(v)
-			hi = hi.max(v)
-		if Rect2(lo, hi - lo).intersects(box, true):
-			out.append(ring)
-	return out
 
 
 ## Pins closer than min_px are spread on a small ring round their middle so
