@@ -54,6 +54,11 @@ func _part(size: Vector3, at: Vector3, mat: Material) -> MeshInstance3D:
 	return mi
 
 
+## On the floorboards, ahead of the seat.
+func photo_spot() -> Vector3:
+	return Vector3(0.0, -0.27, 0.9)
+
+
 ## The swell under the hull: t in seconds, swell 0..1 (from the sea's chop).
 func sway(t: float, swell: float) -> void:
 	if _hull == null:

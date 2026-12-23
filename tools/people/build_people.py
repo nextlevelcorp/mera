@@ -88,6 +88,14 @@ PEOPLE = {
         shoes="shoes01", hair="short02", hair_colour=(190, 188, 184), eyes="grey",
         shape={"head/head-triangular": 0.3, "nose/nose-point-down": 0.4, "nose/nose-scale-vert-incr": 0.3}),
 }
+# The player: seen close when a catch is photographed, so with more triangles,
+# a larger atlas and a smile (targets of the face at an amount).
+PEOPLE["female-c"] = dict(sex="female", age=30, weight=0.45, muscle=0.55, height=0.54, skin="young_caucasian_female", tan=0.84,
+    outfit="male_casualsuit02", paint=[[ALL, (44, 72, 128), 1.0], [(0.0, 0.43, 0.735, 1.0), (84, 82, 84), 1.0], [(0.735, 0.43, 0.8, 0.6), (84, 82, 84), 1.0]],
+    clear=[(0.565, 0.17, 0.075)], shoes="shoes02", hair="ponytail01", hair_colour=(108, 66, 40), eyes="green", close=True,
+    shape={"expression/units/caucasian/mouth-corner-puller": 0.8, "mouth/mouth-angles-up": 0.25, "expression/units/caucasian/eye-left-slit": 0.3,
+        "expression/units/caucasian/eye-right-slit": 0.3, "cheek/l-cheek-volume-incr": 0.25, "cheek/r-cheek-volume-incr": 0.25, "head/head-oval": 0.35},
+    brow_colour=(112, 74, 50))
 # People who only walk the streets: built into a scratch folder and drawn from
 # there by tools/sprites/render_people.gd (name them on the command line).
 STREET = {
@@ -102,9 +110,6 @@ STREET = {
     "female-a": dict(sex="female", age=28, weight=0.42, muscle=0.5, height=0.5, skin="young_caucasian_female", tan=0.84,
         outfit="female_casualsuit01", paint=[[ALL, (116, 150, 104), 1.0], [(0.0, 0.44, 0.72, 1.0), (170, 160, 142), 0.9], [(0.72, 0.44, 0.77, 0.6), (170, 160, 142), 0.9]],
         clear=[(0.795, 0.23, 0.085)], shoes="shoes01", hair="long01", hair_colour=(96, 62, 40), eyes="brown"),
-    "female-c": dict(sex="female", age=30, weight=0.45, muscle=0.55, height=0.54, skin="young_caucasian_female", tan=0.84,
-        outfit="male_casualsuit02", paint=[[ALL, (44, 72, 128), 1.0], [(0.0, 0.43, 0.8, 1.0), (84, 82, 84), 1.0]],
-        clear=[(0.565, 0.17, 0.075)], shoes="shoes02", hair="ponytail01", hair_colour=(108, 66, 40), eyes="brown"),
     "female-e": dict(sex="female", age=66, weight=0.7, muscle=0.4, height=0.46, skin="old_caucasian_female", tan=0.84,
         outfit="female_casualsuit01", paint=[[ALL, (150, 96, 132), 1.0], [(0.0, 0.44, 0.72, 1.0), (76, 70, 80), 1.0], [(0.72, 0.44, 0.77, 0.6), (76, 70, 80), 1.0]],
         clear=[(0.795, 0.23, 0.085)], shoes="shoes04", hair="bob01", hair_colour=(178, 174, 172), eyes="grey"),
@@ -403,6 +408,7 @@ def build(data, name, p):
     hands = rig.close_hands(pos)
     parts = []
     hidden = np.zeros(len(pos), bool)
+    more = 3 if p.get("close") else 1
 
     def worn(kind, item, **options):
         entry, meta, arrays = data.proxy(kind, item)
@@ -419,32 +425,35 @@ def build(data, name, p):
     for box, colour, amount in p["paint"]:
         image = tint(image, box, colour, amount)
     normal = data.texture(entry["material"]["normal"]) if "normal" in entry["material"] else None
-    parts.append(Part("outfit", fitted, uv, tri, tri_uv, weights, image, normal, target=2200, density=1.0))
+    parts.append(Part("outfit", fitted, uv, tri, tri_uv, weights, image, normal, target=2200 * more, density=1.0))
     entry, fitted, uv, tri, tri_uv, weights = worn("shoes", p["shoes"])
     floor = fitted[:, 1].min()
-    parts.append(Part("shoes", fitted, uv, tri, tri_uv, weights, data.texture(entry["material"]["diffuse"]), target=420, density=0.42))
+    parts.append(Part("shoes", fitted, uv, tri, tri_uv, weights, data.texture(entry["material"]["diffuse"]), target=420 * more, density=0.42))
     brim = None
     if "hat" in p:
         entry, fitted, uv, tri, tri_uv, weights = worn("hats", p["hat"])
         brim = np.percentile(fitted[:, 1], 30)
         parts.append(Part("hat", fitted, uv, tri, tri_uv, weights,
-            tint(data.texture(entry["material"]["diffuse"]), (0, 0, 1, 1), p.get("hat_colour"), 1.0), target=420, density=0.3))
+            tint(data.texture(entry["material"]["diffuse"]), (0, 0, 1, 1), p.get("hat_colour"), 1.0), target=420 * more, density=0.3))
     entry, fitted, uv, tri, tri_uv, weights = worn("hair", p["hair"])
     if brim is not None:
         keep = (fitted[tri][:, :, 1] < brim).all(1)
         tri, tri_uv = tri[keep], tri_uv[keep]
     image = fill_clear(tint(data.texture(entry["material"]["diffuse"]), (0, 0, 1, 1), p["hair_colour"], 0.9))
-    parts.append(Part("hair", fitted, uv, tri, tri_uv, weights, image, cut=True, target=900, density=0.55))
+    parts.append(Part("hair", fitted, uv, tri, tri_uv, weights, image, cut=True, target=900 * more, density=0.55))
     entry, fitted, uv, tri, tri_uv, weights = worn("eyebrows", "eyebrow001" if p["sex"] == "female" else "eyebrow006")
     dark = tuple(int(c * 0.75) for c in p["hair_colour"])
-    parts.append(Part("eyebrows", fitted, uv, tri, tri_uv, weights, fill_clear(tint(data.texture(entry["material"]["diffuse"]), (0, 0, 1, 1), dark, 1.0)),
-        cut=True, target=80, density=0.35))
+    image = fill_clear(tint(data.texture(entry["material"]["diffuse"]), (0, 0, 1, 1), dark, 1.0))
+    if p.get("close"):      # the picture is near black: up close its own colour shows
+        image = Image.merge("RGBA", [*(Image.new("L", image.size, c) for c in p["brow_colour"]), image.getchannel("A")])
+    parts.append(Part("eyebrows", fitted, uv, tri, tri_uv, weights, image,
+        cut=True, target=80 * more, density=0.35))
     meta, arrays = load_pack(data.dir / "proxies" / "eyes_low-poly.pack")
     fitted, refs, w = fit(pos, meta, arrays)
     tri, tri_uv = triangles(arrays["faceSizes"], arrays["faceVerts"], arrays["faceUVs"])
     eye = next(e for e in data.catalog["eyes"] if e["id"] == p["eyes"])
     parts.append(Part("eyes", fitted, arrays["uvs"].reshape(-1, 2), tri, tri_uv, np.maximum((rig.weights[refs] * w[:, :, None]).sum(1), 0.0),
-        data.texture(eye["material"]["diffuse"]), target=120, density=0.12))
+        data.texture(eye["material"]["diffuse"]), target=120 * more, density=0.12))
     # The skin that shows: the body without what the clothes cover.
     quads = data.base["faceVerts"].reshape(-1, 4).astype(np.int64)
     quad_uv = data.base["faceUVs"].reshape(-1, 4).astype(np.int64)
@@ -457,7 +466,7 @@ def build(data, name, p):
     a = np.asarray(image).astype(np.float64)
     a[:, :, :3] *= np.array([1.0, 0.94, 0.88]) * p["tan"]
     parts.append(Part("skin", hands, data.base["uvs"].reshape(-1, 2), tri, tri_uv, rig.weights, Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA"),
-        target=2600, density=0.95))
+        target=2600 * more, density=0.95))
     for part in parts:
         part.pos = part.pos - np.array([0.0, floor * DM, 0.0])
     bones = {n: rig.heads[n] * DM - np.array([0.0, floor * DM, 0.0]) for n in NAMES}
@@ -630,9 +639,10 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     for name in sys.argv[3:] or PEOPLE:
         parts, bones, grip_turn = build(data, name, (PEOPLE | STREET)[name])
-        colour, bumps = atlas(parts, ATLAS)
+        size = ATLAS * 3 // 2 if (PEOPLE | STREET)[name].get("close") else ATLAS
+        colour, bumps = atlas(parts, size)
         colour.save(out / f"{name}.webp", quality=86, method=6, exact=True)
-        bumps.resize((ATLAS // 2, ATLAS // 2), Image.LANCZOS).save(out / f"{name}_nor.webp", quality=80, method=6)
+        bumps.resize((size // 2, size // 2), Image.LANCZOS).save(out / f"{name}_nor.webp", quality=80, method=6)
         n = write_glb(out / f"{name}.glb", name, parts, bones, grip_turn)
         tall = max(p.pos[:, 1].max() for p in parts)
         print(name, "triangles", n, {p.name: len(p.idx) // 3 for p in parts}, "tall %.2f m" % tall,

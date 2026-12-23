@@ -145,6 +145,10 @@ func _ready() -> void:
 	_add(grid, "unhook", func() -> void:
 		_screen.debug_unhook(_species_ids[_species_i])
 		_panel.visible = false)
+	# The photo mode without landing a fish (2026-12-23).
+	_add(grid, "photo", func() -> void:
+		_screen.debug_photo(_species_ids[_species_i], absf(SIZES[_size_i]))
+		_panel.visible = false)
 	_add(grid, "motion", func() -> void:
 		if _screen._motion:
 			_screen._motion.invert = not _screen._motion.invert
@@ -272,6 +276,7 @@ func _refresh() -> void:
 	_buttons["water"].text = "%s: %s" % [tr("DBG_WATER_DETAIL"), tr("DBG_ON") if _screen._water.detail else tr("DBG_OFF")]
 	_buttons["challenge"].text = tr("DBG_CHALLENGE_END")
 	_buttons["unhook"].text = tr("DBG_UNHOOK")
+	_buttons["photo"].text = tr("DBG_PHOTO")
 	_buttons["land"].text = tr("DBG_LAND")
 	_buttons["jump"].text = tr("DBG_JUMP")
 	var inverted: bool = _screen._motion != null and _screen._motion.invert

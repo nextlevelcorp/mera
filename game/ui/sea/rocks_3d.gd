@@ -129,6 +129,10 @@ func landing_spot() -> Transform3D:
 	return Transform3D(Basis.IDENTITY, Vector3(0.0, 0.09, -0.55))
 
 
+func photo_spot() -> Vector3:
+	return Vector3(0.0, 0.09, -0.45)
+
+
 ## A boulder of unit size centred on its middle, scaled to size, turned
 ## about the vertical and tipped by tilt (radians).
 static func _rock_at(at: Vector3, size: Vector3, turn: float, tilt: float) -> Transform3D:

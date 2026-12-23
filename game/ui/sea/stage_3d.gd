@@ -105,6 +105,12 @@ func landing_spot() -> Transform3D:
 	return Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, -0.55))
 
 
+## Where the player stands to be photographed with a catch (stage space),
+## their back to the water.
+func photo_spot() -> Vector3:
+	return Vector3(0.0, 0.0, -0.45)
+
+
 ## The deck, the rail or coping and everything else of the place itself.
 func _build_surface() -> void:
 	pass
