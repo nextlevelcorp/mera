@@ -173,16 +173,18 @@ func test_live_bait_suits_the_hunters() -> void:
 	assert_true(shrimp["istavrit"] > live["istavrit"], "shrimp stays the horse mackerel bait")
 
 
-func test_the_rig_panel_cycles_the_bait() -> void:
+func test_the_rig_panel_opens_the_bait_tray() -> void:
 	var scr := FishingScreen.new()
 	scr.request = Game.fishing_request("", "", "float", _cond())
 	scr.setup("")
-	assert_eq(scr._ctx["lure"]["id"], "shrimp", "shrimp first")
-	scr.cycle_bait()
-	assert_eq(scr._ctx["lure"]["id"], "live_istavrit", "then live bait")
-	assert_eq(scr.lure_stock(), 0, "with no legal horse mackerel in a fresh bag")
-	scr.cycle_bait()
-	assert_eq(scr._ctx["lure"]["id"], "shrimp", "and back")
+	scr._ui.bait_cycle.pressed.emit()
+	assert_eq(scr._bait_screen.stage, "choose", "the rig sheet's bait key opens the tackle box")
+	assert_eq(scr._bait_screen.tray, "float", "on the tray of the float")
+	for o: Dictionary in scr.bait_options():
+		if o["item_id"] == "ragworm" and o["rig"] == "float":
+			scr._on_bait_chosen(o)
+	assert_eq(scr._ctx["lure"]["id"], "ragworm", "a worm under the float")
+	assert_eq(scr._bait_screen.kind, "ragworm", "and put on like one")
 	scr.free()
 
 

@@ -264,8 +264,7 @@ func _give(which: int) -> void:
 				# Into the log too, as if caught, so the album shows medals (2026-12-18).
 				SaveGame.record_catch(save, legal, length, 0.002 * pow(length, 2.2) / 4.0, Time.get_date_string_from_system())
 		2:
-			for id: String in Db.shop()["starting_stock"]:
-				Inventory.add(save, id, 5)
+			DebugMenu.give_tackle(save)
 	Profile.flush()
 
 

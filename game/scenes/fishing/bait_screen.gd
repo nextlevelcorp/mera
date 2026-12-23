@@ -2,13 +2,13 @@ class_name BaitScreen
 extends Control
 ## The baiting screen (roadmap R20, owner 2026-11-20: "a separate screen:
 ## first choose the bait, then put it on by hand, with realistic mechanics
-## and graphics"). Stage one lists what is in the bag for every rig; picking
-## one emits chosen(option) so the fishing screen switches the rig. Stage two
-## is a close-up of the hook and the bait, drawn in code: the hook's point
-## follows the thumb and each stroke of Baiting is made for real (peel and
-## thread a shrimp, hold a live fish and hook it behind the dorsal fin, thread
-## a soft plastic straight, clip a snap to a lure's eye, unwind a sabiki and
-## clip the weight). It emits done(quality). Baiting holds every rule; this
+## and graphics"). Stage one is the tackle box, one tray for each rig; picking
+## a lure or bait emits chosen(option) so the fishing screen switches the rig.
+## Stage two is a close-up of the hook and the bait (TackleArt's pictures):
+## the hook's point follows the thumb and each stroke of Baiting is made for
+## real (peel and thread a shrimp, open a mussel and tie it on, hold a worm or
+## a live fish, thread a soft plastic straight, clip a snap to a lure's eye,
+## unwind a sabiki and clip the weight). It emits done(quality). Baiting holds every rule; this
 ## draws and passes the thumb's positions in the work area's 0..1 units.
 
 signal chosen(option: Dictionary)
@@ -16,14 +16,20 @@ signal done(quality: float)
 signal cancelled
 
 const HOOK_OFFSET := Vector2(0, -0.05)   ## the point sits above the thumb so the thumb does not hide it
-const CARDS_WIDTH := 1196.0               ## the compartments share this width at most
+const CARD := Vector2(272, 424)            ## a compartment; a tray holds up to four
 const GOOD_FOR_SHOWN := 3                 ## species named on a compartment; the rest are counted
+const WOOD := preload("res://assets/3d/weathered_brown_planks/diff.webp")
+const EYE_CM := {"spin_minnow": 0.62, "egi_jig": 0.12, "egi_glow": 0.12}   ## where a lure's eye sits in its picture; 0.18 for the others
 
 var stage := ""          ## "choose" or "rig"
 var kind := ""
+var item := ""           ## the lure or bait in hand (lures.json or baits.json id)
+var tray := ""           ## the rig whose tray is open
+var here: Array = []     ## the species of this place, named first on a compartment
 var stroke := 0
 var scores: Array[float] = []
 var options: Array[Dictionary] = []
+var _current := ["", ""]         ## the rig and the item in hand
 var _samples: Array = []
 var _held := 0.0
 var _touching := false
@@ -35,6 +41,7 @@ var _flash := ""                 ## the last stroke's rating, shown briefly
 var _flash_s := 0.0
 var _title: Label
 var _hint: Label
+var _tabs: HBoxContainer
 var _cards: HBoxContainer
 var _back: Button
 
@@ -42,6 +49,7 @@ var _back: Button
 func _init() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	visible = false
 	_title = _text(32)
 	_title.position = Vector2(0, 18)
@@ -60,34 +68,68 @@ func _init() -> void:
 		visible = false
 		cancelled.emit())
 	add_child(_back)
+	_tabs = HBoxContainer.new()
 	_cards = HBoxContainer.new()
-	_cards.set_anchors_preset(Control.PRESET_CENTER)
-	_cards.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_cards.grow_vertical = Control.GROW_DIRECTION_BOTH
-	_cards.add_theme_constant_override("separation", 14)
-	_cards.offset_top = 60.0   # clear of the back key and the title
-	_cards.offset_bottom = 60.0
-	add_child(_cards)
+	for row: HBoxContainer in [_tabs, _cards]:
+		row.set_anchors_preset(Control.PRESET_CENTER)
+		row.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		row.grow_vertical = Control.GROW_DIRECTION_BOTH
+		row.add_theme_constant_override("separation", 14)
+		add_child(row)
+	_tabs.offset_top = -194.0   # on the open lid
+	_tabs.offset_bottom = -194.0
+	_cards.offset_top = 104.0
+	_cards.offset_bottom = 104.0
 
 
-## Opens on the choosing step with these options (Baiting.options).
-func open_choose(list: Array[Dictionary], current_rig: String, current_item: String) -> void:
+## Opens on the choosing step with these options (Baiting.options), on the
+## tray of the rig in hand; `species_here` are the species of the place.
+func open_choose(list: Array[Dictionary], current_rig: String, current_item: String, species_here: Array = []) -> void:
 	options = list
+	here = species_here
+	_current = [current_rig, current_item]
 	stage = "choose"
 	visible = true
 	_title.text = tr("BAIT_CHOOSE_TITLE")
 	_hint.text = tr("BAIT_CHOOSE_HINT")
-	for c in _cards.get_children():
-		c.queue_free()
-	for o: Dictionary in options:
-		_cards.add_child(_card(o, String(o["rig"]) == current_rig and String(o["item_id"]) == current_item))
+	_tabs.visible = true
 	_cards.visible = true
+	open_tray(current_rig)
+
+
+## Shows the compartments of one rig.
+func open_tray(rig: String) -> void:
+	tray = rig
+	for row: HBoxContainer in [_tabs, _cards]:
+		for c in row.get_children():
+			row.remove_child(c)
+			c.queue_free()
+	for t: String in FightSetup.TACKLES:
+		_tabs.add_child(_tab(t))
+	for o: Dictionary in options:
+		if o["rig"] == rig:
+			_cards.add_child(_card(o, _current == [o["rig"], o["item_id"]]))
 	queue_redraw()
 
 
-## Opens on the hook for one kind of bait.
-func open_rig(bait_kind: String, title_text: String) -> void:
+func _tab(rig: String) -> Button:
+	var b := Button.new()
+	b.text = tr("RIG_SHORT_%s" % rig.to_upper())
+	b.custom_minimum_size = Vector2(170, 72)
+	b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_font_size_override("font_size", 22)
+	if rig == tray:
+		b.theme_type_variation = UiTheme.PRIMARY
+	elif options.all(func(o: Dictionary) -> bool: return o["rig"] != rig or o.has("locked")):
+		b.theme_type_variation = UiTheme.QUIET
+	b.pressed.connect(open_tray.bind(rig))
+	return b
+
+
+## Opens on the hook for one kind of bait; item_id says which one is drawn.
+func open_rig(bait_kind: String, title_text: String, item_id: String) -> void:
 	kind = bait_kind
+	item = item_id
 	stage = "rig"
 	stroke = 0
 	scores.clear()
@@ -96,6 +138,7 @@ func open_rig(bait_kind: String, title_text: String) -> void:
 	_flash_s = 0.0
 	visible = true
 	_cards.visible = false
+	_tabs.visible = false
 	_title.text = title_text
 	_show_step()
 	queue_redraw()
@@ -106,47 +149,48 @@ func _show_step() -> void:
 	_hint.text = "%d/%d · %s" % [stroke + 1, Baiting.strokes(kind).size(), tr(s["key"])]
 
 
-## One compartment of the tackle box: the bait drawn large, its name, how
-## many are in the bag, what it suits, or the level that opens it.
+## One compartment of the tackle box: the lure or bait as a picture, its
+## name, what it is for, how many are in the bag or the level that opens it,
+## and the fish it suits here.
 func _card(o: Dictionary, current: bool) -> Button:
 	var b := Button.new()
-	# Narrower when there are many, so every compartment fits the 1280 px design width.
-	b.custom_minimum_size = Vector2(minf(180.0, (CARDS_WIDTH - 14.0 * float(options.size() - 1)) / float(maxi(options.size(), 1))), 400)
+	b.custom_minimum_size = CARD
 	b.disabled = int(o["stock"]) <= 0 or o.has("locked")
 	b.focus_mode = Control.FOCUS_NONE
 	for state: String in ["normal", "hover", "pressed", "disabled", "focus"]:
 		b.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	b.set_meta("current", current)
-	var art := _CardArt.new(String(o["kind"]), o.has("locked"))
+	var art := TacklePicture.new(String(o["item_id"]), o.has("locked"))
 	art.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	art.offset_top = 16.0
-	art.offset_bottom = 126.0
-	art.offset_left = 12.0
-	art.offset_right = -12.0
-	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	art.offset_top = 18.0
+	art.offset_bottom = 138.0
+	art.offset_left = 16.0
+	art.offset_right = -16.0
 	b.add_child(art)
 	var words := RichTextLabel.new()
 	words.bbcode_enabled = true
-	words.fit_content = true
 	words.scroll_active = false
-	words.add_theme_font_size_override("normal_font_size", 15)
-	words.add_theme_font_size_override("bold_font_size", 19)
+	words.add_theme_font_size_override("normal_font_size", 19)
+	words.add_theme_font_size_override("bold_font_size", 22)
+	var soft := UiTheme.INK_SOFT.to_html(false)
+	var suited := Baiting.good_for(Db.database(), Db.constants(), o, here)
 	var names: Array[String] = []
-	var suited := Baiting.good_for(Db.database(), o)
-	var shown := GOOD_FOR_SHOWN if options.size() <= 6 else 2   # a narrow card has room for two
-	for key: String in suited.slice(0, shown):
+	for key: String in suited.slice(0, GOOD_FOR_SHOWN):
 		names.append(tr(key))
-	if suited.size() > shown:
-		names.append("+%d" % (suited.size() - shown))
-	var status := "[color=#%s]%s[/color]" % [UiTheme.CORAL_INK.to_html(false), String(o["locked"])] if o.has("locked") else tr("BAIT_IN_BAG") % int(o["stock"])
-	var suits := "" if names.is_empty() else "\n[font_size=14][color=#%s]%s[/color][/font_size]" % [UiTheme.INK_SOFT.to_html(false), tr("BAIT_GOOD_FOR") % ", ".join(names)]
-	var on_rig := "" if String(o.get("rig_key", "")) == "" else "\n[font_size=14][color=#%s]%s[/color][/font_size]" % [UiTheme.INK_SOFT.to_html(false), tr(String(o["rig_key"]))]
-	words.text = "[center][b]%s[/b]%s\n%s%s[/center]" % [tr(o["name_key"]), on_rig, status, suits]
-	# The words start under the art, so a taller compartment gives them room.
+	if suited.size() > GOOD_FOR_SHOWN:
+		names.append("+%d" % (suited.size() - GOOD_FOR_SHOWN))
+	var lines: Array[String] = ["[b]%s[/b]" % tr(o["name_key"]), "[color=#%s]%s[/color]" % [soft, facts(o)], tr(tip_key(o["item_id"]))]
+	if o.has("locked"):
+		lines.append("[color=#%s]%s[/color]" % [UiTheme.CORAL_INK.to_html(false), String(o["locked"])])
+	else:
+		lines.append(tr("BAIT_IN_BAG") % int(o["stock"]))
+	if not names.is_empty():
+		lines.append("[color=#%s]%s[/color]" % [soft, tr("BAIT_GOOD_FOR") % ", ".join(names)])
+	words.text = "[center]%s[/center]" % "\n".join(lines)
 	words.set_anchors_preset(Control.PRESET_FULL_RECT)
-	words.offset_left = 8.0
-	words.offset_right = -8.0
-	words.offset_top = 132.0
+	words.offset_left = 12.0
+	words.offset_right = -12.0
+	words.offset_top = 146.0
 	words.offset_bottom = -8.0
 	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(words)
@@ -154,6 +198,20 @@ func _card(o: Dictionary, current: bool) -> Button:
 	b.mouse_entered.connect(queue_redraw)
 	b.mouse_exited.connect(queue_redraw)
 	return b
+
+
+## What is written of a lure or bait: its length, and for a lure its weight
+## and the depth it runs at.
+static func facts(o: Dictionary) -> String:
+	var lure := Db.record("lure", o["item_id"])
+	if lure.is_empty():
+		return TranslationServer.translate("TACKLE_FACTS_BAIT") % String.num(float(Db.record("bait", o["item_id"])["size_cm"]), 1)
+	return TranslationServer.translate("TACKLE_FACTS") % [String.num(float(lure["length_cm"]), 1), String.num(float(lure["weight_g"]), 1), String.num(float(lure["run_depth_min_m"]), 1), String.num(float(lure["run_depth_max_m"]), 1)]
+
+
+## One sentence on what it is for.
+static func tip_key(item_id: String) -> String:
+	return "TACKLE_TIP_%s" % item_id.to_upper()
 
 
 func _process(delta: float) -> void:
@@ -305,22 +363,8 @@ func _draw() -> void:
 	if stage == "choose":
 		_draw_tackle_box()
 		return
-	var board := StyleBoxFlat.new()
-	# A wet board on the bridge rail, lit from above.
-	board.bg_color = Color("8d745f")
-	board.set_corner_radius_all(18)
-	board.border_color = Color("705a48")
-	board.set_border_width_all(2)
-	board.shadow_color = Color(UiTheme.INK, 0.25)
-	board.shadow_size = 14
-	draw_style_box(board, r.grow(14.0))
-	for i in 7:
-		var y := r.position.y + r.size.y * (float(i) + 0.5) / 7.0
-		draw_line(Vector2(r.position.x - 10, y), Vector2(r.end.x + 10, y), Color(0, 0, 0, 0.12), 2.0)
-	for i in 40:
-		var x := r.position.x + r.size.x * fmod(float(i) * 0.6180339, 1.0)
-		var y := r.position.y + r.size.y * fmod(float(i) * 0.7548776, 1.0)
-		draw_circle(Vector2(x, y), 1.5 + fmod(float(i) * 0.37, 1.0) * 2.0, Color(0.7, 0.85, 0.95, 0.10))   # water drops
+	draw_style_box(_board_edge(), r.grow(18.0))
+	draw_texture_rect_region(WOOD, r.grow(12.0), Rect2(0, 6, 512, 290), Color(1.45, 1.38, 1.26))
 	var s := r.size.x
 	match kind:
 		"shrimp":
@@ -329,14 +373,25 @@ func _draw() -> void:
 			_draw_fish(s)
 		"soft_plastic":
 			_draw_soft(s)
-		"egi":
-			_draw_egi(s)
+		"ragworm":
+			_draw_worm(s)
+		"mussel":
+			_draw_mussel(s)
 		"minnow":
-			_draw_minnow(s)
+			_draw_lure(s)
 		"sabiki":
 			_draw_sabiki(s)
 	_draw_guide(s)
-	_draw_hook(s)
+	match kind:
+		"minnow", "sabiki":
+			pass   # their snap is drawn with them
+		"mussel":
+			if stroke == 0:
+				_draw_knife(s)
+			elif stroke == 1:
+				_draw_hook(s)
+		_:
+			_draw_hook(s)
 	if _flash_s > 0.0:
 		var font := get_theme_default_font()
 		var w := font.get_string_size(_flash, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
@@ -350,15 +405,17 @@ func _draw() -> void:
 func _draw_tackle_box() -> void:
 	if not _cards.visible or _cards.get_child_count() == 0:
 		return
-	var tray := Rect2(_cards.position, _cards.size).grow(26.0)
-	var lid := Rect2(tray.position + Vector2(18, -64), Vector2(tray.size.x - 36, 52))
+	var box := Rect2(_cards.position, _cards.size).grow(20.0)
+	box = box.merge(Rect2(Vector2(_tabs.position.x - 20.0, box.position.y), Vector2(_tabs.size.x + 40.0, 1.0)))   # as wide as the lid
+	var lid := Rect2(_tabs.position, _tabs.size).grow(18.0)
+	lid.size.y = box.position.y - lid.position.y
 	var plastic := StyleBoxFlat.new()
 	plastic.bg_color = UiTheme.SEA_GLASS
 	plastic.set_corner_radius_all(22)
 	plastic.shadow_color = Color(UiTheme.INK, 0.25)
 	plastic.shadow_size = 18
 	plastic.shadow_offset = Vector2(0, 8)
-	draw_style_box(plastic, tray)
+	draw_style_box(plastic, box)
 	# The lid stands open behind the tray, with its hinges.
 	var lid_box := plastic.duplicate() as StyleBoxFlat
 	lid_box.bg_color = UiTheme.SEA_GLASS.darkened(0.1)
@@ -370,7 +427,7 @@ func _draw_tackle_box() -> void:
 		var h := Vector2(lid.position.x + lid.size.x * hx, lid.end.y)
 		draw_rect(Rect2(h + Vector2(-26, -6), Vector2(52, 12)), UiTheme.INK_SOFT)
 		draw_circle(h, 5.0, UiTheme.PEARL)
-	draw_line(tray.position + Vector2(24, 2), Vector2(tray.end.x - 24, tray.position.y + 2), Color(1, 1, 1, 0.5), 2.0)   # the rim's light
+	draw_line(box.position + Vector2(24, 2), Vector2(box.end.x - 24, box.position.y + 2), Color(1, 1, 1, 0.5), 2.0)   # the rim's light
 	for c in _cards.get_children():
 		var b := c as Button
 		if b == null or b.is_queued_for_deletion():
@@ -430,9 +487,13 @@ func _draw_hook(s: float) -> void:
 	var tip: Vector2 = _finger if _touching else rest
 	# The point leads along the path where it is, as a hook is pushed through a bait.
 	var dir := Baiting.tangent_at(path, float(Baiting.nearest_on(path, tip)["along"]))
-	var pts := hook_points(to_px(tip), dir.angle(), s * 0.0026)
+	_draw_hook_at(to_px(tip), dir.angle(), s)
+
+
+func _draw_hook_at(point: Vector2, angle: float, s: float) -> void:
+	var pts := hook_points(point, angle, s * 0.0026)
 	var eye: Vector2 = pts[pts.size() - 1]
-	draw_line(eye, Vector2(eye.x + 0.02 * s, -10.0), Color(0.85, 0.9, 0.95, 0.55), 1.5, true)   # the leader
+	draw_line(eye, Vector2(eye.x + 0.02 * s, 100.0), Color(0.85, 0.9, 0.95, 0.55), 1.5, true)   # the leader
 	var w := maxf(s * 0.006, 3.0)
 	draw_polyline(pts, Color(0.08, 0.09, 0.1), w + 2.5, true)
 	draw_polyline(pts, Color(0.55, 0.59, 0.64), w, true)
@@ -462,71 +523,49 @@ static func hook_points(point: Vector2, angle: float, k: float) -> PackedVector2
 	return out
 
 
+## A picture lying on the board with its shadow: the line's end at `at` (work
+## units), k work units per centimetre.
+func _lay(id: String, at: Vector2, k: float, angle := 0.0, flip := false) -> void:
+	var s := work_rect().size.x
+	TackleArt.draw(self, to_px(at) + Vector2(0.004, 0.012) * s, id, k * s, angle, flip, Color(0, 0, 0, 0.28))
+	TackleArt.draw(self, to_px(at), id, k * s, angle, flip)
+
+
+## A soft bait lying along a stroke's path, from before_cm of its picture
+## ahead of the path's start to after_cm past its end, k work units per
+## centimetre; sway bends it (a share of a wave along it, in work units).
+func _lay_along(id: String, path: Array, before_cm: float, after_cm: float, k: float, sway := 0.0, flip := false) -> void:
+	var line: Array = path.duplicate()
+	line.push_front((path[0] as Vector2) - Baiting.tangent_at(path, 0.0) * before_cm * k)
+	line.append((path[-1] as Vector2) + Baiting.tangent_at(path, 1.0) * after_cm * k)
+	var pts := PackedVector2Array()
+	for i in 41:
+		pts.append(Baiting.point_at(line, float(i) / 40.0))
+	for pass_i in 4:   # no corner where the path turns
+		for i in range(1, 40):
+			pts[i] = pts[i] * 0.5 + (pts[i - 1] + pts[i + 1]) * 0.25
+	var s := work_rect().size.x
+	var shade := PackedVector2Array()
+	for i in 41:
+		pts[i] = to_px(pts[i] + Vector2(0.0, sway * (float(i) / 40.0) * sin(i * 0.42 - _t * 7.0)))
+		shade.append(pts[i] + Vector2(0.004, 0.012) * s)
+	TackleArt.draw_along(self, shade, id, k * s, flip, Color(0, 0, 0, 0.28))
+	TackleArt.draw_along(self, pts, id, k * s, flip)
+
+
+## The hook's wire showing through a bait it was pushed into.
+func _through(path: Array, s: float) -> void:
+	var pts := PackedVector2Array()
+	for p: Vector2 in path:
+		pts.append(to_px(p))
+	draw_polyline(pts, Color(0.35, 0.39, 0.44, 0.45), 0.006 * s, true)
+
+
 func _draw_shrimp(s: float) -> void:
-	var peel := _stroke_done(0)
 	var path: Array = Baiting.strokes("shrimp")[1]["path"]
-	# The body: a tapered, translucent tube along the threading path, from
-	# the tail (thin) to the head (thick), with a segment line every ninth.
-	var top := PackedVector2Array()
-	var bottom := PackedVector2Array()
-	var n := 24
-	var centre: Array[Vector2] = []
-	for i in n + 1:
-		var t := float(i) / n
-		var p := _along(path, t)
-		var q := _along(path, minf(t + 0.02, 1.0)) if t < 1.0 else p + (p - _along(path, 0.98))
-		var normal := (q - p).normalized().orthogonal()
-		var rad := lerpf(0.018, 0.045, pow(t, 0.8)) * s
-		top.append(p + normal * rad)
-		bottom.append(p - normal * rad)
-		centre.append(p)
-	var outline := top.duplicate()
-	for i in range(bottom.size() - 1, -1, -1):
-		outline.append(bottom[i])
-	var flesh := Color(0.9, 0.7, 0.64, 0.92)
-	draw_colored_polygon(outline, flesh)
-	draw_polyline(top, Color(0.98, 0.86, 0.8, 0.8), 2.0, true)       # light on the back
-	draw_polyline(bottom, Color(0.62, 0.42, 0.38, 0.9), 2.0, true)
-	for i in range(3, n, 3):                                          # the segments
-		draw_line(top[i], bottom[i], Color(0.65, 0.45, 0.4, 0.6), 1.5, true)
-	if not peel:                                                      # the tail's shell, until it is peeled
-		var shell := PackedVector2Array()
-		for i in range(0, 6):
-			shell.append(top[i] + (top[i] - bottom[i]) * 0.08)
-		for i in range(5, -1, -1):
-			shell.append(bottom[i] - (top[i] - bottom[i]) * 0.08)
-		draw_colored_polygon(shell, Color(0.78, 0.6, 0.55, 0.95))
-		draw_polyline(shell, Color(0.45, 0.3, 0.28), 1.5, true)
-	# Tail fan at the thin end.
-	var tail: Vector2 = centre[0]
-	var back := (centre[0] - centre[2]).normalized()
-	for a: float in [-0.55, 0.0, 0.55]:
-		var d := back.rotated(a)
-		draw_colored_polygon(PackedVector2Array([tail, tail + d.rotated(-0.25) * 0.06 * s, tail + d.rotated(0.25) * 0.06 * s]), Color(0.8, 0.52, 0.46, 0.9))
-	# Head: carapace, rostrum, eye, long antennae, legs under the body.
-	var head: Vector2 = centre[n]
-	var fwd := (centre[n] - centre[n - 2]).normalized()
-	var cara := PackedVector2Array()
-	for i in 14:
-		var a := TAU * float(i) / 14.0
-		cara.append(head + (Vector2(cos(a) * 0.055, sin(a) * 0.04) * s).rotated(fwd.angle()))
-	draw_colored_polygon(cara, flesh.lightened(0.04))
-	draw_line(head + fwd * 0.04 * s, head + fwd * 0.09 * s + fwd.orthogonal() * -0.01 * s, Color(0.8, 0.58, 0.52), 3.0, true)
-	var eye := head + fwd * 0.03 * s + fwd.orthogonal() * -0.02 * s
-	draw_circle(eye, 0.007 * s, Color(0.05, 0.05, 0.05))
-	for bend: float in [-0.35, -0.15]:
-		var ant := PackedVector2Array()
-		for i in 8:
-			ant.append(head + fwd.rotated(bend - 0.06 * i) * (0.04 + 0.03 * i) * s)
-		draw_polyline(ant, Color(0.78, 0.55, 0.5, 0.75), 1.5, true)
-	for i in range(6, n - 2, 3):
-		var leg: Vector2 = bottom[i]
-		draw_line(leg, leg + (bottom[i] - top[i]).normalized() * 0.025 * s + fwd * 0.008 * s, Color(0.75, 0.52, 0.47, 0.85), 1.5, true)
+	_lay_along("shrimp_peeled" if _stroke_done(0) else "shrimp_whole", path, 0.85, 2.4, 0.112, 0.0, true)
 	if _stroke_done(1):
-		var hp := PackedVector2Array()
-		for p: Vector2 in centre:
-			hp.append(p)
-		draw_polyline(hp, Color(0.55, 0.6, 0.66, 0.45), 3.0, true)   # the hook shows through the shrimp
+		_through(path, s)
 
 
 func _draw_fish(s: float) -> void:
@@ -538,112 +577,137 @@ func _draw_fish(s: float) -> void:
 	for i in 9:
 		var u := float(i) / 8.0
 		spine.append(to_px(c + Vector2(-0.25 + 0.55 * u, sin(u * 5.0 - _t * 9.0) * 0.03 * u * u * (1.0 - calm))))
-	FishPicture.draw_bent(self, FishPicture.held_by(self, "istavrit"), spine, 0.55 * s, true)
+	FishPicture.draw_bent(self, FishPicture.held_by(self, TackleArt.LIVE), spine, 0.55 * s, true)
 	if stroke == 0:
-		var thumb := to_px(Baiting.strokes("live")[0]["at"])
-		if _touching:
-			draw_circle(thumb, 0.045 * s, Color(0.93, 0.76, 0.62, 0.85))   # the thumb holding the fish
+		_thumb(s)
 	if _stroke_done(1):
 		draw_line(to_px(Vector2(0.56, 0.25)), to_px(Vector2(0.56, 0.29)), Color(0.6, 0.65, 0.7), 3.0, true)
 
 
+## The thumb that holds a live bait down.
+func _thumb(s: float) -> void:
+	if _touching:
+		var at := to_px(Baiting.strokes(kind)[0]["at"])
+		draw_circle(at, 0.045 * s, Color(0.86, 0.66, 0.53, 0.9))
+		draw_arc(at + Vector2(0, -0.012) * s, 0.026 * s, PI * 1.1, PI * 1.9, 16, Color(0.97, 0.86, 0.80, 0.9), 0.012 * s, true)
+
+
 func _draw_soft(s: float) -> void:
-	var a := to_px(Vector2(0.27, 0.28))
-	var b := to_px(Vector2(0.66, 0.29))
-	var colour := Color(0.78, 0.92, 0.3, 0.92)
-	draw_line(a, b, colour.darkened(0.25), 0.05 * s, true)
-	draw_line(a, b, colour, 0.04 * s, true)
-	for i in 12:
-		var p := a.lerp(b, 0.35 + 0.05 * float(i))
-		draw_line(p + Vector2(0, -0.02) * s, p + Vector2(0, 0.02) * s, colour.darkened(0.3), 2.0, true)   # the ribs
-	draw_circle(a, 0.02 * s, colour)
-	draw_colored_polygon(PackedVector2Array([b, b + Vector2(0.05, -0.04) * s, b + Vector2(0.07, 0.0) * s, b + Vector2(0.05, 0.04) * s]), colour.darkened(0.1))
-	draw_line(a + Vector2(0, -0.01) * s, b + Vector2(0, -0.01) * s, Color(1, 1, 1, 0.25), 3.0, true)
+	if item == "lrf_worm":
+		_lay("lrf_worm_body", Vector2(0.209, 0.285), 0.087)
+	else:
+		_lay("lrf_soft_body", Vector2(0.188, 0.28), 0.097)
 	if _stroke_done(1):
-		draw_line(a, to_px(Vector2(0.46, 0.28)), Color(0.55, 0.6, 0.66, 0.5), 3.0, true)
+		_through(Baiting.strokes(kind)[1]["path"], s)
 
 
-func _draw_minnow(s: float) -> void:
-	var c := Vector2(0.64, 0.29)
-	var pts := PackedVector2Array()
-	var cols := PackedColorArray()
-	for i in 20:
-		var a := TAU * float(i) / 20.0
-		var v := Vector2(cos(a) * 0.15, sin(a) * 0.05)
-		pts.append(to_px(c + v))
-		cols.append(Color(0.15, 0.35, 0.65) if v.y < 0.0 else Color(0.88, 0.9, 0.92))
-	draw_polygon(pts, cols)
-	var lip := to_px(c + Vector2(-0.15, 0.01))
-	draw_colored_polygon(PackedVector2Array([lip, lip + Vector2(-0.05, 0.03) * s, lip + Vector2(-0.01, 0.04) * s]), Color(0.8, 0.85, 0.9, 0.6))
-	draw_circle(to_px(c + Vector2(-0.1, -0.01)), 0.012 * s, Color(0.95, 0.8, 0.2))
-	draw_circle(to_px(c + Vector2(-0.1, -0.01)), 0.006 * s, Color(0.05, 0.05, 0.05))
-	draw_line(to_px(c + Vector2(-0.08, 0.04)), to_px(c + Vector2(-0.06, 0.045)), Color(0.85, 0.2, 0.2), 4.0, true)
-	draw_arc(to_px(Vector2(0.49, 0.29)), 0.012 * s, 0.0, TAU, 16, Color(0.7, 0.72, 0.76), 3.0, true)   # the split ring
-	for hx: float in [0.6, 0.72]:
-		var h := to_px(Vector2(hx, 0.35))
-		draw_arc(h, 0.012 * s, 0.0, PI, 10, Color(0.5, 0.52, 0.56), 2.0, true)
-	# The snap: open after the first stroke, clipped after the second.
-	var snap := to_px(Vector2(0.30, 0.30))
-	draw_line(Vector2(snap.x, 0), snap, Color(0.85, 0.9, 0.95, 0.5), 1.5, true)
-	draw_arc(snap, 0.014 * s, 0.0, TAU, 12, Color(0.7, 0.72, 0.76), 3.0, true)
+## A ragworm that never lies quite still; held, it calms down.
+func _draw_worm(s: float) -> void:
+	var calm := clampf(_held / float(Baiting.strokes(kind)[0]["hold_s"]), 0.0, 1.0) if stroke == 0 else 0.6
+	var path: Array = Baiting.strokes(kind)[1]["path"]
+	_lay_along("ragworm_body", path, 0.15, 4.6, 0.092, 0.03 * (1.0 - calm) + 0.004)
+	if stroke == 0:
+		_thumb(s)
 	if _stroke_done(1):
-		draw_line(snap, to_px(Vector2(0.49, 0.29)), Color(0.7, 0.72, 0.76), 3.0, true)
+		_through(path, s)
 
 
-## A squid jig on the board, its eye ring where the minnow's is (the same
-## snap strokes).
-func _draw_egi(s: float) -> void:
-	TerminalTackle.draw(self, to_px(Vector2(0.47, 0.29)), "egi", s * 0.028, PI * 0.5, _t)
-	var snap := to_px(Vector2(0.30, 0.30))
-	draw_line(Vector2(snap.x, 0), snap, Color(0.85, 0.9, 0.95, 0.5), 1.5, true)
-	draw_arc(snap, 0.014 * s, 0.0, TAU, 12, Color(0.7, 0.72, 0.76), 3.0, true)
-	if _stroke_done(1):
-		draw_line(snap, to_px(Vector2(0.49, 0.29)), Color(0.7, 0.72, 0.76), 3.0, true)
+## A mussel: shut, then open like a book, then its meat on the hook while the
+## thread goes round it.
+func _draw_mussel(s: float) -> void:
+	if stroke == 0:
+		_lay("mussel_shut", Vector2(0.17, 0.28), 0.13)
+	elif stroke == 1:
+		_lay("mussel_open", Vector2(0.22, 0.28), 0.1)
+	else:
+		_draw_hook_at(to_px(Vector2(0.70, 0.33)), 0.0, s)
+		_lay("mussel_meat", Vector2(0.27, 0.29), 0.1)
+		var thread := PackedVector2Array()
+		for p: Vector2 in _samples:
+			thread.append(to_px(p))
+		if thread.size() > 1:
+			draw_polyline(thread, Color("fff6dc"), 0.004 * s, true)
+		var end: Vector2 = _finger if _touching else Baiting.resume_point(Baiting.strokes(kind)[2], _samples)
+		draw_line(to_px(end), Vector2(to_px(end).x + 0.03 * s, 100.0), Color("fff6dc"), 0.003 * s, true)
+
+
+## The blunt knife that opens a mussel, its tip at the thumb.
+func _draw_knife(s: float) -> void:
+	var st: Dictionary = Baiting.strokes(kind)[0]
+	var tip := to_px(_finger if _touching else Baiting.resume_point(st, _samples))
+	var u := Vector2(0.80, 0.60).normalized()
+	var v := Vector2(-u.y, u.x)
+	draw_colored_polygon(PackedVector2Array([tip, tip + (u * 0.03 + v * 0.012) * s, tip + (u * 0.13 + v * 0.013) * s, tip + (u * 0.13 - v * 0.008) * s, tip + (u * 0.03 - v * 0.008) * s]), Color("c3ccd4"))
+	draw_line(tip + (u * 0.03 - v * 0.006) * s, tip + (u * 0.13 - v * 0.006) * s, Color(1, 1, 1, 0.7), 2.0, true)
+	draw_line(tip + u * 0.13 * s, tip + u * 0.25 * s, Color("5b3f2c"), 0.032 * s, true)
+	draw_line(tip + (u * 0.135 - v * 0.007) * s, tip + (u * 0.245 - v * 0.007) * s, Color("8d6647"), 0.008 * s, true)
+
+
+## A hard lure on the board, its eye where the snap must go.
+func _draw_lure(s: float) -> void:
+	var k := 0.46 / float((TackleArt.FRAME[item] as Vector2).x)
+	_lay(item, Vector2(0.49 - float(EYE_CM.get(item, 0.18)) * k, 0.29), k)
+	var st: Dictionary = Baiting.strokes(kind)[mini(stroke, 1)]
+	var tip: Vector2 = _finger if _touching else Baiting.resume_point(st, _samples)
+	if stroke == 0:
+		_draw_snap(Vector2(0.27, 0.31), tip, s)
+	else:
+		_draw_snap(tip - Vector2(0.045, 0.0), tip + Vector2(0.0, -0.02), s)
+
+
+## A snap on the line's end: a swivel, a wire loop whose lower side holds the
+## lure, and the arm that opens, its end at `arm`.
+func _draw_snap(at: Vector2, arm: Vector2, s: float) -> void:
+	var p := to_px(at)
+	draw_line(Vector2(p.x - 0.02 * s, 100.0), p, Color(0.85, 0.9, 0.95, 0.6), 1.5, true)
+	var loop := PackedVector2Array([p, p + Vector2(0.012, 0.010) * s, p + Vector2(0.034, 0.012) * s, p + Vector2(0.045, 0.004) * s, p + Vector2(0.043, -0.004) * s])
+	var free := PackedVector2Array([p, p.lerp(to_px(arm), 0.35) + Vector2(0, -0.006) * s, to_px(arm)])
+	for w: Array in [[0.0075, Color(0.12, 0.13, 0.15)], [0.0045, Color(0.70, 0.74, 0.79)], [0.0014, Color(1, 1, 1, 0.8)]]:
+		draw_polyline(loop, w[1], float(w[0]) * s, true)
+		draw_polyline(free, w[1], float(w[0]) * s, true)
+	draw_circle(p, 0.009 * s, Color(0.12, 0.13, 0.15))
+	draw_circle(p, 0.007 * s, Color("c9a24e"))
+	draw_circle(p + Vector2(-0.002, -0.002) * s, 0.0025 * s, Color(1, 1, 1, 0.7))
 
 
 func _draw_sabiki(s: float) -> void:
-	var line_end := to_px(Vector2(0.5, 0.42))
-	if _stroke_done(0):
-		draw_line(Vector2(line_end.x, 0), line_end, Color(0.85, 0.9, 0.95, 0.6), 1.5, true)
-		for i in 5:
-			var y := lerpf(0.05, 0.38, float(i) / 4.0)
-			var p := to_px(Vector2(0.5, y))
-			draw_line(p, p + Vector2(0.05, 0.02) * s, Color(0.85, 0.9, 0.95, 0.5), 1.0, true)
-			_feather(p + Vector2(0.05, 0.02) * s, s)
-	else:
+	var fly: String = TackleArt.FLY[item]
+	var k := 0.115 / float((TackleArt.FRAME[fly] as Vector2).x)
+	var st: Dictionary = Baiting.strokes(kind)[mini(stroke, 1)]
+	var tip: Vector2 = _finger if _touching else Baiting.resume_point(st, _samples)
+	var line_end := Vector2(0.5, 0.42)
+	if stroke == 0:
 		var tangle := PackedVector2Array()
 		for i in 60:
 			var a := float(i) * 0.53
 			tangle.append(to_px(Vector2(0.5, 0.28) + Vector2(cos(a), sin(a * 1.3)) * (0.08 + 0.05 * sin(float(i)))))
 		draw_polyline(tangle, Color(0.85, 0.9, 0.95, 0.55), 1.2, true)
 		for i in 5:
-			_feather(to_px(Vector2(0.5, 0.28) + Vector2.from_angle(float(i) * 1.3) * 0.09), s)
-	var lead := to_px(Vector2(0.5, 0.52)) if _stroke_done(1) else to_px(Vector2(0.78, 0.48))
-	draw_circle(lead, 0.03 * s, Color(0.35, 0.37, 0.4))
-	draw_arc(lead, 0.03 * s, PI * 1.1, PI * 1.6, 10, Color(1, 1, 1, 0.3), 2.0, true)
+			_lay(fly, Vector2(0.5, 0.28) + Vector2.from_angle(float(i) * 1.3) * 0.09, k, float(i) * 1.3)
+		_lay("lead", Vector2(0.80, 0.42), 0.045, PI * 0.5)
+		draw_line(to_px(Vector2(0.5, 0.28)), to_px(tip), Color(0.85, 0.9, 0.95, 0.6), 1.5, true)
+		draw_arc(to_px(tip), 0.009 * s, 0.0, TAU, 18, Color(0.75, 0.78, 0.82), 0.004 * s, true)
+		return
+	draw_line(Vector2(to_px(line_end).x, 100.0), to_px(line_end), Color(0.85, 0.9, 0.95, 0.6), 1.5, true)
+	for i in 5:
+		var at := Vector2(0.5, lerpf(0.03, 0.36, float(i) / 4.0))
+		draw_line(to_px(at), to_px(at + Vector2(0.04, 0.02)), Color(0.85, 0.9, 0.95, 0.5), 1.0, true)
+		_lay(fly, at + Vector2(0.04, 0.02), k, 0.15)
+	draw_line(to_px(line_end), to_px(tip), Color(0.85, 0.9, 0.95, 0.6), 1.5, true)
+	_lay("lead", tip, 0.045, PI * 0.5)
 
 
-func _feather(p: Vector2, s: float) -> void:
-	draw_colored_polygon(PackedVector2Array([p, p + Vector2(0.03, -0.008) * s, p + Vector2(0.035, 0.008) * s]), Color(0.95, 0.4, 0.55, 0.9))
-	draw_arc(p + Vector2(0.004, 0.006) * s, 0.008 * s, 0.0, PI, 8, Color(0.75, 0.78, 0.82), 1.5, true)
+func _board_edge() -> StyleBoxFlat:
+	var b := StyleBoxFlat.new()
+	b.bg_color = Color("6d5240")
+	b.set_corner_radius_all(20)
+	b.shadow_color = Color(UiTheme.INK, 0.25)
+	b.shadow_size = 14
+	return b
 
 
 func _stroke_done(i: int) -> bool:
 	return stroke > i
-
-
-## The point t (0..1) along a path, in pixels.
-func _along(path: Array, t: float) -> Vector2:
-	var total := 0.0
-	for i in range(1, path.size()):
-		total += (path[i] as Vector2).distance_to(path[i - 1])
-	var want := t * total
-	for i in range(1, path.size()):
-		var seg := (path[i] as Vector2).distance_to(path[i - 1])
-		if want <= seg or i == path.size() - 1:
-			return to_px((path[i - 1] as Vector2).lerp(path[i], clampf(want / maxf(seg, 1e-6), 0.0, 1.0)))
-		want -= seg
-	return to_px(path[0])
 
 
 func _text(font_size: int) -> Label:
@@ -653,34 +717,3 @@ func _text(font_size: int) -> Label:
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return l
-
-
-## A bait or lure laid in its compartment, drawn as it hangs from the rod
-## (TerminalTackle), turned to lie flat; a padlock over it while closed.
-class _CardArt extends Control:
-	var kind := ""
-	var locked := false
-
-	func _init(bait_kind: String, is_locked: bool) -> void:
-		kind = bait_kind
-		locked = is_locked
-
-	func _process(_delta: float) -> void:
-		queue_redraw()
-
-	func _draw() -> void:
-		var look := kind
-		var t := Time.get_ticks_msec() / 1000.0 * (0.0 if locked else 1.0)
-		if look == "live":
-			# The fish lies across its hook, so the hook hangs and the fish lies flat.
-			TerminalTackle.draw(self, Vector2(size.x * 0.5, size.y * 0.12), look, size.y * 0.13, 0.0, t)
-		else:
-			var k := minf(size.x * 0.8 / TerminalTackle.extent_cm(look), size.y * 0.16)
-			var right := Vector2(size.x * 0.5 + TerminalTackle.extent_cm(look) * k * 0.5, size.y * 0.5)
-			TerminalTackle.draw(self, right, look, k, -PI * 0.5, t)
-		if locked:
-			draw_rect(Rect2(Vector2.ZERO, size), Color(UiTheme.MIST, 0.7))
-			var c := size * 0.5
-			draw_arc(c + Vector2(0, -10), 14.0, PI, TAU, 16, UiTheme.INK_SOFT, 4.0, true)
-			draw_rect(Rect2(c + Vector2(-20, -10), Vector2(40, 32)), UiTheme.INK_SOFT)
-			draw_circle(c + Vector2(0, 4), 4.0, UiTheme.PEARL)

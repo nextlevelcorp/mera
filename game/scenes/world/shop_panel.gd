@@ -26,7 +26,7 @@ func _init() -> void:
 	grow_horizontal = Control.GROW_DIRECTION_BOTH
 	grow_vertical = Control.GROW_DIRECTION_BOTH
 	var box := VBoxContainer.new()
-	box.custom_minimum_size = Vector2(640, 0)
+	box.custom_minimum_size = Vector2(820, 0)
 	box.add_theme_constant_override("separation", 10)
 	add_child(box)
 	_title = _label(30)
@@ -38,10 +38,10 @@ func _init() -> void:
 	box.add_child(_money)
 	_story = _label(21, " ")
 	_story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_story.custom_minimum_size = Vector2(600, 0)
+	_story.custom_minimum_size = Vector2(780, 0)
 	box.add_child(UiTheme.chip(_story, UiTheme.LILAC))
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(0, 340)
+	scroll.custom_minimum_size = Vector2(0, 360)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	box.add_child(scroll)
 	_rows = VBoxContainer.new()
@@ -126,18 +126,39 @@ func _fill_fishmonger(save: Dictionary) -> void:
 		_rows.add_child(all)
 
 
+## The shop's lures and baits, each with its picture and what it is for, the
+## ones for one rod under its name.
 func _fill_tackle(save: Dictionary) -> void:
+	var under := "-"
 	for lure: Dictionary in Db.shop()["lures"]:
 		var id: String = lure["id"]
 		var record := Db.record("lure", id)
+		var shelf := String(record.get("rig", ""))   # "" is the bait, for the float and the bottom rig
+		if shelf != under:
+			under = shelf
+			_rows.add_child(_label(22, tr("SHOP_SHELF_BAIT") if shelf == "" else tr("RIG_SHORT_%s" % shelf.to_upper())))
 		if record.is_empty():
 			record = Db.record("bait", id)
 		var line := HBoxContainer.new()
-		var info := _label(20, "%s · %s" % [tr(record["name_key"]), tr("SHOP_OWNED") % Inventory.count(save, id)])
+		line.add_theme_constant_override("separation", 14)
+		var level := Db.opens_at(save, shelf, id)
+		var picture := TacklePicture.new(id, level > 0)
+		picture.custom_minimum_size = Vector2(150, 72)
+		line.add_child(picture)
+		var info := RichTextLabel.new()
+		info.bbcode_enabled = true
+		info.fit_content = true
+		info.scroll_active = false
+		info.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		info.add_theme_font_size_override("normal_font_size", 17)
+		info.add_theme_font_size_override("bold_font_size", 20)
+		info.text = "[b]%s[/b] · %s\n[color=#%s]%s[/color]" % [tr(record["name_key"]), tr("SHOP_OWNED") % Inventory.count(save, id), UiTheme.INK_SOFT.to_html(false), tr(BaitScreen.tip_key(id))]
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		line.add_child(info)
-		var buy := _button("%s · %s" % [tr("SHOP_BUY"), Plural.text("MONEY_FMT", int(lure["price"]))], 20)
-		buy.disabled = Economy.money(save) < int(lure["price"])
+		var buy := _button(tr("UNLOCK_SHORT") % level if level > 0 else "%s · %s" % [tr("SHOP_BUY"), Plural.text("MONEY_FMT", int(lure["price"]))], 20)
+		buy.custom_minimum_size.x = 190.0
+		buy.disabled = level > 0 or Economy.money(save) < int(lure["price"])
 		buy.pressed.connect(func() -> void:
 			if not Economy.buy(Profile.save, Db.shop(), id):
 				_note.text = tr("SHOP_POOR")

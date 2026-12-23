@@ -200,6 +200,8 @@ Title pictures (2026-12-23): `game/assets/title/` is rendered by this repository
 
 Fish (2026-12-23): the 26 fish bodies, skins, scales and pictures (`game/assets/fish/`) are made by this repository's own code (`game/ui/sea/fish_model.gd`, `tools/fish/build_fish.py`, `tools/fish/render_pictures.gd`) from the numbers in `game/data/fish_looks.json`. No photograph, scan or outside model is used, so no licence applies. The outlines, colours and marks are design fill drawn to resemble each species; they are not measurements.
 
+Tackle (2026-12-23): the 27 pictures of lures, baits and terminal tackle (`game/assets/tackle/`) are rendered from models that `tools/tackle/render_pictures.gd` builds in code. No photograph, scan or outside model is used, so no licence applies, and no real brand or product is shown. Their shapes, sizes and prices are design fill. The board under the bait is Poly Haven's `weathered_brown_planks` (CC0, listed with the hut's wood).
+
 ## Spot and species research sources (2026-11-13, `spot_research.md`)
 No value from these is in `game/data/` yet.
 

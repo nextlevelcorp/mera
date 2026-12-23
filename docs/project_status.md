@@ -29,6 +29,7 @@ After the founder evaluation (`founder/board.md`, `founder/competitors.md`, `fou
 | Quests: twenty-five delivery quests from twenty-four people in eleven areas, talk panel, journal line, rewards | Implemented (R11) | `data_model.md` 17 |
 | Named big fish: one on each of the sixteen shores, four clues from its people, a sign on the water, its own fight, a net at the wall, an album page (save v5) | Implemented (2026-12-23) | `data_model.md` 5.7.6 |
 | The angler's hut: a tank for fish of the bag, boards for the named big fish, the best records, the shelf of finds; finds remembered for the day (save v6) | Implemented (2026-12-23) | `data_model.md` 5.7.7 |
+| Tackle box: twelve lures and four baits in a tray per rod, each with its own picture, its own baiting by hand and its own use; six open by level; shop shelves | Implemented (2026-12-23); better rods and the wire leader are next | `data_model.md` 5.2 |
 | Bag screen (fish, tackle, money, skills; release undersize fish) | Implemented (R16) | `architecture.md` 7 |
 | Deed quests: eight quests for a deed in one trip (land at dawn or at night, a clean unhook in time, a fish that dived, an undersize fish put back, three species), paid when the trip ends | Implemented (2026-12-20) | `data_model.md` 17 |
 | Deeds counted across trips: four quests ask for a deed 3 or 5 times over any trips (Hasan 5 clean unhooks, Kemal 5 night fish, Yusuf 3 undersize fish put back, Teresa 3 dawn fish); the count is kept in `save.quests.progress` (owner approved 2026-12-20) | Implemented (2026-12-20) | `data_model.md` 17 |

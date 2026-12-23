@@ -68,6 +68,8 @@ static func lines(save: Dictionary, species_list: Array = Db.database()["species
 		fish.append({"text": text, "index": row["index"], "undersize": row["undersize"]})
 	var tackle: Array[String] = []
 	for item: Dictionary in Db.shop()["lures"]:
+		if Inventory.count(save, item["id"]) == 0:
+			continue
 		var record := Db.record("lure", item["id"])
 		if record.is_empty():
 			record = Db.record("bait", item["id"])

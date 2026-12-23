@@ -117,7 +117,7 @@ func test_profile_open_gives_the_stock_to_an_old_save_once() -> void:
 func test_a_broken_line_costs_a_lure_and_no_lure_means_no_cast() -> void:
 	var screen: FishingScreen = load("res://scenes/fishing/fishing_screen.tscn").instantiate()
 	screen.setup("")
-	var id := screen.lure_id()
+	var id := screen._session.lure_id()
 	var start := screen.lure_stock()
 	assert_true(start > 0, "a new player has lures for the first rig (%d)" % start)
 	screen.begin_charge()

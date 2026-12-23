@@ -282,7 +282,9 @@ func _build_rig_panel() -> void:
 	float_row.add_child(float_label)
 	float_row.add_child(_button(tr("RIG_DEEPER"), 22, func() -> void: scr.change_float_depth(0.5)))
 	box.add_child(float_row)
-	bait_cycle = _button("", 22, func() -> void: scr.cycle_bait())
+	bait_cycle = _button("", 22, func() -> void:
+		rig_panel.visible = false
+		scr.open_baiting())
 	box.add_child(bait_cycle)
 	rig_label = _plain_label("", 18)
 	rig_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -383,7 +385,13 @@ func _build_why() -> void:
 		result_panel.visible = true))
 	why_text = _plain_label("", 18)
 	why_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(why_text)
+	why_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# The reasons can be more than the screen holds: they scroll inside the sheet.
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(0, 520)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.add_child(why_text)
+	box.add_child(scroll)
 
 
 func _build_settings() -> void:

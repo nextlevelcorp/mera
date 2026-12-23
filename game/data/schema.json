@@ -662,6 +662,15 @@
       "squid_jig"
      ]
     },
+    "rig": {
+     "type": "enum",
+     "values": [
+      "lrf",
+      "spin",
+      "capari",
+      "egi"
+     ]
+    },
     "length_cm": {
      "type": "number",
      "min": 0.5,
@@ -728,6 +737,12 @@
      "type": "number",
      "min": 1,
      "max": 100
+    },
+    "call_m": {
+     "type": "number",
+     "min": 0,
+     "max": 10,
+     "required": false
     },
     "hook_pattern": {
      "type": "string"

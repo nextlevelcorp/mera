@@ -27,8 +27,8 @@ func test_every_kind_of_bait_has_its_own_strokes() -> void:
 				for v: Vector2 in st["path"]:
 					assert_true(v.x >= 0.0 and v.x <= 1.0 and v.y >= 0.0 and v.y <= Baiting.ASPECT, "%s stays in the close-up" % st["key"])
 	var db := Db.database()
-	assert_eq(Baiting.kind_of(FightSetup.build(db, "istavrit", "float", _pos(), 0.5, _cond())["lure"]), "shrimp", "the float takes a shrimp")
-	assert_eq(Baiting.kind_of(FightSetup.build(db, "istavrit", "float", _pos(), 0.5, _cond(), {"float_bait": "live_istavrit"})["lure"], Db.record("bait", "live_istavrit")), "live", "or a live fish")
+	for pair: Array in [["shrimp", "shrimp"], ["ragworm", "ragworm"], ["mussel", "mussel"], ["live_istavrit", "live"]]:
+		assert_eq(Baiting.bait_kind(Db.record("bait", pair[0])), pair[1], "%s is put on its own way" % pair[0])
 	assert_eq(Baiting.kind_of(FightSetup.build(db, "istavrit", "lrf", _pos(), 0.5, _cond())["lure"]), "soft_plastic", "an LRF rig threads a soft plastic")
 
 
@@ -141,7 +141,7 @@ func test_the_baiting_screen_runs_the_strokes_by_hand() -> void:
 	var p := BaitScreen.new()
 	var got := [-1.0]
 	p.done.connect(func(q: float) -> void: got[0] = q)
-	p.open_rig("minnow", "x")
+	p.open_rig("minnow", "x", "spin_minnow")
 	assert_true(p.visible, "it opens on the hook")
 	for st: Dictionary in Baiting.strokes("minnow"):
 		var path: Array = st["path"]
@@ -166,7 +166,7 @@ func test_the_screen_asks_for_baiting_before_a_cast() -> void:
 	assert_eq(scr.phase, FishingScreen.Phase.READY, "and does not start the cast")
 	var lrf := {}
 	for o: Dictionary in Baiting.options(Db.database(), Profile.save):
-		if o["rig"] == "lrf":
+		if o["item_id"] == "lrf_soft":
 			lrf = o
 	scr._on_bait_chosen(lrf)
 	assert_eq(scr.rig, "lrf", "choosing a soft plastic switches to the light rod")
@@ -188,7 +188,7 @@ func test_lifting_the_thumb_pauses_a_trace_and_it_carries_on() -> void:
 	var p := BaitScreen.new()
 	var got := [-1.0]
 	p.done.connect(func(q: float) -> void: got[0] = q)
-	p.open_rig("minnow", "x")
+	p.open_rig("minnow", "x", "spin_minnow")
 	var path: Array = Baiting.strokes("minnow")[0]["path"]
 	p.press((path[0] as Vector2) - BaitScreen.HOOK_OFFSET)
 	_trace(p, path, 0.0, 0.5)
@@ -205,7 +205,7 @@ func test_lifting_the_thumb_pauses_a_trace_and_it_carries_on() -> void:
 
 func test_a_second_finger_or_an_emulated_mouse_does_not_end_a_stroke() -> void:
 	var p := BaitScreen.new()
-	p.open_rig("minnow", "x")
+	p.open_rig("minnow", "x", "spin_minnow")
 	p.size = Vector2(1280, 720)
 	var path: Array = Baiting.strokes("minnow")[0]["path"]
 	var touch := func(index: int, at: Vector2, down: bool) -> void:
@@ -240,7 +240,15 @@ func test_a_steady_hook_ignores_tremble_but_follows_a_move() -> void:
 func test_each_bait_says_what_it_suits() -> void:
 	var by_item := {}
 	for o: Dictionary in Baiting.options(Db.database(), Profile.save):
-		by_item[o["item_id"]] = Baiting.good_for(Db.database(), o)
+		by_item[o["item_id"]] = Baiting.good_for(Db.database(), Db.constants(), o)
 	assert_true("SPECIES_BLUEFISH" in by_item["spin_minnow"] and not "SPECIES_PICAREL" in by_item["spin_minnow"], "a minnow for the hunters, not the picarel: %s" % str(by_item["spin_minnow"]))
-	assert_true("SPECIES_PICAREL" in by_item["shrimp"] and not "SPECIES_BLUEFISH" in by_item["shrimp"], "shrimp for the crustacean eaters: %s" % str(by_item["shrimp"]))
+	assert_true("SPECIES_HORSE_MACKEREL" in by_item["shrimp"] and not "SPECIES_BLUEFISH" in by_item["shrimp"], "shrimp for the crustacean eaters: %s" % str(by_item["shrimp"]))
 	assert_true("SPECIES_PICAREL" in by_item["capari_rig"], "the sabiki takes the plankton picker")
+	assert_true("SPECIES_WHITE_BREAM" in by_item["mussel"] and "SPECIES_GILTHEAD" in by_item["mussel"], "mussel for the breams: %s" % str(by_item["mussel"]))
+	assert_true("SPECIES_STRIPED_BREAM" in by_item["ragworm"], "worm for the bream of the sand: %s" % str(by_item["ragworm"]))
+	assert_true("SPECIES_ANCHOVY" in by_item["capari_fine"] and not "SPECIES_ANCHOVY" in by_item["capari_big"], "tiny hooks for tiny mouths")
+	assert_true("SPECIES_BONITO" in by_item["capari_big"], "large feathers for bonito: %s" % str(by_item["capari_big"]))
+	for id: String in by_item:
+		assert_true(not (by_item[id] as Array).is_empty(), "%s is good for something" % id)
+	var here := Baiting.good_for(Db.database(), Db.constants(), {"rig": "float", "float_bait": "mussel", "item_id": "mussel"}, ["sargoz"])
+	assert_eq(here, ["SPECIES_WHITE_BREAM"] as Array[String], "at a place only its own fish are named")
