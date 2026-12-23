@@ -272,6 +272,7 @@ func setup(save_path: String = SaveFile.DEFAULT_PATH) -> void:
 	_unhook_view.shot = _water.shot
 	_ui.add_child(_unhook_view)   # over the keys: it has its own
 	_unhook_view.finished.connect(_on_unhooked)
+	_unhook_view.flapped.connect(_slap.bind(-5.0))
 	_photo_view = PhotoView.new()
 	_photo_view.closed.connect(_close_photo)
 	_photo_view.shutter.connect(func() -> void:
@@ -346,6 +347,7 @@ func apply_conditions() -> void:
 	if _water:
 		if _sound:
 			_sound.set_conditions(float(conditions["wind_ms"]), float(_env["chop"]), String(conditions.get("weather", "clear")))
+			_sound.set_shore(conditions, stage_kind())
 		_water.set_conditions(conditions["slot"], clampf(float(_env["chop"]), 0.05, 1.0), float(_env["visibility"]), float(_env["light"]),
 			String(conditions.get("weather", "clear")), wind_lean())
 	_ui.modulate = UiTheme.NIGHT_DIM if conditions["slot"] == "night" else Color.WHITE
@@ -1365,6 +1367,8 @@ func _fight_effects(delta: float) -> void:
 				_snd("splash", -10.0)
 				var at := _water.shot.ring
 				_water.splash.burst(Vector3(at.x, 0.0, at.y), 0.15 + 0.25 * thrash)
+			else:
+				_slap(-12.0)   # clear of the water it beats against the wall
 		_was_kicking = _hud["kicking"]
 		return
 	if state == "run" and not _steer_hint_shown and float(_hud["time_s"]) > 1.0:
@@ -1836,10 +1840,11 @@ func _build_audio() -> void:
 	AudioBuses.ensure()
 	for cue: String in ["nibble", "take", "landed", "line_break", "shutter"]:
 		var player := AudioStreamPlayer.new()
-		player.stream = CueSynth.make(cue)
+		player.stream = CueSynth.make(cue) if cue != "shutter" else AudioCache.ogg("%s/shutter.ogg" % SoundDirector.AUDIO_DIR, false)
 		player.bus = AudioBuses.INTERFACE
 		add_child(player)
 		_audio[cue] = player
+	_audio["shutter"].volume_db = -4.0
 
 
 func _build_debug() -> void:
@@ -1858,6 +1863,11 @@ func _play(cue: String) -> void:
 	var player: AudioStreamPlayer = _audio.get(cue)
 	if player and player.is_inside_tree():
 		player.play()
+
+
+func _slap(volume_db: float) -> void:
+	if _sound:
+		_sound.slap(volume_db)
 
 
 func _snd(name_id: String, volume_db: float) -> void:

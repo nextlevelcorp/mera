@@ -45,6 +45,10 @@ func test_steps_sound_by_the_ground() -> void:
 	var a := _area()
 	assert_eq(WorldAudio.step_sound(Vector2(8.0, 12.0), a), "step_stone", "cobbles on the square")
 	assert_eq(WorldAudio.step_sound(Vector2(16.5, 50.0), a), "step", "paving on the walkway")
+	var maro := WorldArea.load_area("maro", Db.database())["area"] as WorldArea
+	for r: Dictionary in maro.rects:
+		if r["kind"] == "beach":
+			assert_eq(WorldAudio.step_sound((r["rect"] as Rect2).get_center(), maro), "step_sand", "sand on the beach")
 
 
 func test_the_tram_rings_only_when_near() -> void:
@@ -55,10 +59,63 @@ func test_the_tram_rings_only_when_near() -> void:
 
 
 func test_generated_world_sounds_are_made() -> void:
-	for cue: String in ["tram_bell", "ferry_horn", "gull", "step", "step_stone", "traffic"]:
+	for cue: String in WorldAudio.GENERATED:
 		var wav := CueSynth.make(cue)
 		assert_true(wav.data.size() > 1000, "%s has samples" % cue)
-	assert_eq(CueSynth.make("traffic").loop_mode, AudioStreamWAV.LOOP_FORWARD, "the traffic bed loops")
+
+
+func test_every_recording_of_the_street_is_there() -> void:
+	for cue: String in WorldAudio.RECORDED:
+		for take: String in WorldAudio.RECORDED[cue]:
+			assert_true(ResourceLoader.exists("res://audio/%s.ogg" % take), "%s is a file" % take)
+	for file: String in ["traffic_loop", "shutter", "plop", "bubbles_loop"]:
+		assert_true(ResourceLoader.exists("res://audio/%s.ogg" % file), "%s is a file" % file)
+
+
+func test_no_foot_sounds_the_same_twice_running() -> void:
+	var a := WorldAudio.new()
+	a._ready()
+	var last: AudioStream = null
+	for i in 40:
+		a._shot("step_stone", 0.2, 1.0)
+		var now: AudioStream = (a._fx["step_stone"].back() as AudioStreamPlayer).stream
+		assert_true(now != last, "step %d is another recording" % i)
+		last = now
+	a.free()
+
+
+func test_the_shore_sings_by_the_hour_and_the_season() -> void:
+	assert_eq(LifeBed.singer("night", 7, "clear"), "crickets_loop", "crickets on a July night")
+	assert_eq(LifeBed.singer("night", 12, "clear"), "", "none in December")
+	assert_eq(LifeBed.singer("day", 8, "clear"), "cicadas_loop", "cicadas on an August day")
+	assert_eq(LifeBed.singer("day", 4, "clear"), "birds_loop", "birds on an April day")
+	assert_eq(LifeBed.singer("dawn", 12, "clear"), "birds_loop", "and at dawn all year")
+	for slot: String in ["dawn", "day", "evening", "night"]:
+		assert_eq(LifeBed.singer(slot, 7, "rain"), "", "nobody sings in the rain")
+		for month in range(1, 13):
+			var file := LifeBed.singer(slot, month, "clear")
+			assert_true(file == "" or ResourceLoader.exists("res://audio/%s.ogg" % file), "%s in month %d has its recording" % [slot, month])
+
+
+func test_one_singer_goes_quiet_before_the_next() -> void:
+	var bed := LifeBed.new()
+	bed._want = "crickets_loop"
+	bed._now = "crickets_loop"
+	bed.level = 1.0
+	bed._gain = LifeBed.GAIN
+	bed.hear({"slot": "dawn", "month": 7}, 1.0)
+	bed._process(0.1)
+	assert_eq(bed._now, "crickets_loop", "still the crickets, softer")
+	assert_true(bed._gain < LifeBed.GAIN, "on their way out")
+	bed._gain = 0.0
+	bed._process(0.0)
+	assert_eq(bed._now, "birds_loop", "then the birds")
+	bed.free()
+
+
+func test_inland_sings_louder_than_the_rail() -> void:
+	var a := _area()
+	assert_true(WorldAudio.bed_levels(Vector2(4.0, 12.0), a, "night", 3.0)["life"] > WorldAudio.bed_levels(Vector2(15.0, 50.0), a, "night", 3.0)["life"], "the crickets are on land")
 
 
 func test_the_world_carries_its_audio_and_fades_it_for_fishing() -> void:

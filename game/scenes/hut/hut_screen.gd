@@ -93,12 +93,12 @@ func _init() -> void:
 	_let_go.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_card.add_child(_let_go)
 	_build_sheet()
-	_voice.stream = CueSynth.make("plop")
+	_voice.stream = AudioCache.ogg("%s/plop.ogg" % SoundDirector.AUDIO_DIR, false)
 	_voice.bus = AudioBuses.EFFECTS
 	add_child(_voice)
-	_air.stream = CueSynth.make("bubbles")
+	_air.stream = AudioCache.ogg("%s/bubbles_loop.ogg" % SoundDirector.AUDIO_DIR, true)
 	_air.bus = AudioBuses.EFFECTS
-	_air.volume_db = -22.0
+	_air.volume_db = -16.0
 	_air.autoplay = true
 	add_child(_air)
 	_pose()

@@ -168,6 +168,24 @@ Converted to mono 22.05 kHz Ogg Vorbis; cuts and loops made with ffmpeg and nump
 | `line_zip.ogg` | https://opengameart.org/content/zipper | AntumDeluge (recording of a jacket zipper) | CC0 | mono |
 | `rain_loop.ogg` | https://opengameart.org/content/amb-rain-loop-1 | Kresiek The Furry (asks to be credited as "XeonFolf" if at all) | CC0 (as shown on the page on 2026-12-23) | 3.0-15.2 s, mono, level raised, 1.2 s crossfade loop |
 
+**Second set (2026-12-23, owner approved replacing the generated effects with CC0 and CC-BY recordings that day).** Licences as shown on the source page on 2026-12-23. Nobody has listened to these yet: they were chosen and cut by spectrogram, level and loop measurements, and the owner's ear is still to come. None was recorded at a place in the game. Mono 22.05 kHz Ogg Vorbis like the rest.
+
+| File | Source page | Author | Licence | Edit |
+| --- | --- | --- | --- | --- |
+| `step_stone_1.ogg` … `step_stone_3.ogg` (cobbles), `step_1.ogg` … `step_3.ogg` (paving), `step_sand_1.ogg` … `step_sand_3.ogg` | https://opengameart.org/content/fantozzis-footsteps-grasssand-stone | Fantozzi (submitted by qubodup; the original Freesound pack was not checked) | CC0 | single steps StoneL1-3, StoneR1-3 (above 2.2 kHz softened) and SandL1-3, faded, normalised |
+| `purr.ogg` | https://opengameart.org/content/cat-purr-meow (`cat_purrsleepy_loop.wav`) | Kerzoven | CC0 | first 3.0 s, faded |
+| `flutter.ogg` | https://opengameart.org/content/flap-splat-poo-yo-frankie (`bird_flap.flac`) | Blender Foundation (Yo Frankie!) | CC BY 3.0, credited in the game | mono, normalised |
+| `shutter.ogg` | https://opengameart.org/content/camera | themightyglider, rearranged from a CC0 file on archive.org (not checked) | CC0 | first 0.86 s, mono |
+| `plop.ogg` | https://opengameart.org/content/skippy-fish-water-sound-collection (`water.wav`) | jcpmcdonald | CC0 | mono, normalised |
+| `slap_1.ogg`, `slap_2.ogg` | https://opengameart.org/content/40-cc0-water-splash-slime-sfx (`slime_02`, `slime_07`) | rubberduck (states the slime sounds are partly recorded from real slime) | CC0 | normalised; a wet fish beating on the ground |
+| `bubbles_loop.ogg` | same page (`loop_bubbles_02`) | rubberduck (own sound; whether it is a recording is not stated) | CC0 | 0.5 s crossfade loop |
+| `traffic_loop.ogg` | https://opengameart.org/content/high-traffic-road-sounds | IgnasD | CC0 | 40.2-50.0 s, above 2.6 kHz softened so it sounds far off, 2 s crossfade loop |
+| `crickets_loop.ogg` | https://opengameart.org/content/crickets | dklon | CC BY 3.0, credited in the game | 1-14 s, below 2.2 kHz removed (hiss), level raised, 1 s crossfade loop |
+| `cicadas_loop.ogg` | https://opengameart.org/content/cicada-sounds | syncopika (own phone recording; the author is not fully sure they are cicadas) | CC0 | 16-33 s, below 2.2 kHz removed, level raised, 2 s crossfade loop |
+| `birds_loop.ogg` | https://opengameart.org/content/ambient-bird-sounds | isaiah658 | CC0 | 2-21 s, below 0.9 kHz removed, 1 s crossfade loop |
+
+The hours and months in which crickets, cicadas and birds are heard (`LifeBed`) are design fill. Still generated in code, because no recording with a usable licence could be reached: the gull's cry, the ferry's horn and the tram's bell.
+
 ## Music in `game/audio/music/` (2026-12-13, owner approved CC0 and CC-BY assets that day)
 Converted from the source MP3 to stereo Ogg Vorbis (quality 1, about 75 kbit/s) with ffmpeg; nothing else changed. Both pieces are credited in the game's Credits panel.
 

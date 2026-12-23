@@ -639,6 +639,7 @@ CREDITS_KEY,Credits,Katkılar,Créditos,Créditos
 CREDITS_TITLE,Thank you,Teşekkürler,Gracias,Obrigado
 CREDITS_MUSIC,"Music: %s. CC0, from OpenGameArt.","Müzik: %s. CC0, OpenGameArt'tan.","Música: %s. CC0, de OpenGameArt.","Música: %s. CC0, do OpenGameArt."
 CREDITS_SOUNDS,"Sounds: %s. CC0, from OpenGameArt.","Sesler: %s. CC0, OpenGameArt'tan.","Sonidos: %s. CC0, de OpenGameArt.","Sons: %s. CC0, do OpenGameArt."
+CREDITS_SOUNDS_BY,"Sounds: %s. CC BY 3.0, from OpenGameArt; cut and levelled for the game.","Sesler: %s. CC BY 3.0, OpenGameArt'tan; oyun için kesildi ve ses düzeyi ayarlandı.","Sonidos: %s. CC BY 3.0, de OpenGameArt; recortados y nivelados para el juego.","Sons: %s. CC BY 3.0, do OpenGameArt; cortados e nivelados para o jogo."
 CREDITS_TEXTURES,Textures: %s. CC0.,Dokular: %s. CC0.,Texturas: %s. CC0.,Texturas: %s. CC0.
 CREDITS_CHARACTERS,Characters: %s. CC0.,Karakterler: %s. CC0.,Personajes: %s. CC0.,Personagens: %s. CC0.
 CREDITS_DATA,Fish and places: %s and the studies named in each record.,Balık ve yer bilgisi: %s ve her kayıtta adı geçen çalışmalar.,Peces y lugares: %s y los estudios citados en cada registro.,Peixes e lugares: %s e os estudos citados em cada registo.
