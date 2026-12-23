@@ -923,6 +923,8 @@ func _on_wait_event(e: Dictionary) -> void:
 				_store()
 			_play("line_break")
 			_toast(tr("FOUL_SNAG_BREAK") + (" " + leader_lost_text() if lost_leader else ""), 3.0)
+			if lost_leader:
+				apply_conditions()   # it may have been the last one
 		"legend_sign":
 			_show_sign(world + Vector2(float(e["beside_m"]), float(e["beyond_m"])), bool(e["shy"]))
 		"legend_gone":
@@ -1076,6 +1078,8 @@ func _finish_fight() -> void:
 	_result["leader_lost"] = outcome == FightSim.OUTCOME_LINE_BREAK and _session.lose_leader()
 	if _result["lure_lost"] or _result["leader_lost"]:
 		_store()
+	if _result["leader_lost"]:
+		apply_conditions()   # it may have been the last one
 	if outcome == FightSim.OUTCOME_LANDED:
 		_award({"type": "landed", "peak_ratio": _controller.max_tension_kg / maxf(_controller.sim.b_eff, 0.001)})
 		_result.merge(SaveGame.record_catch(save, sp["id"], _result["length_cm"], _result["weight_kg"], Time.get_date_string_from_system()))

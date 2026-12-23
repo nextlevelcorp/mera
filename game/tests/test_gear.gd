@@ -74,6 +74,20 @@ func test_the_result_says_when_steel_puts_a_wary_fish_off() -> void:
 		assert_eq("WHY_WIRE" in keys, fish[1], "%s by day" % fish[0])
 
 
+func test_the_rig_is_told_when_its_last_steel_leader_is_gone() -> void:
+	var scr := FishingScreen.new()
+	scr.request = Game.fishing_request("", "", "spin", {"slot": "day", "month": 10, "wind_dir": "NE", "wind_ms": 3})
+	scr.setup("")
+	scr._session.own_gear = true
+	Inventory.add(scr.save, Gear.LEADER, 1)
+	scr.switch_leader()
+	assert_eq(scr._ctx["leader"]["id"], Gear.LEADER, "steel is on")
+	scr._on_wait_event({"event": "snag_break", "lure_distance_m": 20.0})
+	assert_eq(scr._ctx["leader"]["id"], "spin_leader", "the snag took it, and the rig's own is back")
+	assert_true(not "(" in scr._ui.leader_key.text, "the key counts no steel ones")
+	scr.free()
+
+
 func test_the_shop_sells_an_outfit_once() -> void:
 	var save := _save()
 	save["money"] = 5000
