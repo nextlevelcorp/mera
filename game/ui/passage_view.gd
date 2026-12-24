@@ -69,13 +69,17 @@ func show_place(spot: Dictionary, position_id: String, conditions: Dictionary) -
 	_place.add_theme_color_override("font_color", ink)
 	_when.add_theme_color_override("font_color", ink)
 	_tip.text = ""
-	if not column.fish.is_empty():
-		var sp := Db.record("species", column.fish[0]["species_id"])
-		var baits := Baiting.best_for(Db.database(), Db.constants(), sp)
+	# On the first trip a sabiki is on the rod (FishingScreen.pick_rig): a fish
+	# that takes it, not the likeliest one with another bait.
+	var first_trip := (Profile.save.get("log", {}) as Dictionary).is_empty()
+	for f: Dictionary in column.fish if first_trip else column.fish.slice(0, 1):
+		var sp := Db.record("species", f["species_id"])
+		var baits := Baiting.best_for(Db.database(), Db.constants(), sp, func(o: Dictionary) -> bool: return first_trip and o["item_id"] != FightSetup.lure_id(FishingScreen.FIRST_TRIP_RIG))
 		if not baits.is_empty():
 			var use := in_bag(baits, Profile.save)
 			column.bait = use["item_id"]
 			_tip.text = tr("PASSAGE_TIP") % [tr(sp["name_key"]), tr(use["name_key"])]
+			break
 	_tip.visible = _tip.text != ""
 	_wait.text = tr("PASSAGE_WAIT")
 	_began = Time.get_ticks_msec()

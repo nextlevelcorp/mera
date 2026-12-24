@@ -283,11 +283,17 @@ func _fish(f: Dictionary) -> void:
 		_tag(at + Vector2(0.0, px * 0.21 + 14.0), String(f["name"]), UiTheme.PEARL if f["species_id"] != picked else UiTheme.APRICOT, (0.93 if f["level"] != "few" else 0.75) * there)
 
 
+## The box of a name under its fish; at the edge it stays on the screen.
+static func tag_box(font: Font, text: String, centre: Vector2, width: float) -> Rect2:
+	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.LEAST).x + 18.0
+	return Rect2(clampf(centre.x - w * 0.5, 6.0, maxf(width - w - 6.0, 6.0)), centre.y - 14.0, w, 28.0)
+
+
 func _tag(centre: Vector2, text: String, fill: Color, alpha: float) -> void:
 	var font := ThemeDB.fallback_font
-	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.LEAST).x
-	_box(Rect2(centre - Vector2(w * 0.5 + 9.0, 14.0), Vector2(w + 18.0, 28.0)), Color(fill, alpha), 14.0)
-	draw_string(font, centre + Vector2(-w * 0.5, 6.5), text, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.LEAST, Color(UiTheme.INK, minf(alpha * 1.1, 1.0)))
+	var r := tag_box(font, text, centre, size.x)
+	_box(r, Color(fill, alpha), 14.0)
+	draw_string(font, r.position + Vector2(9.0, 20.5), text, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.LEAST, Color(UiTheme.INK, minf(alpha * 1.1, 1.0)))
 
 
 func _box(r: Rect2, c: Color, radius: float) -> void:
