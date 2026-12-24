@@ -17,6 +17,7 @@ static var _unlocks: Array = []
 static var locks_off := false
 static var _levels := {}
 static var _legends: Array = []
+static var _year := {}
 
 
 ## The validated records by kind (species, spot, rod, ...); empty if loading failed.
@@ -127,6 +128,19 @@ static func legends() -> Array:
 	return _legends
 
 
+## The angler's year (YearLessons.load_year); empty if it failed to load.
+static func year() -> Dictionary:
+	_load()
+	if _year.is_empty() and errors.is_empty():
+		var loaded := YearLessons.load_year(_database)
+		if loaded["ok"]:
+			_year = loaded["year"]
+		else:
+			for e: Variant in loaded["errors"]:
+				errors.append(str(e))
+	return _year
+
+
 static func ok() -> bool:
 	_load()
 	shop()
@@ -135,6 +149,7 @@ static func ok() -> bool:
 	unlocks()
 	levels()
 	legends()
+	year()
 	return errors.is_empty()
 
 

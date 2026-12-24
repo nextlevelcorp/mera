@@ -63,6 +63,18 @@ static func pay_levels(from_level: int) -> Dictionary:
 	return r
 
 
+## A month of the angler's year learnt: marked, paid and written. Returns
+## pay_levels' result with the money of the lesson itself in "paid" (0 when
+## it was learnt before).
+static func finish_lesson(month: int) -> Dictionary:
+	var from := level()
+	var paid := YearLessons.finish(save, Db.year(), month, Db.constants())
+	var up := pay_levels(from)
+	up["paid"] = paid
+	flush()
+	return up
+
+
 ## A finished fishing session goes into the save and is written, with the
 ## rewards of any level it reached. from_level and parts_before: the level
 ## and experience when the trip began (the trip already saved some of its

@@ -160,3 +160,16 @@ static func _species(db: Dictionary, id: String) -> Dictionary:
 		if s["id"] == id:
 			return s
 	return {}
+
+
+## The position with the most water of a place (a boat aside): its picture.
+static func deepest(spot: Dictionary) -> Dictionary:
+	var best: Dictionary = {}
+	var most := -1.0
+	for p: Dictionary in spot["positions"]:
+		var prof: Array = p["depth_profile"]
+		var d := float(prof[prof.size() - 1]["depth_m"])
+		if not BoatDrift.is_boat(p) and d > most:
+			best = p
+			most = d
+	return best

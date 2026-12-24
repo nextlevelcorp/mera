@@ -227,7 +227,7 @@ func refresh() -> void:
 
 func _show_water() -> void:
 	_water.picked = picked
-	_water.show_place(spot(), WaterColumn.deepest(spot()), slot, today()["species"], 9)
+	_water.show_place(spot(), Almanac.deepest(spot()), slot, today()["species"], 9)
 
 
 func _fill_list(a: Dictionary) -> void:
