@@ -1030,6 +1030,11 @@
      "type": "string",
      "pattern": "^[A-Z]{2}$"
     },
+    "part_of": {
+     "type": "string",
+     "pattern": "^[A-Z]{2}$",
+     "required": false
+    },
     "utc_offset_h": {
      "type": "number",
      "min": -12,

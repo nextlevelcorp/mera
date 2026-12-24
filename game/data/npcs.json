@@ -1403,6 +1403,92 @@
     0.52
    ],
    "shop": "tackle"
+  },
+  {
+   "id": "nayra",
+   "name_key": "NPC_NAYRA",
+   "role": "angler",
+   "area": "gomera_port",
+   "jacket": [
+    0.86,
+    0.52,
+    0.24
+   ],
+   "schedule": {
+    "dawn": {
+     "activity": "fish",
+     "position_id": "gomera_rocks",
+     "offset_m": -3.0
+    },
+    "day": {
+     "activity": "fish",
+     "position_id": "gomera_rocks",
+     "offset_m": -3.0
+    },
+    "evening": {
+     "activity": "fish",
+     "position_id": "gomera_mole",
+     "offset_m": -3.0
+    },
+    "night": {
+     "activity": "away"
+    }
+   }
+  },
+  {
+   "id": "airam",
+   "name_key": "NPC_AIRAM",
+   "role": "angler",
+   "area": "gomera_port",
+   "jacket": [
+    0.2,
+    0.4,
+    0.46
+   ],
+   "schedule": {
+    "dawn": {
+     "activity": "fish",
+     "position_id": "gomera_mole",
+     "offset_m": -3.0
+    },
+    "day": {
+     "activity": "away"
+    },
+    "evening": {
+     "activity": "fish",
+     "position_id": "gomera_cueva",
+     "offset_m": -3.0
+    },
+    "night": {
+     "activity": "fish",
+     "position_id": "gomera_mole",
+     "offset_m": -3.0
+    }
+   }
+  },
+  {
+   "id": "yaiza",
+   "name_key": "NPC_YAIZA",
+   "role": "vendor",
+   "area": "gomera_port",
+   "jacket": [
+    0.93,
+    0.9,
+    0.84
+   ],
+   "shop": "fishmonger"
+  },
+  {
+   "id": "tano",
+   "name_key": "NPC_TANO",
+   "role": "vendor",
+   "area": "gomera_port",
+   "jacket": [
+    0.36,
+    0.44,
+    0.3
+   ],
+   "shop": "tackle"
   }
  ]
 }

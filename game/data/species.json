@@ -2253,5 +2253,529 @@
     }
    }
   }
+ },
+ {
+  "id": "vieja",
+  "name_key": "SPECIES_PARROTFISH",
+  "scientific_name": "Sparisoma cretense",
+  "strength": 10,
+  "stamina": 9,
+  "speed": 9,
+  "caution": 7,
+  "aggression": 13,
+  "schooling": 12,
+  "feeding_depth_min_m": 1,
+  "feeding_depth_max_m": 25,
+  "temp_min_c": 16,
+  "temp_max_c": 28,
+  "activity_by_slot": {
+   "dawn": 0.6,
+   "day": 1.0,
+   "evening": 0.6,
+   "night": 0.0
+  },
+  "salinity": [
+   "marine"
+  ],
+  "mouth_gape_mm": 12,
+  "diet_tags": [
+   "crustacean",
+   "mollusc"
+  ],
+  "surface_thrash": 5,
+  "teeth": 9,
+  "dive": 15,
+  "head_shake": 8,
+  "venomous": false,
+  "length_min_cm": 18.0,
+  "length_max_cm": 49.5,
+  "length_record_cm": 49.5,
+  "weight_record_kg": 1.8159,
+  "rarity": 4,
+  "lw_a": 0.0162,
+  "lw_b": 2.992,
+  "regulation": {
+   "no_minimum": true,
+   "as_of": "2026-09-16",
+   "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Sparisoma cretense is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm"
+  },
+  "provenance": {
+   "default": {
+    "design_fill": true,
+    "note": "Strength, stamina, speed, caution, aggression, schooling, depths, temperatures, activity, mouth, diet tags, thrash, teeth, dive, head shake and rarity are design fills; lengths, weights and the length-weight relation are sourced. It is a grazer; that it takes a crustacean bait follows the crab called 'carnada de vieja' (Xantho spp.) in the Canary Islands."
+   },
+   "fields": {
+    "scientific_name": {
+     "source": "WoRMS AphiaID 231441: https://www.marinespecies.org/aphia.php?p=taxdetails&id=231441",
+     "accessed": "2026-12-24"
+    },
+    "regulation": {
+     "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Sparisoma cretense is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm",
+     "accessed": "2026-12-24"
+    },
+    "length_min_cm": {
+     "source": "Jurado-Ruzafa, A. & Martín-Sosa, P. (2022) Length-weight relationships of parrotfish Sparisoma cretense from the Canary Islands, Journal of Applied Ichthyology 38: 268-272, https://doi.org/10.1111/jai.14307 (search extract: n=3629, 18.0-49.5 cm, 89.0-1815.9 g, a 0.0162, b 2.992)",
+     "accessed": "2026-12-24"
+    },
+    "length_max_cm": {
+     "source": "Jurado-Ruzafa, A. & Martín-Sosa, P. (2022) Length-weight relationships of parrotfish Sparisoma cretense from the Canary Islands, Journal of Applied Ichthyology 38: 268-272, https://doi.org/10.1111/jai.14307 (search extract: n=3629, 18.0-49.5 cm, 89.0-1815.9 g, a 0.0162, b 2.992)",
+     "accessed": "2026-12-24"
+    },
+    "length_record_cm": {
+     "source": "Jurado-Ruzafa, A. & Martín-Sosa, P. (2022) Length-weight relationships of parrotfish Sparisoma cretense from the Canary Islands, Journal of Applied Ichthyology 38: 268-272, https://doi.org/10.1111/jai.14307 (search extract: n=3629, 18.0-49.5 cm, 89.0-1815.9 g, a 0.0162, b 2.992)",
+     "accessed": "2026-12-24",
+     "note": "The largest in the sample, not a world record."
+    },
+    "weight_record_kg": {
+     "source": "Jurado-Ruzafa, A. & Martín-Sosa, P. (2022) Length-weight relationships of parrotfish Sparisoma cretense from the Canary Islands, Journal of Applied Ichthyology 38: 268-272, https://doi.org/10.1111/jai.14307 (search extract: n=3629, 18.0-49.5 cm, 89.0-1815.9 g, a 0.0162, b 2.992)",
+     "accessed": "2026-12-24",
+     "note": "The heaviest in the sample, not a world record."
+    },
+    "lw_a": {
+     "source": "Jurado-Ruzafa, A. & Martín-Sosa, P. (2022) Length-weight relationships of parrotfish Sparisoma cretense from the Canary Islands, Journal of Applied Ichthyology 38: 268-272, https://doi.org/10.1111/jai.14307 (search extract: n=3629, 18.0-49.5 cm, 89.0-1815.9 g, a 0.0162, b 2.992)",
+     "accessed": "2026-12-24"
+    },
+    "lw_b": {
+     "source": "Jurado-Ruzafa, A. & Martín-Sosa, P. (2022) Length-weight relationships of parrotfish Sparisoma cretense from the Canary Islands, Journal of Applied Ichthyology 38: 268-272, https://doi.org/10.1111/jai.14307 (search extract: n=3629, 18.0-49.5 cm, 89.0-1815.9 g, a 0.0162, b 2.992)",
+     "accessed": "2026-12-24"
+    }
+   }
+  }
+ },
+ {
+  "id": "cabrilla",
+  "name_key": "SPECIES_BLACKTAIL_COMBER",
+  "scientific_name": "Serranus atricauda",
+  "strength": 9,
+  "stamina": 7,
+  "speed": 9,
+  "caution": 5,
+  "aggression": 17,
+  "schooling": 2,
+  "feeding_depth_min_m": 1,
+  "feeding_depth_max_m": 35,
+  "temp_min_c": 14,
+  "temp_max_c": 27,
+  "activity_by_slot": {
+   "dawn": 0.8,
+   "day": 0.9,
+   "evening": 0.8,
+   "night": 0.2
+  },
+  "salinity": [
+   "marine"
+  ],
+  "mouth_gape_mm": 26,
+  "diet_tags": [
+   "small_fish",
+   "crustacean"
+  ],
+  "surface_thrash": 4,
+  "teeth": 4,
+  "dive": 14,
+  "head_shake": 8,
+  "venomous": false,
+  "length_min_cm": 15.0,
+  "length_max_cm": 41.0,
+  "length_record_cm": 41.0,
+  "weight_record_kg": 1.01,
+  "rarity": 7,
+  "lw_a": 0.00321,
+  "lw_b": 3.41,
+  "regulation": {
+   "no_minimum": true,
+   "as_of": "2026-09-16",
+   "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Serranus atricauda is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm"
+  },
+  "provenance": {
+   "default": {
+    "design_fill": true,
+    "note": "Strength, stamina, speed, caution, aggression, schooling, depths, temperatures, activity, mouth, diet tags, thrash, teeth, dive, head shake and rarity are design fills; lengths and the length-weight relation are sourced; the record weight is worked out from them."
+   },
+   "fields": {
+    "scientific_name": {
+     "source": "WoRMS AphiaID 127040: https://www.marinespecies.org/aphia.php?p=taxdetails&id=127040",
+     "accessed": "2026-12-24"
+    },
+    "regulation": {
+     "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Serranus atricauda is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm",
+     "accessed": "2026-12-24"
+    },
+    "length_min_cm": {
+     "source": "Ferreira, S., Sousa, R., Delgado, J., Carvalho, D. & Chada, T. (2008) Weight-length relationships for demersal fish species caught off the Madeira archipelago, Journal of Applied Ichthyology 24: 93-95, https://doi.org/10.1111/j.1439-0426.2007.01027.x (search extract: Serranus atricauda, n=58, 15-41 cm TL, a 0.00321, b 3.410)",
+     "accessed": "2026-12-24"
+    },
+    "length_max_cm": {
+     "source": "Ferreira, S., Sousa, R., Delgado, J., Carvalho, D. & Chada, T. (2008) Weight-length relationships for demersal fish species caught off the Madeira archipelago, Journal of Applied Ichthyology 24: 93-95, https://doi.org/10.1111/j.1439-0426.2007.01027.x (search extract: Serranus atricauda, n=58, 15-41 cm TL, a 0.00321, b 3.410)",
+     "accessed": "2026-12-24"
+    },
+    "length_record_cm": {
+     "source": "Ferreira, S., Sousa, R., Delgado, J., Carvalho, D. & Chada, T. (2008) Weight-length relationships for demersal fish species caught off the Madeira archipelago, Journal of Applied Ichthyology 24: 93-95, https://doi.org/10.1111/j.1439-0426.2007.01027.x (search extract: Serranus atricauda, n=58, 15-41 cm TL, a 0.00321, b 3.410)",
+     "accessed": "2026-12-24",
+     "note": "The largest in the sample, not a world record."
+    },
+    "lw_a": {
+     "source": "Ferreira, S., Sousa, R., Delgado, J., Carvalho, D. & Chada, T. (2008) Weight-length relationships for demersal fish species caught off the Madeira archipelago, Journal of Applied Ichthyology 24: 93-95, https://doi.org/10.1111/j.1439-0426.2007.01027.x (search extract: Serranus atricauda, n=58, 15-41 cm TL, a 0.00321, b 3.410)",
+     "accessed": "2026-12-24"
+    },
+    "lw_b": {
+     "source": "Ferreira, S., Sousa, R., Delgado, J., Carvalho, D. & Chada, T. (2008) Weight-length relationships for demersal fish species caught off the Madeira archipelago, Journal of Applied Ichthyology 24: 93-95, https://doi.org/10.1111/j.1439-0426.2007.01027.x (search extract: Serranus atricauda, n=58, 15-41 cm TL, a 0.00321, b 3.410)",
+     "accessed": "2026-12-24"
+    }
+   }
+  }
+ },
+ {
+  "id": "pejeverde",
+  "name_key": "SPECIES_ORNATE_WRASSE",
+  "scientific_name": "Thalassoma pavo",
+  "strength": 2,
+  "stamina": 3,
+  "speed": 11,
+  "caution": 5,
+  "aggression": 14,
+  "schooling": 12,
+  "feeding_depth_min_m": 0.5,
+  "feeding_depth_max_m": 15,
+  "temp_min_c": 14,
+  "temp_max_c": 28,
+  "activity_by_slot": {
+   "dawn": 0.6,
+   "day": 1.0,
+   "evening": 0.5,
+   "night": 0.0
+  },
+  "salinity": [
+   "marine"
+  ],
+  "mouth_gape_mm": 7,
+  "diet_tags": [
+   "crustacean",
+   "mollusc",
+   "worm"
+  ],
+  "surface_thrash": 3,
+  "teeth": 2,
+  "dive": 8,
+  "head_shake": 5,
+  "venomous": false,
+  "length_min_cm": 8.8,
+  "length_max_cm": 17.9,
+  "length_record_cm": 17.9,
+  "weight_record_kg": 0.0726,
+  "rarity": 3,
+  "lw_a": 0.0092,
+  "lw_b": 3.111,
+  "regulation": {
+   "no_minimum": true,
+   "as_of": "2026-09-16",
+   "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Thalassoma pavo is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm"
+  },
+  "provenance": {
+   "default": {
+    "design_fill": true,
+    "note": "Strength, stamina, speed, caution, aggression, schooling, depths, temperatures, activity, mouth, diet tags, thrash, teeth, dive, head shake and rarity are design fills; lengths and the length-weight relation come from an extract of the paper; the record weight is worked out from them."
+   },
+   "fields": {
+    "scientific_name": {
+     "source": "WoRMS AphiaID 126970: https://www.marinespecies.org/aphia.php?p=taxdetails&id=126970",
+     "accessed": "2026-12-24"
+    },
+    "regulation": {
+     "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Thalassoma pavo is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm",
+     "accessed": "2026-12-24"
+    },
+    "length_min_cm": {
+     "source": "Morato, T. et al. (2001) Length-weight relationships for 21 coastal fish species of the Azores, north-eastern Atlantic, Fisheries Research 50: 297-302, https://www.sciencedirect.com/science/article/abs/pii/S0165783600002150 (row Thalassoma pavo as a search extract gives it: n=292, 8.8-17.9 cm, a 0.0092, b 3.111, r2 0.992)",
+     "accessed": "2026-12-24",
+     "note": "The columns of the extract were run together: to be checked against the paper's Table 1."
+    },
+    "length_max_cm": {
+     "source": "Morato, T. et al. (2001) Length-weight relationships for 21 coastal fish species of the Azores, north-eastern Atlantic, Fisheries Research 50: 297-302, https://www.sciencedirect.com/science/article/abs/pii/S0165783600002150 (row Thalassoma pavo as a search extract gives it: n=292, 8.8-17.9 cm, a 0.0092, b 3.111, r2 0.992)",
+     "accessed": "2026-12-24",
+     "note": "The columns of the extract were run together: to be checked against the paper's Table 1."
+    },
+    "length_record_cm": {
+     "source": "Morato, T. et al. (2001) Length-weight relationships for 21 coastal fish species of the Azores, north-eastern Atlantic, Fisheries Research 50: 297-302, https://www.sciencedirect.com/science/article/abs/pii/S0165783600002150 (row Thalassoma pavo as a search extract gives it: n=292, 8.8-17.9 cm, a 0.0092, b 3.111, r2 0.992)",
+     "accessed": "2026-12-24",
+     "note": "The columns of the extract were run together: to be checked against the paper's Table 1. The largest in the sample, not a world record."
+    },
+    "lw_a": {
+     "source": "Morato, T. et al. (2001) Length-weight relationships for 21 coastal fish species of the Azores, north-eastern Atlantic, Fisheries Research 50: 297-302, https://www.sciencedirect.com/science/article/abs/pii/S0165783600002150 (row Thalassoma pavo as a search extract gives it: n=292, 8.8-17.9 cm, a 0.0092, b 3.111, r2 0.992)",
+     "accessed": "2026-12-24",
+     "note": "The columns of the extract were run together: to be checked against the paper's Table 1."
+    },
+    "lw_b": {
+     "source": "Morato, T. et al. (2001) Length-weight relationships for 21 coastal fish species of the Azores, north-eastern Atlantic, Fisheries Research 50: 297-302, https://www.sciencedirect.com/science/article/abs/pii/S0165783600002150 (row Thalassoma pavo as a search extract gives it: n=292, 8.8-17.9 cm, a 0.0092, b 3.111, r2 0.992)",
+     "accessed": "2026-12-24",
+     "note": "The columns of the extract were run together: to be checked against the paper's Table 1."
+    }
+   }
+  }
+ },
+ {
+  "id": "bicuda",
+  "name_key": "SPECIES_YELLOWMOUTH_BARRACUDA",
+  "scientific_name": "Sphyraena viridensis",
+  "strength": 14,
+  "stamina": 11,
+  "speed": 19,
+  "caution": 10,
+  "aggression": 18,
+  "schooling": 9,
+  "feeding_depth_min_m": 0.5,
+  "feeding_depth_max_m": 20,
+  "temp_min_c": 16,
+  "temp_max_c": 28,
+  "activity_by_slot": {
+   "dawn": 1.0,
+   "day": 0.4,
+   "evening": 1.0,
+   "night": 0.6
+  },
+  "salinity": [
+   "marine"
+  ],
+  "mouth_gape_mm": 45,
+  "diet_tags": [
+   "small_fish"
+  ],
+  "surface_thrash": 14,
+  "teeth": 17,
+  "dive": 4,
+  "head_shake": 15,
+  "venomous": false,
+  "length_min_cm": 54.5,
+  "length_max_cm": 119.0,
+  "length_record_cm": 119.0,
+  "weight_record_kg": 5.8,
+  "rarity": 12,
+  "lw_a": 0.00355,
+  "lw_b": 2.993,
+  "regulation": {
+   "no_minimum": true,
+   "as_of": "2026-09-16",
+   "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Sphyraena viridensis is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm"
+  },
+  "provenance": {
+   "default": {
+    "design_fill": true,
+    "note": "Strength, stamina, speed, caution, aggression, schooling, depths, temperatures, activity, mouth, diet tags, thrash, teeth, dive, head shake and rarity are design fills; lengths and weights are sourced, and the length-weight relation is worked out from them."
+   },
+   "fields": {
+    "scientific_name": {
+     "source": "WoRMS AphiaID 127069: https://www.marinespecies.org/aphia.php?p=taxdetails&id=127069",
+     "accessed": "2026-12-24"
+    },
+    "regulation": {
+     "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Sphyraena viridensis is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm",
+     "accessed": "2026-12-24"
+    },
+    "length_min_cm": {
+     "source": "Barreiros, J.P., Santos, R.S. & de Borba, A.E. (2002) Food habits, schooling and predatory behaviour of the yellowmouth barracuda, Sphyraena viridensis, in the Azores, https://www.researchgate.net/publication/230692285 (search extract: total length 545-1190 mm, total weight 560-5800 g)",
+     "accessed": "2026-12-24"
+    },
+    "length_max_cm": {
+     "source": "Barreiros, J.P., Santos, R.S. & de Borba, A.E. (2002) Food habits, schooling and predatory behaviour of the yellowmouth barracuda, Sphyraena viridensis, in the Azores, https://www.researchgate.net/publication/230692285 (search extract: total length 545-1190 mm, total weight 560-5800 g)",
+     "accessed": "2026-12-24"
+    },
+    "length_record_cm": {
+     "source": "Barreiros, J.P., Santos, R.S. & de Borba, A.E. (2002) Food habits, schooling and predatory behaviour of the yellowmouth barracuda, Sphyraena viridensis, in the Azores, https://www.researchgate.net/publication/230692285 (search extract: total length 545-1190 mm, total weight 560-5800 g)",
+     "accessed": "2026-12-24",
+     "note": "The largest in the sample, not a world record."
+    },
+    "weight_record_kg": {
+     "source": "Barreiros, J.P., Santos, R.S. & de Borba, A.E. (2002) Food habits, schooling and predatory behaviour of the yellowmouth barracuda, Sphyraena viridensis, in the Azores, https://www.researchgate.net/publication/230692285 (search extract: total length 545-1190 mm, total weight 560-5800 g)",
+     "accessed": "2026-12-24",
+     "note": "The heaviest in the sample, not a world record."
+    },
+    "lw_a": {
+     "source": "Barreiros, J.P., Santos, R.S. & de Borba, A.E. (2002) Food habits, schooling and predatory behaviour of the yellowmouth barracuda, Sphyraena viridensis, in the Azores, https://www.researchgate.net/publication/230692285 (search extract: total length 545-1190 mm, total weight 560-5800 g)",
+     "accessed": "2026-12-24",
+     "note": "Worked out from the ends of the sample (54.5 cm and 560 g, 119 cm and 5,800 g); the exponent agrees with the 2.99 and 3.02 of the eastern coast of Algeria (Journal of the Marine Biological Association of the UK, 'Age, growth and mortality of the yellowmouth barracuda Sphyraena viridensis from eastern coasts of Algeria')."
+    },
+    "lw_b": {
+     "source": "Barreiros, J.P., Santos, R.S. & de Borba, A.E. (2002) Food habits, schooling and predatory behaviour of the yellowmouth barracuda, Sphyraena viridensis, in the Azores, https://www.researchgate.net/publication/230692285 (search extract: total length 545-1190 mm, total weight 560-5800 g)",
+     "accessed": "2026-12-24",
+     "note": "Worked out from the ends of the sample (54.5 cm and 560 g, 119 cm and 5,800 g); the exponent agrees with the 2.99 and 3.02 of the eastern coast of Algeria (Journal of the Marine Biological Association of the UK, 'Age, growth and mortality of the yellowmouth barracuda Sphyraena viridensis from eastern coasts of Algeria')."
+    }
+   }
+  }
+ },
+ {
+  "id": "palometa",
+  "name_key": "SPECIES_POMPANO",
+  "scientific_name": "Trachinotus ovatus",
+  "strength": 9,
+  "stamina": 10,
+  "speed": 18,
+  "caution": 9,
+  "aggression": 16,
+  "schooling": 15,
+  "feeding_depth_min_m": 0.3,
+  "feeding_depth_max_m": 12,
+  "temp_min_c": 15,
+  "temp_max_c": 28,
+  "activity_by_slot": {
+   "dawn": 0.9,
+   "day": 0.8,
+   "evening": 0.9,
+   "night": 0.2
+  },
+  "salinity": [
+   "marine"
+  ],
+  "mouth_gape_mm": 14,
+  "diet_tags": [
+   "small_fish",
+   "crustacean"
+  ],
+  "surface_thrash": 10,
+  "teeth": 2,
+  "dive": 3,
+  "head_shake": 8,
+  "venomous": false,
+  "length_min_cm": 14.9,
+  "length_max_cm": 26.9,
+  "length_record_cm": 26.9,
+  "weight_record_kg": 0.1604,
+  "rarity": 7,
+  "lw_a": 0.0113,
+  "lw_b": 2.901,
+  "regulation": {
+   "no_minimum": true,
+   "as_of": "2026-09-16",
+   "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Trachinotus ovatus is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm"
+  },
+  "provenance": {
+   "default": {
+    "design_fill": true,
+    "note": "Strength, stamina, speed, caution, aggression, schooling, depths, temperatures, activity, mouth, diet tags, thrash, teeth, dive, head shake and rarity are design fills; lengths, weights and the length-weight relation are sourced."
+   },
+   "fields": {
+    "scientific_name": {
+     "source": "WoRMS AphiaID 126819: https://www.marinespecies.org/aphia.php?p=taxdetails&id=126819",
+     "accessed": "2026-12-24"
+    },
+    "regulation": {
+     "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Trachinotus ovatus is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm",
+     "accessed": "2026-12-24"
+    },
+    "length_min_cm": {
+     "source": "Length-weight relationships of fishes of the Köyceğiz Lagoon, Türkiye, Marine Science and Technology Bulletin: https://dergipark.org.tr/en/pub/masteb/article/722480 (row: Trachinotus ovatus, n=30, 14.9-26.9 cm, 28.14-160.36 g, a 0.0113, b 2.901)",
+     "accessed": "2026-12-24"
+    },
+    "length_max_cm": {
+     "source": "Length-weight relationships of fishes of the Köyceğiz Lagoon, Türkiye, Marine Science and Technology Bulletin: https://dergipark.org.tr/en/pub/masteb/article/722480 (row: Trachinotus ovatus, n=30, 14.9-26.9 cm, 28.14-160.36 g, a 0.0113, b 2.901)",
+     "accessed": "2026-12-24"
+    },
+    "length_record_cm": {
+     "source": "Length-weight relationships of fishes of the Köyceğiz Lagoon, Türkiye, Marine Science and Technology Bulletin: https://dergipark.org.tr/en/pub/masteb/article/722480 (row: Trachinotus ovatus, n=30, 14.9-26.9 cm, 28.14-160.36 g, a 0.0113, b 2.901)",
+     "accessed": "2026-12-24",
+     "note": "The largest in the sample, not a world record."
+    },
+    "weight_record_kg": {
+     "source": "Length-weight relationships of fishes of the Köyceğiz Lagoon, Türkiye, Marine Science and Technology Bulletin: https://dergipark.org.tr/en/pub/masteb/article/722480 (row: Trachinotus ovatus, n=30, 14.9-26.9 cm, 28.14-160.36 g, a 0.0113, b 2.901)",
+     "accessed": "2026-12-24",
+     "note": "The heaviest in the sample, not a world record."
+    },
+    "lw_a": {
+     "source": "Length-weight relationships of fishes of the Köyceğiz Lagoon, Türkiye, Marine Science and Technology Bulletin: https://dergipark.org.tr/en/pub/masteb/article/722480 (row: Trachinotus ovatus, n=30, 14.9-26.9 cm, 28.14-160.36 g, a 0.0113, b 2.901)",
+     "accessed": "2026-12-24"
+    },
+    "lw_b": {
+     "source": "Length-weight relationships of fishes of the Köyceğiz Lagoon, Türkiye, Marine Science and Technology Bulletin: https://dergipark.org.tr/en/pub/masteb/article/722480 (row: Trachinotus ovatus, n=30, 14.9-26.9 cm, 28.14-160.36 g, a 0.0113, b 2.901)",
+     "accessed": "2026-12-24"
+    }
+   }
+  }
+ },
+ {
+  "id": "salema",
+  "name_key": "SPECIES_SALEMA",
+  "scientific_name": "Sarpa salpa",
+  "strength": 8,
+  "stamina": 8,
+  "speed": 10,
+  "caution": 10,
+  "aggression": 8,
+  "schooling": 18,
+  "feeding_depth_min_m": 0.5,
+  "feeding_depth_max_m": 15,
+  "temp_min_c": 13,
+  "temp_max_c": 28,
+  "activity_by_slot": {
+   "dawn": 0.7,
+   "day": 1.0,
+   "evening": 0.7,
+   "night": 0.1
+  },
+  "salinity": [
+   "marine"
+  ],
+  "mouth_gape_mm": 11,
+  "diet_tags": [
+   "crustacean",
+   "worm"
+  ],
+  "surface_thrash": 5,
+  "teeth": 3,
+  "dive": 7,
+  "head_shake": 7,
+  "venomous": false,
+  "length_min_cm": 10.7,
+  "length_max_cm": 39.0,
+  "length_record_cm": 39.0,
+  "weight_record_kg": 0.885,
+  "rarity": 4,
+  "lw_a": 0.015,
+  "lw_b": 2.9636,
+  "regulation": {
+   "no_minimum": true,
+   "as_of": "2026-09-16",
+   "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Sarpa salpa is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm"
+  },
+  "provenance": {
+   "default": {
+    "design_fill": true,
+    "note": "Strength, stamina, speed, caution, aggression, schooling, depths, temperatures, activity, mouth, diet tags, thrash, teeth, dive, head shake and rarity are design fills; lengths, weights and the length-weight relation are sourced. It grazes on weed; taking a small soft bait is a design fill."
+   },
+   "fields": {
+    "scientific_name": {
+     "source": "WoRMS AphiaID 127064: https://www.marinespecies.org/aphia.php?p=taxdetails&id=127064",
+     "accessed": "2026-12-24"
+    },
+    "regulation": {
+     "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Sarpa salpa is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm",
+     "accessed": "2026-12-24"
+    },
+    "length_min_cm": {
+     "source": "Soldo, A. (2020) Length-weight relationships for the fifty littoral and coastal marine fish species from the Eastern Adriatic, Acta Adriatica 61(2): 205-210, Table 1: https://hrcak.srce.hr/file/364281 (row: Sarpa salpa, n=171, TL 10.7-39.0 cm, W 16-885 g)",
+     "accessed": "2026-12-24"
+    },
+    "length_max_cm": {
+     "source": "Soldo, A. (2020) Length-weight relationships for the fifty littoral and coastal marine fish species from the Eastern Adriatic, Acta Adriatica 61(2): 205-210, Table 1: https://hrcak.srce.hr/file/364281 (row: Sarpa salpa, n=171, TL 10.7-39.0 cm, W 16-885 g)",
+     "accessed": "2026-12-24"
+    },
+    "length_record_cm": {
+     "source": "Soldo, A. (2020) Length-weight relationships for the fifty littoral and coastal marine fish species from the Eastern Adriatic, Acta Adriatica 61(2): 205-210, Table 1: https://hrcak.srce.hr/file/364281 (row: Sarpa salpa, n=171, TL 10.7-39.0 cm, W 16-885 g)",
+     "accessed": "2026-12-24",
+     "note": "The largest in the sample, not a world record."
+    },
+    "weight_record_kg": {
+     "source": "Soldo, A. (2020) Length-weight relationships for the fifty littoral and coastal marine fish species from the Eastern Adriatic, Acta Adriatica 61(2): 205-210, Table 1: https://hrcak.srce.hr/file/364281 (row: Sarpa salpa, n=171, TL 10.7-39.0 cm, W 16-885 g)",
+     "accessed": "2026-12-24",
+     "note": "The heaviest in the sample, not a world record."
+    },
+    "lw_a": {
+     "source": "Soldo, A. (2020) Length-weight relationships for the fifty littoral and coastal marine fish species from the Eastern Adriatic, Acta Adriatica 61(2): 205-210, Table 1: https://hrcak.srce.hr/file/364281 (row: Sarpa salpa, n=171, TL 10.7-39.0 cm, W 16-885 g)",
+     "accessed": "2026-12-24"
+    },
+    "lw_b": {
+     "source": "Soldo, A. (2020) Length-weight relationships for the fifty littoral and coastal marine fish species from the Eastern Adriatic, Acta Adriatica 61(2): 205-210, Table 1: https://hrcak.srce.hr/file/364281 (row: Sarpa salpa, n=171, TL 10.7-39.0 cm, W 16-885 g)",
+     "accessed": "2026-12-24"
+    }
+   }
+  }
  }
 ]

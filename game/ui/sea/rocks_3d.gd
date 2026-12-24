@@ -26,6 +26,7 @@ const LANE := 2.5            ## no rock awash this close along the edge to the a
 const ARMOUR := "armour"     ## the look of rock armour (Stage3D.look)
 const ARMOUR_WORDS: Array[String] = ["armour", "apron", "rubble"]   ## in a position's structure_tags
 const ARMOUR_TINT := Color(0.62, 0.6, 0.56)
+const BASALT_TINT := Color(0.19, 0.19, 0.21)   ## black volcanic rock (design fill)
 const LANTERN_AT := Vector3(1.3, 0.0, -0.5)   ## on the shelf, at the angler's left hand
 
 var _rock_mat: Material
@@ -36,9 +37,9 @@ var _next_burst := 2.0
 var _rng := RandomNumberGenerator.new()
 
 
-func _init(armour_look: bool = false) -> void:
+func _init(stage_look: String = "") -> void:
 	kind = "rocks"
-	look = ARMOUR if armour_look else ""
+	look = stage_look
 	near_at = LANTERN_AT + Vector3(0.0, 0.3, 0.0)
 	edge_z = EDGE_Z
 	foot = Vector2(0.05, FOOT_Z)
@@ -56,6 +57,8 @@ func _build_surface() -> void:
 	_rock_mat = rock_material()
 	if look == ARMOUR and _rock_mat is ShaderMaterial:
 		(_rock_mat as ShaderMaterial).set_shader_parameter("tint", ARMOUR_TINT)   # weathered quarry stone, darker than sunlit boulders
+	elif look == VOLCANIC and _rock_mat is ShaderMaterial:
+		(_rock_mat as ShaderMaterial).set_shader_parameter("tint", BASALT_TINT)
 	# A bed of rock under the shelf that fills the gaps between its rocks.
 	_box(Vector3(LENGTH - START_X, 1.0, 14.0), Vector3((LENGTH + START_X) * 0.5, -0.56, -7.2), _rock_mat)
 	var placed := layout(look == ARMOUR)

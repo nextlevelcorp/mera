@@ -7,7 +7,7 @@ extends RefCounted
 
 
 ## The chart's box: min lon, min lat, max lon, max lat (tools/map/build_land.py).
-const BOX: Array[float] = [-14.0, 30.0, 40.0, 49.0]
+const BOX: Array[float] = [-30.0, 21.0, 45.0, 53.5]
 
 
 ## Where (lat, lon) lies on the chart, in degrees of longitude from its top
@@ -24,7 +24,9 @@ static func _mercator(lat: float) -> float:
 	return rad_to_deg(log(tan(PI * 0.25 + deg_to_rad(lat) * 0.5)))
 
 
-## One entry per country: {country, name_key, jurisdictions, spots, official}.
+## One entry per country: {country, part_of, name_key, jurisdictions, spots,
+## official}; islands far from their country have an entry of their own, and
+## part_of names the country (else it is the country itself).
 ## Countries with spots come first, then in the jurisdictions' order.
 static func countries(database: Dictionary) -> Array[Dictionary]:
 	var by_country := {}
@@ -32,7 +34,7 @@ static func countries(database: Dictionary) -> Array[Dictionary]:
 	for j: Dictionary in database.get("jurisdiction", []):
 		var c := String(j["country"])
 		if not by_country.has(c):
-			by_country[c] = {"country": c, "name_key": String(j["name_key"]), "jurisdictions": [], "spots": [], "official": true}
+			by_country[c] = {"country": c, "part_of": String(j.get("part_of", c)), "name_key": String(j["name_key"]), "jurisdictions": [], "spots": [], "official": true}
 			order.append(c)
 		(by_country[c]["jurisdictions"] as Array).append(String(j["id"]))
 		by_country[c]["official"] = bool(by_country[c]["official"]) and bool(j.get("official", true))

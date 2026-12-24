@@ -181,3 +181,16 @@ func test_only_the_home_shores_hut_opens() -> void:
 		assert_eq(opened[0], 1 if area_id == "sesimbra_port" else 0, "%s: opens only at home" % area_id)
 		world.free()
 	Profile.save = kept
+
+
+func test_every_named_fish_has_its_board_on_the_wall() -> void:
+	var room := HutRoom.new()
+	assert_eq(room._legends.size(), Db.legends().size(), "a board for each named big fish")
+	var at: Array[Vector3] = []
+	for f in room._legends:
+		at.append((f.get_parent() as Node3D).position)
+	for i in at.size():
+		assert_true(absf(at[i].z) + HutRoom.BOARD.x * 0.5 < HutRoom.SIZE.z * 0.5, "board %d is on the wall" % i)
+		for j in i:
+			assert_true(absf(at[i].z - at[j].z) >= HutRoom.BOARD.x + 0.03 or absf(at[i].y - at[j].y) >= HutRoom.BOARD.y + 0.03, "boards %d and %d are apart" % [j, i])
+	room.free()

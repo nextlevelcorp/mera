@@ -52,3 +52,13 @@ func test_a_near_hill_meets_a_far_range_without_an_upright_edge() -> void:
 			if Horizon.elevation(prof, b) > 0.0 and Horizon.elevation(prof, b + 1) > 0.0:
 				worst = maxf(worst, absf(Horizon.soft_dist(prof, b) - Horizon.soft_dist(prof, posmod(b + 1, 360))))
 		assert_true(worst < 9.0, "%s: at most a slow change per degree (%.1f km)" % [id, worst])
+
+
+func test_teide_stands_across_the_water_from_la_gomera() -> void:
+	var elev: Array = Horizon.profile("gomera_cueva")["elev_mrad"]
+	var top := 60
+	for b in range(40, 100):
+		if float(elev[b]) > float(elev[top]):
+			top = b
+	assert_true(absi(top - 66) <= 3, "Teide's peak bears 66 degrees from San Sebastián: %d" % top)
+	assert_true(float(elev[top]) > 60.0 and float(elev[top]) < 76.0, "3,715 m at 50 km, less the curve of the earth: %.1f mrad" % float(elev[top]))

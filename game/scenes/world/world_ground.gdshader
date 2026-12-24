@@ -10,6 +10,7 @@ uniform int paving = 0;         // WorldArea.PAVINGS
 uniform float mean_light = 0.62;  // the tile's own mean
 uniform vec3 shore = vec3(0.0);   // sand: 1 where its left, right and lower side meet the sea
 uniform vec3 dry_m = vec3(0.0);   // where those sides lie, metres
+uniform vec4 ground : source_color = vec4(0.0);   // alpha 1: the tile in this colour (black sand, basalt)
 uniform float rained = 0.0;       // rain: the stones darken, puddles lie in the low patches
 uniform vec3 sky : source_color = vec3(0.60, 0.67, 0.74);   // what the puddles mirror
 varying vec2 art;
@@ -30,7 +31,7 @@ void fragment() {
 	vec4 tile = texture(TEXTURE, UV);
 	vec2 p = (floor(art) + origin_px + 0.5) / 16.0;   // metres
 	float grain = dot(tile.rgb, vec3(0.3, 0.59, 0.11)) / mean_light;
-	vec3 c = tile.rgb;
+	vec3 c = ground.a > 0.5 ? ground.rgb * grain : tile.rgb;
 	if (paving == 1) {          // granite setts, laid in fans
 		vec2 cell = vec2(p.x + (mod(floor(p.y / 1.5), 2.0) < 0.5 ? 0.0 : 1.5), p.y);
 		vec2 q = vec2(mod(cell.x, 3.0) - 1.5, mod(cell.y, 1.5));

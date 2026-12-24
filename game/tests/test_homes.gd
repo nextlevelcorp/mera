@@ -51,7 +51,7 @@ func test_a_newcomer_chooses_once_and_an_old_angler_is_never_asked() -> void:
 func test_the_picker_counts_the_shores_that_open_by_travelling() -> void:
 	var away := Homes.elsewhere(Db.database(), Db.constants())
 	assert_eq(away[0], Db.database()["spot"].size() - Homes.all(Db.constants()).size(), "every other spot")
-	assert_true(away[1] >= 2, "more than one country: %d" % away[1])
+	assert_eq(away[1], 5, "Turkey, Spain, Italy, Portugal and Greece: the Canary Islands have their own chart and are Spain")
 
 
 func test_todays_water_visits_every_home_shore() -> void:

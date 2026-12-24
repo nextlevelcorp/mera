@@ -273,6 +273,23 @@
     "money": 420,
     "items": {"spin_minnow": 3}
    }
+  },
+  {
+   "id": "gomera_abuela",
+   "spot": "gomera_port",
+   "species": "vieja",
+   "length_cm": 57,
+   "name_key": "LEGEND_GOMERA_ABUELA",
+   "story_key": "LEGEND_GOMERA_ABUELA_STORY",
+   "position": "gomera_rocks",
+   "slot": "day",
+   "rig": "bottom",
+   "tellers": {"who": "nayra", "where": "airam", "when": "yaiza", "how": "tano"},
+   "fight": {"strength": 11, "stamina": 11, "teeth": 9},
+   "reward": {
+    "money": 380,
+    "items": {"shrimp": 15}
+   }
   }
  ]
 }

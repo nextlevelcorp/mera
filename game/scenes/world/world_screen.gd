@@ -931,6 +931,8 @@ func _build_art() -> void:
 		stone.set_shader_parameter("origin_px", ground.position)
 		stone.set_shader_parameter("shore", shore)
 		stone.set_shader_parameter("dry_m", Vector3(rect.position.x, rect.end.x, rect.end.y))
+		if r["look"] == Stage3D.VOLCANIC:
+			stone.set_shader_parameter("ground", WorldPainter.BLACK_SAND if kind == "beach" else WorldPainter.BASALT)
 		if kind in ["plaza", "walkway"]:
 			stone.set_shader_parameter("paving", WorldArea.PAVINGS.find(area.paving))
 		ground.material = stone
@@ -1229,7 +1231,7 @@ func _draw_floor() -> void:
 				if r["look"] == "steps":
 					WorldPainter.steps(_floor, r["rect"])
 			"rocks":
-				WorldPainter.rock_edge(_floor, r["rect"], int(r["seed"]))
+				WorldPainter.rock_edge(_floor, r["rect"], int(r["seed"]), WorldPainter.BASALT_LIT if r["look"] == Stage3D.VOLCANIC else Color.WHITE)
 	var sun := _shade()
 	if sun != Vector2.ZERO:
 		for th: StreetThing in _things:
@@ -1377,6 +1379,12 @@ func _draw_item(ci: Node2D, kind: String, data: Variant) -> void:
 					WorldPainter.wind_rose(ci, fp)
 				"cliff":
 					WorldPainter.cliff(ci, fp, int(data["seed"]))
+				"lava_cliff":
+					WorldPainter.cliff(ci, fp, int(data["seed"]), WorldPainter.LAVA)
+				"torre_conde":
+					WorldPainter.torre_conde(ci, fp, int(data["seed"]))
+				"canary_town":
+					WorldPainter.canary_town(ci, fp, int(data["seed"]), lit)
 				"white_village":
 					WorldPainter.white_village(ci, fp, int(data["seed"]), lit)
 				"rhino_statue":

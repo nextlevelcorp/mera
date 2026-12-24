@@ -12,7 +12,7 @@ signal closed
 ## the step inside.
 const LOOKS := {
 	"door": [Vector3(0.0, 1.50, 2.0), Vector3(0.0, 1.25, -2.0), 58.0],
-	"wall": [Vector3(-0.15, 1.62, 0.0), Vector3(-2.6, 1.50, 0.0), 50.0],
+	"wall": [Vector3(0.05, 1.56, 0.0), Vector3(-2.6, 1.42, 0.0), 50.0],
 	"tank": [Vector3(0.0, 1.33, 0.32), Vector3(0.0, 1.20, -1.6), 41.0],
 	"shelf": [Vector3(0.15, 1.58, 0.0), Vector3(2.6, 1.55, 0.0), 47.0],
 }

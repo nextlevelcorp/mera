@@ -3,7 +3,8 @@ extends SceneTree
 ## (Fish3D): side on for the album, the catch card and the bait board, and
 ## from above for the bucket. Needs a display (xvfb-run is enough):
 ##   godot --path game --rendering-driver opengl3 --script ../tools/fish/render_pictures.gd
-## Writes game/assets/fish/pic/ID.webp and ID_top.webp.
+## Writes game/assets/fish/pic/ID.webp and ID_top.webp; with ids after "--",
+## only theirs.
 
 const OVER := 3   ## drawn this much larger, then reduced
 
@@ -17,7 +18,10 @@ func _go() -> void:
 	DirAccess.make_dir_recursive_absolute(out)
 	var side := _studio(Vector2i(640, 320), FishPicture.FRAME.y)
 	var top := _studio(Vector2i(320, 160), FishPicture.FRAME.y)
+	var only := OS.get_cmdline_user_args()
 	for id: String in FishModel.looks()["species"]:
+		if not only.is_empty() and not id in only:
+			continue
 		# A squid lies on its side: its fins would be seen edge on.
 		var back := Vector3(0.0, 0.45, 0.9) if FishModel.of(id).is_squid() else Vector3.UP
 		await _shoot(side, id, back, Vector2i(640, 320), out + id + ".webp")

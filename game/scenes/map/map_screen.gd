@@ -20,7 +20,7 @@ const CARD_W := 392.0
 const FLY_S := 1.1
 const FISH_PER_ROW := 5
 ## Where a country's name stands, [lat, lon], clear of its places (design fill).
-const NAMES := {"TR": [38.5, 30.0], "GR": [36.0, 21.3], "IT": [42.7, 12.6], "ES": [40.1, -3.6], "PT": [41.0, -8.0]}
+const NAMES := {"TR": [38.9, 34.0], "GR": [36.0, 21.3], "IT": [42.7, 12.6], "ES": [40.1, -3.6], "PT": [41.0, -8.0], "IC": [29.6, -17.6]}
 
 var country := ""            ## "" with the whole coast in view
 var selected := ""           ## the place whose card is open
@@ -347,6 +347,12 @@ func _read_places() -> void:
 		_state[s["id"]] = MapModel.place_state(Db.database(), Db.constants(), Profile.save, npcs, Quests.all(), s["id"], today)
 
 
+## The name on a tab, the chart and the opening: a region's rules carry the
+## region's own name after the comma ("Spain, Andalusia").
+static func country_name(c: Dictionary) -> String:
+	return String(TranslationServer.translate(c["name_key"])).get_slice(",", 0)
+
+
 ## One tab per country, from west to east as they lie, each with a bar of how
 ## many of its species are in the log.
 func _build_tabs() -> void:
@@ -355,7 +361,7 @@ func _build_tabs() -> void:
 	var log: Dictionary = Profile.save.get("log", {})
 	for c: Dictionary in list:
 		var b := Button.new()
-		b.text = tr(c["name_key"])
+		b.text = country_name(c)
 		b.name = String(c["country"])
 		b.toggle_mode = true
 		b.focus_mode = Control.FOCUS_NONE
@@ -402,7 +408,7 @@ func _draw_pins() -> void:
 		for c: Dictionary in MapModel.countries(Db.database()):
 			if NAMES.has(c["country"]):
 				var at := chart.to_screen(MapModel.chart_xy(NAMES[c["country"]][0], NAMES[c["country"]][1]))
-				var name := tr(c["name_key"]).get_slice(",", 0)
+				var name := country_name(c)
 				var w := font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
 				_pins.draw_string_outline(font, at - Vector2(w * 0.5, -8), name, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, 8, Color(UiTheme.PEARL, 0.65 * (1.0 - near)))
 				_pins.draw_string(font, at - Vector2(w * 0.5, -8), name, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(UiTheme.INK, 0.8 * (1.0 - near)))

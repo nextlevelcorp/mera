@@ -1098,6 +1098,66 @@
      "cast": 12
     }
    }
+  },
+  {
+   "id": "nayra_viejas",
+   "giver": "nayra",
+   "title_key": "QUEST_NAYRA_VIEJAS_TITLE",
+   "ask_key": "QUEST_NAYRA_VIEJAS_ASK",
+   "thanks_key": "QUEST_NAYRA_VIEJAS_THANKS",
+   "need": {
+    "species": "vieja",
+    "count": 2
+   },
+   "reward": {
+    "money": 150,
+    "items": {
+     "shrimp": 10
+    },
+    "xp": {
+     "strike": 12
+    }
+   }
+  },
+  {
+   "id": "nayra_colours",
+   "giver": "nayra",
+   "title_key": "QUEST_NAYRA_COLOURS_TITLE",
+   "ask_key": "QUEST_NAYRA_COLOURS_ASK",
+   "thanks_key": "QUEST_NAYRA_COLOURS_THANKS",
+   "need": {
+    "species": "pejeverde",
+    "count": 3
+   },
+   "reward": {
+    "money": 90,
+    "items": {
+     "shrimp": 10
+    },
+    "xp": {
+     "cast": 12
+    }
+   }
+  },
+  {
+   "id": "airam_bicuda",
+   "giver": "airam",
+   "title_key": "QUEST_AIRAM_BICUDA_TITLE",
+   "ask_key": "QUEST_AIRAM_BICUDA_ASK",
+   "thanks_key": "QUEST_AIRAM_BICUDA_THANKS",
+   "need": {
+    "species": "bicuda",
+    "count": 1
+   },
+   "reward": {
+    "money": 190,
+    "items": {
+     "spin_minnow": 2
+    },
+    "xp": {
+     "cast": 14
+    }
+   }
   }
  ]
 }

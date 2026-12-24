@@ -55,8 +55,9 @@ var lamp_first := 7.0
 var lamp_step := 20.0
 var lamp_height := 5.2
 var near_at := Vector3(-3.0, 4.2, -1.2)   ## the light near the angler: lights the hands, the rod and the near edge
-var look := ""                      ## a variant of the kind (Rocks3D: "armour"), set by make()
+var look := ""                      ## a variant of the kind (look_of), set by make()
 var foot := Vector2(0.05, 0.35)      ## where a fish comes up clear of the place: to the side, and past the edge
+const VOLCANIC := "volcanic"        ## the look of black sand and black rock (look_of)
 var rail_h := 0.0                   ## the height of a rail to lay a rod on; 0: the anglers bring a rod holder
 
 var _people: Array[Node3D] = []
@@ -72,7 +73,7 @@ var lights_enabled := true
 
 
 ## The stage of a kind (KINDS), or null for "" or an unknown kind. look
-## picks a variant where a kind has one (the rocks: "armour").
+## picks a variant where a kind has one (look_of).
 static func make(stage_kind: String, stage_look: String = "") -> Stage3D:
 	match stage_kind:
 		"bridge":
@@ -82,10 +83,21 @@ static func make(stage_kind: String, stage_look: String = "") -> Stage3D:
 		"boat":
 			return Boat3D.new()
 		"beach":
-			return Beach3D.new()
+			return Beach3D.new(stage_look)
 		"rocks":
-			return Rocks3D.new(stage_look == Rocks3D.ARMOUR)
+			return Rocks3D.new(stage_look)
 	return null
+
+
+## The look of a position's stage from its structure_tags: VOLCANIC for a
+## beach or rocks tagged as volcanic, rock armour as Rocks3D.look_for, else "".
+static func look_of(stage_kind: String, tags: Array) -> String:
+	if not stage_kind in ["beach", "rocks"]:
+		return ""
+	for tag: String in tags:
+		if tag.to_lower().contains(VOLCANIC):
+			return VOLCANIC
+	return Rocks3D.look_for(tags) if stage_kind == "rocks" else ""
 
 
 func build() -> void:

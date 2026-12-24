@@ -1,0 +1,483 @@
+{
+ "id": "gomera_port",
+ "spot_id": "gomera_port",
+ "design_fill": true,
+ "note": "Layout is a design fill, not to scale: San Sebastián de La Gomera seen from the sea, looking north-west, so south-west is at the left and north-east at the right. At the left the town beach; behind it the Torre del Conde (1447-1450) in its park; in the middle the marina and the harbour breakwater where the ferries come in; at the right the lava cliff, the rocks and La Cueva, the smaller beach of black sand that faces Tenerife. Placed for recognition in their order along the shore, not at their real distance (en.wikipedia.org/wiki/San_Sebastián_de_La_Gomera, Torre_del_Conde; lagomera.travel; spain.info). The houses, the palms, the boats and the people are design fills.",
+ "size_m": [
+  110.0,
+  76.0
+ ],
+ "px_per_m": 16.0,
+ "paving": "clay",
+ "start_m": [
+  50.0,
+  19.0
+ ],
+ "backdrop": "mountains",
+ "rects": [
+  {
+   "kind": "building",
+   "rect": [
+    0.0,
+    0.0,
+    22.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "canary_town",
+   "seed": 3
+  },
+  {
+   "kind": "building",
+   "rect": [
+    22.0,
+    0.0,
+    22.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "torre_conde",
+   "seed": 4
+  },
+  {
+   "kind": "building",
+   "rect": [
+    44.0,
+    0.0,
+    30.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "canary_town",
+   "seed": 8
+  },
+  {
+   "kind": "building",
+   "rect": [
+    74.0,
+    0.0,
+    36.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "lava_cliff",
+   "seed": 5
+  },
+  {
+   "kind": "road",
+   "rect": [
+    0.0,
+    6.0,
+    110.0,
+    6.0
+   ],
+   "blocked": true
+  },
+  {
+   "kind": "plaza",
+   "rect": [
+    0.0,
+    12.0,
+    110.0,
+    14.0
+   ],
+   "blocked": false
+  },
+  {
+   "kind": "water",
+   "rect": [
+    0.0,
+    26.0,
+    110.0,
+    50.0
+   ],
+   "blocked": true
+  },
+  {
+   "kind": "beach",
+   "rect": [
+    3.0,
+    25.0,
+    26.0,
+    9.0
+   ],
+   "blocked": false,
+   "look": "volcanic"
+  },
+  {
+   "kind": "building",
+   "rect": [
+    33.0,
+    31.0,
+    18.0,
+    9.0
+   ],
+   "blocked": true,
+   "look": "moored_boats",
+   "seed": 23
+  },
+  {
+   "kind": "pier",
+   "rect": [
+    56.0,
+    25.0,
+    8.0,
+    41.0
+   ],
+   "blocked": false
+  },
+  {
+   "kind": "building",
+   "rect": [
+    64.0,
+    28.0,
+    2.5,
+    29.0
+   ],
+   "blocked": true,
+   "look": "armour_blocks",
+   "seed": 12
+  },
+  {
+   "kind": "rocks",
+   "rect": [
+    75.0,
+    25.0,
+    10.0,
+    22.0
+   ],
+   "blocked": false,
+   "seed": 27,
+   "look": "volcanic"
+  },
+  {
+   "kind": "beach",
+   "rect": [
+    88.0,
+    25.0,
+    20.0,
+    10.0
+   ],
+   "blocked": false,
+   "look": "volcanic"
+  }
+ ],
+ "rails": [],
+ "lamps_m": [
+  [
+   2.0,
+   25.0
+  ],
+  [
+   31.0,
+   25.0
+  ],
+  [
+   43.0,
+   25.0
+  ],
+  [
+   54.0,
+   25.0
+  ],
+  [
+   70.0,
+   25.0
+  ],
+  [
+   87.0,
+   25.0
+  ]
+ ],
+ "markers": [
+  {
+   "position_id": "gomera_mole",
+   "pos_m": [
+    63.3,
+    62.0
+   ],
+   "facing": "E"
+  },
+  {
+   "position_id": "gomera_rocks",
+   "pos_m": [
+    84.3,
+    42.0
+   ],
+   "facing": "E"
+  },
+  {
+   "position_id": "gomera_cueva",
+   "pos_m": [
+    107.3,
+    31.0
+   ],
+   "facing": "E"
+  }
+ ],
+ "shops": [
+  {
+   "id": "fishmonger",
+   "pos_m": [
+    46.0,
+    18.0
+   ]
+  },
+  {
+   "id": "tackle",
+   "pos_m": [
+    70.0,
+    18.0
+   ]
+  }
+ ],
+ "traffic": {
+  "axis": "x",
+  "trams": false,
+  "car_lanes": [
+   [
+    7.6,
+    1.0
+   ],
+   [
+    10.4,
+    -1.0
+   ]
+  ]
+ },
+ "ferry_lanes": [
+  [
+   72.0,
+   1.0
+  ]
+ ],
+ "signs": [
+  {
+   "pos_m": [
+    27.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_TORRE_CONDE"
+  },
+  {
+   "pos_m": [
+    60.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_GOMERA_PORT"
+  },
+  {
+   "pos_m": [
+    92.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_LA_CUEVA"
+  }
+ ],
+ "pigeons_m": [
+  34.0,
+  14.0,
+  8.0,
+  4.0
+ ],
+ "gulls_m": [
+  [
+   18.0,
+   48.0
+  ],
+  [
+   42.0,
+   54.0
+  ],
+  [
+   70.0,
+   52.0
+  ],
+  [
+   96.0,
+   50.0
+  ],
+  [
+   60.0,
+   72.0
+  ]
+ ],
+ "entries_m": [
+  [
+   1.5,
+   19.0
+  ],
+  [
+   108.5,
+   19.0
+  ]
+ ],
+ "lanes_y": [
+  19.0
+ ],
+ "look_ahead_m": 7.0,
+ "ways": [],
+ "props": [
+  {
+   "kind": "planter",
+   "pos_m": [
+    4.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "tea_table",
+   "pos_m": [
+    10.0,
+    13.7
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    16.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    22.0,
+    13.5
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    38.0,
+    13.5
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    42.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "tea_table",
+   "pos_m": [
+    53.0,
+    13.7
+   ]
+  },
+  {
+   "kind": "bike",
+   "pos_m": [
+    59.0,
+    13.6
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    64.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    76.0,
+    13.5
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    82.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bike",
+   "pos_m": [
+    88.0,
+    13.6
+   ]
+  },
+  {
+   "kind": "bin",
+   "pos_m": [
+    94.0,
+    13.3
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    100.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    105.0,
+    13.5
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    35.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    39.5,
+    25.6
+   ]
+  },
+  {
+   "kind": "bin",
+   "pos_m": [
+    47.0,
+    25.5
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    50.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "crates",
+   "pos_m": [
+    58.0,
+    40.0
+   ]
+  },
+  {
+   "kind": "bollard",
+   "pos_m": [
+    57.0,
+    33.0
+   ]
+  },
+  {
+   "kind": "bollard",
+   "pos_m": [
+    57.0,
+    49.0
+   ]
+  },
+  {
+   "kind": "crates",
+   "pos_m": [
+    58.6,
+    57.0
+   ]
+  }
+ ]
+}
