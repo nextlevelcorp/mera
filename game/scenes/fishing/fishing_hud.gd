@@ -16,6 +16,7 @@ var scr: FishingScreen
 var motion_chip: Button
 var mon_label: Label
 var depth_label: Label
+var cast_card: CastCard   ## what is right and wrong with the bait in the water
 var mon_pull: ProgressBar
 var mon_jig: ProgressBar
 var reel_pressed := false
@@ -149,6 +150,9 @@ func _build_hud() -> void:
 	toast_label.visible = false
 	column.add_child(toast_label)
 
+	cast_card = CastCard.new()
+	cast_card.visible = false
+	add_child(cast_card)
 	name_card = NameCard.new()
 	add_child(name_card)
 

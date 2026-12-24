@@ -1,0 +1,118 @@
+class_name CastCheck
+extends RefCounted
+## What is right and wrong with the bait in the water, for the card beside it
+## (2026-12-24, the owner: "the game should teach which fish is caught when,
+## with which bait and where; catching a fish should work by that logic").
+## The three questions of the angler's year (YearLessons) asked of a real
+## cast: is this the fish's hour, is this its bait, is the bait where it
+## feeds. Read from the same functions the bite uses, so the card and the
+## water agree. Pure.
+
+## What the bait must reach of the depth the fish feeds at (CatchModel.attraction's G).
+const REACHES := 0.5
+const LAYER_STEPS := 40
+
+
+## The fish to talk about, for a CatchModel context: the likeliest one here
+## now that this bait suits; else the one it would suit at a better hour,
+## because the bait says what the angler is after; else the likeliest one here
+## now, and the bait is wrong. {species_id, hour, bait
+## (true when right), best_slot, better (Baiting.best_for's entry, one in the
+## bag first)}, or {} when nothing of the place feeds this month.
+static func pick(db: Dictionary, k: Dictionary, ctx: Dictionary, save: Dictionary) -> Dictionary:
+	var cond: Dictionary = ctx["conditions"]
+	var month := int(cond["month"])
+	var item: Dictionary = (ctx["lure"] as Dictionary).duplicate()
+	if Presentation.is_float(item):
+		item["run_depth_max_m"] = 99.0   # a float can be set to any depth
+	var deep := 0.0
+	for p: Dictionary in ctx["position"]["depth_profile"]:
+		deep = maxf(deep, float(p["depth_m"]))
+	var other := {}
+	var later := {}
+	var later_chance := float(k["ALMANAC_SOME"])
+	for row: Dictionary in Almanac.today(db, k, ctx["spot"], month, cond["slot"], cond.get("weather", "clear"))["species"]:
+		var sp := _species(db, row["species_id"])
+		if float(sp["feeding_depth_min_m"]) >= deep or Almanac.is_closed(Almanac.closed_dates(row["closed_season"]), 15, month):
+			continue
+		var suits := Baiting.fit_of(k, item, sp) >= Baiting.GOOD_FOR_FIT
+		if float(row["chance"]) >= float(k["ALMANAC_SOME"]):
+			if suits:
+				return _of(db, k, sp, row, save, true, true)
+			if other.is_empty():
+				other = _of(db, k, sp, row, save, true, false)
+		elif suits:
+			for e: Dictionary in ctx["spot"]["species"]:
+				if e["species_id"] == sp["id"]:
+					var chance := Almanac.chance_of(k, e, sp, month, {"slot": row["best_slot"], "weather": "clear"})
+					if chance >= later_chance:
+						later_chance = chance
+						later = _of(db, k, sp, row, save, false, true)
+	return other if later.is_empty() else later
+
+
+## Where the bait hangs for that fish: "right", "deeper" or "higher" (where
+## the fish lies), or "farther" when the water under it is too shallow.
+static func depth(k: Dictionary, ctx: Dictionary, sp: Dictionary, depth_m: float, water_m: float) -> String:
+	var env := CatchModel.environment(k, ctx["spot"], ctx["position"], ctx["conditions"])
+	if float(CatchModel.presence(k, sp, ctx["spot"], ctx["position"], ctx["conditions"], env, water_m)["D"]) <= 0.0:
+		return "farther"
+	var play: Dictionary = (ctx["play"] as Dictionary).duplicate()
+	play["lure_depth_m"] = depth_m
+	var at := CatchModel.attraction(k, sp, ctx["lure"], play, env, water_m)
+	if float(at["G"]) >= REACHES:
+		return "right"
+	return "deeper" if depth_m < float(at["inputs"]["feeding_from_m"]) else "higher"
+
+
+## From where to where (m) the bait is right in this much water; INF, 0 for
+## nowhere. What the card draws as the fish's layer, so it cannot disagree
+## with the answer.
+static func layer(k: Dictionary, ctx: Dictionary, sp: Dictionary, water_m: float) -> Vector2:
+	var out := Vector2(INF, 0.0)
+	for i in LAYER_STEPS + 1:
+		var d := water_m * i / LAYER_STEPS
+		if depth(k, ctx, sp, d, water_m) == "right":
+			out = Vector2(minf(out.x, d), d)
+	return out
+
+
+## The one thing to do now, as a translation key: the hour first, then the
+## bait, then the depth, each in the words of the tackle in hand.
+static func say(check: Dictionary, lure: Dictionary, where: String) -> String:
+	if not check["hour"]:
+		return "CHECK_HOUR"
+	if not check["bait"]:
+		return "CHECK_BAIT"
+	if where == "right":
+		return "CHECK_WAIT"
+	if where == "farther":
+		return "CHECK_FARTHER"
+	if Presentation.is_float(lure):
+		return "CHECK_FLOAT_DEEPER" if where == "deeper" else "CHECK_FLOAT_HIGHER"
+	if Presentation.is_bottom(lure):
+		return "CHECK_BAIT"   # it lies on the bed and stays there
+	if float(lure["sink_rate_m_per_s"]) > 0.0:
+		return "CHECK_SINK" if where == "deeper" else "CHECK_REEL_UP"
+	return "CHECK_FASTER" if where == "deeper" else "CHECK_SLOWER"
+
+
+static func _of(db: Dictionary, k: Dictionary, sp: Dictionary, row: Dictionary, save: Dictionary, hour: bool, bait: bool) -> Dictionary:
+	var best := Baiting.best_for(db, k, sp)
+	var better: Dictionary = best[0] if not best.is_empty() else {}
+	var have := {}
+	for o: Dictionary in Baiting.options(db, save):
+		if int(o["stock"]) > 0:
+			have[o["item_id"]] = true
+	for b: Dictionary in best:
+		if have.has(b["item_id"]):
+			better = b
+			break
+	return {"species_id": sp["id"], "hour": hour, "bait": bait, "best_slot": row["best_slot"], "better": better}
+
+
+static func _species(db: Dictionary, id: String) -> Dictionary:
+	for sp: Dictionary in db["species"]:
+		if sp["id"] == id:
+			return sp
+	return {}
