@@ -9,6 +9,7 @@ extends Stage3D
 
 const EDGE_Z := 0.6
 const LENGTH := 120.0
+const BLACK_SAND := Color(0.20, 0.225, 0.27)   ## on the light sand of the texture (design fill)
 const SLOPE := 0.12          ## rise of the sand per metre
 const WASH_S := 7.0          ## seconds for the wash to run up and back
 const WASH_RUN := 1.75       ## how far up the sand the wash runs (m)
@@ -17,8 +18,9 @@ const SEABED_M := 7.0        ## how far past the water line the sand goes on, se
 var _sand_mat: Material
 
 
-func _init() -> void:
+func _init(stage_look: String = "") -> void:
 	kind = "beach"
+	look = stage_look
 	edge_z = EDGE_Z
 	ready_yaw = 0.6
 	length = LENGTH
@@ -35,6 +37,8 @@ func waterline_z() -> float:
 
 func _build_surface() -> void:
 	_sand_mat = sand_material()
+	if look == VOLCANIC and _sand_mat is ShaderMaterial:
+		(_sand_mat as ShaderMaterial).set_shader_parameter("tint", BLACK_SAND)
 	# The slope: one slab through the edge, going on under the shallows until
 	# the sea over it is opaque. The wet sand and the wash are drawn on it
 	# (sand.gdshader).

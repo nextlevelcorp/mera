@@ -1268,3 +1268,33 @@ BACKUP_FOUND,The code holds: %s,Kodun içindeki: %s,El código contiene: %s,O c�
 BACKUP_REPLACES,It takes the place of the save on this phone.,Bu telefondaki kaydın yerine geçer.,Ocupará el lugar de la partida de este teléfono.,Vai ocupar o lugar da partida deste telemóvel.
 BACKUP_YES,Use this save,Bu kaydı kullan,Usar esta partida,Usar esta partida
 BACKUP_NO,Keep mine,Benimki kalsın,Quedarme con la mía,Ficar com a minha
+SPECIES_PARROTFISH,Parrotfish,İskaroz,Vieja,Veja
+SPECIES_BLACKTAIL_COMBER,Blacktail comber,Kara kuyruklu hani,Cabrilla negra,Garoupa
+SPECIES_ORNATE_WRASSE,Ornate wrasse,Yeşil gün balığı,Pejeverde,Bodião-verde
+SPECIES_YELLOWMOUTH_BARRACUDA,Yellowmouth barracuda,Barakuda,Bicuda,Bicuda
+SPECIES_POMPANO,Pompano,Yaladerma,Palometa,Sereia-camochilo
+SPECIES_SALEMA,Salema,Sarpa,Salema,Salema
+JUR_ES_CN,"Canary Islands, Spain","Kanarya Adaları, İspanya","Canarias, España","Canárias, Espanha"
+WIND_ALISIOS,trade wind,alize,alisio,alísio
+SPOT_ES_GOMERA,La Gomera,La Gomera,La Gomera,La Gomera
+POS_ES_GOMERA_MOLE,Harbour breakwater,Liman dalgakıranı,Dique del puerto,Quebra-mar do porto
+POS_ES_GOMERA_ROCKS,Black rocks,Kara kayalar,Rocas negras,Rochas negras
+POS_ES_GOMERA_CUEVA,La Cueva beach,La Cueva kumsalı,Playa de la Cueva,Praia de La Cueva
+NPC_NAYRA,Nayra,Nayra,Nayra,Nayra
+NPC_AIRAM,Airam,Airam,Airam,Airam
+NPC_YAIZA,Yaiza,Yaiza,Yaiza,Yaiza
+NPC_TANO,Tano,Tano,Tano,Tano
+WORLD_SIGN_TORRE_CONDE,Torre del Conde,Torre del Conde,Torre del Conde,Torre del Conde
+WORLD_SIGN_GOMERA_PORT,Port,Liman,Puerto,Porto
+WORLD_SIGN_LA_CUEVA,La Cueva,La Cueva,La Cueva,La Cueva
+LEGEND_GOMERA_ABUELA,La Abuela,La Abuela,La Abuela,La Abuela
+LEGEND_GOMERA_ABUELA_STORY,"Vieja means old lady, and this one is everybody's grandmother. She has grazed the same black rock since before the ferry had a name.",Adı ihtiyar kadın demek; bu da hepsinin ninesi. Vapurun daha adı yokken de aynı kara kayada otluyordu.,"Todas se llaman vieja, pero esta es la abuela de todas. Pace en la misma roca negra desde antes de que el ferry tuviera nombre.","Todas se chamam velha, mas esta é a avó de todas. Pasta na mesma rocha preta desde antes de o ferry ter nome."
+QUEST_NAYRA_VIEJAS_TITLE,Two old ladies,İki ihtiyar,Dos viejas,Duas velhas
+QUEST_NAYRA_VIEJAS_ASK,"Here the parrotfish is called vieja, the old lady, and she is our Sunday lunch: boiled, with wrinkled potatoes. Bring me two. By day she grazes on the rocks.","Burada iskaroza vieja derler, ihtiyar kadın demek; pazar yemeğimiz odur: haşlanır, buruşuk patatesle yenir. Bana iki tane getir. Gündüz kayalarda otlar.",La vieja es nuestra comida de los domingos: sancochada y con papas arrugadas. Tráeme dos. De día pace en las rocas.,"Aqui a veja é o almoço de domingo: cozida, com batatas enrugadas. Traz-me duas. De dia pasta nas rochas."
+QUEST_NAYRA_VIEJAS_THANKS,"Two fine ladies! Look at that beak: she scrapes the rock itself. Take these shrimp, she never says no to one.","İki güzel ihtiyar! Şu gagaya bak: kayanın kendisini kazır. Al şu karidesleri, hiç hayır demez.","¡Dos buenas viejas! Mira ese pico: raspa la propia roca. Toma estas gambas, nunca dice que no.","Duas belas velhas! Olha para esse bico: raspa a própria rocha. Leva estes camarões, ela nunca diz que não."
+QUEST_NAYRA_COLOURS_TITLE,The whole paint box,Boya kutusu,La caja de pinturas,A caixa de tintas
+QUEST_NAYRA_COLOURS_ASK,"My niece paints every fish she sees and has no colours left but these. Bring her three ornate wrasses: green, blue and red in one coat.","Yeğenim gördüğü her balığın resmini yapar, bir tek bunun renkleri eksik. Ona üç yeşil gün balığı getir: yeşil, mavi, kırmızı, hepsi bir arada.","Mi sobrina pinta todos los peces que ve y solo le faltan estos colores. Tráele tres pejeverdes: verde, azul y rojo en un solo traje.","A minha sobrinha pinta todos os peixes que vê e só lhe faltam estas cores. Traz-lhe três bodiões-verdes: verde, azul e vermelho num só fato."
+QUEST_NAYRA_COLOURS_THANKS,"She has run off to paint already! Small mouth, small bait: that is all there is to it.","Koştu, boyamaya başladı bile! Küçük ağza küçük yem: bütün sırrı bu.","¡Ya se ha ido corriendo a pintar! Boca pequeña, cebo pequeño: no hay más secreto.","Já foi a correr pintar! Boca pequena, isco pequeno: não há outro segredo."
+QUEST_AIRAM_BICUDA_TITLE,Teeth at dusk,Alacakaranlıkta dişler,Dientes al anochecer,Dentes ao anoitecer
+QUEST_AIRAM_BICUDA_ASK,"A barracuda has cut my line twice this week. Land one for me. They hunt small fish off the breakwater when the light goes, so mind the teeth.",Bir barakuda bu hafta misinamı iki kere kesti. Benim için bir tane çıkar. Işık azalınca dalgakıranın önünde küçük balık kovalarlar; dişlerine dikkat.,Una bicuda me ha cortado el hilo dos veces esta semana. Sácame una. Cazan pececillos frente al dique cuando se va la luz; cuidado con los dientes.,Uma bicuda cortou-me a linha duas vezes esta semana. Tira uma por mim. Caçam peixinhos junto ao quebra-mar quando a luz se vai; cuidado com os dentes.
+QUEST_AIRAM_BICUDA_THANKS,"Look at those teeth! Now I sleep in peace. Take these minnows, she would have eaten them anyway.","Şu dişlere bak! Artık rahat uyurum. Bu maketler senin olsun, nasıl olsa o yiyecekti.","¡Mira qué dientes! Ahora sí que duermo tranquilo. Toma estos minnows, se los habría comido ella.","Olha para aqueles dentes! Agora já durmo descansado. Leva estes minnows, ela tê-los-ia comido de qualquer maneira."

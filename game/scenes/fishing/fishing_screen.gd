@@ -1852,7 +1852,7 @@ func _ready_yaw() -> float:
 func apply_stage() -> void:
 	if _water:
 		var tags: Array = _ctx["position"].get("structure_tags", []) if not _ctx.is_empty() else []
-		_water.set_stage(stage_kind(), Rocks3D.look_for(tags) if stage_kind() == "rocks" else "")
+		_water.set_stage(stage_kind(), Stage3D.look_of(stage_kind(), tags))
 		if not _ctx.is_empty():
 			_water.set_horizon(Horizon.profile(String(_ctx["position"]["id"])), String(_ctx["position"]["facing"]))
 		if _water.stage and not _water.stage.people_at.is_empty():   # a boat has no neighbours

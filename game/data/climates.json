@@ -281,5 +281,24 @@
     }
    }
   }
+ },
+ {
+  "id": "gomera",
+  "rain_days_by_month": [3.0, 2.5, 2.0, 1.0, 0.3, 0.0, 0.0, 0.0, 0.7, 1.8, 2.5, 3.5],
+  "gale_name_key": "WIND_ALISIOS",
+  "gale_dir": "NE",
+  "gale_days_by_month": [1, 1, 1.5, 2, 2.5, 3.5, 5, 4.5, 2, 1, 1, 1],
+  "provenance": {
+   "default": {
+    "design_fill": true,
+    "note": "Monthly rain days: Wikipedia gives at most 18 days with rain a year for San Sebastián de La Gomera (https://en.wikipedia.org/wiki/San_Sebasti%C3%A1n_de_La_Gomera, accessed 2026-12-24); how they fall over the months, most of them from October to March, is the game's."
+   },
+   "fields": {
+    "gale_dir": {
+     "source": "The north-easterly trade wind prevails over the Canary Islands and is stronger in summer: Climate Dynamics (2017), https://doi.org/10.1007/s00382-017-3861-0 (search extract). The days a month are the game's",
+     "accessed": "2026-12-24"
+    }
+   }
+  }
  }
 ]

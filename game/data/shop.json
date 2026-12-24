@@ -12,7 +12,13 @@
   "sargoz": 200,
   "karagoz": 180,
   "mirmir": 200,
-  "melanur": 120
+  "melanur": 120,
+  "vieja": 240,
+  "bicuda": 190,
+  "cabrilla": 170,
+  "palometa": 150,
+  "salema": 70,
+  "pejeverde": 60
  },
  "default_price_per_kg": 80,
  "lures": [

@@ -5630,5 +5630,327 @@
     }
    }
   }
+ },
+ {
+  "id": "gomera_port",
+  "name_key": "SPOT_ES_GOMERA",
+  "region": "San Sebastián de La Gomera, Canary Islands: the harbour breakwater, black rock and a beach of black sand, with Teide across the water",
+  "jurisdiction": "es_canarias",
+  "climate": "gomera",
+  "lat": 28.09222,
+  "lon": -17.11,
+  "shore_type": "rock",
+  "water_class": "marine",
+  "typical_clarity": 14,
+  "pressure": 8,
+  "access_difficulty": 2,
+  "water_temp_by_month_c": [
+   20.0,
+   19.6,
+   19.5,
+   19.7,
+   20.4,
+   21.3,
+   22.2,
+   23.3,
+   23.9,
+   23.8,
+   22.6,
+   21.1
+  ],
+  "species": [
+   {
+    "species_id": "vieja",
+    "abundance_by_month": [
+     0.8,
+     0.8,
+     0.8,
+     0.85,
+     0.9,
+     0.95,
+     0.95,
+     0.95,
+     0.95,
+     0.9,
+     0.85,
+     0.8
+    ]
+   },
+   {
+    "species_id": "pejeverde",
+    "abundance_by_month": [
+     0.3,
+     0.3,
+     0.3,
+     0.35,
+     0.4,
+     0.45,
+     0.5,
+     0.5,
+     0.5,
+     0.45,
+     0.4,
+     0.3
+    ]
+   },
+   {
+    "species_id": "sargoz",
+    "abundance_by_month": [
+     0.6,
+     0.6,
+     0.55,
+     0.5,
+     0.4,
+     0.35,
+     0.3,
+     0.3,
+     0.35,
+     0.45,
+     0.5,
+     0.55
+    ]
+   },
+   {
+    "species_id": "melanur",
+    "abundance_by_month": [
+     0.22,
+     0.22,
+     0.22,
+     0.22,
+     0.26,
+     0.26,
+     0.26,
+     0.26,
+     0.26,
+     0.26,
+     0.22,
+     0.22
+    ]
+   },
+   {
+    "species_id": "salema",
+    "abundance_by_month": [
+     0.35,
+     0.35,
+     0.4,
+     0.4,
+     0.4,
+     0.35,
+     0.3,
+     0.3,
+     0.35,
+     0.35,
+     0.35,
+     0.35
+    ]
+   },
+   {
+    "species_id": "palometa",
+    "abundance_by_month": [
+     0.04,
+     0.04,
+     0.06,
+     0.1,
+     0.15,
+     0.2,
+     0.25,
+     0.28,
+     0.25,
+     0.18,
+     0.1,
+     0.06
+    ]
+   },
+   {
+    "species_id": "cabrilla",
+    "abundance_by_month": [
+     0.25,
+     0.25,
+     0.25,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.25,
+     0.25
+    ]
+   },
+   {
+    "species_id": "bicuda",
+    "abundance_by_month": [
+     0.08,
+     0.08,
+     0.1,
+     0.12,
+     0.18,
+     0.22,
+     0.25,
+     0.28,
+     0.3,
+     0.28,
+     0.2,
+     0.12
+    ]
+   }
+  ],
+  "positions": [
+   {
+    "id": "gomera_mole",
+    "name_key": "POS_ES_GOMERA_MOLE",
+    "map_x": 0.5,
+    "map_y": 0.5,
+    "facing": "E",
+    "depth_profile": [
+     {
+      "distance_m": 0,
+      "depth_m": 6
+     },
+     {
+      "distance_m": 15,
+      "depth_m": 12
+     },
+     {
+      "distance_m": 40,
+      "depth_m": 18
+     }
+    ],
+    "bottom_type": "mixed",
+    "structure": 12,
+    "structure_tags": [
+     "harbour breakwater",
+     "concrete blocks"
+    ],
+    "exposure_by_wind": {
+     "N": 0.5,
+     "NE": 0.8,
+     "E": 0.9,
+     "SE": 0.8,
+     "S": 0.4,
+     "SW": 0.1,
+     "W": 0.05,
+     "NW": 0.1
+    },
+    "current": 7,
+    "landing_difficulty": 0.6,
+    "stage": "quay",
+    "provenance": {
+     "default": {
+      "design_fill": true
+     }
+    }
+   },
+   {
+    "id": "gomera_rocks",
+    "name_key": "POS_ES_GOMERA_ROCKS",
+    "map_x": 0.5,
+    "map_y": 0.5,
+    "facing": "NE",
+    "depth_profile": [
+     {
+      "distance_m": 0,
+      "depth_m": 3
+     },
+     {
+      "distance_m": 12,
+      "depth_m": 8
+     },
+     {
+      "distance_m": 35,
+      "depth_m": 14
+     }
+    ],
+    "bottom_type": "rock",
+    "structure": 16,
+    "structure_tags": [
+     "volcanic rocks"
+    ],
+    "exposure_by_wind": {
+     "N": 0.6,
+     "NE": 0.9,
+     "E": 0.9,
+     "SE": 0.6,
+     "S": 0.2,
+     "SW": 0.05,
+     "W": 0.05,
+     "NW": 0.2
+    },
+    "current": 7,
+    "landing_difficulty": 0.7,
+    "stage": "rocks",
+    "provenance": {
+     "default": {
+      "design_fill": true
+     }
+    }
+   },
+   {
+    "id": "gomera_cueva",
+    "name_key": "POS_ES_GOMERA_CUEVA",
+    "map_x": 0.5,
+    "map_y": 0.5,
+    "facing": "E",
+    "depth_profile": [
+     {
+      "distance_m": 0,
+      "depth_m": 2
+     },
+     {
+      "distance_m": 15,
+      "depth_m": 5
+     },
+     {
+      "distance_m": 40,
+      "depth_m": 10
+     }
+    ],
+    "bottom_type": "sand",
+    "structure": 11,
+    "structure_tags": [
+     "volcanic sand beach",
+     "reef at its ends"
+    ],
+    "exposure_by_wind": {
+     "N": 0.4,
+     "NE": 0.7,
+     "E": 0.8,
+     "SE": 0.7,
+     "S": 0.3,
+     "SW": 0.05,
+     "W": 0.05,
+     "NW": 0.1
+    },
+    "current": 5,
+    "landing_difficulty": 0.35,
+    "stage": "beach",
+    "provenance": {
+     "default": {
+      "design_fill": true
+     }
+    }
+   }
+  ],
+  "provenance": {
+   "default": {
+    "design_fill": true,
+    "note": "The monthly water temperatures are a design fill drawn round three published averages for La Gomera (March 19.5, September 23.9, October 23.8 C: https://seatemperature.info/la-gomera-water-temperature.html, no period given, search extract read 2026-12-24); the NOAA climatology used at the other spots could not be reached."
+   },
+   "fields": {
+    "lat": {
+     "source": "Wikidata Q512009 (San Sebastián de La Gomera), P625, CC0",
+     "accessed": "2026-12-24"
+    },
+    "lon": {
+     "source": "Wikidata Q512009 (San Sebastián de La Gomera), P625, CC0",
+     "accessed": "2026-12-24"
+    },
+    "species": {
+     "source": "GBIF.org occurrence search (api.gbif.org, accessed 2026-12-24), records in the box 28.03-28.15 N, 17.15-17.03 W: Sparisoma cretense 42, Thalassoma pavo 29, Diplodus cadenati 25 (the island form of the white seabream, until lately Diplodus sargus cadenati; WoRMS AphiaID 998228) and D. sargus 5, Oblada melanurus 18, Sarpa salpa 15, Trachinotus ovatus 10, Serranus atricauda 4, Sphyraena viridensis 4. Counts only, no record copied. A species is listed with at least 3 records. The parrotfish is the usual catch: the most caught demersal fish of 1982 in many places of Tenerife and La Gomera, González et al. (1990), https://accedacris.ulpgc.es/handle/10553/123090 (search extract). Monthly abundances are design fills.",
+     "accessed": "2026-12-24"
+    }
+   }
+  }
  }
 ]

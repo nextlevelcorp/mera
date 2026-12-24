@@ -27,7 +27,7 @@ func test_the_chart_keeps_north_up_and_east_right() -> void:
 	var saray := MapModel.chart_xy(41.01714, 28.98605)
 	assert_true(saray.x > galata.x, "Sarayburnu lies east of the bridge")
 	assert_true(saray.y > galata.y, "and a little south, lower on the chart")
-	assert_near(MapModel.chart_xy(49.0, -14.0).length(), 0.0, "the box's corner is the chart's corner", 1e-6)
+	assert_near(MapModel.chart_xy(MapModel.BOX[3], MapModel.BOX[0]).length(), 0.0, "the box's corner is the chart's corner", 1e-6)
 	var whole := Rect2(Vector2.ZERO, MapModel.chart_size())
 	for s: Dictionary in Db.database()["spot"]:
 		assert_true(whole.has_point(MapScreen._xy(s)), "%s is on the chart" % s["id"])
@@ -55,10 +55,10 @@ func test_places_lie_on_the_coast_and_ships_keep_to_the_sea() -> void:
 func test_a_ship_goes_its_lane_there_and_back() -> void:
 	var lane := [[40.0, 0.0], [40.0, 4.0]]
 	var out := SeaChart.ship_at(lane, 1.0)
-	assert_near((out[0] as Vector2).x, 15.0, "a degree along", 1e-4)
+	assert_near((out[0] as Vector2).x, 1.0 - MapModel.BOX[0], "a degree along", 1e-4)
 	assert_true((out[1] as Vector2).x > 0.0, "heading east")
 	var home := SeaChart.ship_at(lane, 5.0)
-	assert_near((home[0] as Vector2).x, 17.0, "turned at the end, a degree back", 1e-4)
+	assert_near((home[0] as Vector2).x, 3.0 - MapModel.BOX[0], "turned at the end, a degree back", 1e-4)
 	assert_true((home[1] as Vector2).x < 0.0, "heading west")
 
 
@@ -261,3 +261,24 @@ func test_the_debug_spot_list_names_every_spot_under_its_country() -> void:
 	assert_true(menu.is_item_separator(0), "under a country heading")
 	menu.index_pressed.emit(menu.item_count - 1)
 	assert_true(picked[0] != "", "picking one gives its id (%s)" % picked[0])
+
+
+func test_the_whole_coast_has_every_place_and_country_name_on_the_screen() -> void:
+	for size: Vector2 in [Vector2(1280, 720), Vector2(1560, 720)]:
+		var m := MapScreen.new()
+		m.size = size
+		_sized(m.chart, size)
+		m.open_countries()
+		m.chart.go(m._whole_view(), 0.0)
+		var tabs := Vector2(m._tabs.get_combined_minimum_size().x, 92.0)
+		var under := Rect2(Vector2((size.x - tabs.x) * 0.5, size.y - tabs.y), tabs)
+		var r := MapScreen.FAR_PIN_R
+		var shown := m.pins()
+		for id: String in shown:
+			var at: Vector2 = shown[id]
+			assert_true(Rect2(Vector2.ZERO, size).grow(-r).has_point(at), "%s is on a screen %d wide (%s)" % [id, size.x, at])
+			assert_true(not under.grow(r * 0.5).has_point(at), "%s is clear of the countries' keys (%s)" % [id, at])
+		for code: String in MapScreen.NAMES:
+			var at := m.chart.to_screen(MapModel.chart_xy(MapScreen.NAMES[code][0], MapScreen.NAMES[code][1]))
+			assert_true(at.x > 90.0 and at.x < size.x - 60.0, "%s's name is on the screen (%s)" % [code, at])
+		m.free()

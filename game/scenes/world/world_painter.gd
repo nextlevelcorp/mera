@@ -67,7 +67,13 @@ static func shadow(ci: CanvasItem, foot_m: Vector2, w_m: float) -> void:
 
 const SHADE := Color(0.05, 0.07, 0.20, 0.24)
 ## Looks that lie low or stand in the water: they throw no long shadow.
-const LOW_LOOKS := ["armour_blocks", "moored_boats", "wind_rose", "lido", "gozzi", "sea_wall", "cliff", "ore_loader", "sea_fort"]
+const LOW_LOOKS := ["armour_blocks", "moored_boats", "wind_rose", "lido", "gozzi", "sea_wall", "cliff", "lava_cliff", "ore_loader", "sea_fort"]
+## Volcanic ground (2026-12-24): black sand, basalt, its boulders and the
+## red-brown rock of a lava cliff. Design fills after the Canary Islands.
+const BLACK_SAND := Color(0.27, 0.26, 0.29)
+const BASALT := Color(0.38, 0.36, 0.37)
+const BASALT_LIT := Color(0.60, 0.58, 0.61)
+const LAVA := Color(0.50, 0.38, 0.32)
 
 
 ## The shadow of a wall w wide and h high whose foot is at (x, foot_y): sun is
@@ -214,26 +220,26 @@ static func pier_edge(ci: CanvasItem, r: Rect2) -> void:
 ## end, straddling the line so the ground does not end square, each with a
 ## little foam where it meets the water. Back to front, so nearer stones
 ## cover those behind.
-static func rock_edge(ci: CanvasItem, r: Rect2, seed_value: int) -> void:
+static func rock_edge(ci: CanvasItem, r: Rect2, seed_value: int, tint: Color = Color.WHITE) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var y := r.position.y + 1.5
 	while y < r.end.y - 0.4:
 		for side: float in [r.position.x, r.end.x]:
-			_boulder(ci, Vector2(side + rng.randf_range(-0.15, 0.15), y), rng.randi())
+			_boulder(ci, Vector2(side + rng.randf_range(-0.15, 0.15), y), rng.randi(), tint)
 		y += rng.randf_range(0.6, 0.9)
 	var x := r.position.x + 0.2
 	while x < r.end.x:
-		_boulder(ci, Vector2(x, r.end.y + rng.randf_range(-0.1, 0.1)), rng.randi())
+		_boulder(ci, Vector2(x, r.end.y + rng.randf_range(-0.1, 0.1)), rng.randi(), tint)
 		x += rng.randf_range(0.9, 1.3)
 
 
 ## One boulder (PixelArt.boulder) centred on a point of the edge, foam at its foot.
-static func _boulder(ci: CanvasItem, at: Vector2, variant: int) -> void:
+static func _boulder(ci: CanvasItem, at: Vector2, variant: int, tint: Color) -> void:
 	var tex := PixelArt.boulder(variant)
 	var s := tex.get_size() / PX
 	box(ci, at.x - s.x * 0.4, at.y + s.y * 0.5 - 0.1, s.x * 0.8, 0.14, Color(0.95, 0.97, 1.0, 0.6))
-	ci.draw_texture(tex, ((at - s * 0.5) * PX).round())
+	ci.draw_texture(tex, ((at - s * 0.5) * PX).round(), tint)
 
 
 ## The railing along the water: posts every metre and a green handrail.
@@ -1690,10 +1696,9 @@ static func faros(ci: CanvasItem, footprint: Rect2, lit: bool) -> void:
 
 ## The cliffs under Maro (2026-12-22): a face of ochre crags from the village
 ## down to the shore, seen from the sea, with scrub on its top edge and ledges.
-static func cliff(ci: CanvasItem, footprint: Rect2, seed_value: int) -> void:
+static func cliff(ci: CanvasItem, footprint: Rect2, seed_value: int, rock: Color = Color(0.74, 0.62, 0.45)) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
-	var rock := Color(0.74, 0.62, 0.45)
 	var scrub := Color(0.4, 0.5, 0.26)
 	var top := footprint.position.y
 	var h := footprint.size.y
@@ -1767,6 +1772,104 @@ static func white_village(ci: CanvasItem, footprint: Rect2, seed_value: int, lit
 				box(ci, x - 0.35 + float(k % 2) * 0.2, fy, 0.5, 0.45, Color(0.82, 0.2, 0.5) if k % 3 != 1 else Color(0.62, 0.12, 0.38))
 			box(ci, x - 0.05, footprint.end.y - 2.0, 0.1, 1.8, Color(0.36, 0.26, 0.18))
 		x += 4.0 + float(i % 3)
+		i += 1
+
+
+## A Canary palm (Phoenix canariensis): a thick trunk with the scars of its
+## old leaves and a round, heavy crown of arching fronds.
+static func canary_palm(ci: CanvasItem, foot: Vector2, high: float, seed_value: int) -> void:
+	var leaf := Color(0.30, 0.48, 0.24) if seed_value % 2 == 0 else Color(0.36, 0.53, 0.26)
+	shadow(ci, foot, 1.6)
+	var y := 0.0
+	while y < high:
+		box(ci, foot.x - 0.24, foot.y - y - 0.25, 0.48, 0.25, Color(0.50, 0.38, 0.27) if int(y * 4.0) % 2 == 0 else Color(0.42, 0.31, 0.22))
+		y += 0.25
+	var top := foot - Vector2(0.0, high)
+	for pass_ in 2:
+		for i in 22:
+			# An outer ring of long fronds that hang, an inner one that stands up.
+			var inner := i >= 11
+			var a := PI * (-0.06 + 1.12 * (i % 11) / 10.0)
+			var long := 1.35 if inner else 2.0
+			for k in 10:
+				var u := (k + 1) / 10.0
+				var tip := top + Vector2(-cos(a) * long * u, -sin(a) * (1.7 if inner else 1.25) * u + (0.75 if inner else 1.35) * u * u)
+				var r := 0.26 * (1.0 - u * 0.5)
+				if pass_ == 0:
+					box(ci, tip.x - r - 0.0625, tip.y - r - 0.0625, r * 2.0 + 0.125, r * 1.4 + 0.125, INK)
+				else:
+					box(ci, tip.x - r, tip.y - r, r * 2.0, r * 1.4, leaf.lightened(0.14) if i % 2 == 0 else leaf.darkened(0.12))
+	for i in 3:
+		box(ci, top.x - 0.35 + i * 0.25, top.y + 0.1, 0.2, 0.2, Color(0.86, 0.58, 0.22))
+
+
+## The Torre del Conde of San Sebastián de La Gomera (2026-12-24): the tower
+## Hernán Peraza the Elder had built between 1447 and 1450, stone and
+## whitewash, alone in its park among the palms. The colour of its corners and
+## the number of its slits are design fills
+## (en.wikipedia.org/wiki/Torre_del_Conde).
+static func torre_conde(ci: CanvasItem, footprint: Rect2, seed_value: int) -> void:
+	var front := footprint.end.y
+	var cx := footprint.get_center().x
+	var white := Color(0.94, 0.91, 0.84)
+	var red := Color(0.62, 0.36, 0.27)
+	# The lawns of the park, a path to the door and low hedges.
+	box(ci, footprint.position.x, footprint.position.y, footprint.size.x, footprint.size.y, Color(0.44, 0.60, 0.32))
+	for k in 5:
+		box(ci, footprint.position.x + 0.4 + k * footprint.size.x * 0.2, footprint.position.y + 0.6 + (k % 3) * 1.4, footprint.size.x * 0.12, 0.25, Color(0.50, 0.66, 0.36))
+	box(ci, cx - 0.9, front - 1.5, 1.8, 1.5, Color(0.84, 0.72, 0.56))
+	for side: float in [-1.0, 1.0]:
+		var hx := cx + side * (footprint.size.x * 0.25 + 0.6) - footprint.size.x * 0.25 + 0.6
+		block(ci, hx, front - 0.7, footprint.size.x * 0.5 - 1.8, 0.55, Color(0.30, 0.46, 0.26))
+	for k in 2:
+		canary_palm(ci, Vector2(cx - 5.6 - k * 4.2, front - 1.0 - k * 0.9), 3.2 + k * 0.7, seed_value + k)
+		canary_palm(ci, Vector2(cx + 5.4 + k * 4.4, front - 1.1 - (1 - k) * 0.8), 3.7 - k * 0.6, seed_value + k + 1)
+	# The tower: a square block, whitewashed, with bare stone at its corners
+	# and round its openings, and a low roof set back behind the parapet.
+	var foot := front - 1.4
+	shadow(ci, Vector2(cx, foot), 5.4)
+	block(ci, cx - 1.7, foot - 8.0, 3.4, 0.7, Color(0.62, 0.34, 0.25))
+	block(ci, cx - 2.3, foot - 7.4, 4.6, 7.4, white)
+	box(ci, cx + 1.0, foot - 7.3, 1.2, 7.2, white.darkened(0.12))
+	for side: float in [-2.3, 1.9]:
+		var y := foot - 7.3
+		var i := 0
+		while y < foot - 0.1:
+			box(ci, cx + side + (0.0 if side < 0.0 or i % 2 == 0 else -0.2), y, 0.4 + 0.2 * float(i % 2 == 1), 0.42, red.lightened(0.06 * (i % 3)))
+			y += 0.46
+			i += 1
+	box(ci, cx - 2.4, foot - 7.55, 4.8, 0.25, red)
+	for row in 3:
+		for k in (2 if row != 1 else 1):
+			var wx := cx - 0.95 + k * 1.5 if row != 1 else cx - 0.2
+			box(ci, wx - 0.12, foot - 6.5 + row * 1.7, 0.64, 0.95, red)
+			box(ci, wx, foot - 6.35 + row * 1.7, 0.4, 0.7, INK)
+	box(ci, cx - 0.55, foot - 1.5, 1.1, 1.5, red)
+	box(ci, cx - 0.4, foot - 1.3, 0.8, 1.3, Color(0.36, 0.22, 0.14))
+
+
+## A street of a Canary town: low houses in strong colours under tiled roofs,
+## with balconies of dark wood. Drawn for recognition, not survey.
+static func canary_town(ci: CanvasItem, footprint: Rect2, seed_value: int, lit: bool) -> void:
+	var paint: Array[Color] = [Color(0.93, 0.76, 0.42), Color(0.95, 0.92, 0.85), Color(0.83, 0.50, 0.38), Color(0.55, 0.70, 0.78), Color(0.94, 0.84, 0.66), Color(0.72, 0.46, 0.50), Color(0.62, 0.74, 0.58)]
+	house_row(ci, footprint, seed_value, "", lit, paint)
+	var wood := Color(0.36, 0.23, 0.15)
+	var x := footprint.position.x
+	var i := seed_value
+	while x < footprint.end.x - 0.5:
+		var w := minf(4.0 + float(i % 3), footprint.end.x - x)
+		if i % 2 == 0 and w > 3.5:
+			var y := footprint.end.y - 3.35
+			block(ci, x + 0.7, y, w - 1.4, 0.75, wood)
+			var bx := x + 0.85
+			while bx < x + w - 0.85:
+				box(ci, bx, y + 0.12, 0.08, 0.5, wood.lightened(0.28))
+				bx += 0.25
+			box(ci, x + 0.6, y - 0.08, w - 1.2, 0.12, wood.lightened(0.18))
+			for side: float in [x + 0.75, x + w - 0.9]:
+				box(ci, side, y - 1.35, 0.12, 1.3, wood)
+			box(ci, x + 0.55, y - 1.5, w - 1.1, 0.18, wood.lightened(0.1))
+		x += w
 		i += 1
 
 

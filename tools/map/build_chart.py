@@ -24,7 +24,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
 
-BOX = (-14.0, 30.0, 40.0, 49.0)  # as build_land.py and MapModel.BOX
+BOX = (-30.0, 21.0, 45.0, 53.5)  # as build_land.py and MapModel.BOX
 PPD = 52                         # land texels per degree of longitude
 Image.MAX_IMAGE_PIXELS = None
 

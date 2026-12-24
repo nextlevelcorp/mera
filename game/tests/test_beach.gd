@@ -75,6 +75,28 @@ func test_the_sand_follows_the_sea_and_the_hour() -> void:
 	beach.free()
 
 
+## La Gomera (2026-12-24): the sand and the rock of a volcano are black.
+func test_a_volcanic_shore_is_black() -> void:
+	assert_eq(Stage3D.look_of("beach", ["volcanic sand", "ferry harbour"]), Stage3D.VOLCANIC, "black sand is told by the place's words")
+	assert_eq(Stage3D.look_of("rocks", ["volcanic rocks"]), Stage3D.VOLCANIC, "and so is black rock")
+	assert_eq(Stage3D.look_of("beach", ["gravel beach"]), "", "any other beach keeps its light sand")
+	assert_eq(Stage3D.look_of("rocks", ["rock armour"]), Rocks3D.ARMOUR, "rock armour stays rock armour")
+	assert_eq(Stage3D.look_of("quay", ["volcanic rocks"]), "", "a quay is the same everywhere")
+	for kind: String in ["beach", "rocks"]:
+		var light := Stage3D.make(kind)
+		var black := Stage3D.make(kind, Stage3D.VOLCANIC)
+		assert_eq(black.look, Stage3D.VOLCANIC, "make() passes the look on: " + kind)
+		assert_true(_tint(black).get_luminance() < _tint(light).get_luminance() * 0.45, "far darker underfoot: " + kind)
+		light.free()
+		black.free()
+
+
+func _tint(stage: Stage3D) -> Color:
+	var mat := ((stage as Beach3D)._sand_mat if stage is Beach3D else (stage as Rocks3D)._rock_mat) as ShaderMaterial
+	var set_tint: Variant = mat.get_shader_parameter("tint")
+	return set_tint if set_tint != null else Color(0.9, 0.88, 0.84)
+
+
 func test_the_sea_clears_over_the_sand_only_at_a_beach() -> void:
 	var view := WaterView.new()
 	view.set_conditions("day", 0.3, 0.6, 1.0)

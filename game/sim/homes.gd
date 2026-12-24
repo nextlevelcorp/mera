@@ -53,11 +53,11 @@ static func needs_choice(save: Dictionary, k: Dictionary) -> bool:
 static func elsewhere(db: Dictionary, k: Dictionary) -> Array[int]:
 	var homes: Array = all(k).map(func(h: Dictionary) -> String: return String(h["spot_id"]))
 	var spots := 0
-	var countries := 0
+	var countries := {}
 	for c: Dictionary in MapModel.countries(db):
 		if not (c["spots"] as Array).is_empty():
-			countries += 1
+			countries[c["part_of"]] = true
 		for s: Dictionary in c["spots"]:
 			if not String(s["id"]) in homes:
 				spots += 1
-	return [spots, countries]
+	return [spots, countries.size()]

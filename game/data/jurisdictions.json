@@ -162,6 +162,42 @@
     "no_minimum": true,
     "status": "read",
     "note": "Coris julis is not in Çizelge 7: 'Diğer türler', no size limit"
+   },
+   {
+    "species_id": "vieja",
+    "no_minimum": true,
+    "status": "read",
+    "note": "Sparisoma cretense is not in Çizelge 7: 'Diğer türler', no size limit"
+   },
+   {
+    "species_id": "cabrilla",
+    "no_minimum": true,
+    "status": "read",
+    "note": "Serranus atricauda is not in Çizelge 7: 'Diğer türler', no size limit"
+   },
+   {
+    "species_id": "pejeverde",
+    "no_minimum": true,
+    "status": "read",
+    "note": "Thalassoma pavo is not in Çizelge 7: 'Diğer türler', no size limit"
+   },
+   {
+    "species_id": "bicuda",
+    "no_minimum": true,
+    "status": "read",
+    "note": "Sphyraena viridensis is not in Çizelge 7: 'Diğer türler', no size limit"
+   },
+   {
+    "species_id": "palometa",
+    "no_minimum": true,
+    "status": "read",
+    "note": "Trachinotus ovatus is not in Çizelge 7: 'Diğer türler', no size limit"
+   },
+   {
+    "species_id": "salema",
+    "no_minimum": true,
+    "status": "read",
+    "note": "Sarpa salpa is not in Çizelge 7: 'Diğer türler', no size limit"
    }
   ],
   "provenance": {
@@ -582,6 +618,112 @@
     "summer_time": {
      "source": "IANA Time Zone Database (public domain), file europe, https://github.com/eggert/tz/blob/main/europe: Europe/Athens: 2:00 with the EU rules; the EU rules: summer time from 01:00 UTC on the last Sunday of March to 01:00 UTC on the last Sunday of October (Rule EU 1981 max and 1996 max; Directive 2000/84/EC)",
      "accessed": "2026-12-04"
+    }
+   }
+  }
+ },
+ {
+  "id": "es_canarias",
+  "name_key": "JUR_ES_CN",
+  "country": "IC",
+  "part_of": "ES",
+  "utc_offset_h": 0,
+  "summer_time": "eu",
+  "scope": "Canary Islands fishing ground, recreational fishing from the shore. IC is the code ISO 3166 reserves for the islands: they have their own chart in the game",
+  "official": true,
+  "rules": [
+   {
+    "species_id": "vieja",
+    "min_length_cm": 22,
+    "status": "read",
+    "note": "Annex III: Sparisoma (Euscarus) cretense, vieja, 22 cm"
+   },
+   {
+    "species_id": "sargoz",
+    "min_length_cm": 22,
+    "status": "read",
+    "note": "Annex III: Diplodus sargus, sargo, 22 cm"
+   },
+   {
+    "species_id": "salema",
+    "min_length_cm": 24,
+    "status": "read",
+    "note": "Annex III: Sarpa salpa, salema, 24 cm"
+   },
+   {
+    "species_id": "cabrilla",
+    "min_length_cm": 20,
+    "status": "read",
+    "note": "Annex III: Serranus atricauda, cabrilla negra, 20 cm"
+   },
+   {
+    "species_id": "melanur",
+    "no_minimum": true,
+    "status": "read",
+    "note": "Oblada melanurus is not in Annex III"
+   },
+   {
+    "species_id": "pejeverde",
+    "no_minimum": true,
+    "status": "read",
+    "note": "Thalassoma pavo is not in Annex III"
+   },
+   {
+    "species_id": "bicuda",
+    "no_minimum": true,
+    "status": "read",
+    "note": "Sphyraena viridensis is not in Annex III"
+   },
+   {
+    "species_id": "palometa",
+    "no_minimum": true,
+    "status": "read",
+    "note": "Trachinotus ovatus is not in Annex III"
+   },
+   {
+    "species_id": "cipura",
+    "min_length_cm": 19,
+    "status": "read",
+    "note": "Annex III: Sparus aurata, dorada, 19 cm"
+   },
+   {
+    "species_id": "levrek",
+    "min_length_cm": 22,
+    "status": "read",
+    "note": "Annex III: Dicentrarchus labrax, lubina, 22 cm"
+   },
+   {
+    "species_id": "karagoz",
+    "min_length_cm": 22,
+    "status": "read",
+    "note": "Annex III: Diplodus vulgaris, seifia, 22 cm"
+   },
+   {
+    "species_id": "istavrit",
+    "min_length_cm": 12,
+    "status": "read",
+    "note": "Annex III: Trachurus spp., chicharro, 12 cm"
+   },
+   {
+    "species_id": "zargana",
+    "min_length_cm": 25,
+    "status": "read",
+    "note": "Annex III: Belone belone, agujón, 25 cm"
+   }
+  ],
+  "provenance": {
+   "default": {
+    "source": "Real Decreto 560/1995, Annex III (minimum sizes, Canary Islands fishing ground), consolidated text: https://www.boe.es/buscar/act.php?id=BOE-A-1995-8639 ; anglers must keep to these sizes: Real Decreto 347/2011, Article 4: https://www.boe.es/buscar/act.php?id=BOE-A-2011-6099",
+    "accessed": "2026-12-24"
+   },
+   "fields": {
+    "utc_offset_h": {
+     "source": "IANA Time Zone Database (public domain), file europe, https://github.com/eggert/tz/blob/main/europe: Atlantic/Canary: 0:00 with the EU rules; the EU rules: summer time from 01:00 UTC on the last Sunday of March to 01:00 UTC on the last Sunday of October (Rule EU 1981 max and 1996 max; Directive 2000/84/EC)",
+     "accessed": "2026-12-24"
+    },
+    "summer_time": {
+     "source": "IANA Time Zone Database (public domain), file europe, https://github.com/eggert/tz/blob/main/europe: Atlantic/Canary: 0:00 with the EU rules; the EU rules: summer time from 01:00 UTC on the last Sunday of March to 01:00 UTC on the last Sunday of October (Rule EU 1981 max and 1996 max; Directive 2000/84/EC)",
+     "accessed": "2026-12-24"
     }
    }
   }

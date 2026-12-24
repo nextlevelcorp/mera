@@ -322,6 +322,79 @@ class Painter:
         self.blend("#4f8fc4", window(Y, -0.34, -0.22, 0.05) * step(0.10, 0.2, S) * 0.55)
         self.blend("#fbf4e4", step(0.40, 0.62, -Y) * 0.7)
 
+    # The fish of the Canary Islands (2026-12-24).
+    def parrot_saddles(self):
+        """The Mediterranean parrotfish's red phase: a slate patch over the
+        shoulder edged with yellow, and a yellow saddle on the tail base."""
+        n = self.noise(8, 5) * 0.012
+        edge = 0.55 - 0.42 * S
+        patch = window(S + n, 0.215, 0.375, 0.020) * step(edge - 0.62, edge - 0.40, Y)
+        rim = window(S + n, 0.185, 0.405, 0.016) * step(edge - 0.80, edge - 0.58, Y)
+        self.blend("#e8b52c", rim * 0.92)
+        self.blend("#5b6470", patch * 0.95)
+        self.blend("#8b929a", patch * step(0.1, 0.5, self.noise(18, 9)) * 0.35)
+        self.blend("#efc02f", window(S + n, 0.895, 0.965, 0.014) * step(0.05, 0.40, Y) * 0.96)
+        rows = self.look["scales"][1]
+        self.shade(0.84, step(0.3, 0.9, np.cos(V * rows * 2 * np.pi)) * step(self.gill, 0.35, S) * 0.5)
+
+    def dusky_comber(self):
+        """Blacktail comber: broad dusky bars that break into blotches, pale
+        flecks between them, a dark tail base."""
+        for i in range(6):
+            at = 0.27 + 0.62 * i / 5
+            r = window(S + self.noise(12, 7) * 0.012, at - 0.032, at + 0.032, 0.016) * step(-0.55, -0.1, Y + self.noise(16, 9) * 0.35)
+            self.blend("#33251a", r * 0.72)
+        self.blend("#2b1f17", step(0.90, 0.95, S) * 0.55)
+        for _ in range(150):
+            s, y = self.rng.uniform(0.24, 0.95), self.rng.uniform(-0.55, 0.85)
+            q = np.hypot((S - s) / 0.0050, (Y - y) * 0.5 * self.look["depth"] / 0.0050)
+            self.blend("#d8c08e", (1 - step(0.5, 1.2, q)) * 0.5)
+        for k in range(4):
+            self.blend("#c9793a", np.exp(-(((Y + 1.0 - (S * 6.4 + k * 0.34)) / 0.050) ** 2)) * (1 - step(self.gill - 0.02, self.gill, S)) * 0.7)
+
+    def peacock(self):
+        """Ornate wrasse: green with a rust line down every scale, five blue
+        bands over the back, and blue lines on a rust-red head."""
+        cells = self.look["scales"][0]
+        body = step(self.gill + 0.01, self.gill + 0.06, S)
+        self.blend("#a8452a", step(0.62, 0.95, np.cos(S * cells * 2 * np.pi)) * body * step(-0.85, -0.45, Y) * 0.62)
+        for i in range(5):
+            at = 0.30 + 0.60 * i / 4
+            r = window(S, at - 0.030, at + 0.030, 0.016) * step(-0.05, 0.35, Y)
+            self.blend("#2b86b4", r * (0.80 if i else 0.95))
+        self.blob(0.49, 0.55, 0.020, 0.16, "#1a2430", 0.75)
+        head = 1 - step(self.gill - 0.012, self.gill + 0.010, S - 0.02 * (1 - Y * Y))
+        self.blend("#b4502f", head * 0.85)
+        es, ey = self.look["eye"][0], 0.42
+        for k in range(5):
+            line = np.sin(np.arctan2((Y - ey) * 0.13, S - es) * 3 + np.hypot((S - es) * 7.7, Y - ey) * 6.0 + k)
+            self.blend("#3f9fc8", (step(0.90, 0.99, line)) * head * 0.5)
+
+    def barracuda_bars(self):
+        """Yellowmouth barracuda: some twenty dark bars from the back to the
+        lateral line."""
+        self.blend("#f7f9f8", window(Y, -0.55, 0.10, 0.15) * step(self.gill, 0.36, S) * 0.5)
+        for i in range(21):
+            at = 0.30 + 0.63 * i / 20
+            r = window(S - 0.010 * (Y - 0.3), at - 0.0075, at + 0.0075, 0.006) * window(Y, 0.02 + 0.10 * (i % 2), 0.95, 0.10)
+            self.blend("#1f3036", r * 0.70)
+        self.blend("#c9b24e", np.exp(-(((S - 0.06) / 0.045) ** 2 + ((Y + 0.25) / 0.25) ** 2)) * 0.35)
+
+    def pompano_spots(self):
+        """Pompano: a plain silver side with four or five dark spots along the
+        front of the lateral line."""
+        self.blend("#fbfdfd", window(Y, -0.35, 0.35, 0.2) * 0.45)
+        for i, at in enumerate((0.345, 0.425, 0.505, 0.585, 0.655)):
+            self.blob(at, 0.24 - 0.02 * i, 0.0135 - 0.0012 * i, 0.085 - 0.006 * i, "#20282c", 0.88 - 0.08 * i, 0.1)
+
+    def salema_lines(self):
+        """Salema: about ten gold lines from the head to the tail and a small
+        dark mark at the root of the pectoral fin."""
+        on = window(Y, -0.62, 0.86, 0.08) * step(self.gill + 0.02, self.gill + 0.06, S)
+        self.blend("#cf9f22", step(0.45, 0.85, np.cos(np.arccos(np.clip(Y, -1, 1)) * 27)) * on * 0.88)
+        s, y = self.look["pectoral"][:2]
+        self.blob(s + 0.002, y + 0.05, 0.010, 0.10, "#2a2c2c", 0.85)
+
     def chromatophores(self):
         self.blend("#8f3440", step(0.1, 0.9, Y) * 0.35)
         for _ in range(900):

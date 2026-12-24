@@ -283,13 +283,15 @@ func _build_lamp() -> void:
 		add_child(lamp)
 
 
-## Sixteen boards for the named big fish, four rows of four.
+## A board for each of the named big fish, in four rows.
 func _build_boards() -> void:
+	var count := Db.legends().size()
+	var across := ceili(count / 4.0)
 	var plate := StandardMaterial3D.new()
 	plate.albedo_color = Color(0.86, 0.76, 0.52)
 	plate.roughness = 0.5
-	for i in 16:
-		var node := _hung(-1.0, (float(i % 4) - 1.5) * 0.74, 2.16 - 0.40 * floorf(i / 4.0))
+	for i in count:
+		var node := _hung(-1.0, (float(i % across) - (across - 1) * 0.5) * 0.70, 2.16 - 0.40 * floorf(float(i) / across))
 		_box(node, Vector3(BOARD.x, BOARD.y, 0.028), Vector3(0, 0, 0.014), _pine)
 		_box(node, Vector3(BOARD.x + 0.035, 0.022, 0.036), Vector3(0, BOARD.y * 0.5, 0.018), _dark)
 		_box(node, Vector3(BOARD.x + 0.035, 0.022, 0.036), Vector3(0, -BOARD.y * 0.5, 0.018), _dark)

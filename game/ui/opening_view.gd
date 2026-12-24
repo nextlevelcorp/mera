@@ -17,7 +17,9 @@ const SHOTS: Array[Dictionary] = [
 ]
 const MOVE_S := 1.6
 const WORDS_W := 700.0
-const TILE := Vector2(208, 117)
+const TILE := Vector2(208, 117)     ## at most: more countries stand smaller
+const ROW_W := 1200.0
+const GAP := 14.0
 
 var scene: TitleScene
 var calm := ViewFeel.asked_for_calm()
@@ -40,19 +42,21 @@ func _init(home: Dictionary, a_scene: TitleScene) -> void:
 	_pages = home["intro"]
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	for c: Dictionary in MapModel.countries(Db.database()):
+	var countries := MapModel.countries(Db.database()).filter(func(c: Dictionary) -> bool: return not (c["spots"] as Array).is_empty())
+	var tile := TILE * minf(1.0, (ROW_W - GAP * (countries.size() - 1)) / (TILE.x * countries.size()))
+	for c: Dictionary in countries:
 		var ids: Array = (c["spots"] as Array).map(func(s: Dictionary) -> String: return s["id"])
 		if ids.has(home["spot_id"]):
 			shores.push_front(home["spot_id"])
-			places.add_child(_tile(home["spot_id"], c["name_key"]))
+			places.add_child(_tile(home["spot_id"], MapScreen.country_name(c), tile))
 			places.move_child(places.get_child(-1), 0)
-		elif not ids.is_empty():
+		else:
 			shores.append(ids[0])
-			places.add_child(_tile(ids[0], c["name_key"]))
+			places.add_child(_tile(ids[0], MapScreen.country_name(c), tile))
 	places.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	places.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	places.offset_top = 150.0
-	places.add_theme_constant_override("separation", 14)
+	places.add_theme_constant_override("separation", int(GAP))
 	places.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(places)
 	_lay_card()
@@ -105,22 +109,22 @@ func _lay_card() -> void:
 
 
 ## A shore with its country's name under it.
-func _tile(spot_id: String, name_key: String) -> Control:
+func _tile(spot_id: String, country: String, px: Vector2) -> Control:
 	var tile := VBoxContainer.new()
 	tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tile.add_theme_constant_override("separation", 8)
 	var picture := TextureRect.new()
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	picture.custom_minimum_size = TILE
+	picture.custom_minimum_size = px
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.texture = load(MapScreen.PLACES + spot_id + ".webp")
 	var round_off := ShaderMaterial.new()
 	round_off.shader = preload("res://scenes/map/round_corners.gdshader")
-	round_off.set_shader_parameter("size_px", TILE)
+	round_off.set_shader_parameter("size_px", px)
 	picture.material = round_off
 	tile.add_child(picture)
 	var place := Label.new()
-	place.text = tr(name_key)
+	place.text = country
 	place.add_theme_font_size_override("font_size", 21)
 	tile.add_child(UiTheme.chip(place))
 	return tile

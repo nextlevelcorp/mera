@@ -64,6 +64,7 @@ TOWN = {
     "sesimbra_port": {"city_m": 8, "city_km": 0.5},
     "lagos_pier": {"city_m": 10, "city_km": 1.0},
     "cascais_bay": {"city_m": 12, "city_km": 1.5},
+    "gomera_port": {"city_m": 8, "city_km": 0.6},
 }
 DIRS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
 
