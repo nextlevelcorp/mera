@@ -27,6 +27,7 @@ var _music: Music
 var _credits_key: Button
 var _quiet_keys: Array[Button] = []   ## home, settings, thanks: words on the picture itself
 var _settings: SettingsSheet
+var _backup: BackupSheet
 var _scene: TitleScene
 var _debug_keys: HBoxContainer   # debug build only
 var _year: Button
@@ -271,6 +272,17 @@ func _lay_out(primary: Button, keys: Array[Button]) -> void:
 	_settings.add_languages()
 	_settings.language_chosen.connect(func(_code: String) -> void: get_tree().reload_current_scene.call_deferred())
 	add_child(_settings)
+	_backup = BackupSheet.new()
+	_backup.replaced.connect(func() -> void: get_tree().reload_current_scene.call_deferred())
+	add_child(_backup)
+	var backup_key := Button.new()
+	backup_key.text = tr("BACKUP_KEY")
+	backup_key.custom_minimum_size.y = 72
+	backup_key.add_theme_font_size_override("font_size", 22)
+	backup_key.pressed.connect(func() -> void:
+		_settings.visible = false
+		_backup.open())
+	_settings.rows.add_child(backup_key)
 	if OS.has_feature("mera_debug"):
 		_add_debug_keys()
 
@@ -639,6 +651,7 @@ func _show_words(on: bool) -> void:
 		k.visible = on
 	_home_key.visible = on and not Homes.needs_choice(Profile.save, Db.constants())
 	_settings.visible = false
+	_backup.visible = false
 	_version.visible = on
 	if _debug_keys != null:
 		_debug_keys.visible = on
