@@ -81,7 +81,7 @@ static func place_state(database: Dictionary, k: Dictionary, save: Dictionary, n
 		out["total"] += 1
 		if (save.get("log", {}) as Dictionary).has(e["species_id"]):
 			out["found"] += 1
-	var away := Almanac.away(database, k, spot(database, spot_id), int(date["month"]))
+	var away := Almanac.not_to_bring(database, k, spot(database, spot_id), int(date["month"]), int(date["day"]))
 	for n: Dictionary in npcs:
 		if String(n.get("area", NpcRoster.DEFAULT_AREA)) == spot_id:
 			var q := Quests.current(quests, String(n["id"]), save, away)

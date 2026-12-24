@@ -337,6 +337,19 @@ Files in `.claude/skills/`; licences and copyright lines in `.claude/skills/THIR
 | Boccadasse: an old fishing village at the promenade's eastern end, houses in ochre, coral and sage green round a small pebble beach, gozzi still hauled up on it, a church on a higher level | Wikipedia (English), "Boccadasse"; dolcevia.com and visititaly.eu (search extracts read 2026-12-22) | CC BY-SA 4.0 (facts used, nothing copied); facts only |
 | The layout (the order of the fort and the Lido, sizes), the fort's outline, the lighthouse's look, the sea wall and its steps, the cabins' colours, the bell tower's shape, the people and their quests, the coach stops and the eight and six-hour trips (not a timetable) | Design fill | n/a |
 
+## The day's limits (2026-12-24)
+| Value | Source | Licence |
+| --- | --- | --- |
+| Turkey: 5 kg, or 4 kg beside the largest fish, or one heavier fish; brown meagre 3 | Tebliğ 6/2 (2024/21), Article 15(3) to (6) and Çizelge 7, Resmî Gazete 32629 (https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm); Tebliğ 2026/26 (https://resmigazete.gov.tr/eskiler/2026/09/20260916-5.pdf, read in full) changes no amount of a fish in the game | Official gazette |
+| Andalusia: 5 kg, one fish not counted | Decreto 205/2023, Article 9(1), BOJA 169 (https://www.juntadeandalucia.es/boja/2023/169/BOJA23-169-00019-13843-01_00288842.pdf) | Official gazette |
+| Italy: 5 kg, save for one heavier fish | DPR 1639/1968, Article 142, text in force since 27.5.1983, Normattiva | Official legal database |
+| Portugal: 10 kg, the largest not counted | DGRM, Perguntas frequentes, pesca lúdica 2026, on Portaria 14/2014, Article 12 (https://dgrm.pt/documents/20143/121104/FAQ-Pesca+Ludica+2026.pdf/586f6137-df78-25e7-e7ad-8a3dcc1f9ffc) | Public body; values cited |
+| Saint-Malo: bass 3, none kept in February and March; pollack 2, none kept from January to April, no catch and release; mackerel 10 | DIRM NAMO, 2026 (https://www.dirm.nord-atlantique-manche-ouest.developpement-durable.gouv.fr/peche-de-loisir-du-bar-du-lieu-jaune-et-du-a585.html) | Official page of the French State, facts used |
+| Martinique: 3 snappers and hogfish; 3 dolphinfish, mackerels, tunas, jacks and barracudas | Direction de la Mer, "Mémento de la pêche maritime de loisir en Martinique" (2019), page 4 | Public body; values cited |
+| Greece: 5 kg | vgo.gr guide, unofficial: told in the guide, not applied | Third-party page, read only |
+
+Not read, so not applied: the Canary Islands. Spain's Orden of 26 February 1999 leaves out the inner waters and the Canary archipelago, and the text of the Canary Decreto 182/2004 could not be reached.
+
 ## Les Anses-d'Arlet, Martinique (2026-12-24)
 | Value | Source | Licence |
 | --- | --- | --- |
@@ -356,7 +369,7 @@ Files in `.claude/skills/`; licences and copyright lines in `.claude/skills/THIR
 | The bodies, colours and patterns of the eight fish, painted by `tools/fish/build_fish.py`; the palms, built in code | Design fill | n/a |
 | The Turkish names of the eight where Turkish has no common name: the game's own renderings | Design fill | n/a |
 | The layout, the houses, the boats, the people, their quests and L'Amiral; monthly abundances, depths, days of hard wind and fight values | Design fill | n/a |
-Not in the game: the daily limits (three snappers; three jacks and barracudas together), the cut in the tail fin that marks an amateur's catch, hurricanes, and ciguatera, the poison some reef fish of the Caribbean carry.
+Not in the game: the cut in the tail fin that marks an amateur's catch, hurricanes, and ciguatera, the poison some reef fish of the Caribbean carry.
 
 ## Saint-Malo (2026-12-24)
 | Value | Source | Licence |
@@ -378,7 +391,7 @@ Not in the game: the daily limits (three snappers; three jacks and barracudas to
 | Oak of the 3D trunks | Poly Haven `weathered_brown_planks`, already in the game | CC0 |
 | The Turkish names Polak (pollack) and Tavuk balığı (pouting): no source found, the game's own rendering | Design fill | n/a |
 | The layout, the colours of the houses, the number of the trunks, the people, their quests and Le Corsaire; monthly abundances, depths, days of hard wind and fight values | Design fill | n/a |
-Not in the game: the tide, one of the greatest in Europe (the depths are for its middle); the closed months and daily limits of bass and pollack.
+Not in the game: the tide, one of the greatest in Europe (the depths are for its middle).
 
 ## San Sebastián de La Gomera (2026-12-24)
 | Value | Source | Licence |

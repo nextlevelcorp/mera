@@ -33,15 +33,17 @@ static func ruler_cm(length_max: float, body_depth: float) -> float:
 	return ceilf(length_max * maxf(1.12, body_depth * 4.8) / 5.0) * 5.0
 
 
-## The legal size and the closed season in words.
+## The legal size and how many a day, the fish counted with it, and the
+## closed season, in words.
 func rules() -> String:
 	var out: Array[String] = [tr("ALMANAC_MIN") % float(row["min_length_cm"]) if float(row["min_length_cm"]) > 0.0 else tr("ALMANAC_NO_MIN")]
 	if String(row["closed_season"]) != "":
-		var dates := Almanac.closed_dates(row["closed_season"])
-		var span := String(row["closed_season"])
-		if dates.size() == 4:
-			span = "%d %s – %d %s" % [dates[0], tr("MONTH_%d" % dates[1]), dates[2], tr("MONTH_%d" % dates[3])]
-		out.append(tr("ALMANAC_CLOSED") % span)
+		out.append(tr("ALMANAC_CLOSED") % LimitWords.span(row["closed_season"]))
+	for l: Dictionary in row["day_limits"]:
+		out[0] += ", " + tr("LIMIT_A_DAY") % int(l["count"])
+		var others: Array = (l["species"] as Array).filter(func(id: String) -> bool: return id != row["species_id"])
+		if not others.is_empty():
+			out.append(tr("LIMIT_WITH") % LimitWords.names(others))
 	return "\n".join(out)
 
 

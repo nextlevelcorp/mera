@@ -16,6 +16,8 @@ var clarity_override := -1.0        ## debug menu: replaces the spot's clarity w
 var shoals: ShoalField
 var seed_counter := 1
 var trip := Game.empty_result()
+## The fish kept today before this trip (Game.day_catch), for the day's limit.
+var carried: Array = []
 ## The player's save, for the skills (Progress); empty keeps the base angler.
 var save := {}
 ## The float rig's depth (R12); the float's default until the angler changes it.
@@ -238,8 +240,9 @@ func start_unhook(fight_ctx: Dictionary) -> Unhook:
 ## Writes the end of a fight into the trip. Returns the extra fish a sabiki
 ## brought up with the one that was fought (also written into the trip).
 ## A landed fish keeps the time of day and how often it dived, for the
-## quests that ask for a deed (Quests.event_met).
-func record_outcome(outcome: String, fight_ctx: Dictionary, weight_kg: float, dives: int = 0) -> Array[Dictionary]:
+## quests that ask for a deed (Quests.event_met), and when it came (at_s, UTC
+## seconds on the game's clock) for the day's limit (DayLimits).
+func record_outcome(outcome: String, fight_ctx: Dictionary, weight_kg: float, dives: int = 0, at_s: float = 0.0) -> Array[Dictionary]:
 	var species_id: String = fight_ctx["species"]["id"]
 	(trip["events"] as Array).append({"type": outcome, "species_id": species_id})
 	var extra: Array[Dictionary] = []
@@ -248,10 +251,14 @@ func record_outcome(outcome: String, fight_ctx: Dictionary, weight_kg: float, di
 		(trip["catches"] as Array).append({"species_id": species_id, "length_cm": float(fight_ctx["play"]["fish_length_cm"]), "weight_kg": weight_kg, "kept": true, "slot": slot, "dives": dives})
 		if fight_ctx.has("legend"):   # let go, never in the bag
 			trip["catches"][-1].merge({"kept": false, "legend": fight_ctx["legend"]["id"]}, true)
+		else:
+			_keep_to_the_limit(trip["catches"][-1], fight_ctx["conditions"], at_s)
 		_fought_i = (trip["catches"] as Array).size() - 1
 		extra = sabiki_extras(fight_ctx)
 		for e: Dictionary in extra:
-			(trip["catches"] as Array).append({"species_id": e["species_id"], "length_cm": e["length_cm"], "weight_kg": e["weight_kg"], "kept": true})
+			var c := {"species_id": e["species_id"], "length_cm": e["length_cm"], "weight_kg": e["weight_kg"], "kept": true}
+			_keep_to_the_limit(c, fight_ctx["conditions"], at_s)
+			(trip["catches"] as Array).append(c)
 	elif outcome in [FightSim.OUTCOME_LINE_BREAK, FightSim.OUTCOME_LEADER_CUT]:
 		(trip["lost"] as Array).append({"item_id": fight_ctx["lure"]["id"], "reason": outcome})
 		rigged = ""   # the lure went with the line: tie on a new one by hand
@@ -284,6 +291,43 @@ func release_undersize(n: int) -> int:
 			c["kept"] = false
 			count += 1
 	return count
+
+
+## The fish kept today at the place, of this trip and of those before it.
+func kept_today(at_s: float) -> Array:
+	var kept: Array = (trip["catches"] as Array).filter(func(c: Dictionary) -> bool: return c.get("kept", false) and c.has("at_s"))
+	return DayLimits.of_day(db, FightSetup.spot_of(db, position_id), carried + kept, at_s)
+
+
+## The legal fish among the last n that the player may put back by choice.
+func releasable(n: int) -> int:
+	return _last_catches(n).filter(_may_go).size()
+
+
+## Puts them back: they leave the bucket and free their place in the day's limit.
+func release_landing(n: int) -> int:
+	var count := 0
+	for c: Dictionary in _last_catches(n).filter(_may_go):
+		c["kept"] = false
+		c["let_go"] = true
+		count += 1
+	return count
+
+
+func _may_go(c: Dictionary) -> bool:
+	return c.get("kept", false) and not _undersize(c) and DayLimits.may_let_go(db, jurisdiction(), String(c["species_id"]))
+
+
+## A fish over the day's limit, or in its closed season, goes back at once:
+## `over` says why, `small` that it was undersize as well.
+func _keep_to_the_limit(c: Dictionary, on_date: Dictionary, at_s: float) -> void:
+	var why := DayLimits.refusal(db, jurisdiction(), kept_today(at_s), c, int(on_date.get("day", 15)), int(on_date["month"]))
+	c["at_s"] = at_s
+	if why == "":
+		return
+	c["kept"] = false
+	c["over"] = why
+	c["small"] = _undersize(c)
 
 
 func _last_catches(n: int) -> Array:

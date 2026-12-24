@@ -501,7 +501,22 @@ ALMANAC_BEST,best at %s,en iyi: %s,mejor: %s,melhor: %s
 ALMANAC_MIN,legal size %.0f cm,yasal boy %.0f cm,talla legal %.0f cm,tamanho legal %.0f cm
 ALMANAC_NO_MIN,no legal size listed,yasal boy listede yok,sin talla legal en la lista,sem tamanho legal indicado
 ALMANAC_CLOSED,closed season %s,yasak dönem %s,veda %s,defeso %s
-ALMANAC_DAY_LIMIT,Day limit: %.0f kg per angler,Günlük sınır: kişi başı %.0f kg,Límite diario: %.0f kg por pescador,Limite diário: %.0f kg por pescador
+LIMIT_KG_OR,"Day limit: %.0f kg an angler, or %.0f kg besides the largest fish",Günlük sınır: kişi başı %.0f kg ya da en büyük balık dışında %.0f kg,"Límite diario: %.0f kg por pescador, o %.0f kg aparte del pez más grande","Limite diário: %.0f kg por pescador, ou %.0f kg além do peixe maior"
+LIMIT_KG_LARGEST,"Day limit: %.0f kg an angler, the largest fish not counted","Günlük sınır: kişi başı %.0f kg, en büyük balık sayılmaz","Límite diario: %.0f kg por pescador, sin contar el pez más grande","Limite diário: %.0f kg por pescador, sem contar o peixe maior"
+LIMIT_KG_HEAVIER,"Day limit: %.0f kg an angler, or one heavier fish",Günlük sınır: kişi başı %.0f kg ya da daha ağır tek bir balık,"Límite diario: %.0f kg por pescador, o un solo pez más pesado","Limite diário: %.0f kg por pescador, ou um só peixe mais pesado"
+LIMIT_GUIDES,Day limit: %.0f kg an angler according to guides; the game does not apply it,Günlük sınır: rehberlere göre kişi başı %.0f kg; oyun bunu uygulamaz,Límite diario: %.0f kg por pescador según las guías; el juego no lo aplica,Limite diário: %.0f kg por pescador segundo os guias; o jogo não o aplica
+LIMIT_NOT_READ,"Day limit: the official rule could not be read, so the game applies none","Günlük sınır: resmî kural okunamadı, oyun sınır uygulamaz",Límite diario: no se pudo leer la norma oficial y el juego no aplica ninguno,Limite diário: não foi possível ler a regra oficial e o jogo não aplica nenhum
+LIMIT_COUNT,%s: at most %d a day,%s: günde en çok %d,%s: máximo %d al día,%s: no máximo %d por dia
+LIMIT_COUNT_TOGETHER,%s: at most %d a day together,%s: toplam günde en çok %d,%s: máximo %d al día en total,%s: no máximo %d por dia no total
+LIMIT_A_DAY,at most %d a day,günde en çok %d,máximo %d al día,máx. %d por dia
+LIMIT_WITH,together with: %s,birlikte sayılan: %s,junto con: %s,junto com: %s
+LIMIT_TODAY_COUNT,"Kept today, %s: %d of %d","Bugün tutulan, %s: %d / %d","Guardados hoy, %s: %d de %d","Guardados hoje, %s: %d de %d"
+LIMIT_TODAY_KG,Kept today: %.1f of %.0f kg,Bugün tutulan: %.1f / %.0f kg,Guardado hoy: %.1f de %.0f kg,Guardado hoje: %.1f de %.0f kg
+LIMIT_TODAY_REST,Kept today besides the largest: %.1f of %.0f kg,En büyük balık dışında bugün tutulan: %.1f / %.0f kg,"Guardado hoy, aparte del más grande: %.1f de %.0f kg","Guardado hoje, além do maior: %.1f de %.0f kg"
+LIMIT_BACK,"Over the day's limit, back in the sea: %d","Günlük sınırı aştı, denize döndü: %d","Por encima del límite diario, devueltos al mar: %d","Acima do limite diário, devolvidos ao mar: %d"
+LIMIT_BACK_CLOSED,Closed season (%s): it went back to the sea.,Yasak dönem (%s): denize geri döndü.,Veda (%s): volvió al mar.,Defeso (%s): voltou ao mar.
+LIMIT_LET_GO,Let it go (%d),Denize bırak (%d),Devolver al mar (%d),Devolver ao mar (%d)
+QUEST_CLOSED,Closed season here now: %s. It can wait.,Burada şu an yasak dönem: %s. Bekleyebilir.,Aquí ahora está en veda: %s. Puede esperar.,Aqui está agora em defeso: %s. Pode esperar.
 ALMANAC_NOTE,"Sourced: the fish found here, the sea temperature, the legal sizes and closed seasons (official text). The game's own estimate: how likely each fish is now and its best time. Check the current rules before you fish.","Kaynaklı: burada bulunan türler, deniz suyu sıcaklığı, yasal boylar ve yasak dönemler (resmî metin). Oyunun kendi tahmini: her balığın şu an çıkma olasılığı ve en iyi saati. Balığa çıkmadan önce güncel kuralları kontrol et.","Con fuente: las especies de aquí, la temperatura del mar, las tallas legales y las vedas (texto oficial). Estimación del juego: la probabilidad de cada pez ahora y su mejor hora. Comprueba las normas vigentes antes de pescar.","Com fonte: os peixes que há aqui, a temperatura do mar, os tamanhos legais e os defesos (texto oficial). Estimativa do jogo: a probabilidade de cada peixe agora e a sua melhor hora. Confirma as regras em vigor antes de pescar."
 ALMANAC_NOTE_GUIDES,"Sourced: the fish found here and the sea temperature; the legal sizes come from guides, not the official text. The game's own estimate: how likely each fish is now and its best time. Check the current rules before you fish.","Kaynaklı: burada bulunan türler ve deniz suyu sıcaklığı; yasal boylar resmî metinden değil, rehberlerden. Oyunun kendi tahmini: her balığın şu an çıkma olasılığı ve en iyi saati. Balığa çıkmadan önce güncel kuralları kontrol et.","Con fuente: las especies de aquí y la temperatura del mar; las tallas legales vienen de guías, no del texto oficial. Estimación del juego: la probabilidad de cada pez ahora y su mejor hora. Comprueba las normas vigentes antes de pescar.","Com fonte: os peixes que há aqui e a temperatura do mar; os tamanhos legais vêm de guias, não do texto oficial. Estimativa do jogo: a probabilidade de cada peixe agora e a sua melhor hora. Confirma as regras em vigor antes de pescar."
 MONTH_1,January,Ocak,Enero,janeiro
@@ -1114,6 +1129,7 @@ PHOTO_AGAIN,Again,Yeniden çek,Otra vez,Outra vez
 PHOTO_SAVE,Save the photo,Fotoğrafı kaydet,Guardar la foto,Guardar a fotografia
 PHOTO_SHARE,Share the photo,Fotoğrafı paylaş,Compartir la foto,Partilhar a fotografia
 PHOTO_SAVED,Photo saved,Fotoğraf kaydedildi,Foto guardada,Fotografia guardada
+DBG_LIMIT,Fill the day limit,Günün sınırını doldur,Llenar el límite diario,Encher o limite diário
 DBG_PHOTO,Photo mode,Fotoğraf modu,Modo foto,Modo de fotografia
 TACKLE_LURE_LRF_WORM,Soft sandworm,Silikon kurt,Gusano de vinilo,Minhoca de vinil
 TACKLE_LURE_LRF_METAL,Small metal jig,Küçük metal jig,Jig metálico pequeño,Jig metálico pequeno

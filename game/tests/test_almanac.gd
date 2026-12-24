@@ -14,7 +14,6 @@ func test_a_november_evening_at_galata_leads_with_horse_mackerel() -> void:
 	assert_eq(String(first["level"]), "good", "and it is likely now")
 	assert_eq(float(first["min_length_cm"]), 12.0, "with its legal size from the official text")
 	assert_true(bool(a["temp_sourced"]) and float(a["temp_c"]) == float(_galata()["water_temp_by_month_c"][10]), "the sea temperature of the month, sourced")
-	assert_eq(float(a["day_limit_kg"]), 5.0, "and the day limit")
 	for i in range(1, (a["species"] as Array).size()):
 		assert_true(float(a["species"][i - 1]["chance"]) >= float(a["species"][i]["chance"]), "sorted by chance")
 

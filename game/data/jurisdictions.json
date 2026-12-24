@@ -7,7 +7,22 @@
   "summer_time": "none",
   "scope": "Turkish seas, amateur fishing (Tebliğ 6/2)",
   "official": true,
-  "day_limit_kg": 5,
+  "day_limits": [
+   {
+    "kg": 5,
+    "beside_largest_kg": 4,
+    "status": "read",
+    "note": "Article 15(4): 5 kg in all of the species counted by weight, or one heavier fish, or 4 kg beside the largest fish. The game weighs every fish kept, also the brown meagre, which the text counts by number"
+   },
+   {
+    "count": 3,
+    "species": [
+     "eskina"
+    ],
+    "status": "read",
+    "note": "Çizelge 7: Eşkina (Sciaena umbra), 3 a day"
+   }
+  ],
   "rules": [
    {
     "species_id": "istavrit",
@@ -297,6 +312,10 @@
     "summer_time": {
      "source": "IANA Time Zone Database (public domain), file europe, https://github.com/eggert/tz/blob/main/europe: Europe/Istanbul: 3:00 with no rules since 2016 Sep 7 (Turkey stays on +03 all year; Resmî Gazete 08.09.2016, http://www.resmigazete.gov.tr/eskiler/2016/09/20160908-2.pdf)",
      "accessed": "2026-12-04"
+    },
+    "day_limits": {
+     "source": "Tebliğ 6/2 (2024/21), Article 15(3) to (6) and Çizelge 7, Resmî Gazete 32629: https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm ; Tebliğ 2026/26 (https://resmigazete.gov.tr/eskiler/2026/09/20260916-5.pdf) leaves the amounts as they were",
+     "accessed": "2026-12-24"
     }
    }
   }
@@ -309,7 +328,14 @@
   "summer_time": "eu",
   "scope": "Andalusia, inner waters (shore fishing), recreational",
   "official": true,
-  "day_limit_kg": 5,
+  "day_limits": [
+   {
+    "kg": 5,
+    "beside_largest_kg": 5,
+    "status": "read",
+    "note": "Article 9(1): 5 kg live weight a licence and day, one fish not counted. The 6 pieces a day where only cephalopods are caught are not in the game: none is fished in Andalusia"
+   }
+  ],
   "rules": [
    {
     "species_id": "istavrit",
@@ -421,6 +447,10 @@
     "summer_time": {
      "source": "IANA Time Zone Database (public domain), file europe, https://github.com/eggert/tz/blob/main/europe: Europe/Madrid: 1:00 with the EU rules; the EU rules: summer time from 01:00 UTC on the last Sunday of March to 01:00 UTC on the last Sunday of October (Rule EU 1981 max and 1996 max; Directive 2000/84/EC)",
      "accessed": "2026-12-04"
+    },
+    "day_limits": {
+     "source": "Decreto 205/2023 (BOJA 169, 4.9.2023), Article 9(1): https://www.juntadeandalucia.es/boja/2023/169/BOJA23-169-00019-13843-01_00288842.pdf",
+     "accessed": "2026-12-24"
     }
    }
   }
@@ -433,7 +463,13 @@
   "summer_time": "eu",
   "scope": "Italian seas, sport fishing",
   "official": true,
-  "day_limit_kg": 5,
+  "day_limits": [
+   {
+    "kg": 5,
+    "status": "read",
+    "note": "Article 142: 5 kg a day in all, save for a single heavier fish. One grouper a day: none is fished in Italy in the game"
+   }
+  ],
   "rules": [
    {
     "species_id": "istavrit",
@@ -539,6 +575,10 @@
     "summer_time": {
      "source": "IANA Time Zone Database (public domain), file europe, https://github.com/eggert/tz/blob/main/europe: Europe/Rome: 1:00 with the EU rules; the EU rules: summer time from 01:00 UTC on the last Sunday of March to 01:00 UTC on the last Sunday of October (Rule EU 1981 max and 1996 max; Directive 2000/84/EC)",
      "accessed": "2026-12-04"
+    },
+    "day_limits": {
+     "source": "DPR 1639/1968, Article 142 (text in force since 27.5.1983), Normattiva: https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.del.presidente.della.repubblica:1968-10-02;1639~art142",
+     "accessed": "2026-12-24"
     }
    }
   }
@@ -551,6 +591,14 @@
   "summer_time": "eu",
   "scope": "Portuguese mainland waters, recreational (pesca lúdica)",
   "official": true,
+  "day_limits": [
+   {
+    "kg": 10,
+    "beside_largest_kg": 10,
+    "status": "read",
+    "note": "10 kg of fish and cephalopods a day, not counting the largest one"
+   }
+  ],
   "rules": [
    {
     "species_id": "istavrit",
@@ -614,6 +662,10 @@
     "summer_time": {
      "source": "IANA Time Zone Database (public domain), file europe, https://github.com/eggert/tz/blob/main/europe: Europe/Lisbon: 0:00 with the EU rules; the EU rules: summer time from 01:00 UTC on the last Sunday of March to 01:00 UTC on the last Sunday of October (Rule EU 1981 max and 1996 max; Directive 2000/84/EC)",
      "accessed": "2026-12-04"
+    },
+    "day_limits": {
+     "source": "DGRM, Perguntas frequentes, pesca lúdica (2026), citing Portaria 14/2014, Article 12(1) and (6): https://dgrm.pt/documents/20143/121104/FAQ-Pesca+Ludica+2026.pdf/586f6137-df78-25e7-e7ad-8a3dcc1f9ffc",
+     "accessed": "2026-12-24"
     }
    }
   }
@@ -626,7 +678,13 @@
   "summer_time": "eu",
   "scope": "Greek seas, recreational (unofficial reading)",
   "official": false,
-  "day_limit_kg": 5,
+  "day_limits": [
+   {
+    "kg": 5,
+    "status": "unofficial",
+    "note": "5 kg a day from a guide: told in the guide, not applied"
+   }
+  ],
   "rules": [
    {
     "species_id": "istavrit",
@@ -702,6 +760,10 @@
     "summer_time": {
      "source": "IANA Time Zone Database (public domain), file europe, https://github.com/eggert/tz/blob/main/europe: Europe/Athens: 2:00 with the EU rules; the EU rules: summer time from 01:00 UTC on the last Sunday of March to 01:00 UTC on the last Sunday of October (Rule EU 1981 max and 1996 max; Directive 2000/84/EC)",
      "accessed": "2026-12-04"
+    },
+    "day_limits": {
+     "source": "Unofficial: vgo.gr recreational fishing guide (2025): https://www.vgo.gr/tips/177.html?lang=En",
+     "accessed": "2026-11-20"
     }
    }
   }
@@ -820,18 +882,47 @@
   "summer_time": "eu",
   "scope": "North Sea, Channel and Atlantic coast of metropolitan France, recreational fishing from the shore",
   "official": true,
+  "day_limits": [
+   {
+    "count": 3,
+    "species": [
+     "levrek"
+    ],
+    "status": "read",
+    "note": "Bass north of 48° N, also from the shore: three a day, none from 1 February to 31 March"
+   },
+   {
+    "count": 2,
+    "species": [
+     "lieu"
+    ],
+    "no_release": true,
+    "status": "read",
+    "note": "Pollack: two a day from 1 May, none from 1 January to 30 April; fishing for it to let it go is forbidden, so the game offers no such choice. One it may not keep still goes back"
+   },
+   {
+    "count": 10,
+    "species": [
+     "uskumru"
+    ],
+    "status": "read",
+    "note": "Mackerel: ten a day"
+   }
+  ],
   "rules": [
    {
     "species_id": "levrek",
     "min_length_cm": 42,
+    "closed_season": "1 February - 31 March",
     "status": "read",
-    "note": "Annex I: bar commun, 42 cm, and the same on the 2026 page (https://www.dirm.nord-atlantique-manche-ouest.developpement-durable.gouv.fr/peche-de-loisir-du-bar-du-lieu-jaune-et-du-a585.html). Closed for keeping in February and March north of 48° N, three a day otherwise: not in the game"
+    "note": "Annex I: bar commun, 42 cm, and the same on the 2026 page (https://www.dirm.nord-atlantique-manche-ouest.developpement-durable.gouv.fr/peche-de-loisir-du-bar-du-lieu-jaune-et-du-a585.html)."
    },
    {
     "species_id": "lieu",
     "min_length_cm": 42,
+    "closed_season": "1 January - 30 April",
     "status": "read",
-    "note": "42 cm: page of the French State's Direction interrégionale de la mer Nord Atlantique-Manche Ouest on bass, pollack and mackerel, published 16.04.2026, read 2026-12-24 (https://www.dirm.nord-atlantique-manche-ouest.developpement-durable.gouv.fr/peche-de-loisir-du-bar-du-lieu-jaune-et-du-a585.html); Arrêté du 24 décembre 2024 on the recreational fishing of pollack in ICES areas 7 and 8. The 2012 annex as consolidated in 2013 still said 30 cm. No pollack may be kept from January to April and two a day from May; catch and release is forbidden: not in the game"
+    "note": "42 cm: page of the French State's Direction interrégionale de la mer Nord Atlantique-Manche Ouest on bass, pollack and mackerel, published 16.04.2026, read 2026-12-24 (https://www.dirm.nord-atlantique-manche-ouest.developpement-durable.gouv.fr/peche-de-loisir-du-bar-du-lieu-jaune-et-du-a585.html); Arrêté du 24 décembre 2024 on the recreational fishing of pollack in ICES areas 7 and 8. The 2012 annex as consolidated in 2013 still said 30 cm."
    },
    {
     "species_id": "mezgit",
@@ -843,7 +934,7 @@
     "species_id": "uskumru",
     "min_length_cm": 20,
     "status": "read",
-    "note": "Annex I: maquereaux, 20 cm (30 cm in the North Sea), and 20 cm on the 2026 page (https://www.dirm.nord-atlantique-manche-ouest.developpement-durable.gouv.fr/peche-de-loisir-du-bar-du-lieu-jaune-et-du-a585.html). Ten a day: not in the game"
+    "note": "Annex I: maquereaux, 20 cm (30 cm in the North Sea), and 20 cm on the 2026 page (https://www.dirm.nord-atlantique-manche-ouest.developpement-durable.gouv.fr/peche-de-loisir-du-bar-du-lieu-jaune-et-du-a585.html)."
    },
    {
     "species_id": "zargana",
@@ -907,6 +998,10 @@
     "summer_time": {
      "source": "IANA Time Zone Database (public domain), file europe, https://github.com/eggert/tz/blob/main/europe: Europe/Paris: 1:00 with the EU rules; summer time from 01:00 UTC on the last Sunday of March to 01:00 UTC on the last Sunday of October (Directive 2000/84/EC)",
      "accessed": "2026-12-24"
+    },
+    "day_limits": {
+     "source": "Direction interrégionale de la mer Nord Atlantique-Manche Ouest, recreational fishing for bass, pollack and mackerel, 2026: https://www.dirm.nord-atlantique-manche-ouest.developpement-durable.gouv.fr/peche-de-loisir-du-bar-du-lieu-jaune-et-du-a585.html",
+     "accessed": "2026-12-24"
     }
    }
   }
@@ -920,18 +1015,38 @@
   "summer_time": "none",
   "scope": "Waters of Martinique, recreational fishing from the shore",
   "official": true,
+  "day_limits": [
+   {
+    "count": 3,
+    "species": [
+     "colas",
+     "sarde"
+    ],
+    "status": "read",
+    "note": "Sorbes, sardes et capitaines: three a day"
+   },
+   {
+    "count": 3,
+    "species": [
+     "mayol",
+     "becune"
+    ],
+    "status": "read",
+    "note": "Dorades coryphènes, thazards, thons et bonites, comète saumon et autres carangues, barracudas: three a day"
+   }
+  ],
   "rules": [
    {
     "species_id": "colas",
     "min_length_cm": 40,
     "status": "read",
-    "note": "p. 7: sarde queue jaune, Ocyurus chrysurus, over 40 cm. The limit of three sardes a day is not in the game"
+    "note": "p. 7: sarde queue jaune, Ocyurus chrysurus, over 40 cm."
    },
    {
     "species_id": "mayol",
     "min_length_cm": 15,
     "status": "read",
-    "note": "p. 5: every fish species that the leaflet does not name has a minimum of 15 cm; Caranx latus is not named. The limit of three carangues and barracudas a day is not in the game"
+    "note": "p. 5: every fish species that the leaflet does not name has a minimum of 15 cm; Caranx latus is not named."
    },
    {
     "species_id": "gorette",
@@ -955,7 +1070,7 @@
     "species_id": "becune",
     "min_length_cm": 15,
     "status": "read",
-    "note": "p. 8: barracuda, Sphyraena barracuda, over 15 cm. The limit of three barracudas and carangues a day is not in the game"
+    "note": "p. 8: barracuda, Sphyraena barracuda, over 15 cm."
    },
    {
     "species_id": "watalibi",
@@ -967,7 +1082,7 @@
     "species_id": "sarde",
     "min_length_cm": 15,
     "status": "read",
-    "note": "p. 5: every fish species that the leaflet does not name has a minimum of 15 cm; Lutjanus griseus is not named. The limit of three sardes a day is not in the game"
+    "note": "p. 5: every fish species that the leaflet does not name has a minimum of 15 cm; Lutjanus griseus is not named."
    },
    {
     "species_id": "cipura",
@@ -1000,6 +1115,10 @@
     },
     "summer_time": {
      "source": "IANA Time Zone Database (public domain), file northamerica, https://github.com/eggert/tz/blob/main/northamerica: America/Martinique: UTC-4 since 28 September 1980, no summer time",
+     "accessed": "2026-12-24"
+    },
+    "day_limits": {
+     "source": "Mémento de la pêche maritime de loisir en Martinique, Direction de la Mer de la Martinique (2019), page 4: https://www.dm.martinique.developpement-durable.gouv.fr/IMG/pdf/memento_peche_loisir.pdf",
      "accessed": "2026-12-24"
     }
    }

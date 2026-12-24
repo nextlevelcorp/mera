@@ -149,6 +149,10 @@ func _ready() -> void:
 	_add(grid, "photo", func() -> void:
 		_screen.debug_photo(_species_ids[_species_i], absf(SIZES[_size_i]))
 		_panel.visible = false)
+	# The day's limit full of the picked species, to see the next one go back.
+	_add(grid, "limit", func() -> void:
+		_screen.debug_fill_limit(_species_ids[_species_i])
+		_panel.visible = false)
 	# Every lure and bait, with the level locks off for this run (2026-12-23).
 	_add(grid, "tackle", func() -> void:
 		give_tackle(_screen.save)
@@ -300,6 +304,7 @@ func _refresh() -> void:
 	_buttons["water"].text = "%s: %s" % [tr("DBG_WATER_DETAIL"), tr("DBG_ON") if _screen._water.detail else tr("DBG_OFF")]
 	_buttons["challenge"].text = tr("DBG_CHALLENGE_END")
 	_buttons["unhook"].text = tr("DBG_UNHOOK")
+	_buttons["limit"].text = tr("DBG_LIMIT")
 	_buttons["photo"].text = tr("DBG_PHOTO")
 	_buttons["tackle"].text = tr("DBG_GIVE_LURES")
 	_buttons["gear"].text = tr("DBG_GEAR") % Gear.grade_of(_screen.save, _screen.rig)

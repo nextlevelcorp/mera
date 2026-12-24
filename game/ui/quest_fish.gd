@@ -36,6 +36,8 @@ static func of(species_id: String, spot: Dictionary, conditions: Dictionary, sav
 		for run: Array in Almanac.runs(db, k, spot, species_id):
 			spans.append("%s – %s" % [TranslationServer.translate("MONTH_%d" % run[0]), TranslationServer.translate("MONTH_%d" % run[1])])
 		out["away"] = TranslationServer.translate("QUEST_AWAY") % ", ".join(spans)
+	elif DayLimits.closed(db, String(spot["jurisdiction"]), species_id, int(conditions.get("day", 15)), month):
+		out["away"] = TranslationServer.translate("QUEST_CLOSED") % LimitWords.span(out["row"]["closed_season"])
 	return out
 
 

@@ -286,6 +286,8 @@ func _set_rules(save_path: String) -> void:
 		_neighbours.people.resize(mini((request["neighbours"] as Array).size(), NeighborAnglers.COUNT))
 	_session = FishingSession.new(_db, _k, rig, position_id, conditions, _shoals)
 	_session.save = save
+	if save_enabled:
+		_session.carried = Game.day_catch
 	if save_enabled and challenge.is_empty():
 		_session.lures = Game.lures
 		_session.wired = Game.wired
@@ -1112,7 +1114,7 @@ func _finish_fight() -> void:
 	for e: Dictionary in _controller.sim.events:
 		if e["event"] == "dive":
 			dives += 1
-	var extra := _session.record_outcome(outcome, _fight_ctx, _controller.sim.weight_kg, dives)
+	var extra := _session.record_outcome(outcome, _fight_ctx, _controller.sim.weight_kg, dives, Game.now_utc())
 	_result["extra"] = extra
 	for x: Dictionary in extra:
 		SaveGame.record_catch(save, x["species_id"], x["length_cm"], x["weight_kg"], Time.get_date_string_from_system())
@@ -2112,13 +2114,47 @@ func _open_bucket(new_count: int) -> void:
 	_ui.result_panel.anchor_right = 0.72
 
 
-## The result's button: put this landing's undersize fish back in the sea.
-func release_small() -> void:
-	var n := 1 + (_result.get("extra", []) as Array).size()
-	_session.release_undersize(n)
-	_ui.release_button.visible = false
+## The result's button: put this landing's undersize fish back in the sea,
+## or with none of those its legal ones, which frees their place in the day.
+func release_landed() -> void:
+	var before := _limit_text()
+	if _session.release_undersize(_landed_count()) == 0:
+		_session.release_landing(_landed_count())
+	_offer_release()
+	_ui.result_detail.text = _ui.result_detail.text.replace(before, _limit_text())
 	_snd("splash", -6.0)
 	_open_bucket(0)
+
+
+## How many fish the last landing brought up.
+func _landed_count() -> int:
+	return 1 + (_result.get("extra", []) as Array).size()
+
+
+func _offer_release() -> void:
+	var small := _session.undersize_count(_landed_count())
+	var legal := _session.releasable(_landed_count()) if DayLimits.near(_k, _tally()) else 0
+	_ui.release_button.text = tr("FISH_RELEASE_SMALL") % small if small > 0 else tr("LIMIT_LET_GO") % legal
+	_ui.release_button.visible = small + legal > 0
+
+
+func _tally() -> Dictionary:
+	return DayLimits.tally(_db, _session.jurisdiction(), _session.kept_today(Game.now_utc()), String(_fight_ctx["species"]["id"]))
+
+
+## The last landing against the day's limit: what had to go back and why, and
+## how much of the limit is used.
+func _limit_text() -> String:
+	var lines: Array[String] = []
+	var catches: Array = _session.trip["catches"]
+	var over := catches.slice(-_landed_count()).filter(func(c: Dictionary) -> bool: return c.has("over"))
+	if not over.is_empty():
+		var rule := Regulations.rule(_db, _session.jurisdiction(), String(over[0]["species_id"]))
+		lines.append(tr("LIMIT_BACK_CLOSED") % LimitWords.span(rule["closed_season"]) if over[0]["over"] == "closed" else tr("LIMIT_BACK") % over.size())
+	var t := _tally()
+	if DayLimits.near(_k, t) and (over.is_empty() or over[0]["over"] != "closed"):
+		lines.append(LimitWords.today(t))
+	return "\n".join(lines)
 
 
 ## The catch card of the fish just landed (CatchCard.info_of); empty when
@@ -2191,6 +2227,17 @@ func debug_photo(species_id: String, share: float) -> void:
 	_open_photo(CatchCard.info_of(sp, cm, kg, spot(), _ctx["position"], String(conditions.get("slot", "day")), Time.get_date_string_from_system()))
 
 
+## Debug menu: today's limit is full of a species (nothing enters the bag);
+## where no limit is on it, nothing happens.
+func debug_fill_limit(species_id: String) -> void:
+	var jur := _session.jurisdiction()
+	var sp := _species_by_id(species_id)
+	var cm := maxf(0.5 * (float(sp["length_min_cm"]) + float(sp["length_max_cm"])), float(Regulations.rule(_db, jur, species_id).get("min_length_cm", 0.0)))
+	var fish := {"species_id": species_id, "weight_kg": float(sp["lw_a"]) * pow(cm, float(sp["lw_b"])) / 1000.0, "at_s": Game.now_utc()}
+	while not DayLimits.on(_db, jur, species_id).is_empty() and DayLimits.refusal(_db, jur, _session.kept_today(fish["at_s"]), fish, int(conditions.get("day", 15)), int(conditions["month"])) == "":
+		_session.carried.append(fish)
+
+
 func _show_result() -> void:
 	_ui.release_button.visible = false
 	_ui.photo_button.visible = has_photo()
@@ -2222,6 +2269,15 @@ func _show_result() -> void:
 			for x: Dictionary in extra:
 				sizes.append("%.0f cm" % float(x["length_cm"]))
 			lines.append(tr("FISH_SABIKI_EXTRA") % [extra.size(), int(_k["SABIKI_HOOKS"]) - 1 - extra.size(), ", ".join(sizes)])
+		# Next to the fish, so the key that lets it go never stands without its reason.
+		var rule := Regulations.rule(_db, _session.jurisdiction(), String(_fight_ctx["species"]["id"]))
+		if _session.undersize_count(_landed_count()) > 0:
+			lines.append(tr("FISH_UNDERSIZE") % float(rule["min_length_cm"]))
+		if not _result.has("legend"):   # that one went back to the sea
+			if _limit_text() != "":
+				lines.append(_limit_text())
+			_offer_release()
+			_open_bucket(_landed_count())
 		if _result.has("unhook"):
 			var u: Dictionary = _result["unhook"]
 			lines.append(tr("UNHOOK_RESULT_CUT" if bool(u["cut"]) else ("UNHOOK_RESULT_CLEAN" if bool(u["clean"]) else "UNHOOK_RESULT")) % float(u["time_s"]))
@@ -2229,14 +2285,6 @@ func _show_result() -> void:
 			lines.append(tr("FISH_FIRST"))
 		elif _result.get("length_record", false) or _result.get("weight_record", false):
 			lines.append(tr("FISH_RECORD"))
-		var rule := Regulations.rule(_db, _session.jurisdiction(), String(_fight_ctx["species"]["id"]))
-		var small := _session.undersize_count(1 + extra.size())
-		if small > 0:
-			lines.append(tr("FISH_UNDERSIZE") % float(rule["min_length_cm"]))
-		_ui.release_button.text = tr("FISH_RELEASE_SMALL") % small
-		_ui.release_button.visible = small > 0
-		if not _result.has("legend"):   # that one went back to the sea
-			_open_bucket(1 + extra.size())
 	var xp_parts: Array[String] = []
 	for skill: String in _xp["gained"]:
 		xp_parts.append("%s +%d" % [tr("SKILL_%s" % skill.to_upper()), int(_xp["gained"][skill])])
