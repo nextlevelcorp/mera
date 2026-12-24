@@ -198,6 +198,42 @@
     "no_minimum": true,
     "status": "read",
     "note": "Sarpa salpa is not in Çizelge 7: 'Diğer türler', no size limit"
+   },
+   {
+    "species_id": "lieu",
+    "no_minimum": true,
+    "status": "read",
+    "note": "Pollachius pollachius is not in Çizelge 7: 'Diğer türler', no size limit"
+   },
+   {
+    "species_id": "vieille",
+    "no_minimum": true,
+    "status": "read",
+    "note": "Labrus bergylta is not in Çizelge 7: 'Diğer türler', no size limit"
+   },
+   {
+    "species_id": "tacaud",
+    "no_minimum": true,
+    "status": "read",
+    "note": "Trisopterus luscus is not in Çizelge 7: 'Diğer türler', no size limit"
+   },
+   {
+    "species_id": "congre",
+    "no_minimum": true,
+    "status": "read",
+    "note": "Conger conger is not in Çizelge 7: 'Diğer türler', no size limit"
+   },
+   {
+    "species_id": "roussette",
+    "no_minimum": true,
+    "status": "read",
+    "note": "Scyliorhinus canicula is not in Çizelge 7: 'Diğer türler', no size limit"
+   },
+   {
+    "species_id": "griset",
+    "no_minimum": true,
+    "status": "read",
+    "note": "Spondyliosoma cantharus is not in Çizelge 7: 'Diğer türler', no size limit"
    }
   ],
   "provenance": {
@@ -723,6 +759,105 @@
     },
     "summer_time": {
      "source": "IANA Time Zone Database (public domain), file europe, https://github.com/eggert/tz/blob/main/europe: Atlantic/Canary: 0:00 with the EU rules; the EU rules: summer time from 01:00 UTC on the last Sunday of March to 01:00 UTC on the last Sunday of October (Rule EU 1981 max and 1996 max; Directive 2000/84/EC)",
+     "accessed": "2026-12-24"
+    }
+   }
+  }
+ },
+ {
+  "id": "fr_atlantic",
+  "name_key": "JUR_FR_ATL",
+  "country": "FR",
+  "utc_offset_h": 1,
+  "summer_time": "eu",
+  "scope": "North Sea, Channel and Atlantic coast of metropolitan France, recreational fishing from the shore",
+  "official": true,
+  "rules": [
+   {
+    "species_id": "levrek",
+    "min_length_cm": 42,
+    "status": "read",
+    "note": "Annex I: bar commun, 42 cm, and the same on the 2026 page (https://www.dirm.nord-atlantique-manche-ouest.developpement-durable.gouv.fr/peche-de-loisir-du-bar-du-lieu-jaune-et-du-a585.html). Closed for keeping in February and March north of 48° N, three a day otherwise: not in the game"
+   },
+   {
+    "species_id": "lieu",
+    "min_length_cm": 42,
+    "status": "read",
+    "note": "42 cm: page of the French State's Direction interrégionale de la mer Nord Atlantique-Manche Ouest on bass, pollack and mackerel, published 16.04.2026, read 2026-12-24 (https://www.dirm.nord-atlantique-manche-ouest.developpement-durable.gouv.fr/peche-de-loisir-du-bar-du-lieu-jaune-et-du-a585.html); Arrêté du 24 décembre 2024 on the recreational fishing of pollack in ICES areas 7 and 8. The 2012 annex as consolidated in 2013 still said 30 cm. No pollack may be kept from January to April and two a day from May; catch and release is forbidden: not in the game"
+   },
+   {
+    "species_id": "mezgit",
+    "min_length_cm": 27,
+    "status": "read",
+    "note": "Annex I: merlan, 27 cm"
+   },
+   {
+    "species_id": "uskumru",
+    "min_length_cm": 20,
+    "status": "read",
+    "note": "Annex I: maquereaux, 20 cm (30 cm in the North Sea), and 20 cm on the 2026 page (https://www.dirm.nord-atlantique-manche-ouest.developpement-durable.gouv.fr/peche-de-loisir-du-bar-du-lieu-jaune-et-du-a585.html). Ten a day: not in the game"
+   },
+   {
+    "species_id": "zargana",
+    "min_length_cm": 30,
+    "status": "read",
+    "note": "Annex I: orphies, 30 cm"
+   },
+   {
+    "species_id": "congre",
+    "min_length_cm": 60,
+    "status": "read",
+    "note": "Annex I: congre, 60 cm"
+   },
+   {
+    "species_id": "griset",
+    "min_length_cm": 23,
+    "status": "read",
+    "note": "Annex I: dorade grise, 23 cm"
+   },
+   {
+    "species_id": "vieille",
+    "no_minimum": true,
+    "status": "read",
+    "note": "Labrus bergylta (vieille) is not in Annex I"
+   },
+   {
+    "species_id": "tacaud",
+    "no_minimum": true,
+    "status": "read",
+    "note": "Trisopterus luscus (tacaud) is not in Annex I"
+   },
+   {
+    "species_id": "roussette",
+    "no_minimum": true,
+    "status": "read",
+    "note": "Scyliorhinus canicula (petite roussette) is not in Annex I"
+   },
+   {
+    "species_id": "cipura",
+    "min_length_cm": 23,
+    "status": "read",
+    "note": "Annex I: dorade royale, 23 cm"
+   },
+   {
+    "species_id": "sargoz",
+    "min_length_cm": 25,
+    "status": "read",
+    "note": "Annex I: sar commun, 25 cm"
+   }
+  ],
+  "provenance": {
+   "default": {
+    "source": "Arrêté du 26 octobre 2012 on the minimum sizes for fish and other marine organisms caught in recreational fishing, consolidated text of 22 February 2013, Annex I, part I 'Mer du Nord, Manche, Atlantique', as published by the French State's Direction interrégionale de la mer Méditerranée (site licence etalab-2.0): https://www.dirm.mediterranee.developpement-durable.gouv.fr/IMG/pdf/20130308143401084.pdf; bass, pollack and mackerel also from the 2026 page of the Direction interrégionale de la mer Nord Atlantique-Manche Ouest, https://www.dirm.nord-atlantique-manche-ouest.developpement-durable.gouv.fr/peche-de-loisir-du-bar-du-lieu-jaune-et-du-a585.html",
+    "accessed": "2026-12-24"
+   },
+   "fields": {
+    "utc_offset_h": {
+     "source": "IANA Time Zone Database (public domain), file europe, https://github.com/eggert/tz/blob/main/europe: Europe/Paris: 1:00 with the EU rules; summer time from 01:00 UTC on the last Sunday of March to 01:00 UTC on the last Sunday of October (Directive 2000/84/EC)",
+     "accessed": "2026-12-24"
+    },
+    "summer_time": {
+     "source": "IANA Time Zone Database (public domain), file europe, https://github.com/eggert/tz/blob/main/europe: Europe/Paris: 1:00 with the EU rules; summer time from 01:00 UTC on the last Sunday of March to 01:00 UTC on the last Sunday of October (Directive 2000/84/EC)",
      "accessed": "2026-12-24"
     }
    }

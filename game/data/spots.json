@@ -5952,5 +5952,366 @@
     }
    }
   }
+ },
+ {
+  "id": "saint_malo",
+  "name_key": "SPOT_FR_MALO",
+  "region": "Saint-Malo, Brittany: the Môle des Noires, the rocks of the Pointe de la Varde and the Sillon beach with its oak posts, on the English Channel",
+  "jurisdiction": "fr_atlantic",
+  "climate": "saint_malo",
+  "lat": 48.6494,
+  "lon": -2.0261,
+  "shore_type": "rock",
+  "water_class": "marine",
+  "typical_clarity": 7,
+  "pressure": 11,
+  "access_difficulty": 2,
+  "water_temp_by_month_c": [
+   10.0,
+   9.0,
+   9.0,
+   10.0,
+   12.0,
+   14.0,
+   17.0,
+   18.0,
+   17.0,
+   15.0,
+   13.0,
+   12.0
+  ],
+  "species": [
+   {
+    "species_id": "lieu",
+    "abundance_by_month": [
+     0.35,
+     0.35,
+     0.4,
+     0.5,
+     0.6,
+     0.6,
+     0.55,
+     0.5,
+     0.6,
+     0.65,
+     0.55,
+     0.4
+    ]
+   },
+   {
+    "species_id": "vieille",
+    "abundance_by_month": [
+     0.2,
+     0.2,
+     0.3,
+     0.45,
+     0.6,
+     0.7,
+     0.7,
+     0.7,
+     0.7,
+     0.6,
+     0.4,
+     0.25
+    ]
+   },
+   {
+    "species_id": "tacaud",
+    "abundance_by_month": [
+     0.6,
+     0.6,
+     0.55,
+     0.5,
+     0.45,
+     0.4,
+     0.4,
+     0.4,
+     0.5,
+     0.6,
+     0.65,
+     0.65
+    ]
+   },
+   {
+    "species_id": "griset",
+    "abundance_by_month": [
+     0.05,
+     0.05,
+     0.1,
+     0.25,
+     0.45,
+     0.5,
+     0.5,
+     0.5,
+     0.45,
+     0.35,
+     0.15,
+     0.05
+    ]
+   },
+   {
+    "species_id": "congre",
+    "abundance_by_month": [
+     0.2,
+     0.2,
+     0.22,
+     0.25,
+     0.3,
+     0.32,
+     0.35,
+     0.35,
+     0.35,
+     0.32,
+     0.28,
+     0.22
+    ]
+   },
+   {
+    "species_id": "roussette",
+    "abundance_by_month": [
+     0.35,
+     0.35,
+     0.35,
+     0.4,
+     0.4,
+     0.4,
+     0.4,
+     0.4,
+     0.4,
+     0.4,
+     0.4,
+     0.35
+    ]
+   },
+   {
+    "species_id": "levrek",
+    "abundance_by_month": [
+     0.15,
+     0.1,
+     0.15,
+     0.3,
+     0.4,
+     0.45,
+     0.5,
+     0.5,
+     0.55,
+     0.5,
+     0.35,
+     0.2
+    ]
+   },
+   {
+    "species_id": "uskumru",
+    "abundance_by_month": [
+     0.0,
+     0.0,
+     0.05,
+     0.15,
+     0.4,
+     0.6,
+     0.7,
+     0.65,
+     0.45,
+     0.2,
+     0.05,
+     0.0
+    ]
+   },
+   {
+    "species_id": "zargana",
+    "abundance_by_month": [
+     0.0,
+     0.0,
+     0.05,
+     0.3,
+     0.5,
+     0.45,
+     0.35,
+     0.35,
+     0.35,
+     0.2,
+     0.05,
+     0.0
+    ]
+   },
+   {
+    "species_id": "mezgit",
+    "abundance_by_month": [
+     0.45,
+     0.4,
+     0.3,
+     0.15,
+     0.1,
+     0.05,
+     0.05,
+     0.05,
+     0.1,
+     0.25,
+     0.4,
+     0.5
+    ]
+   }
+  ],
+  "positions": [
+   {
+    "id": "malo_noires",
+    "name_key": "POS_FR_MALO_NOIRES",
+    "map_x": 0.5,
+    "map_y": 0.5,
+    "facing": "W",
+    "depth_profile": [
+     {
+      "distance_m": 0,
+      "depth_m": 5
+     },
+     {
+      "distance_m": 15,
+      "depth_m": 9
+     },
+     {
+      "distance_m": 40,
+      "depth_m": 13
+     }
+    ],
+    "bottom_type": "mixed",
+    "structure": 12,
+    "structure_tags": [
+     "harbour breakwater",
+     "granite blocks"
+    ],
+    "exposure_by_wind": {
+     "N": 0.6,
+     "NE": 0.3,
+     "E": 0.1,
+     "SE": 0.1,
+     "S": 0.3,
+     "SW": 0.7,
+     "W": 0.9,
+     "NW": 0.9
+    },
+    "current": 9,
+    "landing_difficulty": 0.55,
+    "stage": "quay",
+    "provenance": {
+     "default": {
+      "design_fill": true
+     }
+    }
+   },
+   {
+    "id": "malo_varde",
+    "name_key": "POS_FR_MALO_VARDE",
+    "map_x": 0.5,
+    "map_y": 0.5,
+    "facing": "N",
+    "depth_profile": [
+     {
+      "distance_m": 0,
+      "depth_m": 4
+     },
+     {
+      "distance_m": 12,
+      "depth_m": 8
+     },
+     {
+      "distance_m": 35,
+      "depth_m": 13
+     }
+    ],
+    "bottom_type": "rock",
+    "structure": 17,
+    "structure_tags": [
+     "granite rocks",
+     "kelp"
+    ],
+    "exposure_by_wind": {
+     "N": 0.9,
+     "NE": 0.7,
+     "E": 0.3,
+     "SE": 0.05,
+     "S": 0.05,
+     "SW": 0.3,
+     "W": 0.7,
+     "NW": 0.9
+    },
+    "current": 8,
+    "landing_difficulty": 0.7,
+    "stage": "rocks",
+    "provenance": {
+     "default": {
+      "design_fill": true
+     }
+    }
+   },
+   {
+    "id": "malo_sillon",
+    "name_key": "POS_FR_MALO_SILLON",
+    "map_x": 0.5,
+    "map_y": 0.5,
+    "facing": "NW",
+    "depth_profile": [
+     {
+      "distance_m": 0,
+      "depth_m": 1.5
+     },
+     {
+      "distance_m": 15,
+      "depth_m": 5
+     },
+     {
+      "distance_m": 40,
+      "depth_m": 10
+     }
+    ],
+    "bottom_type": "sand",
+    "structure": 8,
+    "structure_tags": [
+     "fine sand",
+     "oak breakwater posts"
+    ],
+    "exposure_by_wind": {
+     "N": 0.8,
+     "NE": 0.5,
+     "E": 0.2,
+     "SE": 0.05,
+     "S": 0.05,
+     "SW": 0.3,
+     "W": 0.8,
+     "NW": 0.9
+    },
+    "current": 6,
+    "landing_difficulty": 0.35,
+    "stage": "beach",
+    "provenance": {
+     "default": {
+      "design_fill": true
+     }
+    }
+   }
+  ],
+  "provenance": {
+   "default": {
+    "design_fill": true,
+    "note": "The tide of Saint-Malo, one of the greatest in Europe, is not in the game: the depths are a design fill for the middle of the tide."
+   },
+   "fields": {
+    "lat": {
+     "source": "Wikidata Q163108 (Saint-Malo), P625, CC0; https://en.wikipedia.org/wiki/Saint-Malo",
+     "accessed": "2026-12-24"
+    },
+    "lon": {
+     "source": "Wikidata Q163108 (Saint-Malo), P625, CC0; https://en.wikipedia.org/wiki/Saint-Malo",
+     "accessed": "2026-12-24"
+    },
+    "water_temp_by_month_c": {
+     "source": "Monthly sea temperatures at Saint-Malo, normals 1991-2020, whole degrees: https://www.climatsetvoyages.com (search extract)",
+     "accessed": "2026-12-24"
+    },
+    "species": {
+     "source": "GBIF.org occurrence search (api.gbif.org, accessed 2026-12-24), records in the box 48.60-48.75 N, 2.15-1.90 W and, in brackets, 48.55-48.90 N, 2.60-1.50 W: Labrus bergylta 165 (537), Trisopterus luscus 123 (495), Scyliorhinus canicula 74 (525), Pollachius pollachius 65 (280), Conger conger 56 (201), Spondyliosoma cantharus 21 (243), Dicentrarchus labrax 14 (54), Belone belone 5 (22), Scomber scombrus 2 (63), Merlangius merlangus 2 (27). Counts only, no record copied. A shore guide names bass, mackerel, pollack and garfish for the Môle des Noires and the Sillon, and bass, wrasse and pollack for the Pointe de la Varde (bretagne-peche-et-nature.fr, search extract). Monthly abundances are design fills.",
+     "accessed": "2026-12-24"
+    }
+   }
+  }
  }
 ]

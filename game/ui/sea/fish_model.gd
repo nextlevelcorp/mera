@@ -11,6 +11,7 @@ const DATA := "res://data/fish_looks.json"
 const SKIN_DIR := "res://assets/fish/"
 const WARP := 0.72                 ## texture u = s ^ WARP (tools/fish/build_fish.py)
 const SIDES := 28
+const ROUND := ["needle", "eel"]     ## outlines as wide as they are high all the way back
 const FIN_STEPS := 5
 enum { BODY, FINS, EYES }
 ## How the body narrows from above: share of the snout-to-tail way, share of the width.
@@ -87,7 +88,7 @@ func half_height(s: float, side: float) -> float:
 
 func half_width(s: float) -> float:
 	var share := _curve(WIDTH, s)
-	if look["outline"] == "needle":
+	if look["outline"] in ROUND:
 		share = _curve(_outline["top"], s) * 2.0
 	return share * float(_outline["width"]) * _deep * 0.5
 
@@ -268,12 +269,15 @@ func _tail(tail: Array) -> void:
 	var long := float(tail[1]) * body
 	var span := float(tail[2]) * body
 	var fork := float(tail[3])
+	var lower := float(look.get("lower_lobe", 1.0))      # a shark's is short
 	for i in n:
 		var t := float(i) / (n - 1) * 2.0 - 1.0          # +1 the upper lobe
 		var h := half_height(1.0, t) * 0.92
 		var root := Vector3(body * 0.982, h * t, 0.0)
 		var wing := pow(absf(t), 1.35 if fork > 0.0 else 1.8)
 		var tip := Vector3(body + long * (1.0 - fork * (1.0 - wing)), span * signf(t) * pow(absf(t), 0.85), 0.0)
+		if t < 0.0:
+			tip = Vector3(lerpf(body, tip.x, lower), tip.y * lower, 0.0)
 		var knee := root + Vector3(long * 0.34, (tip.y - root.y) * 0.52, 0.0)
 		for q in FIN_STEPS:
 			var v := float(q) / (FIN_STEPS - 1)

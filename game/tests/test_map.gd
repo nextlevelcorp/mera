@@ -270,8 +270,8 @@ func test_the_whole_coast_has_every_place_and_country_name_on_the_screen() -> vo
 		_sized(m.chart, size)
 		m.open_countries()
 		m.chart.go(m._whole_view(), 0.0)
-		var tabs := Vector2(m._tabs.get_combined_minimum_size().x, 92.0)
-		var under := Rect2(Vector2((size.x - tabs.x) * 0.5, size.y - tabs.y), tabs)
+		# How wide the row of keys is depends on the language and the font.
+		var under := Rect2(0.0, size.y - 92.0, size.x, 92.0)
 		var r := MapScreen.FAR_PIN_R
 		var shown := m.pins()
 		for id: String in shown:

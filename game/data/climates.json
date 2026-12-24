@@ -300,5 +300,28 @@
     }
    }
   }
+ },
+ {
+  "id": "saint_malo",
+  "rain_days_by_month": [11.8, 11.3, 10.1, 10.4, 9.0, 8.4, 7.6, 9.0, 9.4, 13.1, 14.0, 13.8],
+  "gale_name_key": "WIND_SUROIT",
+  "gale_dir": "SW",
+  "gale_days_by_month": [5, 4.5, 3.5, 2.5, 1.5, 1, 1, 1, 2, 3.5, 4.5, 5],
+  "provenance": {
+   "default": {
+    "source": "Days with at least 1 mm of rain: Météo-France normals 1991-2020 for Dinard-Pleurtuit, as given by Wikipedia (Saint-Malo, climate table), https://en.wikipedia.org/wiki/Saint-Malo",
+    "accessed": "2026-12-24"
+   },
+   "fields": {
+    "gale_dir": {
+     "source": "The suroît, the sailors' name for the south-west wind on the coasts of the Channel and the Atlantic, comes with the Atlantic lows: https://figaronautisme.meteoconsult.fr/actus-meteo-marine/2026-11-18/94348-noroit-suroit-galerne-dou-viennent-ces-noms-de-vents-qui-soufflent-sur-latlantique (search extract)",
+     "accessed": "2026-12-24"
+    },
+    "gale_days_by_month": {
+     "design_fill": true,
+     "note": "How many days a month it blows hard is the game's; more in winter than in summer."
+    }
+   }
+  }
  }
 ]

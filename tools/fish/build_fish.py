@@ -395,6 +395,81 @@ class Painter:
         s, y = self.look["pectoral"][:2]
         self.blob(s + 0.002, y + 0.05, 0.010, 0.10, "#2a2c2c", 0.85)
 
+    # The fish of the English Channel (2026-12-24).
+    def dots(self, colour, count, r, s0, s1, y0, y1, amount):
+        rough = self.noise(60, 26, 2) * 0.2
+        for _ in range(count):
+            s, y = self.rng.uniform(s0, s1), self.rng.uniform(y0, y1)
+            x0, x1 = int(max(s - 3 * r, 0) ** WARP * W), int(min(s + 3 * r, 1) ** WARP * W) + 1
+            win = (slice(None), slice(x0, x1))
+            q = np.hypot((S[win] - s) / r, (Y[win] - y) * 0.5 * self.look["depth"] / r) + rough[win]
+            a = ((1 - step(0.6, 1.2, q)) * amount * self.rng.uniform(0.6, 1.0))[:, :, None]
+            self.c[win] = self.c[win] * (1 - a) + rgb(colour) * a
+
+    def pollack_gold(self):
+        """Pollack: brown-green over gold, the lateral line dark and arched
+        high over the pectoral fin, gold smudges under it."""
+        n = self.noise(14, 6)
+        self.blend("#c9a13c", step(0.05, 0.5, n) * window(Y, -0.45, 0.45, 0.2) * step(self.gill, 0.36, S) * 0.5)
+        self.blend("#4d4a28", step(0.1, 0.5, self.noise(9, 7)) * step(0.0, 0.5, Y) * 0.4)
+        line = 0.52 - 0.50 * step(0.34, 0.56, S)
+        self.blend("#2f301c", np.exp(-((Y - line) / 0.035) ** 2) * step(self.gill + 0.01, self.gill + 0.04, S) * 0.85)
+
+    def wrasse_pearls(self):
+        """Ballan wrasse: a mottled brown, green and orange, with a pale spot
+        on every scale that runs in rows, and a net of orange on the head."""
+        a, b = self.noise(7, 5), self.noise(16, 9)
+        self.blend("#3f5238", step(0.05, 0.45, a + 0.3 * b) * step(-0.5, 0.1, Y) * 0.65)
+        self.blend("#b9562c", step(0.05, 0.45, -a + 0.3 * b) * step(-0.95, -0.2, -Y - 0.1) * 0.35)
+        cells, rows = self.look["scales"][:2]
+        body = step(self.gill + 0.01, self.gill + 0.05, S) * (1 - step(0.94, 1.0, S))
+        around = V * rows * 2
+        dot = np.cos(S * cells * 2 * np.pi + np.floor(around) * np.pi) * np.cos((around % 1.0 - 0.5) * np.pi)
+        self.blend("#f1dcae", step(0.55, 0.92, dot) * body * step(-1.0, -0.7, Y) * 0.72)
+        head = 1 - step(self.gill - 0.01, self.gill + 0.012, S)
+        net = np.sin(S * 150 + 5 * self.noise(10, 6)) * np.sin(Y * 11 + 4 * self.noise(8, 6))
+        self.blend("#e08a3e", step(0.12, 0.5, net) * head * step(-0.95, -0.5, Y) * 0.6)
+
+    def pouting_bars(self):
+        """Pouting: copper with four or five broad dark bands, paler between."""
+        for i in range(5):
+            at = 0.27 + 0.62 * i / 4
+            r = window(S + self.noise(10, 6) * 0.010, at - 0.038, at + 0.038, 0.022) * step(-0.62, -0.15, Y)
+            self.blend("#5a3a20", r * 0.58)
+        self.blend("#f2d9a8", window(Y, -0.4, 0.1, 0.2) * step(self.gill, 0.34, S) * 0.22)
+
+    def eel_pores(self):
+        """Conger: bare slate skin, a row of pale pores along the side, a pale
+        throat and lips."""
+        self.shade(0.86, step(0.0, 0.5, self.noise(30, 5)) * step(-0.3, 0.3, Y) * 0.6)
+        pores = np.exp(-((np.mod(S * 70, 1.0) - 0.5) / 0.09) ** 2) * np.exp(-((Y - 0.10) / 0.05) ** 2)
+        self.blend("#d9dcd8", pores * step(0.14, 0.17, S) * (1 - step(0.8, 0.9, S)) * 0.8)
+        self.blend("#b9b2a6", (1 - step(0.02, 0.07, S)) * step(0.1, 0.5, -Y) * 0.6)
+
+    def catshark_spots(self):
+        """Small-spotted catshark: sand with a great many small dark spots on
+        the back and sides, a bare pale belly, five gill slits."""
+        for i in range(8):
+            at = 0.26 + 0.66 * i / 7
+            self.blend("#7d6040", window(S + self.noise(12, 7) * 0.012, at - 0.026, at + 0.026, 0.02) * step(0.1, 0.5, Y) * 0.35)
+        self.dots("#4a3522", 620, 0.0042, 0.03, 0.99, -0.32, 1.0, 0.9)
+        self.dots("#6b4f33", 260, 0.0026, 0.03, 0.99, -0.40, 1.0, 0.8)
+        for i in range(5):
+            at = 0.172 + 0.0125 * i
+            slit = np.exp(-((S - at - 0.006 * Y) / 0.0016) ** 2) * window(Y, -0.34, 0.10 - 0.02 * i, 0.05)
+            self.blend("#3c2c1e", slit * 0.85)
+            self.h -= 0.12 * slit
+
+    def griset_bands(self):
+        """Black seabream: steel with six or seven darker bands and fine
+        broken gold lines along the side, a dusky edge to the gill cover."""
+        for i in range(7):
+            at = 0.30 + 0.56 * i / 6
+            self.blend("#2c343c", window(S + self.noise(9, 6) * 0.008, at - 0.021, at + 0.021, 0.016) * step(-0.55, -0.05, Y) * 0.42)
+        self.long_lines("#c2a860", 0.42)
+        d = S - self.gill_edge()
+        self.blend("#262c33", np.exp(-((d + 0.002) / 0.008) ** 2) * window(Y, -0.2, 0.6, 0.15) * 0.6)
+
     def chromatophores(self):
         self.blend("#8f3440", step(0.1, 0.9, Y) * 0.35)
         for _ in range(900):

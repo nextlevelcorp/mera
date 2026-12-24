@@ -14,13 +14,14 @@ signal closed
 const PLACES := "res://assets/map/places/"
 const PIN_R := 32.0                 ## a place's picture on a country's chart
 const FAR_PIN_R := 20.0             ## and seen from afar
+const KEYS_H := 92.0                ## the row of the countries' keys, with its margin
 const FAR_SCALE := 60.0             ## px per degree: below it the whole coast is in view
 const NEAREST := 150.0               ## px per degree on a country's chart: nearer, the relief blurs
 const CARD_W := 392.0
 const FLY_S := 1.1
 const FISH_PER_ROW := 5
 ## Where a country's name stands, [lat, lon], clear of its places (design fill).
-const NAMES := {"TR": [38.9, 34.0], "GR": [36.0, 21.3], "IT": [42.7, 12.6], "ES": [40.1, -3.6], "PT": [41.0, -8.0], "IC": [29.6, -17.6]}
+const NAMES := {"TR": [38.9, 34.0], "GR": [36.0, 21.3], "IT": [42.7, 12.6], "ES": [40.1, -3.6], "PT": [41.0, -8.0], "IC": [29.6, -17.6], "FR": [46.4, 2.6]}
 
 var country := ""            ## "" with the whole coast in view
 var selected := ""           ## the place whose card is open
@@ -316,7 +317,14 @@ func _pin_r() -> float:
 
 
 func _whole_view() -> Array:
-	return chart.fitting(_box_of(Db.database()["spot"], 1.0), Rect2(90.0, 130.0, size.x - 180.0, size.y - 260.0))
+	var box := _box_of(Db.database()["spot"], 0.0)
+	var view := chart.fitting(box.grow(1.0), Rect2(90.0, 130.0, size.x - 180.0, size.y - 260.0))
+	# On a wide screen the coast is higher than that: then the lowest place
+	# still stands clear of the countries' keys, and the north goes up beside
+	# the title.
+	var middle: Vector2 = view[0]
+	middle.y = maxf(middle.y, box.end.y - (size.y * 0.5 - KEYS_H - FAR_PIN_R * 1.5) / float(view[1]))
+	return chart.clamped(middle, view[1])
 
 
 func _country_view() -> Array:

@@ -1158,6 +1158,86 @@
      "cast": 14
     }
    }
+  },
+  {
+   "id": "yann_lieu",
+   "giver": "yann",
+   "title_key": "QUEST_YANN_LIEU_TITLE",
+   "ask_key": "QUEST_YANN_LIEU_ASK",
+   "thanks_key": "QUEST_YANN_LIEU_THANKS",
+   "need": {
+    "species": "lieu",
+    "count": 2
+   },
+   "reward": {
+    "money": 160,
+    "items": {
+     "spin_minnow": 1
+    },
+    "xp": {
+     "strike": 12
+    }
+   }
+  },
+  {
+   "id": "yann_congre",
+   "giver": "yann",
+   "title_key": "QUEST_YANN_CONGRE_TITLE",
+   "ask_key": "QUEST_YANN_CONGRE_ASK",
+   "thanks_key": "QUEST_YANN_CONGRE_THANKS",
+   "need": {
+    "species": "congre",
+    "count": 1
+   },
+   "reward": {
+    "money": 240,
+    "items": {
+     "shrimp": 15
+    },
+    "xp": {
+     "strike": 14
+    }
+   }
+  },
+  {
+   "id": "maelle_vieilles",
+   "giver": "maelle",
+   "title_key": "QUEST_MAELLE_VIEILLES_TITLE",
+   "ask_key": "QUEST_MAELLE_VIEILLES_ASK",
+   "thanks_key": "QUEST_MAELLE_VIEILLES_THANKS",
+   "need": {
+    "species": "vieille",
+    "count": 2
+   },
+   "reward": {
+    "money": 130,
+    "items": {
+     "shrimp": 10
+    },
+    "xp": {
+     "cast": 12
+    }
+   }
+  },
+  {
+   "id": "maelle_roussette",
+   "giver": "maelle",
+   "title_key": "QUEST_MAELLE_ROUSSETTE_TITLE",
+   "ask_key": "QUEST_MAELLE_ROUSSETTE_ASK",
+   "thanks_key": "QUEST_MAELLE_ROUSSETTE_THANKS",
+   "need": {
+    "species": "roussette",
+    "count": 1
+   },
+   "reward": {
+    "money": 130,
+    "items": {
+     "ragworm": 10
+    },
+    "xp": {
+     "cast": 12
+    }
+   }
   }
  ]
 }

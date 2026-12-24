@@ -1,0 +1,535 @@
+{
+ "id": "saint_malo",
+ "spot_id": "saint_malo",
+ "design_fill": true,
+ "note": "Layout is a design fill, not to scale: Saint-Malo seen from the sea, looking south-east, so north-east is at the left and south-west at the right. At the left the rocks of the Pointe de la Varde; then the Sillon beach with its rows of oak posts and the villas behind it; in the middle the castle at the gate of the walled city and, on its islet, the Fort National; at the right the ramparts with the granite houses and the spire of the cathedral of St Vincent above them, and the Môle des Noires with its lighthouse. Placed for recognition in their order along the shore, not at their real distance (en.wikipedia.org/wiki/Saint-Malo; tourismebretagne.com on the oak trunks of the Sillon, early 19th century). The houses, the boats, the posts' number and the people are design fills.",
+ "size_m": [
+  110.0,
+  76.0
+ ],
+ "px_per_m": 16.0,
+ "paving": "granite",
+ "start_m": [
+  54.0,
+  19.0
+ ],
+ "backdrop": "city",
+ "rects": [
+  {
+   "kind": "building",
+   "rect": [
+    0.0,
+    0.0,
+    36.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "malo_houses",
+   "seed": 3
+  },
+  {
+   "kind": "building",
+   "rect": [
+    36.0,
+    0.0,
+    22.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "malo_castle",
+   "seed": 4
+  },
+  {
+   "kind": "building",
+   "rect": [
+    58.0,
+    0.0,
+    52.0,
+    6.0
+   ],
+   "blocked": true,
+   "look": "malo_walls",
+   "seed": 7
+  },
+  {
+   "kind": "road",
+   "rect": [
+    0.0,
+    6.0,
+    110.0,
+    6.0
+   ],
+   "blocked": true
+  },
+  {
+   "kind": "plaza",
+   "rect": [
+    0.0,
+    12.0,
+    110.0,
+    14.0
+   ],
+   "blocked": false
+  },
+  {
+   "kind": "water",
+   "rect": [
+    0.0,
+    26.0,
+    110.0,
+    50.0
+   ],
+   "blocked": true
+  },
+  {
+   "kind": "rocks",
+   "rect": [
+    8.0,
+    25.0,
+    11.0,
+    22.0
+   ],
+   "blocked": false,
+   "seed": 31
+  },
+  {
+   "kind": "beach",
+   "rect": [
+    19.0,
+    25.0,
+    28.0,
+    10.0
+   ],
+   "blocked": false
+  },
+  {
+   "kind": "building",
+   "rect": [
+    22.0,
+    29.5,
+    0.8,
+    9.5
+   ],
+   "blocked": true,
+   "look": "oak_posts",
+   "seed": 3
+  },
+  {
+   "kind": "building",
+   "rect": [
+    29.0,
+    29.5,
+    0.8,
+    9.5
+   ],
+   "blocked": true,
+   "look": "oak_posts",
+   "seed": 5
+  },
+  {
+   "kind": "building",
+   "rect": [
+    36.0,
+    29.5,
+    0.8,
+    9.5
+   ],
+   "blocked": true,
+   "look": "oak_posts",
+   "seed": 8
+  },
+  {
+   "kind": "building",
+   "rect": [
+    51.0,
+    40.0,
+    15.0,
+    8.0
+   ],
+   "blocked": true,
+   "look": "fort_national",
+   "seed": 5
+  },
+  {
+   "kind": "building",
+   "rect": [
+    70.0,
+    31.0,
+    14.0,
+    9.0
+   ],
+   "blocked": true,
+   "look": "moored_boats",
+   "seed": 29
+  },
+  {
+   "kind": "pier",
+   "rect": [
+    88.0,
+    25.0,
+    8.0,
+    41.0
+   ],
+   "blocked": false
+  },
+  {
+   "kind": "building",
+   "rect": [
+    96.0,
+    28.0,
+    2.5,
+    29.0
+   ],
+   "blocked": true,
+   "look": "armour_blocks",
+   "seed": 17
+  },
+  {
+   "kind": "building",
+   "rect": [
+    89.4,
+    64.6,
+    3.2,
+    1.0
+   ],
+   "blocked": true,
+   "look": "lighthouse"
+  }
+ ],
+ "rails": [],
+ "lamps_m": [
+  [
+   2.0,
+   25.0
+  ],
+  [
+   21.0,
+   25.0
+  ],
+  [
+   49.0,
+   25.0
+  ],
+  [
+   61.0,
+   25.0
+  ],
+  [
+   73.0,
+   25.0
+  ],
+  [
+   86.0,
+   25.0
+  ],
+  [
+   100.0,
+   25.0
+  ]
+ ],
+ "markers": [
+  {
+   "position_id": "malo_varde",
+   "pos_m": [
+    18.3,
+    42.0
+   ],
+   "facing": "E"
+  },
+  {
+   "position_id": "malo_sillon",
+   "pos_m": [
+    46.3,
+    31.0
+   ],
+   "facing": "E"
+  },
+  {
+   "position_id": "malo_noires",
+   "pos_m": [
+    95.3,
+    60.5
+   ],
+   "facing": "E"
+  }
+ ],
+ "shops": [
+  {
+   "id": "fishmonger",
+   "pos_m": [
+    60.0,
+    18.0
+   ]
+  },
+  {
+   "id": "tackle",
+   "pos_m": [
+    78.0,
+    18.0
+   ]
+  }
+ ],
+ "traffic": {
+  "axis": "x",
+  "trams": false,
+  "car_lanes": [
+   [
+    7.6,
+    1.0
+   ],
+   [
+    10.4,
+    -1.0
+   ]
+  ]
+ },
+ "ferry_lanes": [
+  [
+   72.0,
+   1.0
+  ]
+ ],
+ "signs": [
+  {
+   "pos_m": [
+    12.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_LA_VARDE"
+  },
+  {
+   "pos_m": [
+    33.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_LE_SILLON"
+  },
+  {
+   "pos_m": [
+    56.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_INTRA_MUROS"
+  },
+  {
+   "pos_m": [
+    92.0,
+    23.5
+   ],
+   "key": "WORLD_SIGN_MOLE_NOIRES"
+  }
+ ],
+ "pigeons_m": [
+  68.0,
+  14.0,
+  8.0,
+  4.0
+ ],
+ "gulls_m": [
+  [
+   12.0,
+   56.0
+  ],
+  [
+   34.0,
+   50.0
+  ],
+  [
+   60.0,
+   54.0
+  ],
+  [
+   78.0,
+   48.0
+  ],
+  [
+   102.0,
+   62.0
+  ]
+ ],
+ "entries_m": [
+  [
+   1.5,
+   19.0
+  ],
+  [
+   108.5,
+   19.0
+  ]
+ ],
+ "lanes_y": [
+  19.0
+ ],
+ "look_ahead_m": 7.0,
+ "ways": [],
+ "props": [
+  {
+   "kind": "planter",
+   "pos_m": [
+    4.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    10.0,
+    13.5
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    17.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "tea_table",
+   "pos_m": [
+    24.0,
+    13.7
+   ]
+  },
+  {
+   "kind": "bike",
+   "pos_m": [
+    30.0,
+    13.6
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    35.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    41.0,
+    13.5
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    47.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bin",
+   "pos_m": [
+    53.0,
+    13.3
+   ]
+  },
+  {
+   "kind": "tea_table",
+   "pos_m": [
+    67.0,
+    13.7
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    72.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bike",
+   "pos_m": [
+    86.0,
+    13.6
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    92.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    98.0,
+    13.5
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    105.0,
+    13.4
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    52.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    57.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bin",
+   "pos_m": [
+    65.0,
+    25.5
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    69.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "bench",
+   "pos_m": [
+    78.0,
+    25.6
+   ]
+  },
+  {
+   "kind": "crates",
+   "pos_m": [
+    90.0,
+    38.0
+   ]
+  },
+  {
+   "kind": "bollard",
+   "pos_m": [
+    89.0,
+    32.0
+   ]
+  },
+  {
+   "kind": "bollard",
+   "pos_m": [
+    89.0,
+    47.0
+   ]
+  },
+  {
+   "kind": "crates",
+   "pos_m": [
+    90.6,
+    55.0
+   ]
+  }
+ ]
+}

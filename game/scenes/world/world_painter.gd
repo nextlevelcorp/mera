@@ -67,7 +67,7 @@ static func shadow(ci: CanvasItem, foot_m: Vector2, w_m: float) -> void:
 
 const SHADE := Color(0.05, 0.07, 0.20, 0.24)
 ## Looks that lie low or stand in the water: they throw no long shadow.
-const LOW_LOOKS := ["armour_blocks", "moored_boats", "wind_rose", "lido", "gozzi", "sea_wall", "cliff", "lava_cliff", "ore_loader", "sea_fort"]
+const LOW_LOOKS := ["armour_blocks", "moored_boats", "wind_rose", "lido", "gozzi", "sea_wall", "cliff", "lava_cliff", "ore_loader", "sea_fort", "fort_national", "oak_posts"]
 ## Volcanic ground (2026-12-24): black sand, basalt, its boulders and the
 ## red-brown rock of a lava cliff. Design fills after the Canary Islands.
 const BLACK_SAND := Color(0.27, 0.26, 0.29)
@@ -1871,6 +1871,293 @@ static func canary_town(ci: CanvasItem, footprint: Rect2, seed_value: int, lit: 
 			box(ci, x + 0.55, y - 1.5, w - 1.1, 0.18, wood.lightened(0.1))
 		x += w
 		i += 1
+
+
+## Saint-Malo (2026-12-24): grey-gold granite under slate. Its colours, the
+## number of its houses and windows and what stands beside what are design fills
+## (en.wikipedia.org/wiki/Saint-Malo).
+const GRANITE := Color(0.71, 0.67, 0.60)
+const SLATE := Color(0.33, 0.38, 0.46)
+
+
+## A steep roof of slate that steps in from the eaves (foot_y) to its ridge.
+static func slate_roof(ci: CanvasItem, x: float, w: float, foot_y: float, h: float, slope: float) -> void:
+	var rows := int(h / 0.125)
+	for k in rows:
+		var u := float(k) / rows
+		var cut := slope * u
+		var y := foot_y - (k + 1) * 0.125
+		box(ci, x + cut - 0.0625, y, w - 2.0 * cut + 0.125, 0.125, INK)
+		box(ci, x + cut, y, w - 2.0 * cut, 0.125, SLATE.darkened(0.10) if k % 3 == 2 else SLATE.lightened(0.05 * u))
+	box(ci, x + slope, foot_y - rows * 0.125 - 0.0625, w - 2.0 * slope, 0.0625, INK)
+
+
+## Courses of stone on a wall: a few blocks a shade lighter or darker.
+static func stone_wall(ci: CanvasItem, x: float, y: float, w: float, h: float, c: Color, seed_value: int) -> void:
+	block(ci, x, y, w, h, c)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	for k in int(w * h * 1.6):
+		var bx := x + 0.1 + rng.randf() * maxf(w - 0.7, 0.0)
+		var by := y + 0.12 + floorf(rng.randf() * maxf(h - 0.4, 0.0) / 0.25) * 0.25
+		box(ci, bx, by, rng.randf_range(0.25, 0.5), 0.1875, c.lightened(0.08) if rng.randf() < 0.5 else c.darkened(0.08))
+
+
+## One tall house of the walled city: granite, rows of small-paned windows in
+## white frames, a string course at each floor, dormers and a chimney at each end.
+static func malo_house(ci: CanvasItem, x: float, w: float, foot_y: float, floors: int, tint: Color, seed_value: int, lit: bool) -> void:
+	var h := floors * 1.25 + 0.35
+	var top := foot_y - h
+	slate_roof(ci, x, w, top, 1.75, 0.55)
+	for side: float in [x + 0.05, x + w - 0.75]:
+		block(ci, side, top - 2.5, 0.7, 1.9, tint.darkened(0.06))
+		box(ci, side + 0.1, top - 2.65, 0.18, 0.16, Color(0.66, 0.36, 0.26))
+		box(ci, side + 0.42, top - 2.65, 0.18, 0.16, Color(0.66, 0.36, 0.26))
+	stone_wall(ci, x, top, w, h, tint, seed_value)
+	box(ci, x + 0.06, top + 0.06, w - 0.12, 0.14, tint.lightened(0.16))
+	var across := maxi(int((w - 0.5) / 1.05), 1)
+	var step := (w - 0.5) / across
+	for f in floors:
+		var y := top + 0.35 + f * 1.25
+		if f > 0:
+			box(ci, x + 0.06, y - 0.14, w - 0.12, 0.0625, tint.darkened(0.16))
+		for k in across:
+			var wx := x + 0.25 + (k + 0.5) * step - 0.28
+			box(ci, wx - 0.0625, y - 0.0625, 0.6875, 0.9375, Color(0.95, 0.95, 0.92))
+			var on := lit and (seed_value * 7 + f * 5 + k * 3) % 4 != 0
+			box(ci, wx, y, 0.5625, 0.8125, LIT_WINDOW if on else GLASS)
+			box(ci, wx + 0.25, y, 0.0625, 0.8125, Color(0.95, 0.95, 0.92))
+			for bar in 2:
+				box(ci, wx, y + 0.25 + bar * 0.25, 0.5625, 0.0625, Color(0.95, 0.95, 0.92))
+	if w >= 3.0:
+		for k in maxi(int(w / 2.2), 1):
+			var dx := x + w * (k + 1.0) / (int(w / 2.2) + 1.0) - 0.4
+			block(ci, dx, top - 1.05, 0.8, 0.85, tint.lightened(0.05))
+			box(ci, dx + 0.19, top - 0.9, 0.42, 0.6, LIT_WINDOW if lit and (seed_value + k) % 2 == 0 else GLASS)
+			block(ci, dx - 0.1, top - 1.25, 1.0, 0.25, SLATE.darkened(0.12))
+
+
+## The villas along the Sillon: granite and cream fronts with painted
+## shutters and gables, each behind a low wall and a hedge.
+static func malo_houses(ci: CanvasItem, footprint: Rect2, seed_value: int, lit: bool) -> void:
+	var front := footprint.end.y
+	var walls: Array[Color] = [GRANITE, Color(0.90, 0.87, 0.79), GRANITE.lightened(0.10), Color(0.84, 0.80, 0.74)]
+	var paint: Array[Color] = [Color(0.29, 0.47, 0.62), Color(0.62, 0.24, 0.24), Color(0.30, 0.48, 0.42), Color(0.90, 0.92, 0.92)]
+	var x := footprint.position.x
+	var i := seed_value
+	box(ci, x, front - 1.0, footprint.size.x, 1.0, Color(0.40, 0.55, 0.33))
+	while x < footprint.end.x - 1.0:
+		var w := 5.0 + float(i % 3) * 0.8
+		if footprint.end.x - x - w < 4.0:
+			w = footprint.end.x - x
+		var c := walls[i % 4]
+		var shutter := paint[(i * 3) % 4]
+		var hx := x + 0.35
+		var hw := w - 0.7
+		var foot := front - 0.55
+		var h := 3.6 + float(i % 2) * 0.7
+		slate_roof(ci, hx - 0.15, hw + 0.3, foot - h, 1.6, 0.8)
+		block(ci, hx + hw - 1.0, foot - h - 2.1, 0.6, 1.5, c.darkened(0.08))
+		stone_wall(ci, hx, foot - h, hw, h, c, i * 11)
+		# A gable over one half of the front.
+		var gw := hw * 0.46
+		for k in 14:
+			var cut := gw * 0.5 * k / 14.0
+			box(ci, hx + cut - 0.0625, foot - h - (k + 1) * 0.125, gw - 2.0 * cut + 0.125, 0.125, INK)
+			box(ci, hx + cut + 0.0625, foot - h - (k + 1) * 0.125, maxf(gw - 2.0 * cut - 0.125, 0.0), 0.125, c)
+		box(ci, hx + gw * 0.5 - 0.22, foot - h - 0.75, 0.44, 0.6, LIT_WINDOW if lit else GLASS)
+		for f in 2:
+			var y := foot - h + 0.4 + f * 1.65
+			for k in 3:
+				var wx := hx + (0.5 + k) * hw / 3.0 - 0.35
+				if f == 1 and k == 2:
+					block(ci, wx - 0.02, foot - 1.75, 0.8, 1.75, shutter.darkened(0.1))
+					box(ci, wx + 0.12, foot - 1.6, 0.5, 0.5, GLASS)
+					continue
+				box(ci, wx - 0.25, y, 0.25, 1.05, shutter)
+				box(ci, wx + 0.7, y, 0.25, 1.05, shutter)
+				box(ci, wx - 0.02, y - 0.06, 0.74, 1.16, Color(0.95, 0.95, 0.92))
+				box(ci, wx + 0.05, y, 0.6, 1.0, LIT_WINDOW if lit and (i + f + k) % 3 != 0 else GLASS)
+				box(ci, wx + 0.32, y, 0.0625, 1.0, Color(0.95, 0.95, 0.92))
+		# The low wall, its gate and blue hydrangeas over it.
+		stone_wall(ci, x, front - 0.6, w, 0.6, GRANITE.darkened(0.06), i * 5)
+		box(ci, hx + hw * 0.78, front - 0.6, 0.7, 0.6, shutter)
+		for k in 5:
+			var bx := x + 0.5 + k * (w * 0.6 / 5.0)
+			disc(ci, Vector2(bx, front - 0.72), 0.24, Color(0.33, 0.50, 0.32))
+			disc(ci, Vector2(bx + 0.06, front - 0.80), 0.14, Color(0.52, 0.58, 0.86) if (i + k) % 3 != 0 else Color(0.80, 0.56, 0.76))
+		x += w
+		i += 1
+
+
+## A round tower of the castle or a gate: shaded stone, slits, a parapet on
+## corbels and, where cone is set, a slate cap.
+static func malo_tower(ci: CanvasItem, cx: float, foot_y: float, w: float, h: float, cone: float, seed_value: int) -> void:
+	var x := cx - w * 0.5
+	stone_wall(ci, x, foot_y - h, w, h, GRANITE, seed_value)
+	box(ci, x + 0.0625, foot_y - h + 0.0625, w * 0.16, h - 0.125, GRANITE.lightened(0.13))
+	box(ci, x + w * 0.74, foot_y - h + 0.0625, w * 0.26 - 0.0625, h - 0.125, Color(0.30, 0.27, 0.30, 0.30))
+	block(ci, x - 0.2, foot_y - h - 0.6, w + 0.4, 0.7, GRANITE.lightened(0.05))
+	var bx := x - 0.1
+	while bx < x + w + 0.05:
+		box(ci, bx, foot_y - h + 0.1, 0.16, 0.2, GRANITE.darkened(0.30))
+		bx += 0.375
+	for k in 2:
+		box(ci, cx - 0.1 + (k * 2 - 1) * w * 0.12, foot_y - h * (0.72 - k * 0.32), 0.1875, 0.625, INK)
+	if cone > 0.0:
+		slate_roof(ci, x + 0.1, w - 0.2, foot_y - h - 0.6, cone, w * 0.5 - 0.25)
+		box(ci, cx - 0.04, foot_y - h - cone - 1.1, 0.08, 0.6, INK)
+	else:
+		bx = x - 0.15
+		while bx < x + w:
+			block(ci, bx, foot_y - h - 0.95, 0.45, 0.4, GRANITE.lightened(0.05))
+			bx += 0.7
+
+
+## A flag on its pole, blue with a white cross and a red corner: a design fill.
+static func malo_flag(ci: CanvasItem, foot: Vector2, high: float) -> void:
+	box(ci, foot.x - 0.05, foot.y - high, 0.1, high, INK)
+	block(ci, foot.x + 0.05, foot.y - high, 1.5, 0.9375, Color(0.30, 0.45, 0.68))
+	box(ci, foot.x + 0.1125, foot.y - high + 0.0625, 0.5, 0.3125, Color(0.76, 0.26, 0.26))
+	box(ci, foot.x + 0.1125, foot.y - high + 0.375, 1.375, 0.1875, Color(0.95, 0.95, 0.92))
+	box(ci, foot.x + 0.6125, foot.y - high + 0.0625, 0.1875, 0.8125, Color(0.95, 0.95, 0.92))
+
+
+## The castle at the gate of the walled city: a curtain wall between round
+## towers, the great keep behind it.
+static func malo_castle(ci: CanvasItem, footprint: Rect2, seed_value: int, lit: bool) -> void:
+	var front := footprint.end.y
+	var x0 := footprint.position.x
+	var w := footprint.size.x
+	var cx := footprint.get_center().x
+	box(ci, x0, front - 1.4, w, 1.4, Color(0.42, 0.56, 0.34))
+	malo_house(ci, cx - 5.4, 4.2, front - 3.6, 2, GRANITE.lightened(0.06), seed_value + 2, lit)
+	# The keep: a block with a tall roof.
+	stone_wall(ci, cx - 0.4, front - 9.4, 5.6, 8.0, GRANITE.darkened(0.03), seed_value + 9)
+	slate_roof(ci, cx - 0.7, 6.2, front - 9.4, 2.4, 1.5)
+	for k in 6:
+		var wx := cx + 0.35 + (k % 3) * 1.65
+		box(ci, wx - 0.06, front - 8.56 + int(k / 3.0) * 1.8, 0.62, 1.0, GRANITE.lightened(0.18))
+		box(ci, wx, front - 8.5 + int(k / 3.0) * 1.8, 0.5, 0.875, LIT_WINDOW if lit and k % 2 == 0 else INK)
+	malo_flag(ci, Vector2(cx + 2.4, front - 11.6), 2.6)
+	stone_wall(ci, x0 + 1.6, front - 4.2, w - 3.2, 4.2, GRANITE, seed_value + 4)
+	var bx := x0 + 2.0
+	while bx < x0 + w - 2.2:
+		block(ci, bx, front - 4.65, 0.55, 0.5, GRANITE.lightened(0.05))
+		bx += 0.95
+	malo_tower(ci, x0 + 2.4, front, 3.8, 5.6, 0.0, seed_value + 1)
+	malo_tower(ci, x0 + w - 2.4, front, 3.8, 6.2, 2.6, seed_value + 3)
+	# The gate, between two shields of pale stone.
+	block(ci, cx - 1.2, front - 2.9, 2.4, 2.9, GRANITE.lightened(0.15))
+	disc(ci, Vector2(cx, front - 1.75), 0.75, INK)
+	box(ci, cx - 0.75, front - 1.75, 1.5, 1.75, INK)
+	box(ci, cx - 0.62, front - 1.6, 0.58, 1.6, Color(0.38, 0.26, 0.18))
+	box(ci, cx + 0.04, front - 1.6, 0.58, 1.6, Color(0.38, 0.26, 0.18))
+
+
+## The walled city: the ramparts along the shore, a gate between two towers,
+## and above them the tall granite houses and the spire of the cathedral.
+static func malo_walls(ci: CanvasItem, footprint: Rect2, seed_value: int, lit: bool) -> void:
+	var front := footprint.end.y
+	var x0 := footprint.position.x
+	var w := footprint.size.x
+	var spire := x0 + w * 0.60
+	# The cathedral of St Vincent: a tower and its openwork spire of stone.
+	stone_wall(ci, spire - 1.5, front - 10.6, 3.0, 7.0, GRANITE.lightened(0.04), seed_value)
+	for k in 2:
+		box(ci, spire - 0.95 + k * 1.15, front - 10.1, 0.7, 1.7, INK)
+	for k in 36:
+		var half := 1.35 * (1.0 - k / 36.0)
+		box(ci, spire - half - 0.0625, front - 10.6 - (k + 1) * 0.125, half * 2.0 + 0.125, 0.125, INK)
+		box(ci, spire - half, front - 10.6 - (k + 1) * 0.125, half * 1.1, 0.125, GRANITE.lightened(0.16))
+		box(ci, spire + half * 0.1, front - 10.6 - (k + 1) * 0.125, half * 0.9, 0.125, GRANITE.darkened(0.08))
+	for side: float in [-1.6, 1.2]:
+		block(ci, spire + side, front - 11.6, 0.4, 1.2, GRANITE)
+	box(ci, spire - 0.04, front - 15.9, 0.08, 0.8, INK)
+	# The houses behind the wall, four and five floors high.
+	var tints: Array[Color] = [GRANITE, GRANITE.lightened(0.08), GRANITE.darkened(0.05), Color(0.76, 0.70, 0.60)]
+	var x := x0
+	var i := seed_value
+	while x < footprint.end.x - 1.4:
+		var hw := minf(3.4 + float((i * 5) % 4) * 0.5, footprint.end.x - x)
+		if absf(x + hw * 0.5 - spire) > 2.6:
+			malo_house(ci, x, hw, front - 2.6, 3 if i % 3 != 1 else 4, tints[i % 4], i, lit)
+		x += hw
+		i += 1
+	# The rampart: a tall wall, a walk behind its parapet, people on it.
+	for k in 7:
+		var at := Vector2(x0 + 3.0 + k * w / 7.0 + float((k * 5) % 3), front - 3.35)
+		box(ci, at.x, at.y - 0.55, 0.3, 0.6, [Color(0.68, 0.30, 0.28), Color(0.28, 0.40, 0.58), Color(0.86, 0.76, 0.42), Color(0.40, 0.52, 0.40)][k % 4])
+		box(ci, at.x + 0.05, at.y - 0.8, 0.2, 0.25, Color(0.86, 0.68, 0.54))
+	stone_wall(ci, x0, front - 3.4, w, 3.4, GRANITE.darkened(0.04), seed_value + 21)
+	box(ci, x0, front - 2.95, w, 0.12, GRANITE.darkened(0.25))
+	box(ci, x0, front - 3.34, w, 0.12, GRANITE.lightened(0.12))
+	box(ci, x0, front - 0.35, w, 0.3, GRANITE.darkened(0.18))
+	var sx := x0 + 2.0
+	while sx < footprint.end.x - 1.0:
+		box(ci, sx, front - 2.4, 0.2, 0.5, INK)
+		sx += 4.0
+	# The gate.
+	var gate := x0 + w * 0.26
+	malo_tower(ci, gate - 2.6, front, 2.8, 4.4, 0.0, seed_value + 31)
+	malo_tower(ci, gate + 2.6, front, 2.8, 4.4, 0.0, seed_value + 32)
+	block(ci, gate - 1.2, front - 3.9, 2.4, 3.9, GRANITE.lightened(0.08))
+	disc(ci, Vector2(gate, front - 1.8), 0.85, INK)
+	box(ci, gate - 0.85, front - 1.8, 1.7, 1.8, INK)
+	box(ci, gate - 0.45, front - 3.5, 0.9, 0.7, Color(0.90, 0.86, 0.76))
+
+
+## The Fort National on its rock off the walls (Vauban's plans, 1689): a low
+## fort of granite, dry at low tide.
+static func fort_national(ci: CanvasItem, footprint: Rect2, seed_value: int) -> void:
+	var front := footprint.end.y
+	var x0 := footprint.position.x
+	var w := footprint.size.x
+	var cx := footprint.get_center().x
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var rock := Color(0.86, 0.80, 0.74)
+	var weed := Color(0.62, 0.68, 0.42)
+	for row in 4:
+		var count := 15 - absi(row - 1)
+		for k in count:
+			var u := (k + 0.5) / count
+			var at := Vector2(x0 + w * u + rng.randf_range(-0.2, 0.2), front - 2.7 + row * 0.8 * sqrt(sin(PI * u)))
+			_boulder(ci, at, rng.randi(), (weed if row == 3 or rng.randf() < 0.15 else rock).darkened(0.12 * rng.randf()))
+	var foot := front - 2.3
+	malo_house(ci, cx - 3.0, 6.0, foot - 1.7, 1, GRANITE.lightened(0.05), seed_value, false)
+	stone_wall(ci, x0 + 1.8, foot - 2.6, w - 3.6, 2.6, GRANITE.darkened(0.05), seed_value + 3)
+	box(ci, x0 + 1.86, foot - 2.2, w - 3.72, 0.1, GRANITE.darkened(0.26))
+	var bx := x0 + 2.0
+	while bx < x0 + w - 2.4:
+		block(ci, bx, foot - 3.0, 0.7, 0.5, GRANITE)
+		bx += 1.15
+	for side: float in [x0 + 1.9, x0 + w - 1.9]:
+		stone_wall(ci, side - 1.0, foot - 3.2, 2.0, 3.2, GRANITE, seed_value + int(side))
+		block(ci, side - 0.35, foot - 4.2, 0.7, 1.0, GRANITE.lightened(0.06))
+		block(ci, side - 0.45, foot - 4.5, 0.9, 0.35, SLATE)
+	block(ci, cx - 0.9, foot - 2.1, 1.8, 2.1, GRANITE.lightened(0.12))
+	block(ci, cx - 0.55, foot - 1.6, 1.1, 1.6, Color(0.34, 0.24, 0.18))
+	malo_flag(ci, Vector2(cx + 4.0, foot - 2.6), 3.2)
+
+
+## A row of oak trunks driven into the beach against the waves: the
+## "brise-lames" of the Sillon (early 19th century, tourismebretagne.com).
+static func oak_posts(ci: CanvasItem, footprint: Rect2, seed_value: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var cx := footprint.get_center().x
+	var y := footprint.position.y + 0.4
+	while y <= footprint.end.y:
+		var h := rng.randf_range(0.9, 1.5)
+		var x := cx - 0.22 + rng.randf_range(-0.12, 0.12)
+		var oak := Color(0.35, 0.27, 0.21).lightened(rng.randf_range(0.0, 0.14))
+		box(ci, x + 0.3, y - 0.12, 0.7, 0.2, Color(0.1, 0.1, 0.15, 0.22))
+		block(ci, x, y - h, 0.44, h, oak)
+		box(ci, x + 0.0625, y - h + 0.0625, 0.125, h - 0.125, oak.lightened(0.2))
+		box(ci, x + 0.0625, y - h + 0.0625, 0.3125, 0.125, oak.lightened(0.32))
+		box(ci, x + 0.0625, y - 0.45, 0.3125, 0.4, Color(0.24, 0.30, 0.18))
+		y += 0.62
 
 
 ## Dalí's "Rhinoceros dressed in lace" (1956), a bronze cast placed in the

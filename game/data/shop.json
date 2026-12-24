@@ -18,7 +18,13 @@
   "cabrilla": 170,
   "palometa": 150,
   "salema": 70,
-  "pejeverde": 60
+  "pejeverde": 60,
+  "lieu": 190,
+  "griset": 180,
+  "congre": 90,
+  "vieille": 110,
+  "roussette": 80,
+  "tacaud": 70
  },
  "default_price_per_kg": 80,
  "lures": [
