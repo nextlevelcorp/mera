@@ -48,6 +48,7 @@ func _open_save() -> void:
 	if Db.ok():
 		Profile.open(profile_path)
 		AudioBuses.set_volume(float(SaveGame.settings_of(Profile.save)["volume"]))
+		SettingsSheet.speak(Profile.save)
 
 
 func _ready() -> void:
@@ -267,6 +268,8 @@ func _lay_out(primary: Button, keys: Array[Button]) -> void:
 	_grid = grid
 	_fill_rows()
 	_settings = SettingsSheet.of_profile()
+	_settings.add_languages()
+	_settings.language_chosen.connect(func(_code: String) -> void: get_tree().reload_current_scene.call_deferred())
 	add_child(_settings)
 	if OS.has_feature("mera_debug"):
 		_add_debug_keys()
@@ -747,7 +750,7 @@ func _with_home(then: Callable) -> void:
 func _home() -> Dictionary:
 	var k := Db.constants()
 	if Homes.needs_choice(Profile.save, k):
-		return Homes.of(k, Homes.suggested(k, OS.get_locale_language()))
+		return Homes.of(k, Homes.suggested(k, TranslationServer.get_locale().get_slice("_", 0)))
 	return Homes.chosen(Profile.save, k)
 
 
@@ -783,7 +786,7 @@ func _apply_home() -> void:
 func _pick_home(then: Callable, title_key := "HOME_PICK_TITLE", first := "") -> void:
 	var k := Db.constants()
 	if first == "":
-		first = Homes.suggested(k, OS.get_locale_language())
+		first = Homes.suggested(k, TranslationServer.get_locale().get_slice("_", 0))
 	var shade := ColorRect.new()
 	shade.color = UiTheme.SHADE
 	shade.mouse_filter = Control.MOUSE_FILTER_STOP

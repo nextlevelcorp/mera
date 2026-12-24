@@ -13,6 +13,9 @@ extends RefCounted
 
 const VERSION := 6
 
+## The languages of the string table, each by its own name.
+const LANGUAGES := {"en": "English", "tr": "Türkçe", "es": "Español", "pt": "Português"}
+
 const STATUS_NEW := "new"
 const STATUS_OK := "ok"
 const STATUS_MIGRATED := "migrated"
@@ -36,9 +39,10 @@ static func default_stats() -> Dictionary:
 ## Player settings kept on the phone only. volume 0..1 (sound), motion_sens
 ## 0.5..2 (1 = default thresholds), motion_flip (reverse the motion direction
 ## relative to what the browser's platform needs), home (the shore the
-## title starts from, Homes; "" until the player chooses one).
+## title starts from, Homes; "" until the player chooses one), language (one
+## of LANGUAGES; "" for the phone's own).
 static func default_settings() -> Dictionary:
-	return {"volume": 0.8, "motion_sens": 1.0, "motion_flip": false, "home": ""}
+	return {"volume": 0.8, "motion_sens": 1.0, "motion_flip": false, "home": "", "language": ""}
 
 
 ## The settings of a save with defaults filled in and values clamped, so an
@@ -57,6 +61,8 @@ static func settings_of(save: Dictionary) -> Dictionary:
 		out["motion_flip"] = r["motion_flip"]
 	if typeof(r.get("home")) == TYPE_STRING:
 		out["home"] = r["home"]
+	if typeof(r.get("language")) == TYPE_STRING and LANGUAGES.has(r["language"]):
+		out["language"] = r["language"]
 	return out
 
 

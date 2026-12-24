@@ -2,16 +2,19 @@ class_name SettingsSheet
 extends PanelContainer
 ## The player's settings (2026-12-24: one sheet for the title, the street and
 ## the water): how loud the game is, how much the phone's motion counts, and
-## which way it goes. The water adds its live view of the motion to rows.
+## which way it goes. The water adds its live view of the motion to rows, the
+## title the languages (2026-12-24).
 ## Holds no rules: the values and their limits are SaveGame's.
 
 signal changed(key: String, value: Variant)   ## while a finger moves it
+signal language_chosen(code: String)          ## already in the save
 signal settled                                 ## let go: write it down
 
 var rows: VBoxContainer
 var volume: HSlider
 var sens: HSlider
 var flip: CheckButton
+var languages := {}   ## code -> its key; none unless add_languages was called
 
 
 func _init() -> void:
@@ -50,6 +53,37 @@ static func of_profile() -> SettingsSheet:
 	return sheet
 
 
+## The words from here on: the language of the save, or the phone's own.
+static func speak(save: Dictionary) -> void:
+	var code := String(SaveGame.settings_of(save)["language"])
+	TranslationServer.set_locale(code if code != "" else OS.get_locale())
+
+
+## A key for every language, each by its own name so that whoever cannot
+## read the others finds it, first on the sheet. Only the title has them:
+## words are set when a screen is made, and the title can be made again.
+func add_languages() -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	var group := ButtonGroup.new()
+	for code: String in SaveGame.LANGUAGES:
+		var key := Button.new()
+		key.text = SaveGame.LANGUAGES[code]
+		key.toggle_mode = true
+		key.button_group = group
+		key.add_theme_font_size_override("font_size", 22)
+		key.custom_minimum_size = Vector2(0, 72)
+		key.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		key.pressed.connect(func() -> void:
+			changed.emit("language", code)
+			settled.emit()
+			language_chosen.emit(code))
+		languages[code] = key
+		row.add_child(key)
+	rows.add_child(row)
+	rows.move_child(row, 1)
+
+
 func open() -> void:
 	show_values(Profile.save)
 	visible = true
@@ -60,6 +94,8 @@ func show_values(save: Dictionary) -> void:
 	volume.set_value_no_signal(float(st["volume"]))
 	sens.set_value_no_signal(float(st["motion_sens"]))
 	flip.set_pressed_no_signal(bool(st["motion_flip"]))
+	for code: String in languages:
+		(languages[code] as Button).set_pressed_no_signal(TranslationServer.get_locale().begins_with(code) if st["language"] == "" else code == st["language"])
 
 
 func _slider(key: String, lo: float, hi: float, step: float) -> HSlider:

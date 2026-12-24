@@ -650,7 +650,7 @@ The only home of the save format. Code: `game/sim/save_game.gd` (pure: defaults,
 
 **Quest counts (2026-12-20, approved by the owner that day)**: the optional `quests` key (`active`, `done`, section 17) gains `progress: {quest_id: int}`, how many times a deed asked more than once has been done so far. `Quests.state` adds it when missing, so an older save reads every count as none and the version stays 4.
 
-**Settings (since v1, home 2026-12-19)**: `settings: {volume, motion_sens, motion_flip, home}`; `SaveGame.settings_of` fills defaults and drops a value of the wrong type, so adding `home` (a String, "" until the player chooses a first shore, section 20) needed no new version.
+**Settings (since v1, home 2026-12-19, language 2026-12-24)**: `settings: {volume, motion_sens, motion_flip, home, language}` (language: a key of `SaveGame.LANGUAGES`, "" for the phone's own); `SaveGame.settings_of` fills defaults and drops a value of the wrong type, so adding `home` (a String, "" until the player chooses a first shore, section 20) needed no new version.
 
 **Later slices (Designed; each arrives with its system as its own version and migration)**: `updated_at`; `inventory.capacity`; `equipped {rod, reel, line, leader, lure}` replacing `last_rig`; `angler {xp, skills {cast, strike, fight, knots}}` (R9); `quests {active [{id, progress}], done [id]}` (R11); `world {area_id, x, y, day, minute}` (R4).
 
