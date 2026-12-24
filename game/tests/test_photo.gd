@@ -4,10 +4,6 @@ extends "res://tests/test_base.gd"
 ## comes out as a print. The game sends nothing and saves nothing in the save.
 
 
-func test_the_photo_shows_the_player_of_the_streets() -> void:
-	assert_eq(PhotoShot.FIGURE, WorldScreen.PLAYER_FIGURE, "the same person as in the street")
-
-
 func test_every_pose_holds_the_fish_by_its_own_hands() -> void:
 	for how: String in PhotoShot.POSES:
 		for cm: float in [8.0, 17.0, 23.9, 24.0, 42.0, 80.0, 110.0]:

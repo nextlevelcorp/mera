@@ -13,15 +13,6 @@ extends Node3D
 ## the right as seen from above with the palm down (the little finger's side
 ## of a right hand, the thumb's side of a left one).
 
-## Skin and nail tones (sRGB).
-const SKIN_BACK := Color(0.64, 0.43, 0.33)
-const SKIN_PALM := Color(0.74, 0.52, 0.42)
-const SKIN_CREASE := Color(0.50, 0.31, 0.24)
-const SKIN_KNUCKLE := Color(0.62, 0.39, 0.31)
-const SKIN_TIP := Color(0.76, 0.49, 0.41)
-const NAIL := Color(0.80, 0.63, 0.58)
-const NAIL_EDGE := Color(0.90, 0.84, 0.78)
-
 ## The fingers, index to little: the knuckle's place across the hand (x for
 ## a right hand) and along it, the three bones' lengths and the radius at
 ## the knuckle, the two finger joints and the tip.
@@ -51,6 +42,7 @@ const LITTLE := 3
 const THUMB_ID := 4
 
 var side := 1                 ## 1 for the right hand, -1 for the left
+var tones := {}               ## skin and nail colours (AnglerLook)
 var skeleton: Skeleton3D
 var mesh_instance: MeshInstance3D
 var _rest: Array[Transform3D] = []   ## each bone's rest, in hand space
@@ -60,6 +52,7 @@ var _radii: Array = []               ## per chain: four radii
 
 func _init(p_side: int, material: Material) -> void:
 	side = p_side
+	tones = AnglerLook.mine()["skin"]
 	for f: Dictionary in FINGERS:
 		_lengths.append(f["bones"])
 		_radii.append(f["r"])
@@ -361,8 +354,8 @@ func _finish(from: int, weigh: Callable, tone: Callable) -> void:
 
 
 ## Back of the hand towards palm: the side the normal faces.
-static func _skin(n: Vector3) -> Color:
-	return SKIN_PALM.lerp(SKIN_BACK, smoothstep(-0.35, 0.45, n.z))
+func _skin(n: Vector3) -> Color:
+	return tones["palm"].lerp(tones["back"], smoothstep(-0.35, 0.45, n.z))
 
 
 ## The palm and the wrist: a rounded slab, widest across the knuckles, with
@@ -382,11 +375,11 @@ func _palm() -> void:
 	# Pads at the heel of the hand, under the thumb and the little finger.
 	from = _kit.verts.size()
 	var th := _thumb_basis()
-	_kit.ellipsoid(Vector3(-9.5 * side, 17.0, -4.6), Basis(th.x, th.y, th.z), Vector3(8.5, 14.0, 6.8), SKIN_PALM, 14, 8)
+	_kit.ellipsoid(Vector3(-9.5 * side, 17.0, -4.6), Basis(th.x, th.y, th.z), Vector3(8.5, 14.0, 6.8), tones["palm"], 14, 8)
 	var thumb_meta := bones_of(THUMB_ID)[0]
 	_finish(from, func(_p: Vector3) -> Array: return [[0, thumb_meta], [0.55, 0.45]], func(_p: Vector3, n: Vector3) -> Color: return _skin(n))
 	from = _kit.verts.size()
-	_kit.ellipsoid(Vector3(10.5 * side, 16.0, -4.4), Basis.IDENTITY, Vector3(6.8, 12.5, 4.6), SKIN_PALM, 12, 8)
+	_kit.ellipsoid(Vector3(10.5 * side, 16.0, -4.4), Basis.IDENTITY, Vector3(6.8, 12.5, 4.6), tones["palm"], 12, 8)
 	_finish(from, func(_p: Vector3) -> Array: return [[0], [1.0]], func(_p: Vector3, n: Vector3) -> Color: return _skin(n))
 
 
@@ -445,7 +438,7 @@ func _finger(c: int) -> void:
 		centres.append(Vector3(x, y0 + s, 0.0))
 		radii.append(_finger_r(s, lengths, r))
 	var from := _kit.verts.size()
-	_kit.tube(centres, radii, 14, PackedColorArray([SKIN_BACK]), Vector3.BACK, FINGER_FLAT, false, true)
+	_kit.tube(centres, radii, 14, PackedColorArray([tones["back"]]), Vector3.BACK, FINGER_FLAT, false, true)
 	var ids := bones_of(c)
 	var weigh := func(p: Vector3) -> Array: return _weigh_chain(p.y - y0, l1, l2, ids)
 	var tone := func(p: Vector3, n: Vector3) -> Color: return _finger_tone(p.y - y0, n, l1, l2, l3)
@@ -453,16 +446,16 @@ func _finger(c: int) -> void:
 	# Knuckles: the big one where the finger leaves the hand, a smaller one
 	# at the middle joint.
 	from = _kit.verts.size()
-	_kit.ellipsoid(Vector3(x, y0 + 0.5, float(r[0]) * 0.8), Basis.IDENTITY, Vector3(float(r[0]) * 0.86, 4.2, 2.8), SKIN_KNUCKLE, 12, 7)
-	_kit.ellipsoid(Vector3(x, y0 + l1 + 0.3, float(r[1]) * FINGER_FLAT * 0.55), Basis.IDENTITY, Vector3(float(r[1]) * 0.78, 3.0, 2.2), SKIN_KNUCKLE, 10, 6)
-	_finish(from, weigh, func(_p: Vector3, n: Vector3) -> Color: return SKIN_KNUCKLE.lerp(SKIN_PALM, smoothstep(0.2, -0.6, n.z)))
+	_kit.ellipsoid(Vector3(x, y0 + 0.5, float(r[0]) * 0.8), Basis.IDENTITY, Vector3(float(r[0]) * 0.86, 4.2, 2.8), tones["knuckle"], 12, 7)
+	_kit.ellipsoid(Vector3(x, y0 + l1 + 0.3, float(r[1]) * FINGER_FLAT * 0.55), Basis.IDENTITY, Vector3(float(r[1]) * 0.78, 3.0, 2.2), tones["knuckle"], 10, 6)
+	_finish(from, weigh, func(_p: Vector3, n: Vector3) -> Color: return tones["knuckle"].lerp(tones["palm"], smoothstep(0.2, -0.6, n.z)))
 	# The nail, on the back of the last bone, its free edge paler.
 	var tip_r := float(r[3])
 	var nail_y := y0 + l1 + l2 + l3 * 0.5
 	from = _kit.verts.size()
-	_kit.ellipsoid(Vector3(x, nail_y, tip_r * FINGER_FLAT - 0.35), Basis.IDENTITY, Vector3(tip_r * 0.74, l3 * 0.5, 0.95), NAIL, 12, 6)
+	_kit.ellipsoid(Vector3(x, nail_y, tip_r * FINGER_FLAT - 0.35), Basis.IDENTITY, Vector3(tip_r * 0.74, l3 * 0.5, 0.95), tones["nail"], 12, 6)
 	var dist := ids[2]
-	_finish(from, func(_p: Vector3) -> Array: return [[dist], [1.0]], func(p: Vector3, _n: Vector3) -> Color: return NAIL_EDGE if p.y > nail_y + l3 * 0.32 else NAIL)
+	_finish(from, func(_p: Vector3) -> Array: return [[dist], [1.0]], func(p: Vector3, _n: Vector3) -> Color: return tones["edge"] if p.y > nail_y + l3 * 0.32 else tones["nail"])
 
 
 ## A finger's radius at s along it from the knuckle: tapering to the tip,
@@ -498,16 +491,16 @@ static func _weigh_chain(s: float, l1: float, l2: float, ids: PackedInt32Array) 
 
 ## A finger's colour: back or palm by the normal, darker creases across the
 ## back of each joint, a pinker pad at the tip.
-static func _finger_tone(s: float, n: Vector3, l1: float, l2: float, l3: float) -> Color:
+func _finger_tone(s: float, n: Vector3, l1: float, l2: float, l3: float) -> Color:
 	var c := _skin(n)
 	for at: float in [l1, l1 + l2]:
 		var band := clampf(1.0 - absf(s - at) / 1.3, 0.0, 1.0)
 		if n.z > 0.15:
-			c = c.lerp(SKIN_CREASE, band * 0.55)
+			c = c.lerp(tones["crease"], band * 0.55)
 		elif n.z < -0.2:
-			c = c.lerp(SKIN_CREASE, band * 0.3)
+			c = c.lerp(tones["crease"], band * 0.3)
 	var tip := smoothstep(l1 + l2 + l3 * 0.3, l1 + l2 + l3, s)
-	return c.lerp(SKIN_TIP, tip * 0.5)
+	return c.lerp(tones["tip"], tip * 0.5)
 
 
 ## The thumb, from inside the pad at its base to its tip, with its nail.
@@ -534,7 +527,7 @@ func _thumb() -> void:
 			rr = lerpf(float(r[2]), float(r[3]), clampf((s - l1 - l2) / l3, 0.0, 1.0))
 		radii.append(rr)
 	var from := _kit.verts.size()
-	_kit.tube(centres, radii, 14, PackedColorArray([SKIN_BACK]), b.z, 0.84, false, true)
+	_kit.tube(centres, radii, 14, PackedColorArray([tones["back"]]), b.z, 0.84, false, true)
 	var ids := bones_of(THUMB_ID)
 	# The thumb's normal against its own back (its nail side), not the hand's.
 	var weigh := func(p: Vector3) -> Array: return _weigh_chain((p - base).dot(b.y), l1, l2, ids)
@@ -543,9 +536,9 @@ func _thumb() -> void:
 	var tip_r := float(r[3])
 	var nail_s := l1 + l2 + l3 * 0.5
 	from = _kit.verts.size()
-	_kit.ellipsoid(base + b.y * nail_s + b.z * (tip_r * 0.84 - 0.35), b, Vector3(tip_r * 0.78, l3 * 0.5, 1.0), NAIL, 12, 6)
+	_kit.ellipsoid(base + b.y * nail_s + b.z * (tip_r * 0.84 - 0.35), b, Vector3(tip_r * 0.78, l3 * 0.5, 1.0), tones["nail"], 12, 6)
 	var dist := ids[2]
-	_finish(from, func(_p: Vector3) -> Array: return [[dist], [1.0]], func(p: Vector3, _n: Vector3) -> Color: return NAIL_EDGE if (p - base).dot(b.y) > nail_s + l3 * 0.32 else NAIL)
+	_finish(from, func(_p: Vector3) -> Array: return [[dist], [1.0]], func(p: Vector3, _n: Vector3) -> Color: return tones["edge"] if (p - base).dot(b.y) > nail_s + l3 * 0.32 else tones["nail"])
 
 
 ## A lofted slab through rows of [y, half width, half depth, centre x,
@@ -586,7 +579,7 @@ func _loft(rows: Array, sides: int) -> void:
 		for p in pts:
 			_kit.verts.append(p)
 			_kit.normals.append(Vector3.ZERO)
-			_kit.colors.append(SKIN_BACK)
+			_kit.colors.append(tones["back"])
 	for i in n - 1:
 		for k in sides:
 			var a := base + i * sides + k
@@ -600,7 +593,7 @@ func _loft(rows: Array, sides: int) -> void:
 		var push := -2.5 if end == 0 else 3.5
 		_kit.verts.append(Vector3(float(row[3]) * side, float(row[0]) + push, float(row[4])))
 		_kit.normals.append(Vector3.ZERO)
-		_kit.colors.append(SKIN_BACK)
+		_kit.colors.append(tones["back"])
 		for k in sides:
 			var a := base + ring * sides + k
 			var b := base + ring * sides + (k + 1) % sides

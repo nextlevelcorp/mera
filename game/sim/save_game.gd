@@ -40,9 +40,10 @@ static func default_stats() -> Dictionary:
 ## 0.5..2 (1 = default thresholds), motion_flip (reverse the motion direction
 ## relative to what the browser's platform needs), home (the shore the
 ## title starts from, Homes; "" until the player chooses one), language (one
-## of LANGUAGES; "" for the phone's own).
+## of LANGUAGES; "" for the phone's own), angler (who the player is,
+## AnglerLook; "" for the first).
 static func default_settings() -> Dictionary:
-	return {"volume": 0.8, "motion_sens": 1.0, "motion_flip": false, "home": "", "language": ""}
+	return {"volume": 0.8, "motion_sens": 1.0, "motion_flip": false, "home": "", "language": "", "angler": ""}
 
 
 ## The settings of a save with defaults filled in and values clamped, so an
@@ -63,6 +64,8 @@ static func settings_of(save: Dictionary) -> Dictionary:
 		out["home"] = r["home"]
 	if typeof(r.get("language")) == TYPE_STRING and LANGUAGES.has(r["language"]):
 		out["language"] = r["language"]
+	if typeof(r.get("angler")) == TYPE_STRING:
+		out["angler"] = r["angler"]
 	return out
 
 

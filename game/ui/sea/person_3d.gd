@@ -16,12 +16,15 @@ const HANG := Vector3(0.25, 0.80, 0.05)
 
 static var _materials := {}
 
+var figure := ""        ## its name in DIR
 var skeleton: Skeleton3D
 var _bone := {}
 
 
-static func make(figure: String) -> Person3D:
-	return from_body((load(DIR + figure + ".glb") as PackedScene).instantiate(), materials(figure))
+static func make(name_of: String) -> Person3D:
+	var person := from_body((load(DIR + name_of + ".glb") as PackedScene).instantiate(), materials(name_of))
+	person.figure = name_of
+	return person
 
 
 ## A person from a loaded model and its two materials (skin and cloth, hair).

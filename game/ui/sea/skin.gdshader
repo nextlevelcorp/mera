@@ -16,6 +16,7 @@ uniform float light_soften = 0.30;      // share of a light's colour cast the sk
 uniform float rim_day = 0.10;           // rim strength with the sun high
 uniform float rim_low = 1.9;            // ... and with it low (dawn, evening)
 uniform float rim_power = 2.6;          // higher: a thinner edge
+uniform float rim_take = 1.0;           // darker skin gives back less of it
 uniform vec3 rim_warm : source_color = vec3(1.0, 0.52, 0.24);
 
 varying vec3 v_rest;
@@ -74,6 +75,6 @@ void light() {
 		float edge = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), rim_power);
 		float facing = smoothstep(-0.55, 0.45, ndl);
 		vec3 tint = mix(vec3(1.0), rim_warm, low);
-		SPECULAR_LIGHT += edge * facing * behind * mix(rim_day, rim_low, low) * tint * lit;
+		SPECULAR_LIGHT += edge * facing * behind * mix(rim_day, rim_low, low) * rim_take * tint * lit;
 	}
 }

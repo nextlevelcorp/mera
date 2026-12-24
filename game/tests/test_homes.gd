@@ -117,6 +117,9 @@ class Title extends "res://scenes/main.gd":
 	func _go_to_spot(spot_id: String, _leaving: Control) -> void:
 		went.append(spot_id)
 
+	func _pick_angler(then: Callable) -> void:
+		then.call("female-c")
+
 	func _pick_home(then: Callable, _title_key := "", _first := "") -> void:
 		ask = then
 
