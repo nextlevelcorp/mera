@@ -33,11 +33,11 @@ static func parts(save: Dictionary, goals: Array, k: Dictionary) -> Dictionary:
 		"quests": done.size() * int(k["LEVEL_XP_QUEST"]),
 		"skills": int(roundf(float(skills) * float(k["LEVEL_XP_SKILL"]))),
 		"days": int(Streak.of(save)["total"]) * int(k["LEVEL_XP_DAY"]),
-		"legends": _legends_landed(save) * int(k["LEVEL_XP_LEGEND"]),
+		"legends": legends_landed(save) * int(k["LEVEL_XP_LEGEND"]),
 	}
 
 
-static func _legends_landed(save: Dictionary) -> int:
+static func legends_landed(save: Dictionary) -> int:
 	var n := 0
 	for id: String in ((save.get("wall", {}) as Dictionary).get("legends", {}) as Dictionary):
 		if Legends.is_caught(save, id):

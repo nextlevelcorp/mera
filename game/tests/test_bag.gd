@@ -45,3 +45,21 @@ func test_the_world_opens_the_bag_and_it_releases_an_undersize_fish() -> void:
 			break
 	assert_true(released and Inventory.fish_count(Profile.save) == before - 1, "an undersize fish goes back")
 	world.free()
+
+
+func test_the_goals_have_their_own_page_in_the_bag() -> void:
+	Profile.open("")
+	var bag := BagPanel.new()
+	bag.refresh()
+	var tiles := func() -> int: return bag.find_children("*", "BadgeTile", true, false).filter(func(t: Node) -> bool: return not t.get_parent().is_queued_for_deletion()).size()
+	assert_eq(tiles.call(), 0, "the bag opens on what is in it")
+	bag.show_page("goals")
+	assert_eq(tiles.call(), Db.goals().size(), "one touch shows every goal")
+	bag.show_page("bag")
+	assert_eq(tiles.call(), 0, "and back")
+	bag.free()
+
+
+func test_a_task_to_collect_is_told_on_the_page_key() -> void:
+	assert_eq(BagPanel.goals_key(0), tr("BAG_GOALS"), "nothing to collect")
+	assert_eq(BagPanel.goals_key(2), tr("BAG_GOALS") + " (2)", "two rewards wait")

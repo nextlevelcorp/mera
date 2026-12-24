@@ -76,6 +76,8 @@ func test_a_place_tells_what_was_found_who_waits_and_what_runs() -> void:
 	st = MapModel.place_state(Db.database(), Db.constants(), save, npcs, Quests.all(), "galata_bridge", day)
 	assert_eq(st["found"], 1, "a horse mackerel in the log")
 	assert_true(not "hasan_supper" in st["quests"], "a finished quest waits no more")
+	var spring := MapModel.place_state(Db.database(), Db.constants(), save, npcs, Quests.all(), "galata_bridge", {"year": 2027, "month": 4, "day": 12})
+	assert_true(not "nuri_bonito" in spring["quests"] and "nuri_dive" in spring["quests"], "in April Nuri does not wait for a bonito: %s" % str(spring["quests"]))
 	for month in range(1, 13):
 		var e: Dictionary = MapModel.place_state(Db.database(), Db.constants(), save, npcs, Quests.all(), "sarayburnu", {"year": 2026, "month": month, "day": 12})["event"]
 		assert_true(e.is_empty() or e["spot_id"] == "sarayburnu" and e["kind"] != "closed", "the news is the place's own, and good")

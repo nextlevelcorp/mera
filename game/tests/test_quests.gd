@@ -142,3 +142,67 @@ func test_every_reward_names_its_items() -> void:
 			if record.is_empty():
 				record = Db.record("bait", id)
 			assert_true(not record.is_empty() and text.contains(tr(String(record["name_key"]))), "%s names %s: %s" % [q["id"], id, text])
+
+
+# --------------------------------------- the season and the bait (2026-12-24)
+
+func test_the_bonito_is_away_in_spring() -> void:
+	var galata := Db.record("spot", "galata_bridge")
+	assert_true(Almanac.away(Db.database(), Db.constants(), galata, 4).has("palamut"), "no bonito in April")
+	assert_true(not Almanac.away(Db.database(), Db.constants(), galata, 10).has("palamut"), "in October it runs")
+	assert_eq(Almanac.runs(Db.database(), Db.constants(), galata, "palamut"), [[8, 12]] as Array[Array], "August to December")
+	assert_eq(Almanac.runs(Db.database(), Db.constants(), galata, "istavrit"), [] as Array[Array], "the horse mackerel is there all year")
+	assert_eq(Almanac.runs(Db.database(), Db.constants(), Db.record("spot", "napoli_moli"), "kalamar"), [[8, 5]] as Array[Array], "the squid runs over the new year")
+
+
+func test_a_quest_for_a_fish_that_is_away_does_not_hold_up_its_giver() -> void:
+	var quests := _quests()
+	var save := _save()
+	var away: Array[String] = ["palamut"]
+	assert_eq(Quests.current(quests, "nuri", save)["id"], "nuri_bonito", "in autumn Nuri asks for his bonito")
+	assert_eq(Quests.current(quests, "nuri", save, away)["id"], "nuri_dive", "in spring for the next thing")
+	Quests.accept(save, Quests.current(quests, "nuri", save))
+	assert_eq(Quests.current(quests, "nuri", save, away)["id"], "nuri_dive", "even if the bonito was promised")
+	(Quests.state(save)["done"] as Array).append("nuri_dive")
+	assert_eq(Quests.current(quests, "nuri", save, away)["id"], "nuri_bonito", "with nothing else to ask, the bonito, to wait for")
+
+
+func test_a_promised_fish_in_the_bag_can_always_be_handed_over() -> void:
+	var quests := _quests()
+	var save := _save()
+	Quests.accept(save, Quests.current(quests, "nuri", save))
+	Inventory.add_fish(save, "palamut", 40.0, 0.8, "2026-12-30")
+	var q := Quests.current(quests, "nuri", save, ["palamut"] as Array[String], Db.database()["species"])
+	assert_eq(q["id"], "nuri_bonito", "a bonito kept from December is taken in January")
+
+
+func test_a_quest_tells_when_and_with_what() -> void:
+	var galata := Db.record("spot", "galata_bridge")
+	for q: Dictionary in _quests():
+		if Quests.is_event(q):
+			continue
+		var hint := QuestFish.of(q["need"]["species"], galata, {"month": 10, "slot": "dawn", "weather": "clear"}, _save())
+		if hint["row"].is_empty():
+			continue   # not a Galata fish
+		assert_true((hint["ways"] as Array).size() >= 1, "%s: something to put on" % q["id"])
+		assert_eq((hint["year"] as Array).size(), 12, "%s: its year" % q["id"])
+	var april := QuestFish.of("palamut", galata, {"month": 4, "slot": "day", "weather": "clear"}, _save())
+	assert_true(String(april["away"]).contains(tr("MONTH_8")) and String(april["away"]).contains(tr("MONTH_12")), "away in April, and says when it comes: %s" % april["away"])
+	assert_eq(QuestFish.of("palamut", galata, {"month": 10, "slot": "day", "weather": "clear"}, _save())["away"], "", "nothing to say in October")
+
+
+func test_a_quest_never_names_a_bait_the_level_keeps_closed_alone() -> void:
+	var hint := QuestFish.of("levrek", Db.record("spot", "izmir_kordon"), {"month": 11, "slot": "dawn", "weather": "clear"}, _save())
+	assert_true((hint["ways"] as Array).any(func(w: Dictionary) -> bool: return Db.opens_at(SaveGame.fresh(), w["rig"], w["item_id"]) == 0), "one a new angler can use: %s" % str(hint["ways"]))
+
+
+func test_who_waits_is_marked() -> void:
+	var quests := _quests()
+	var save := _save()
+	assert_eq(Quests.mark(quests, "hasan", save), "offer", "Hasan has something to ask")
+	assert_eq(Quests.mark(quests, "selma", save), "", "Selma does not")
+	Quests.accept(save, Quests.current(quests, "hasan", save))
+	assert_eq(Quests.mark(quests, "hasan", save), "", "once promised he only waits")
+	for i in 3:
+		Inventory.add_fish(save, "istavrit", 15.0, 0.04, "2026-12-24")
+	assert_eq(Quests.mark(quests, "hasan", save, [] as Array[String], Db.database()["species"]), "ready", "three fish in the bag: go and hand them over")

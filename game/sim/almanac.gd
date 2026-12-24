@@ -173,3 +173,37 @@ static func deepest(spot: Dictionary) -> Dictionary:
 			best = p
 			most = d
 	return best
+
+
+## The species of a place that do not come there at all in a month, whatever
+## the hour: out of season.
+static func away(db: Dictionary, k: Dictionary, spot: Dictionary, month: int) -> Array[String]:
+	var out: Array[String] = []
+	for entry: Dictionary in spot.get("species", []):
+		var sp := _species(db, String(entry["species_id"]))
+		if not sp.is_empty() and not _comes(k, entry, sp, month):
+			out.append(String(sp["id"]))
+	return out
+
+
+## The months a species comes to a place, as spans [from, to] (1-12; to
+## below from runs over the new year). Empty when it is there all year, or
+## never.
+static func runs(db: Dictionary, k: Dictionary, spot: Dictionary, species_id: String) -> Array[Array]:
+	var out: Array[Array] = []
+	var here: Array = (spot.get("species", []) as Array).filter(func(e: Dictionary) -> bool: return e["species_id"] == species_id)
+	if here.is_empty():
+		return out
+	var sp := _species(db, species_id)
+	var comes := range(1, 13).map(func(m: int) -> bool: return _comes(k, here[0], sp, m))
+	for i in 12:
+		if comes[i] and not comes[(i + 11) % 12]:
+			var last := i
+			while comes[(last + 1) % 12]:
+				last += 1
+			out.append([i + 1, last % 12 + 1])
+	return out
+
+
+static func _comes(k: Dictionary, entry: Dictionary, sp: Dictionary, month: int) -> bool:
+	return SLOTS.any(func(s: String) -> bool: return level(k, chance_of(k, entry, sp, month, {"slot": s, "weather": "clear"})) != "out")

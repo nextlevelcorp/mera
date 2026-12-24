@@ -9,7 +9,7 @@ extends RefCounted
 ## design fills in game/data/goals.json, the unlocks in game/data/unlocks.json.
 
 const FILE := "res://data/goals.json"
-const KINDS: Array[String] = ["fish_landed", "species_caught", "species_count", "record_length", "skill_level", "quests_done", "casts"]
+const KINDS: Array[String] = ["fish_landed", "species_caught", "species_count", "record_length", "skill_level", "quests_done", "casts", "spot_species", "days_fished", "lessons_done", "legends_landed"]
 
 
 ## Reads and checks the goals. Returns {"ok", "errors", "goals"}.
@@ -30,6 +30,9 @@ static func validate(d: Dictionary, database: Dictionary) -> Dictionary:
 	var species := {}
 	for s: Dictionary in database.get("species", []):
 		species[s["id"]] = s
+	var spots := {}
+	for s: Dictionary in database.get("spot", []):
+		spots[s["id"]] = s
 	var seen := {}
 	for g: Dictionary in d.get("goals", []):
 		var id := String(g.get("id", ""))
@@ -47,6 +50,11 @@ static func validate(d: Dictionary, database: Dictionary) -> Dictionary:
 				errors.append("%s: record target above the species' sourced length range" % id)
 		if g.get("kind") == "skill_level" and not String(g.get("skill", "")) in Progress.SKILLS:
 			errors.append("%s: unknown skill %s" % [id, g.get("skill")])
+		if g.get("kind") == "spot_species":
+			var living: Array = (spots.get(g.get("spot", ""), {}) as Dictionary).get("species", [])
+			if living.size() < int(g.get("target", 0)):
+				errors.append("%s: %s has %d species" % [id, g.get("spot"), living.size()])
+			g["of"] = living.map(func(e: Dictionary) -> String: return e["species_id"])   # what progress counts
 	return {"ok": errors.is_empty(), "errors": errors, "goals": d.get("goals", [])}
 
 
@@ -69,6 +77,14 @@ static func progress(goal: Dictionary, save: Dictionary, k: Dictionary) -> Dicti
 			value = float(((save.get("quests", {}) as Dictionary).get("done", []) as Array).size())
 		"casts":
 			value = float((save.get("stats", {}) as Dictionary).get("casts", 0))
+		"spot_species":
+			value = float((goal["of"] as Array).filter(func(id: String) -> bool: return log.has(id)).size())
+		"days_fished":
+			value = float(Streak.of(save)["total"])
+		"lessons_done":
+			value = float(YearLessons.done_count(save))
+		"legends_landed":
+			value = float(AnglerLevel.legends_landed(save))
 	var target := float(goal["target"])
 	return {"value": value, "target": target, "done": value >= target}
 
@@ -84,18 +100,31 @@ static func badges(goals: Array, save: Dictionary, k: Dictionary) -> Array[Strin
 
 ## The goal to show next: of those not reached, the nearest to done (by
 ## share of the target), the earlier one on a tie. Empty when all are done.
-static func next_goal(goals: Array, save: Dictionary, k: Dictionary) -> Dictionary:
+## spot: the place the angler is at, whose own goals come before another
+## shore's or a fish that does not live there or is away now (away:
+## Almanac.away); without it every goal counts.
+static func next_goal(goals: Array, save: Dictionary, k: Dictionary, spot: Dictionary = {}, away: Array[String] = []) -> Dictionary:
 	var best := {}
-	var best_share := -1.0
+	var best_share := -3.0
 	for g: Dictionary in goals:
 		var p := progress(g, save, k)
 		if p["done"]:
 			continue
 		var share := share_of(g, p)
+		if not spot.is_empty() and not _is_here(g, spot, away):
+			share -= 2.0   # below every goal of this place
 		if share > best_share:
 			best_share = share
 			best = g
 	return best
+
+
+static func _is_here(goal: Dictionary, spot: Dictionary, away: Array[String]) -> bool:
+	if goal["kind"] == "spot_species":
+		return goal["spot"] == spot["id"]
+	if not goal.has("species"):
+		return true
+	return not away.has(goal["species"]) and (spot["species"] as Array).any(func(e: Dictionary) -> bool: return e["species_id"] == goal["species"])
 
 
 ## How far along a goal is, 0..1. Skills start at level 1, so a skill goal

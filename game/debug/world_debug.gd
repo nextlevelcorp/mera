@@ -188,7 +188,7 @@ func _ready() -> void:
 	skip.pressed.connect(func() -> void:
 		var save := Profile.save
 		for n: Dictionary in _world._npcs:
-			var q := Quests.current(_world._quests, n["id"], save)
+			var q: Dictionary = _world._talk.quest_of(n["id"])
 			if not q.is_empty():
 				var st := Quests.state(save)
 				(st["active"] as Array).erase(q["id"])

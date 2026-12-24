@@ -305,13 +305,34 @@ GOAL_TEN_FISH,Land 10 fish,10 balık tut,Saca 10 peces,Captura 10 peixes
 GOAL_FIRST_LUFER,Catch a bluefish,Bir lüfer tut,Pesca una anjova,Apanha uma anchova
 GOAL_FIRST_QUEST,Finish a quest,Bir görevi bitir,Termina un encargo,Termina uma encomenda
 GOAL_ISTAVRIT_17,A horse mackerel of 17 cm,17 cm'lik bir istavrit,Un jurel de 17 cm,Um carapau de 17 cm
-GOAL_THREE_SPECIES,Catch all three species,Üç türü de tut,Pesca las tres especies,Apanha as três espécies
+GOAL_THREE_SPECIES,Catch three kinds of fish,Üç ayrı tür balık tut,Pesca tres especies distintas,Apanha três espécies diferentes
 GOAL_STRIKE_3,Reach strike level 3,Kanca vurmada 3. seviyeye çık,Llega al nivel 3 de clavada,Chega ao nível 3 de ferragem
 GOAL_LUFER_35,A bluefish of 35 cm,35 cm'lik bir lüfer,Una anjova de 35 cm,Uma anchova de 35 cm
 GOAL_THREE_QUESTS,Finish three quests,Üç görevi bitir,Termina tres encargos,Termina três encomendas
 GOAL_FIFTY_FISH,Land 50 fish,50 balık tut,Saca 50 peces,Captura 50 peixes
 GOAL_KNOTS_4,Reach knots level 4,Düğümde 4. seviyeye çık,Llega al nivel 4 de nudos,Chega ao nível 4 de nós
 GOAL_PALAMUT_50,A bonito of 50 cm,50 cm'lik bir palamut,Un bonito de 50 cm,Um sarrajão de 50 cm
+GOAL_FIRST_SARGOZ,Catch a white sea bream,Bir sargoz tut,Pesca un sargo,Apanha um sargo
+GOAL_FIRST_CIPURA,Catch a gilthead bream,Bir çipura tut,Pesca una dorada,Apanha uma dourada
+GOAL_FIRST_LEVREK,Catch a sea bass,Bir levrek tut,Pesca una lubina,Apanha um robalo
+GOAL_SARGOZ_30,A white bream of 30 cm,30 cm'lik bir sargoz,Un sargo de 30 cm,Um sargo de 30 cm
+GOAL_CIPURA_25,A gilthead of 25 cm,25 cm'lik bir çipura,Una dorada de 25 cm,Uma dourada de 25 cm
+GOAL_LEVREK_38,A sea bass of 38 cm,38 cm'lik bir levrek,Una lubina de 38 cm,Um robalo de 38 cm
+GOAL_FISH,Land %d fish,%d balık tut,Saca %d peces,Captura %d peixes
+GOAL_SPECIES,Catch %d kinds of fish,%d ayrı tür balık tut,Pesca %d especies,Apanha %d espécies
+GOAL_QUESTS,Finish %d quests,%d görevi bitir,Termina %d encargos,Termina %d encomendas
+GOAL_DAYS,Fish on %d different days,%d ayrı gün balığa çık,Sal a pescar %d días distintos,Vai à pesca em %d dias diferentes
+GOAL_FIRST_LESSON,Learn a month in the boat,Teknede bir ayı öğren,Aprende un mes en la barca,Aprende um mês no barco
+GOAL_YEAR,Learn the whole year in the boat,Teknede bütün yılı öğren,Aprende el año entero en la barca,Aprende o ano inteiro no barco
+GOAL_FIRST_LEGEND,Land a named big fish,Adı olan bir büyük balığı çıkar,Saca un gran pez con nombre,Captura um grande peixe com nome
+GOAL_LEGENDS,Land %d named big fish,Adı olan %d büyük balığı çıkar,Saca %d grandes peces con nombre,Captura %d grandes peixes com nome
+GOAL_CAST,Reach casting level %d,Atışta %d. seviyeye çık,Llega al nivel %d de lanzado,Chega ao nível %d de lançamento
+GOAL_STRIKE,Reach strike level %d,Kanca vurmada %d. seviyeye çık,Llega al nivel %d de clavada,Chega ao nível %d de ferragem
+GOAL_KNOTS,Reach knots level %d,Düğümde %d. seviyeye çık,Llega al nivel %d de nudos,Chega ao nível %d de nós
+GOAL_SHORE,%s: its fish,%s: balıkları,%s: sus peces,%s: os seus peixes
+QUEST_AWAY,Not here this month. It comes: %s.,Bu ay burada yok. Geldiği aylar: %s.,Este mes no está aquí. Viene en: %s.,Este mês não está aqui. Vem em: %s.
+BAG_GOALS,Goals,Hedefler,Metas,Objetivos
+BAG_SHORES,Shores,Kıyılar,Costas,Costas
 GOAL_NEXT,Next: %s · %d/%d,Sıradaki: %s · %d/%d,Siguiente: %s · %d/%d,Seguinte: %s · %d/%d
 GOAL_ALL_DONE,Every goal reached,Bütün hedefler tamam,Todas las metas logradas,Todos os objetivos cumpridos
 GOAL_DONE,%s · done,%s · tamam,%s · hecho,%s · feito

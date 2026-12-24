@@ -267,6 +267,21 @@ static func story_mark(ci: CanvasItem, foot_m: Vector2, t: float) -> void:
 		box(ci, at.x - 0.31 + i * 0.25, at.y - 0.06, 0.125, 0.125, Color("ad3d2d") if lit else Color("b9c7d1"))
 
 
+## The sign over someone with something to ask (a yellow mark), or whose
+## fish the angler is carrying (green, a tick).
+static func quest_mark(ci: CanvasItem, foot_m: Vector2, ready: bool, t: float) -> void:
+	var at := foot_m + Vector2(0.0, -2.9 + roundf(sin(t * 2.4) * 1.6) / PX)
+	var face := Color("7fcfb2") if ready else Color("ffd98a")
+	box(ci, at.x - 0.38, at.y - 0.5, 0.76, 1.0, INK)
+	box(ci, at.x - 0.31, at.y - 0.44, 0.62, 0.88, face)
+	if ready:
+		for s: Vector2 in [Vector2(-0.19, 0.0), Vector2(-0.06, 0.125), Vector2(0.06, 0.0), Vector2(0.19, -0.125)]:
+			box(ci, at.x + s.x - 0.06, at.y + s.y - 0.06, 0.125, 0.19, INK)
+	else:
+		box(ci, at.x - 0.06, at.y - 0.31, 0.125, 0.37, INK)
+		box(ci, at.x - 0.06, at.y + 0.17, 0.125, 0.125, INK)
+
+
 # ------------------------------------------------------------------ actors
 
 ## Which of a figure's frames shows them facing and stepping so.
