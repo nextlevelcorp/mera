@@ -1167,3 +1167,5 @@ GEAR_HAVE,You have: %s,Sende: %s,Tienes: %s,Tens: %s
 GEAR_BEST,There is no better one.,Daha iyisi yok.,No hay otra mejor.,Não há melhor.
 WHY_WIRE,"The wire leader shows in this water, and %s is wary: fewer of them take.",Çelik lider bu suda görünüyor ve %s ürkek: daha azı yemi alıyor.,El bajo de acero se ve en esta agua y %s es un pez desconfiado: pican menos.,A baixada de aço vê-se nesta água e %s é desconfiado: pegam menos.
 DBG_GEAR,Rods: grade %d,Kamış sınıfı: %d,Cañas: grado %d,Canas: grau %d
+PASSAGE_TIP,Biting here now: %s. Put on: %s,Şu an burada çıkan: %s. Tak: %s,Ahora pica aquí: %s. Pon: %s,A picar aqui agora: %s. Põe: %s
+PASSAGE_WAIT,"One moment, getting your tackle ready","Bir dakika, takımın hazırlanıyor","Un momento, preparando tu equipo","Um momento, a preparar o teu material"

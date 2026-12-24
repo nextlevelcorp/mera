@@ -87,6 +87,7 @@ var detail := true
 var shadows := true
 var glow := true
 var lamp_lights := true
+var lean := false   ## the QualityGovernor's last step: no shadows
 var camera: Camera3D
 var stage: Stage3D
 var rig3d: Rig3D
@@ -427,6 +428,21 @@ func set_shadows(on: bool) -> void:
 	_apply_quality()
 
 
+func set_lean(on: bool) -> void:
+	lean = on
+	_apply_quality()
+
+
+## What is in view of the 3D scene, for showing it part by part behind the
+## passage view: the sea first, which is the most to compile.
+func parts_in_view() -> Array[Node3D]:
+	var out: Array[Node3D] = []
+	for n: Node in _root.get_children() + (stage.get_children() if stage != null else []) + [rig3d]:
+		if n is Node3D and n.visible and not n is Camera3D and n != stage and not n is Light3D:
+			out.append(n)
+	return out
+
+
 func set_glow(on: bool) -> void:
 	glow = on
 	_apply_quality()
@@ -441,7 +457,7 @@ func set_lamp_lights(on: bool) -> void:
 ## shadows are invisible and not worth a pass.
 func _apply_quality() -> void:
 	_env.glow_enabled = glow
-	_sun.shadow_enabled = shadows and _light > 0.3 and float(SKIES[weather]["grey"]) < 0.7
+	_sun.shadow_enabled = shadows and not lean and _light > 0.3 and float(SKIES[weather]["grey"]) < 0.7
 	if stage:
 		stage.lights_enabled = lamp_lights
 		stage.set_light(_light)

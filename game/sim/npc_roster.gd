@@ -104,6 +104,8 @@ static func entry_point(target: Vector2, area: WorldArea) -> Vector2:
 ## goes along it and comes back along the walkway or pier; on a breakwater
 ## that turns, they go by its bend. Returns the new position.
 static func walk_step(pos: Vector2, target: Vector2, dt: float, area: WorldArea, speed: float) -> Vector2:
+	if pos.distance_to(target) <= ARRIVE_M:
+		return target   # there: no way to look for (this was most of the street's frame)
 	var goal := _next_goal(pos, target, area)
 	var step := goal - pos
 	var d := step.length()
