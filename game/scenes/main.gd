@@ -28,7 +28,7 @@ var _credits_key: Button
 var _quiet_keys: Array[Button] = []   ## home, settings, thanks: words on the picture itself
 var _settings: SettingsSheet
 var _scene: TitleScene
-var _sky_key: Button   # debug build only
+var _debug_keys: HBoxContainer   # debug build only
 var _year: Button
 var _grid: GridContainer
 var _keys: VBoxContainer   # the keys, bottom right
@@ -269,20 +269,27 @@ func _lay_out(primary: Button, keys: Array[Button]) -> void:
 	_settings = SettingsSheet.of_profile()
 	add_child(_settings)
 	if OS.has_feature("mera_debug"):
-		_add_sky_key()
+		_add_debug_keys()
 
 
-## Debug build only: steps the picture through every hour and weather.
-func _add_sky_key() -> void:
+## Debug build only: one key steps the picture through every hour and
+## weather, one shows the opening again.
+func _add_debug_keys() -> void:
+	_debug_keys = HBoxContainer.new()
+	_debug_keys.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_debug_keys.offset_left = 16.0
+	_debug_keys.offset_top = -96.0
+	_debug_keys.offset_bottom = -44.0
+	add_child(_debug_keys)
+	var opening := Button.new()
+	opening.text = "Debug: opening"
+	opening.add_theme_font_size_override("font_size", 20)
+	opening.pressed.connect(func() -> void: _play_intro(_home(), func() -> void: _show_title(true)))
 	var key := Button.new()
-	_sky_key = key
 	key.text = "Debug: sky"
-	key.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	key.offset_left = 16.0
-	key.offset_top = -96.0
-	key.offset_right = 176.0
-	key.offset_bottom = -44.0
 	key.add_theme_font_size_override("font_size", 20)
+	_debug_keys.add_child(key)
+	_debug_keys.add_child(opening)
 	var state := {"i": 0}
 	key.pressed.connect(func() -> void:
 		var slots: Array = TitleScene.SLOTS.keys()
@@ -291,7 +298,6 @@ func _add_sky_key() -> void:
 		state["i"] = i + 1
 		_scene.set_sky(slots[i % slots.size()], kinds[(i / slots.size()) % kinds.size()])
 		_ink_for_sky())
-	add_child(key)
 
 
 ## The home shore's sky as it is there now: the hour and the weather
@@ -631,8 +637,8 @@ func _show_words(on: bool) -> void:
 	_home_key.visible = on and not Homes.needs_choice(Profile.save, Db.constants())
 	_settings.visible = false
 	_version.visible = on
-	if _sky_key != null:
-		_sky_key.visible = on
+	if _debug_keys != null:
+		_debug_keys.visible = on
 
 
 ## The title's column and background are canvas items and would cover a 3D scene.
@@ -641,6 +647,7 @@ func _show_title(on: bool) -> void:
 	$Background.visible = on
 	_scene.visible = on
 	if on:
+		_scene.nearer = 1.0   # the opening may have come closer
 		_music.play("town")
 		_show_newcomer_keys()
 		show_sky(_scene, String(_home()["spot_id"]))   # the hour has moved on
@@ -714,7 +721,7 @@ func _start_fishing() -> void:
 		var go := func() -> void: _open_fishing(Game.fishing_request(String(home["spot_id"])))
 		if needs_intro(Profile.save, _intro_seen):
 			_intro_seen = true
-			_play_intro(home["intro"], go)
+			_play_intro(home, go)
 		else:
 			go.call())
 
@@ -853,64 +860,16 @@ func _home_card(home: Dictionary, suggested: bool, chosen: Callable) -> Button:
 	return card
 
 
-## Short pages over a shade; Skip or the last page goes to the rail.
-func _play_intro(pages: Array, then: Callable) -> void:
-	var shade := ColorRect.new()
-	shade.color = UiTheme.SHADE
-	shade.mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(shade)
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(760, 0)
-	shade.add_child(panel)
-	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 18)
-	panel.add_child(box)
-	var text := Label.new()
-	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	text.custom_minimum_size = Vector2(700, 120)
-	text.add_theme_font_size_override("font_size", 28)
-	box.add_child(text)
-	var dots := Label.new()
-	dots.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	dots.add_theme_color_override("font_color", UiTheme.INK_SOFT)
-	box.add_child(dots)
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 16)
-	box.add_child(row)
-	var skip := Button.new()
-	skip.text = tr("INTRO_SKIP")
-	skip.theme_type_variation = UiTheme.QUIET
-	skip.custom_minimum_size = Vector2(200, 80)
-	row.add_child(skip)
-	var next := Button.new()
-	next.theme_type_variation = UiTheme.PRIMARY
-	next.custom_minimum_size = Vector2(280, 80)
-	row.add_child(next)
-	var state := {"page": 0}   # a lambda keeps a copy of a plain local
-	var show_page := func() -> void:
-		var i: int = state["page"]
-		text.text = tr(String(pages[i]))
-		dots.text = "%d / %d" % [i + 1, pages.size()]   # the font has no bullet glyphs
-		next.text = tr("INTRO_GO") if i == pages.size() - 1 else tr("INTRO_NEXT")
-		text.modulate.a = 0.0
-		create_tween().tween_property(text, "modulate:a", 1.0, 0.4)
-	var finish := func() -> void:
-		shade.queue_free()
-		then.call()
-	next.pressed.connect(func() -> void:
-		state["page"] = int(state["page"]) + 1
-		if int(state["page"]) >= pages.size():
-			finish.call()
-		else:
-			show_page.call())
-	skip.pressed.connect(finish)
-	show_page.call()
+## The opening over the title's picture (OpeningView); Skip or the last page
+## goes to the rail.
+func _play_intro(home: Dictionary, then: Callable) -> void:
+	_show_words(false)
+	var opening := OpeningView.new(home, _scene)
+	add_child(opening)
+	opening.ended.connect(func() -> void:
+		opening.queue_free()
+		then.call())
+	opening.show_page(0)
 
 
 ## Who made the music, sounds and textures (docs/reference_docs.md).

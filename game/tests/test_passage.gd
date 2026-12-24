@@ -41,6 +41,16 @@ func _box(f: Dictionary) -> Rect2:
 	return Rect2((f["at"] as Vector2) * Vector2(1280, 720) - half, half * 2.0)
 
 
+func test_a_name_at_the_edge_stays_on_the_screen() -> void:
+	var font := ThemeDB.fallback_font
+	for text: String in ["Carapau-do-Mediterrâneo", "Lüfer"]:
+		for x: float in [0.0, 70.0, 640.0, 1230.0, 1280.0]:
+			var box := WaterColumn.tag_box(font, text, Vector2(x, 300.0), 1280.0)
+			assert_true(box.position.x >= 4.0 and box.end.x <= 1276.0, "%s at %d: %s" % [text, x, box])
+	var middle := WaterColumn.tag_box(font, "Lüfer", Vector2(640.0, 300.0), 1280.0)
+	assert_near(middle.get_center().x, 640.0, "under its fish where there is room", 1.0)
+
+
 func test_deeper_is_lower() -> void:
 	var last := 0.0
 	for d: float in [0.0, 2.0, 5.0, 10.0, 20.0]:
@@ -99,6 +109,27 @@ func test_the_view_names_the_fish_and_its_bait() -> void:
 	assert_true(v._tip.text.contains(v.column.fish[0]["name"]), "the likeliest fish: %s" % v._tip.text)
 	assert_true(v.column.bait != "", "with its bait on the line")
 	v.free()
+
+
+## The angler of the opening lends a sabiki; the next picture told of mussel
+## for a sea bream (seen in the browser, 2026-12-24).
+func test_the_first_trip_names_a_fish_for_the_rig_that_was_lent() -> void:
+	Profile.open("")
+	var lent := FightSetup.lure_id(FishingScreen.FIRST_TRIP_RIG)
+	for h: Dictionary in Homes.all(Db.constants()):
+		for month in range(1, 13):
+			for slot: String in ["dawn", "day", "evening", "night"]:
+				var v := PassageView.new()
+				v.show_place(Db.record("spot", h["spot_id"]), "", {"slot": slot, "month": month})
+				assert_eq(v.column.bait, lent, "%s, month %d, %s" % [h["id"], month, slot])
+				assert_true(v._tip.visible, "%s, month %d, %s: named" % [h["id"], month, slot])
+				v.free()
+	SaveGame.record_catch(Profile.save, "sargoz", 20.0, 0.2, "2026-12-24")
+	var later := PassageView.new()
+	later.show_place(Db.record("spot", "sesimbra_port"), "", {"slot": "day", "month": 12})
+	assert_true(later._tip.text.contains(later.column.fish[0]["name"]), "afterwards the likeliest fish again: %s" % later._tip.text)
+	later.free()
+	Profile.open("")
 
 
 func test_the_steps_make_the_same_screen_as_the_setup() -> void:

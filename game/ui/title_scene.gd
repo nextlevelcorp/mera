@@ -86,6 +86,16 @@ var far_only := false:
 	set(value):
 		far_only = value
 		(get_child(1) as CanvasItem).visible = not value
+## How much closer the picture is than whole, and the point of it that is
+## then in the middle (the opening, OpeningView).
+var nearer := 1.0:
+	set(value):
+		nearer = value
+		_reframe()
+var focus := Vector2(FOCUS, 0.5):
+	set(value):
+		focus = value
+		_reframe()
 var slot := "dawn"
 var weather := "clear"
 var _mats: Array[ShaderMaterial] = []   # the sky, shore and sea; then the anglers, over what is drawn here
@@ -121,8 +131,12 @@ func _notification(what: int) -> void:
 		NOTIFICATION_VISIBILITY_CHANGED, NOTIFICATION_ENTER_TREE:
 			_dress()
 		NOTIFICATION_RESIZED:
-			_crop = crop_for(size)
-			_param("crop", Vector4(_crop.position.x, _crop.position.y, _crop.size.x, _crop.size.y))
+			_reframe()
+
+
+func _reframe() -> void:
+	_crop = crop_for(size, nearer, focus)
+	_param("crop", Vector4(_crop.position.x, _crop.position.y, _crop.size.x, _crop.size.y))
 
 
 func _dress() -> void:
@@ -144,14 +158,18 @@ func _param(id: String, value: Variant) -> void:
 
 ## The part of the picture a control of this size shows: all of its height
 ## (or all of its width on a very wide one), with the first angler in the
-## left third.
-static func crop_for(area: Vector2) -> Rect2:
+## left third. Nearer than 1, that much less of it round a point.
+static func crop_for(area: Vector2, closer: float = 1.0, at: Vector2 = Vector2(FOCUS, 0.5)) -> Rect2:
 	var aspect := area.x / maxf(area.y, 1.0)
+	var across := aspect / WIDE
+	var whole := Rect2(clampf(FOCUS - 0.30 * across, 0.0, maxf(1.0 - across, 0.0)), 0.0, across, 1.0)
 	if aspect >= WIDE:
 		var tall := WIDE / aspect
-		return Rect2(0.0, HORIZON * (1.0 - tall), 1.0, tall)
-	var across := aspect / WIDE
-	return Rect2(clampf(FOCUS - 0.30 * across, 0.0, 1.0 - across), 0.0, across, 1.0)
+		whole = Rect2(0.0, HORIZON * (1.0 - tall), 1.0, tall)
+	if closer <= 1.0:
+		return whole
+	var part := whole.size / closer
+	return Rect2((at - part * 0.5).clamp(Vector2.ZERO, Vector2.ONE - part), part)
 
 
 ## The hour (SLOTS) and the weather (Weather.KINDS) the picture shows.
