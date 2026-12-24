@@ -19,9 +19,6 @@ static var challenge := {}
 static var lures := {}
 ## The rigs with a steel leader on, likewise (FishingSession.wired).
 static var wired := {}
-## The fish kept today, sold or not: [{species_id, weight_kg, at_s}], for the
-## day's limit (DayLimits). Not saved: Profile starts it from the bag.
-static var day_catch: Array = []
 ## Tests: the real time is read as this instead (NAN: the phone's clock).
 static var fixed_utc := NAN
 

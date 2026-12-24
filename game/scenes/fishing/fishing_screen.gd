@@ -286,8 +286,7 @@ func _set_rules(save_path: String) -> void:
 		_neighbours.people.resize(mini((request["neighbours"] as Array).size(), NeighborAnglers.COUNT))
 	_session = FishingSession.new(_db, _k, rig, position_id, conditions, _shoals)
 	_session.save = save
-	if save_enabled:
-		_session.carried = Game.day_catch
+	_session.carried = (save["day_catch"] as Array).duplicate()
 	if save_enabled and challenge.is_empty():
 		_session.lures = Game.lures
 		_session.wired = Game.wired

@@ -78,15 +78,12 @@ static func of_day(db: Dictionary, spot: Dictionary, fish: Array, at_s: float) -
 	return fish.filter(func(f: Dictionary) -> bool: return WorldClock.same_day(db, spot, float(f["at_s"]), at_s))
 
 
-## The bag's fish caught on a date, as kept at at_s: what the day starts from
-## when the game is opened. The save keeps no other trace of them, so a fish
-## sold before that is not known.
-static func from_bag(save: Dictionary, date: String, at_s: float) -> Array:
-	var out: Array = []
-	for it: Dictionary in Inventory.items(save):
-		if String(it["id"]).begins_with(Inventory.FISH_PREFIX) and String((it["meta"] as Dictionary).get("caught_at", "")) == date:
-			out.append({"species_id": String(it["id"]).trim_prefix(Inventory.FISH_PREFIX), "weight_kg": float(it["meta"]["weight_kg"]), "at_s": at_s})
-	return out
+## Drops the saved fish (`day_catch`) of every date but those the moments fall
+## on, by the clock of the place each was caught at.
+static func forget_past(db: Dictionary, save: Dictionary, moments: Array[float]) -> void:
+	save["day_catch"] = (save["day_catch"] as Array).filter(func(f: Dictionary) -> bool:
+		var spot := FightSetup.spot_of(db, String(f["position_id"]))
+		return moments.any(func(at_s: float) -> bool: return WorldClock.same_day(db, spot, float(f["at_s"]), at_s)))
 
 
 static func _holds(l: Dictionary, kept: Array) -> bool:

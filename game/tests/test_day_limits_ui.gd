@@ -63,6 +63,7 @@ func test_the_debug_menu_fills_the_day() -> void:
 	assert_eq(screen._session.kept_today(Game.now_utc()).size(), 3, "no limit on grunts, nothing to fill")
 	_land(screen, "colas", 0.98)
 	assert_eq(String(screen._session.trip["catches"][-1]["over"]), "count", "the next snapper goes back")
+	assert_eq(Profile.save["day_catch"], [], "and the save knows nothing of it")
 	screen.free()
 
 

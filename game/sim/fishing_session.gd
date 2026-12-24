@@ -16,7 +16,7 @@ var clarity_override := -1.0        ## debug menu: replaces the spot's clarity w
 var shoals: ShoalField
 var seed_counter := 1
 var trip := Game.empty_result()
-## The fish kept today before this trip (Game.day_catch), for the day's limit.
+## The fish kept today before this trip (the save's day_catch), for the day's limit.
 var carried: Array = []
 ## The player's save, for the skills (Progress); empty keeps the base angler.
 var save := {}
@@ -323,6 +323,7 @@ func _may_go(c: Dictionary) -> bool:
 func _keep_to_the_limit(c: Dictionary, on_date: Dictionary, at_s: float) -> void:
 	var why := DayLimits.refusal(db, jurisdiction(), kept_today(at_s), c, int(on_date.get("day", 15)), int(on_date["month"]))
 	c["at_s"] = at_s
+	c["position_id"] = position_id
 	if why == "":
 		return
 	c["kept"] = false
