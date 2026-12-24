@@ -328,7 +328,7 @@ func _build_result() -> void:
 	result_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	result_scroll.add_child(result_detail)
 	box.add_child(result_scroll)
-	release_button = _button("", 24, scr.release_small)
+	release_button = _button("", 24, scr.release_landed)
 	release_button.visible = false
 	box.add_child(release_button)
 	photo_button = _button(tr("PHOTO_OPEN"), 24, scr.open_photo)

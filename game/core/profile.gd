@@ -25,6 +25,13 @@ static func open(save_path: String) -> void:
 		DirAccess.copy_absolute(save_path, save_path + ".bak")
 	if gave and save_path != "":
 		SaveFile.store(save, save_path)
+	if Game.day_catch.is_empty():
+		_start_day()
+
+
+## What was already kept today, as far as the bag shows it.
+static func _start_day() -> void:
+	Game.day_catch = DayLimits.from_bag(save, Time.get_date_string_from_system(), Game.now_utc())
 
 
 static func persistent() -> bool:
@@ -43,6 +50,7 @@ static func replace(other: Dictionary) -> void:
 	if persistent():
 		SaveFile.store(save, path + BEFORE)
 	save = other
+	_start_day()
 	flush()
 
 
@@ -104,6 +112,9 @@ static func finish_lesson(month: int) -> Dictionary:
 static func apply(result: Dictionary, from_level: int, parts_before: Dictionary) -> Dictionary:
 	var date := Time.get_date_string_from_system()
 	SaveGame.apply_result(save, result, date)
+	for c: Dictionary in result["catches"]:
+		if c.get("kept", false):
+			Game.day_catch.append({"species_id": c["species_id"], "weight_kg": c["weight_kg"], "at_s": c.get("at_s", Game.now_utc())})
 	# A trip with a cast makes the day a day fished; a milestone of the
 	# streak pays in the same write (Streak).
 	var day := {"new_day": false, "streak": 0, "milestone": 0}

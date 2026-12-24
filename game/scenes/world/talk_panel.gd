@@ -19,7 +19,7 @@ var conditions := {"month": 1, "slot": "day", "weather": "clear"}
 var local_species: Array = Db.database()["species"]   ## with the size rules of the place (Regulations.species_at)
 
 var _away: Array[String] = []
-var _away_month := 0
+var _away_date := Vector2i.ZERO
 var _name: Label
 var _title: Label
 var _text: Label
@@ -89,11 +89,12 @@ func mark_of(npc_id: String) -> String:
 	return Quests.mark(quests, npc_id, Profile.save, away(), local_species)
 
 
-## The fish that are out of season here now (Almanac.away), worked out once a month.
+## The fish no one can ask for here now (Almanac.not_to_bring), worked out once a day.
 func away() -> Array[String]:
-	if _away_month != int(conditions["month"]):
-		_away_month = int(conditions["month"])
-		_away = Almanac.away(Db.database(), Db.constants(), spot, _away_month)
+	var today := Vector2i(int(conditions["month"]), int(conditions.get("day", 15)))
+	if _away_date != today:
+		_away_date = today
+		_away = Almanac.not_to_bring(Db.database(), Db.constants(), spot, today.x, today.y)
 	return _away
 
 

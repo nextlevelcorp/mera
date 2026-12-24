@@ -13,9 +13,10 @@ const SLOTS: Array[String] = ["dawn", "day", "evening", "night"]
 
 
 ## The place's almanac for a month (1-12), a time-of-day slot and a weather.
-## {temp_c, temp_sourced, day_limit_kg, official, species: [{species_id,
+## {temp_c, temp_sourced, official, species: [{species_id,
 ## name_key, scientific_name, chance, level, best_slot, min_length_cm,
-## closed_season, rule_status}]}, the likeliest fish first.
+## closed_season, rule_status, day_limits: those that name the species}]}, the
+## likeliest fish first.
 static func today(db: Dictionary, k: Dictionary, spot: Dictionary, month: int, slot: String, weather := "clear") -> Dictionary:
 	var jur := Regulations.jurisdiction(db, String(spot.get("jurisdiction", "")))
 	var temps: Array = spot.get("water_temp_by_month_c", [])
@@ -23,7 +24,6 @@ static func today(db: Dictionary, k: Dictionary, spot: Dictionary, month: int, s
 	var out := {
 		"temp_c": float(temps[month - 1]) if temps.size() == 12 else NAN,
 		"temp_sourced": fields.has("water_temp_by_month_c"),
-		"day_limit_kg": float(jur.get("day_limit_kg", 0.0)),
 		"official": bool(jur.get("official", false)),
 		"species": [],
 	}
@@ -45,6 +45,7 @@ static func today(db: Dictionary, k: Dictionary, spot: Dictionary, month: int, s
 			"chance": chance, "level": level(k, chance), "best_slot": best,
 			"min_length_cm": float(rule.get("min_length_cm", 0.0)), "closed_season": String(rule.get("closed_season", "")),
 			"rule_status": String(rule.get("status", "")),
+			"day_limits": DayLimits.on(db, String(spot.get("jurisdiction", "")), String(sp["id"])).filter(func(l: Dictionary) -> bool: return l.has("count")),
 		})
 	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["chance"]) > float(b["chance"]))
 	out["species"] = rows
@@ -183,6 +184,16 @@ static func away(db: Dictionary, k: Dictionary, spot: Dictionary, month: int) ->
 		var sp := _species(db, String(entry["species_id"]))
 		if not sp.is_empty() and not _comes(k, entry, sp, month):
 			out.append(String(sp["id"]))
+	return out
+
+
+## The species no one can be asked to bring from a place on a date: those out
+## of season (away) and those that may not be kept then.
+static func not_to_bring(db: Dictionary, k: Dictionary, spot: Dictionary, month: int, day: int) -> Array[String]:
+	var out := away(db, k, spot, month)
+	for entry: Dictionary in spot.get("species", []):
+		if not out.has(entry["species_id"]) and DayLimits.closed(db, String(spot.get("jurisdiction", "")), entry["species_id"], day, month):
+			out.append(entry["species_id"])
 	return out
 
 

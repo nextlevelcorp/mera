@@ -1060,11 +1060,58 @@
     "official": {
      "type": "bool"
     },
-    "day_limit_kg": {
-     "type": "number",
-     "min": 0,
-     "max": 100,
-     "required": false
+    "day_limits": {
+     "type": "list",
+     "min_items": 1,
+     "max_items": 20,
+     "required": false,
+     "item": {
+      "type": "object",
+      "fields": {
+       "kg": {
+        "type": "number",
+        "min": 0.5,
+        "max": 100,
+        "required": false
+       },
+       "beside_largest_kg": {
+        "type": "number",
+        "min": 0.5,
+        "max": 100,
+        "required": false
+       },
+       "count": {
+        "type": "int",
+        "min": 1,
+        "max": 100,
+        "required": false
+       },
+       "species": {
+        "type": "list",
+        "min_items": 1,
+        "max_items": 20,
+        "required": false,
+        "item": {
+         "type": "string",
+         "pattern": "^[a-z][a-z0-9_]*$"
+        }
+       },
+       "no_release": {
+        "type": "bool",
+        "required": false
+       },
+       "status": {
+        "type": "enum",
+        "values": [
+         "read",
+         "unofficial"
+        ]
+       },
+       "note": {
+        "type": "string"
+       }
+      }
+     }
     },
     "rules": {
      "type": "list",

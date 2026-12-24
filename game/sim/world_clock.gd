@@ -96,6 +96,13 @@ static func at(db: Dictionary, k: Dictionary, spot: Dictionary, utc_s: float) ->
 	return c
 
 
+## Whether two moments fall on the same date at the place.
+static func same_day(db: Dictionary, spot: Dictionary, a_s: float, b_s: float) -> bool:
+	var a := _local(db, spot, a_s)
+	var b := _local(db, spot, b_s)
+	return a["year"] == b["year"] and a["month"] == b["month"] and a["day"] == b["day"]
+
+
 ## Seconds from utc_s until it is that slot at the place: none when it already
 ## is (a wait panel opened a moment before, or conditions set by hand), else
 ## until it next begins, later today or else tomorrow (a second into it, so it

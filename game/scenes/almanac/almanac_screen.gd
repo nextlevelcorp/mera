@@ -239,8 +239,7 @@ func _fill_list(a: Dictionary) -> void:
 		line.pressed.connect(pick.bind(row["species_id"]))
 		_rows.add_child(line)
 	var notes: Array[String] = []
-	if float(a["day_limit_kg"]) > 0.0:
-		notes.append(tr("ALMANAC_DAY_LIMIT") % float(a["day_limit_kg"]))
+	notes.append("\n".join(LimitWords.of_place(Db.database(), String(spot()["jurisdiction"]))))
 	if at_now():
 		var clim := Weather.climate(Db.database(), spot())
 		var sky: Array[String] = []

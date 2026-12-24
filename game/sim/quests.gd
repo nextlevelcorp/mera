@@ -220,7 +220,8 @@ static func _catch_does(event: String, need: Dictionary, c: Dictionary) -> bool:
 		"turned_dive":
 			return int(c.get("dives", 0)) > 0
 		"release_undersize":
-			return not c.get("kept", true) and not c.has("legend")   # a legend is let go for another reason
+			# A legend, a legal fish let go and one over the day's limit go back for another reason.
+			return not c.get("kept", true) and not c.has("legend") and not c.has("let_go") and c.get("small", not c.has("over"))
 	return false
 
 
