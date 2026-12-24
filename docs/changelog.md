@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- Goals for every shore, and quests that know their season (2026-12-24, second part of the check of the whole game). There were 14 goals and most asked for Istanbul's fish, wherever you fished.
+  - Now there are 54: one for each of the 16 shores ("Kavala harbour: its fish, 1/3") and new ones for a long game, up to 500 fish, 25 kinds, 30 days, the whole year in the boat and all 16 named big fish. The street's card only suggests what can be reached where you stand, not a fish that lives elsewhere or is away this month.
+  - The bag has a second page, Goals: the week's tasks, then every badge as a ring that fills, with the fish it is about. It says how many finished tasks wait to be collected.
+  - Someone who asks for a fish shows it: how likely it is here now, its year in twelve colours, and two ways to fish for it that you can already use. If it is away they say when it comes, and ask for something else meanwhile: before, Nuri's bonito held up his other quest for seven months.
+  - In the street a yellow sign stands over anyone with something to ask, and a green tick over anyone whose fish you are carrying.
 - Small faults found by a check of the whole game (2026-12-24, the owner: "find the game's other shortcomings too and fix them"). A script played the game at random at four levels and another measured every panel in four languages at two screen sizes.
   - Words are never set smaller than 20 of the design's pixels now, about 11 on a phone; the street's card, the album, the shops, the guide and the boat lesson went down to 12 to 17. The street's card names one quest and counts the others, an album card has a line for the best fish and one for the next medal, and the small keys at the top of the title are half as tall again.
   - The tackle shop no longer runs past the top and the bottom of the screen when the seller tells of the big fish: the list of wares gives up the room.

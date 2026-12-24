@@ -14,11 +14,16 @@ var quest := {}
 var quests: Array = []
 var legend := {}         ## the named big fish of this place (Legends)
 var clue := ""           ## the clue being told now, or ""
+var spot := {}           ## the place's record, and its {month, slot, weather} now
+var conditions := {"month": 1, "slot": "day", "weather": "clear"}
 var local_species: Array = Db.database()["species"]   ## with the size rules of the place (Regulations.species_at)
 
+var _away: Array[String] = []
+var _away_month := 0
 var _name: Label
 var _title: Label
 var _text: Label
+var _fish: QuestFish     ## the fish they ask for: its season here and its bait
 var _info: Label
 var _act: Button
 
@@ -40,6 +45,9 @@ func _init() -> void:
 	_text = _label(22)
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_text)
+	_fish = QuestFish.new()
+	_fish.visible = false
+	box.add_child(_fish)
 	_info = _label(20)
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_info.add_theme_color_override("font_color", UiTheme.INK_SOFT)
@@ -71,9 +79,28 @@ func open(npc_record: Dictionary) -> void:
 	_refresh()
 
 
+## The quest this person is on with the player now (Quests.current), and
+## what they are marked with in the street (Quests.mark).
+func quest_of(npc_id: String) -> Dictionary:
+	return Quests.current(quests, npc_id, Profile.save, away(), local_species)
+
+
+func mark_of(npc_id: String) -> String:
+	return Quests.mark(quests, npc_id, Profile.save, away(), local_species)
+
+
+## The fish that are out of season here now (Almanac.away), worked out once a month.
+func away() -> Array[String]:
+	if _away_month != int(conditions["month"]):
+		_away_month = int(conditions["month"])
+		_away = Almanac.away(Db.database(), Db.constants(), spot, _away_month)
+	return _away
+
+
 func _refresh() -> void:
 	var save := Profile.save
 	_name.text = tr(npc["name_key"])
+	_fish.visible = false
 	if clue != "":
 		_title.text = tr(legend["name_key"])
 		_text.text = clue_text(legend, clue)
@@ -82,7 +109,7 @@ func _refresh() -> void:
 		_act.disabled = false
 		_act.text = tr("LEGEND_NOTED")
 		return
-	quest = Quests.current(quests, npc["id"], save)
+	quest = quest_of(npc["id"])
 	if quest.is_empty():
 		_title.text = ""
 		_text.text = tr("QUEST_NOTHING")
@@ -98,6 +125,7 @@ func _refresh() -> void:
 		_refresh_deed(save)
 		return
 	var species := _wanted()
+	_fish.show_fish(species["id"], spot, conditions, save)
 	var have := Quests.matching(save, quest, species).size()
 	var need := "%s × %d" % [tr(species["name_key"]), int(quest["need"]["count"])]
 	var least := Quests.min_length(quest, species)
@@ -249,6 +277,7 @@ func _on_act() -> void:
 			_title.text = tr(finished["title_key"])
 			_text.text = tr(finished["thanks_key"])
 			_info.text = tr("QUEST_REWARD") % reward_text(finished)
+			_fish.visible = false
 			_act.visible = false
 			completed.emit(finished, up)
 	else:

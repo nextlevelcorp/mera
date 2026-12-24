@@ -87,6 +87,7 @@ var _rank_bar: ProgressBar
 var _goal_bar: ProgressBar
 var _unlock_label: Label
 var _quests: Array = []
+var _marks: Dictionary = {}   ## person id -> "offer", "ready" or "" (Quests.mark)
 var _wallet: Label
 var _stick := Vector2.ZERO
 var _touching := false
@@ -349,7 +350,7 @@ func resume(result: Dictionary, earned: Array = [], up: Dictionary = {}) -> void
 				if t["id"] == id.trim_prefix("week:"):
 					text += "\n" + tr("WEEK_DONE") % tr(t["title_key"])
 		else:
-			text += "\n" + tr("BADGE_EARNED") % tr(_goal(id)["title_key"])
+			text += "\n" + tr("BADGE_EARNED") % BadgeTile.title(_goal(id))
 	for entry: Dictionary in up.get("quests", []):
 		text += "\n" + TalkPanel.done_text(entry)
 	var day: Dictionary = up.get("day", {})
@@ -489,12 +490,12 @@ func _goal(id: String) -> Dictionary:
 
 
 ## The next goal as one line ("Next: Land 10 fish · 3/10"), empty when all are done.
-static func next_goal_text(save: Dictionary) -> String:
-	var g := Mastery.next_goal(Db.goals(), save, Db.constants())
+static func next_goal_text(save: Dictionary, spot: Dictionary = {}, away: Array[String] = []) -> String:
+	var g := Mastery.next_goal(Db.goals(), save, Db.constants(), spot, away)
 	if g.is_empty():
 		return TranslationServer.translate("GOAL_ALL_DONE")
 	var p := Mastery.progress(g, save, Db.constants())
-	return TranslationServer.translate("GOAL_NEXT") % [TranslationServer.translate(g["title_key"]), int(p["value"]), int(p["target"])]
+	return TranslationServer.translate("GOAL_NEXT") % [BadgeTile.title(g), int(p["value"]), int(p["target"])]
 
 
 func _card_label(parent: Control, font_size: int, color: Color) -> Label:
@@ -529,8 +530,13 @@ func _update_goal_card() -> void:
 	if float(lp["share"]) < 1.0:
 		_rank_label.text += "\n" + tr("LEVEL_XP") % [int(lp["have"]), int(lp["need"])]
 	_rank_bar.value = float(lp["share"])
-	_next_goal.text = next_goal_text(Profile.save)
-	var g := Mastery.next_goal(Db.goals(), Profile.save, k)
+	var spot := Db.record("spot", area.spot_id)
+	_talk.conditions = conditions
+	var away := _talk.away()
+	for n: Dictionary in _npcs:
+		_marks[n["id"]] = _talk.mark_of(n["id"])
+	_next_goal.text = next_goal_text(Profile.save, spot, away)
+	var g := Mastery.next_goal(Db.goals(), Profile.save, k, spot, away)
 	_goal_bar.visible = not g.is_empty()
 	if not g.is_empty():
 		_goal_bar.value = Mastery.share_of(g, Mastery.progress(g, Profile.save, k))
@@ -1227,8 +1233,12 @@ func _draw_low() -> void:
 
 func _draw_top() -> void:
 	for n: Dictionary in _npcs:
-		if _npc_state[n["id"]]["present"] and has_story(n["id"]):
+		if not _npc_state[n["id"]]["present"]:
+			continue
+		if has_story(n["id"]):
 			WorldPainter.story_mark(_top, _npc_state[n["id"]]["pos"], _time)
+		elif String(_marks.get(n["id"], "")) != "":
+			WorldPainter.quest_mark(_top, _npc_state[n["id"]]["pos"], _marks[n["id"]] == "ready", _time)
 	for b: Dictionary in life.birds:
 		if b["air"]:
 			WorldPainter.pigeon(_top, b, _time)
@@ -1545,6 +1555,7 @@ func _build_hud() -> void:
 	_talk = TalkPanel.new()
 	_talk.local_species = local
 	_talk.quests = _quests
+	_talk.spot = Db.record("spot", area.spot_id)
 	_talk.legend = _shop.legend
 	_talk.completed.connect(func(q: Dictionary, up: Dictionary) -> void:
 		show_toast(tr("QUEST_DONE_TOAST") % tr(q["title_key"]), 4.0)

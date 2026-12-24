@@ -97,12 +97,47 @@ static func is_done(save: Dictionary, id: String) -> bool:
 	return (state(save)["done"] as Array).has(id)
 
 
-## The quest this giver is on now: their first one not done. {} when all done.
-static func current(quests: Array, giver: String, save: Dictionary) -> Dictionary:
+## The quest this giver is on now, of theirs not done: one whose fish are in
+## the bag, else one promised, else the next; {} when all are done. away
+## (Almanac.away): the fish out of season here, whose quests step aside
+## while there is another. species: the records with the place's own sizes.
+static func current(quests: Array, giver: String, save: Dictionary, away: Array[String] = [], species: Array = []) -> Dictionary:
+	var promised := {}
+	var next := {}
+	var waits := {}
 	for q: Dictionary in quests:
-		if q["giver"] == giver and not is_done(save, q["id"]):
+		if q["giver"] != giver or is_done(save, q["id"]):
+			continue
+		if _in_bag(save, q, species):
 			return q
-	return {}
+		if away.has(String((q["need"] as Dictionary).get("species", ""))):
+			waits = q if waits.is_empty() else waits
+		elif is_active(save, q["id"]):
+			promised = q if promised.is_empty() else promised
+		elif next.is_empty():
+			next = q
+	for q: Dictionary in [promised, next]:
+		if not q.is_empty():
+			return q
+	return waits
+
+
+static func _in_bag(save: Dictionary, quest: Dictionary, species: Array) -> bool:
+	for sp: Dictionary in species:
+		if sp["id"] == (quest["need"] as Dictionary).get("species", ""):
+			return can_complete(save, quest, sp)
+	return false
+
+
+## What a giver is marked with in the street: "offer" for something new to
+## ask, "ready" when what they asked for is in the bag, "" for neither.
+static func mark(quests: Array, giver: String, save: Dictionary, away: Array[String] = [], species: Array = []) -> String:
+	var q := current(quests, giver, save, away, species)
+	if q.is_empty():
+		return ""
+	if is_active(save, q["id"]):
+		return "ready" if _in_bag(save, q, species) else ""
+	return "offer"
 
 
 static func accept(save: Dictionary, quest: Dictionary) -> void:

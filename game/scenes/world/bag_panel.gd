@@ -12,6 +12,8 @@ signal changed
 signal levelled(up: Dictionary)
 
 var species: Array = Db.database()["species"]   ## with the size rules of the place (Regulations.species_at)
+var page := "bag"        ## "bag": what is in it; "goals": the week's tasks, the badges, the shores
+var _tabs := {}          ## page -> its key
 var _money: Label
 var _skills: Label
 var _rows: VBoxContainer
@@ -28,6 +30,17 @@ func _init() -> void:
 	box.add_child(UiTheme.header(_label(30, tr("BAG_TITLE")), func() -> void:
 		visible = false
 		closed.emit()))
+	var keys := HBoxContainer.new()
+	keys.add_theme_constant_override("separation", 10)
+	box.add_child(keys)
+	for id: String in ["bag", "goals"]:
+		var tab := _button(tr("BAG_TITLE") if id == "bag" else goals_key(0), 22)
+		tab.toggle_mode = true
+		tab.custom_minimum_size = Vector2(0, UiTheme.LEAST_KEY)
+		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tab.pressed.connect(show_page.bind(id))
+		keys.add_child(tab)
+		_tabs[id] = tab
 	_money = UiTheme.chip(_label(20), UiTheme.BUTTER)
 	_money.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	box.add_child(_money)
@@ -36,7 +49,7 @@ func _init() -> void:
 	_skills.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_skills)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(0, 400)
+	scroll.custom_minimum_size = Vector2(0, 340)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	box.add_child(scroll)
 	_rows = VBoxContainer.new()
@@ -50,7 +63,19 @@ func open() -> void:
 	if Weekly.refresh(Profile.save, Db.weekly(), Db.constants(), Time.get_date_string_from_system()):
 		Profile.flush()
 	visible = true
+	show_page("bag")
+
+
+func show_page(id: String) -> void:
+	page = id
+	(_rows.get_parent() as ScrollContainer).scroll_vertical = 0
 	refresh()
+
+
+## The goals page's key, with how many finished tasks wait to be collected.
+static func goals_key(waiting: int) -> String:
+	var words := String(TranslationServer.translate("BAG_GOALS"))
+	return words if waiting == 0 else "%s (%d)" % [words, waiting]
 
 
 ## The rows as text, for the tests and the screen alike.
@@ -76,11 +101,9 @@ static func lines(save: Dictionary, species_list: Array = Db.database()["species
 			tackle.append(TranslationServer.translate(Db.item(outfit["id"])["name_key"]))
 	var goals := Db.goals()
 	var got := Mastery.badges(goals, save, k)
-	var badges: Array[String] = []
+	var badges: Array[Dictionary] = []
 	for g: Dictionary in goals:
-		var p := Mastery.progress(g, save, k)
-		var title := TranslationServer.translate(g["title_key"])
-		badges.append(TranslationServer.translate("GOAL_DONE") % title if p["done"] else TranslationServer.translate("GOAL_PROGRESS") % [title, int(p["value"]), int(p["target"])])
+		badges.append({"goal": g, "progress": Mastery.progress(g, save, k)})
 	var week: Array[Dictionary] = []
 	for t: Dictionary in Db.weekly():
 		var wp := Weekly.progress(t, save, k)
@@ -103,6 +126,12 @@ func refresh() -> void:
 	var l := lines(Profile.save, species)
 	_money.text = "%s · %s" % [l["money"], l["rank"]]
 	_skills.text = l["skills"] + ("\n" + l["next_unlock"] if l["next_unlock"] != "" else "")
+	for id: String in _tabs:
+		(_tabs[id] as Button).set_pressed_no_signal(id == page)
+	(_tabs["goals"] as Button).text = goals_key((l["week"] as Array).filter(func(w: Dictionary) -> bool: return w["claimable"]).size())
+	if page == "goals":
+		_goal_rows(l)
+		return
 	_rows.add_child(_label(22, tr("BAG_FISH") % [(l["fish"] as Array).size(), Plural.text("MONEY_FMT", int(l["fish_value"]))]))
 	if (l["fish"] as Array).is_empty():
 		_rows.add_child(_label(20, tr("SHOP_NO_FISH")))
@@ -125,6 +154,10 @@ func refresh() -> void:
 	_rows.add_child(_label(22, tr("BAG_TACKLE")))
 	for t: String in l["tackle"]:
 		_rows.add_child(_label(20, t))
+
+
+## The goals page: the week's tasks with their rewards, the badges, the shores.
+func _goal_rows(l: Dictionary) -> void:
 	_rows.add_child(_label(22, l["week_title"]))
 	for w: Dictionary in l["week"]:
 		var line := HBoxContainer.new()
@@ -148,9 +181,15 @@ func refresh() -> void:
 					levelled.emit(up))
 			line.add_child(claim)
 		_rows.add_child(line)
-	_rows.add_child(_label(22, tr("BAG_BADGES")))
-	for b: String in l["badges"]:
-		_rows.add_child(_label(20, b))
+	for shores: bool in [false, true]:
+		_rows.add_child(_label(22, tr("BAG_SHORES" if shores else "BAG_BADGES")))
+		var grid := GridContainer.new()
+		grid.columns = 2
+		grid.add_theme_constant_override("h_separation", 12)
+		_rows.add_child(grid)
+		for b: Dictionary in l["badges"]:
+			if (b["goal"]["kind"] == "spot_species") == shores:
+				grid.add_child(BadgeTile.new(b["goal"], b["progress"]))
 
 
 func _label(size: int, text: String = "") -> Label:
