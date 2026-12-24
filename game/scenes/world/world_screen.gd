@@ -830,7 +830,6 @@ const AIR_SHADER := preload("res://scenes/world/world_air.gdshader")
 const LIT_SLOTS := ["dawn", "evening", "night"]
 const GLOW := {"dawn": 0.35, "day": 0.0, "evening": 0.7, "night": 1.0}
 const CAT_REACH_M := 1.4
-const PLAYER_FIGURE := "female-c"   ## a beanie and a blue jumper
 const GULLS := 5
 const SHORE_M := 1.5                ## how far past its own edge the sand is drawn for the waves
 ## Above the Karaköy roofs the camera may look this far, so the tower shows,
@@ -999,7 +998,7 @@ func _build_art() -> void:
 			if area.ground_at(lamp + Vector2(0, down)) == "water":
 				_wet_lamps.append(lamp + Vector2(0, down))
 				break
-	_player_frames = PixelArt.figure(PLAYER_FIGURE)
+	_player_frames = PixelArt.figure(AnglerLook.mine()["figure"])
 
 
 ## Where a wind from each quarter carries the rain across the picture: the
@@ -1058,8 +1057,14 @@ func _apply_art_light() -> void:
 	if area:
 		_crowd = Crowd.passers_by(area, slot, hash(area.id + slot), Db.constants())
 		for w: Dictionary in _crowd:
-			w["frames"] = PixelArt.figure(PixelArt.FIGURES[absi(int(w["palette"])) % PixelArt.FIGURES.size()])
+			w["frames"] = PixelArt.figure(walker(int(w["palette"]), AnglerLook.mine()["figure"]))
 		life = StreetLife.new(area, Db.constants(), slot, hash(area.id + slot + "life"))
+
+
+## The figure of a passer-by: anyone but the player's own.
+static func walker(palette: int, mine: String) -> String:
+	var others := PixelArt.FIGURES.filter(func(f: String) -> bool: return f != mine)
+	return others[absi(palette) % others.size()]
 
 
 func _draw_boats() -> void:

@@ -470,10 +470,11 @@ func _pose_line_in(rig: AnglerRig, reel_xf: Transform3D) -> void:
 ## from the wrist (0) to the elbow (1) with radii in metres; place_arm
 ## stretches it between the two points each frame.
 static func shape_arm(mi: MeshInstance3D, wrist_r: float, er: float, bare_wrist: bool = true) -> void:
-	var skin := Hand3D.SKIN_BACK.srgb_to_linear()
-	var cuff := Color(0.11, 0.14, 0.2)
-	var cloth := Color(0.17, 0.23, 0.32)
-	var fold := Color(0.13, 0.18, 0.26)
+	var look := AnglerLook.mine()
+	var skin: Color = look["skin"]["back"]
+	var cloth: Color = look["sleeve"]
+	var cuff := cloth.darkened(0.37)
+	var fold := cloth.darkened(0.21)
 	var centres := PackedVector3Array()
 	var radii := PackedFloat32Array()
 	var cols := PackedColorArray()
@@ -515,6 +516,8 @@ static func skin_material() -> ShaderMaterial:
 	var skin := ShaderMaterial.new()
 	skin.shader = SKIN_SHADER
 	skin.set_shader_parameter("skin_map", SeaMaps.skin())
+	var back: Color = AnglerLook.mine()["skin"]["back"]
+	skin.set_shader_parameter("rim_take", minf(back.get_luminance() / (AnglerLook.LIGHT["back"] as Color).get_luminance(), 1.0))
 	return skin
 
 

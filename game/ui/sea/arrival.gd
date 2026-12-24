@@ -7,7 +7,6 @@ extends Node3D
 ## has moved in on the same person just before (Main._still). Visual only.
 
 const TIME_S := 2.0
-const FIGURE := "female-c"                    ## the player in the streets (WorldScreen.PLAYER_FIGURE)
 const FROM := Vector3(2.6, 7.4, 9.5)          ## where it starts, from the eye: right, up, back
 const OVER := Vector3(0.75, 0.75, 2.6)        ## and what it bends towards: over the right shoulder
 const LOOK := Vector3(-1.2, -1.6, -7.0)       ## what it looks at first, from the eye
@@ -26,7 +25,7 @@ func _init(p_water: WaterView = null) -> void:
 	water = p_water
 	if water == null or water.stage == null:
 		return
-	_figure = Person3D.make(FIGURE)
+	_figure = Person3D.make(AnglerLook.mine()["figure"])
 	add_child(_figure)
 	_figure.pose_body(0.04, 0.0, Vector2(0.0, 0.08), 0.0)
 	var dir := ROD.normalized()

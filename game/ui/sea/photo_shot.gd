@@ -6,7 +6,6 @@ extends Node3D
 ## weather, so the picture shows the real shore and hour. PhotoView holds the
 ## fingers, the keys and the print. Visual only.
 
-const FIGURE := "female-c"                 ## the player in the streets (WorldScreen.PLAYER_FIGURE)
 const POSES: Array[String] = ["show", "lens", "high", "kiss"]
 const TURN := Vector2(-1.25, 1.25)         ## how far round the figure the camera goes (radians): the sea stays behind
 const TIP := Vector2(-0.10, 0.55)          ## how far down and up
@@ -33,7 +32,7 @@ var _t := 0.0
 
 func _init(p_water: WaterView = null) -> void:
 	water = p_water
-	_person = Person3D.make(FIGURE)
+	_person = Person3D.make(AnglerLook.mine()["figure"])
 	add_child(_person)
 	_fish.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	_person.add_child(_fish)

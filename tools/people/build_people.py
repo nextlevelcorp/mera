@@ -96,6 +96,33 @@ PEOPLE["female-c"] = dict(sex="female", age=30, weight=0.45, muscle=0.55, height
     shape={"expression/units/caucasian/mouth-corner-puller": 0.8, "mouth/mouth-angles-up": 0.25, "expression/units/caucasian/eye-left-slit": 0.3,
         "expression/units/caucasian/eye-right-slit": 0.3, "cheek/l-cheek-volume-incr": 0.25, "cheek/r-cheek-volume-incr": 0.25, "head/head-oval": 0.35},
     brow_colour=(112, 74, 50))
+# The other anglers a player can be (2026-12-24, AnglerLook), made the same way
+# with a third fewer triangles, for the download.
+def smile(body, more):
+    return {f"expression/units/{body}/mouth-corner-puller": 0.7, "mouth/mouth-angles-up": 0.25,
+        f"expression/units/{body}/eye-left-slit": 0.25, f"expression/units/{body}/eye-right-slit": 0.25} | more
+
+
+PEOPLE["male-h"] = dict(sex="male", age=33, weight=0.5, muscle=0.62, height=0.47, skin="young_caucasian_male2", tan=0.82,
+    outfit="male_casualsuit02", paint=[[ALL, (150, 62, 50), 1.0], [(0.0, 0.43, 0.735, 1.0), (62, 68, 82), 1.0], [(0.735, 0.43, 0.8, 0.6), (62, 68, 82), 1.0]],
+    clear=[(0.565, 0.17, 0.075)], shoes="shoes02", hair="short04", hair_colour=(58, 42, 32), eyes="bluegreen", close=True, more=2, brow_colour=(38, 27, 21),
+    shape=smile("caucasian", {"head/head-rectangular": 0.3, "chin/chin-width-incr": 0.2}))
+PEOPLE["male-i"] = dict(sex="male", age=29, weight=0.47, muscle=0.66, height=0.42, body="african", skin="young_african_male", tan=0.95,
+    outfit="male_casualsuit02", paint=[[ALL, (206, 158, 66), 1.0], [(0.0, 0.43, 0.735, 1.0), (70, 74, 84), 1.0], [(0.735, 0.43, 0.8, 0.6), (70, 74, 84), 1.0]],
+    clear=[(0.565, 0.17, 0.075)], shoes="shoes04", hair="afro01", hair_colour=(34, 28, 26), eyes="darkbrown", close=True, more=2, brow_colour=(30, 24, 22),
+    shape=smile("african", {"head/head-oval": 0.3}))
+PEOPLE["male-j"] = dict(sex="male", age=58, weight=0.6, muscle=0.5, height=0.54, body="asian", skin="middleage_asian_male", tan=0.9,
+    outfit="male_casualsuit03", paint=[[ALL, (92, 124, 132), 0.8], [(0.05, 0.0, 0.88, 0.62), (74, 82, 66), 0.9]], shoes="shoes04",
+    hair="short02", hair_colour=(120, 116, 112), hat="fedora01", hat_colour=(196, 180, 146), eyes="darkbrown", close=True, more=2, brow_colour=(78, 72, 68),
+    shape=smile("asian", {"head/head-square": 0.2}))
+PEOPLE["female-g"] = dict(sex="female", age=27, weight=0.45, muscle=0.55, height=0.55, body="african", skin="young_african_female", tan=0.95,
+    outfit="male_casualsuit02", paint=[[ALL, (58, 132, 120), 1.0], [(0.0, 0.43, 0.735, 1.0), (88, 84, 80), 1.0], [(0.735, 0.43, 0.8, 0.6), (88, 84, 80), 1.0]],
+    clear=[(0.565, 0.17, 0.075)], shoes="shoes02", hair="braid01", hair_colour=(36, 28, 26), eyes="darkbrown", close=True, more=2, brow_colour=(32, 24, 22),
+    shape=smile("african", {"head/head-oval": 0.35}))
+PEOPLE["female-h"] = dict(sex="female", age=44, weight=0.5, muscle=0.5, height=0.66, body="asian", skin="middleage_asian_female", tan=0.92,
+    outfit="male_casualsuit02", paint=[[ALL, (178, 92, 116), 1.0], [(0.0, 0.43, 0.735, 1.0), (58, 66, 88), 1.0], [(0.735, 0.43, 0.8, 0.6), (58, 66, 88), 1.0]],
+    clear=[(0.565, 0.17, 0.075)], shoes="shoes04", hair="toigo_blunt_bob_with_bangs", hair_colour=(32, 28, 30), eyes="darkbrown", close=True, more=2, brow_colour=(44, 36, 36),
+    shape=smile("asian", {"head/head-round": 0.3}))
 # People who only walk the streets: built into a scratch folder and drawn from
 # there by tools/sprites/render_people.gd (name them on the command line).
 STREET = {
@@ -175,7 +202,7 @@ def body_shape(data, p):
     weight = two_way(p["weight"], "minweight", "averageweight", "maxweight")
     tall = p["height"] * 2.0 - 1.0
     for age, wa in ages.items():
-        data.add_target(pos, f"macrodetails/caucasian-{sex}-{age}", wa)
+        data.add_target(pos, f"macrodetails/{p.get('body', 'caucasian')}-{sex}-{age}", wa)
         for m, wm in muscle.items():
             for w, ww in weight.items():
                 k = wa * wm * ww
@@ -408,7 +435,7 @@ def build(data, name, p):
     hands = rig.close_hands(pos)
     parts = []
     hidden = np.zeros(len(pos), bool)
-    more = 3 if p.get("close") else 1
+    more = p.get("more", 3 if p.get("close") else 1)
 
     def worn(kind, item, **options):
         entry, meta, arrays = data.proxy(kind, item)
@@ -639,7 +666,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     for name in sys.argv[3:] or PEOPLE:
         parts, bones, grip_turn = build(data, name, (PEOPLE | STREET)[name])
-        size = ATLAS * 3 // 2 if (PEOPLE | STREET)[name].get("close") else ATLAS
+        size = ATLAS * 3 // 2 if (PEOPLE | STREET)[name].get("close") and "more" not in (PEOPLE | STREET)[name] else ATLAS
         colour, bumps = atlas(parts, size)
         colour.save(out / f"{name}.webp", quality=86, method=6, exact=True)
         bumps.resize((size // 2, size // 2), Image.LANCZOS).save(out / f"{name}_nor.webp", quality=80, method=6)

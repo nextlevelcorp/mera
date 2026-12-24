@@ -1243,6 +1243,9 @@ CHECK_SLOWER,It lies higher up. Turn the reel slower.,Daha yukarıda. Makarayı 
 CHECK_FLOAT_DEEPER,It lies deeper. Reel in and set the float deeper.,"Daha derinde. Topla, şamandırayı derine ayarla.",Está más abajo. Recoge y pon el flotador más hondo.,Está mais fundo. Recolhe e põe a boia mais funda.
 CHECK_FLOAT_HIGHER,It lies higher up. Reel in and set the float higher.,"Daha yukarıda. Topla, şamandırayı sığa ayarla.",Está más arriba. Recoge y pon el flotador menos hondo.,Está mais acima. Recolhe e põe a boia menos funda.
 CHECK_WAIT,"The hour, the bait and the depth are right. Wait.","Saat, yem ve derinlik doğru. Şimdi bekle.",Todo está bien. Espera la picada.,Está tudo certo. Espera pelo toque.
+ANGLER_KEY,Change your angler,Balıkçını değiştir,Cambia de pescador,Mudar de pescador
+ANGLER_PICK_TITLE,Who is going fishing?,Balığa kim çıkıyor?,¿Quién sale a pescar?,Quem vai à pesca?
+ANGLER_PICK_LATER,You can change this later in the settings.,Bunu sonra ayarlardan değiştirebilirsin.,Puedes cambiarlo luego en los ajustes.,Podes mudar isto mais tarde nas definições.
 BACKUP_KEY,Back up or move your save,Kaydını yedekle ya da taşı,Guarda o traslada tu partida,Guardar ou mudar a tua partida
 BACKUP_TITLE,Your save as a code,Kaydın kod olarak,Tu partida en un código,A tua partida num código
 BACKUP_HOLDS,Level %d · %d fish · %d species,Seviye %d · %d balık · %d tür,Nivel %d · %d peces · %d especies,Nível %d · %d peixes · %d espécies

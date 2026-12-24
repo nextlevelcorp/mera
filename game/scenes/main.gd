@@ -275,16 +275,32 @@ func _lay_out(primary: Button, keys: Array[Button]) -> void:
 	_backup = BackupSheet.new()
 	_backup.replaced.connect(func() -> void: get_tree().reload_current_scene.call_deferred())
 	add_child(_backup)
-	var backup_key := Button.new()
-	backup_key.text = tr("BACKUP_KEY")
-	backup_key.custom_minimum_size.y = 72
-	backup_key.add_theme_font_size_override("font_size", 22)
-	backup_key.pressed.connect(func() -> void:
-		_settings.visible = false
-		_backup.open())
-	_settings.rows.add_child(backup_key)
+	var more_keys := HBoxContainer.new()
+	more_keys.add_theme_constant_override("separation", 12)
+	_settings.rows.add_child(more_keys)
+	more_keys.add_child(_settings_key("ANGLER_KEY", func() -> void:
+		var picker := AnglerPicker.new(AnglerLook.mine()["figure"], true)
+		picker.picked.connect(func(figure: String) -> void:
+			picker.queue_free()
+			_wear(figure))
+		add_child(picker)))
+	more_keys.add_child(_settings_key("BACKUP_KEY", func() -> void: _backup.open()))
 	if OS.has_feature("mera_debug"):
 		_add_debug_keys()
+
+
+## A key at the foot of the title's settings: it closes them and opens
+## something else.
+func _settings_key(words: String, open: Callable) -> Button:
+	var key := Button.new()
+	key.text = tr(words)
+	key.custom_minimum_size.y = 72
+	key.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	key.add_theme_font_size_override("font_size", 22)
+	key.pressed.connect(func() -> void:
+		_settings.visible = false
+		open.call())
+	return key
 
 
 ## Debug build only: one key steps the picture through every hour and
@@ -746,17 +762,36 @@ func _start_walk() -> void:
 	_with_home(func(home: Dictionary) -> void: _enter_street(String(home["area_id"]), null))
 
 
-## A newcomer chooses a first shore before anything else (Homes); everyone
-## else goes on from the one they have.
+## A newcomer says who they are (AnglerPicker) and chooses a first shore
+## (Homes) before anything else; everyone else goes on as they are.
 func _with_home(then: Callable) -> void:
 	var k := Db.constants()
 	if not Homes.needs_choice(Profile.save, k):
 		then.call(Homes.chosen(Profile.save, k))
 		return
-	_pick_home(func(home_id: String) -> void:
+	var where := func() -> void: _pick_home(func(home_id: String) -> void:
 		Profile.set_home(home_id)
 		_apply_home()
 		then.call(Homes.of(k, home_id)))
+	if SaveGame.settings_of(Profile.save)["angler"] != "":
+		where.call()
+		return
+	_pick_angler(func(figure: String) -> void:
+		_wear(figure)
+		where.call())
+
+
+func _pick_angler(then: Callable) -> void:
+	var picker := AnglerPicker.new()
+	picker.picked.connect(func(figure: String) -> void:
+		picker.queue_free()
+		then.call(figure))
+	add_child(picker)
+
+
+func _wear(figure: String) -> void:
+	SaveGame.set_setting(Profile.save, "angler", figure)
+	Profile.flush()
 
 
 ## The chosen home, or before a choice the one the phone's language suggests.
@@ -841,7 +876,7 @@ func _pick_home(then: Callable, title_key := "HOME_PICK_TITLE", first := "") -> 
 ## One home on the picker: its skyline, its name and a line about it.
 func _home_card(home: Dictionary, suggested: bool, chosen: Callable) -> Button:
 	var card := Button.new()
-	card.custom_minimum_size = Vector2(400, 300)
+	card.custom_minimum_size = Vector2(400, 320)
 	if suggested:
 		card.theme_type_variation = UiTheme.PRIMARY
 	card.pressed.connect(chosen)

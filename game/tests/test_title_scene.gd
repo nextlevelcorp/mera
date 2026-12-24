@@ -66,7 +66,6 @@ func test_the_camera_comes_down_to_the_eye() -> void:
 
 
 func test_the_arrival_shows_the_player_and_then_the_rod() -> void:
-	assert_eq(Arrival.FIGURE, WorldScreen.PLAYER_FIGURE, "the same person as in the street")
 	var w := WaterView.new()
 	w.set_stage("bridge")
 	var a := Arrival.new(w)
