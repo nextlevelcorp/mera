@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- The settings are one tap away everywhere (2026-12-24, third part of the check of the whole game). Sound volume and motion could only be changed while fishing, after the title's music and the street had already played. The title and the street have the same Settings key now, and the volume you chose is heard from the title's first note. The boards over the shops in the street are as wide as their words now: the Spanish and Turkish names ran over both ends.
 - Goals for every shore, and quests that know their season (2026-12-24, second part of the check of the whole game). There were 14 goals and most asked for Istanbul's fish, wherever you fished.
   - Now there are 54: one for each of the 16 shores ("Kavala harbour: its fish, 1/3") and new ones for a long game, up to 500 fish, 25 kinds, 30 days, the whole year in the boat and all 16 named big fish. The street's card only suggests what can be reached where you stand, not a fish that lives elsewhere or is away this month.
   - The bag has a second page, Goals: the week's tasks, then every badge as a ring that fills, with the fish it is about. It says how many finished tasks wait to be collected.

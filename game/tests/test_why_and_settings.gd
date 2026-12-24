@@ -220,3 +220,51 @@ func test_the_marks_of_the_why_board() -> void:
 	assert_eq(WhyBoard.grade("WHY_TENSION", [2.4, 2.6, 92.0, 1.0]), "WHY_FAIR", "near it")
 	assert_eq(WhyBoard.grade("WHY_TENSION", [2.7, 2.6, 104.0, 1.0]), "WHY_POOR", "over it")
 	assert_eq(WhyBoard.grade("WHY_TACKLE", [5.0, 14.0, "WHY_GOOD", 8.0, "WHY_FAIR"]), "WHY_FAIR", "the worse of bait and hook")
+
+
+# ------------------------------- the settings outside the fishing (2026-12-24)
+
+func test_the_saved_volume_is_heard_from_the_title_on() -> void:
+	var path := "user://test_settings_title.json"
+	Profile.open(path)
+	SaveGame.set_setting(Profile.save, "volume", 0.0)
+	Profile.flush()
+	AudioServer.set_bus_volume_db(0, 0.0)
+	var title: Node = (load("res://scenes/main.gd") as GDScript).new()
+	title.profile_path = path
+	title._open_save()
+	assert_true(AudioServer.get_bus_volume_db(0) < -60.0, "the game stays silent for who turned it off: %.1f dB" % AudioServer.get_bus_volume_db(0))
+	title.free()
+	AudioServer.set_bus_volume_db(0, 0.0)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	Profile.open("")
+
+
+func test_the_sheet_changes_the_save_and_is_heard_at_once() -> void:
+	Profile.open("")
+	SaveGame.set_setting(Profile.save, "motion_sens", 1.4)
+	var sheet := SettingsSheet.of_profile()
+	sheet.open()
+	assert_near(sheet.sens.value, 1.4, "it shows what is saved", 0.001)
+	assert_near(sheet.volume.value, 0.8, "with the defaults for the rest", 0.001)
+	sheet.volume.value_changed.emit(0.25)   # a slider outside the scene tree does not say it moved
+	assert_near(float(SaveGame.settings_of(Profile.save)["volume"]), 0.25, "the volume is saved", 0.001)
+	assert_near(AudioServer.get_bus_volume_db(0), linear_to_db(0.25), "and heard", 0.01)
+	sheet.flip.button_pressed = true
+	assert_true(SaveGame.settings_of(Profile.save)["motion_flip"], "the direction is saved")
+	sheet.free()
+	AudioServer.set_bus_volume_db(0, 0.0)
+
+
+func test_the_street_has_the_settings_and_one_panel_at_a_time() -> void:
+	var world := WorldScreen.new()
+	world.profile_path = ""
+	world.conditions = {"slot": "day", "month": 10, "wind_dir": "NE", "wind_ms": 3}
+	world.setup()
+	world.open_settings()
+	assert_true(world._settings.visible, "the settings open in the street")
+	world._process(0.016)
+	assert_true(not world._action.visible and not world._guide.visible, "nothing lies over them")
+	world.open_wait()
+	assert_true(not world._settings.visible and world._wait.visible, "another panel takes their place")
+	world.free()

@@ -68,7 +68,7 @@ var _arrival: Arrival            # the camera on its way down to the angler
 var _reel_pad: Control:
 	get: return _ui.reel_pad
 var _vol_slider: HSlider:
-	get: return _ui.vol_slider
+	get: return _ui.settings_panel.volume
 var _why_panel: Control:
 	get: return _ui.why_panel
 var _why_text: Label:
@@ -1954,16 +1954,11 @@ func _change_setting(key: String, value: Variant) -> void:
 ## direction. Also moves the controls to the saved values.
 func _apply_settings() -> void:
 	var st := SaveGame.settings_of(save)
-	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(float(st["volume"]), 0.0001)))
+	AudioBuses.set_volume(float(st["volume"]))
 	_gesture.sensitivity = float(st["motion_sens"])
 	if _motion:
 		_motion.set_flip(bool(st["motion_flip"]))
-	if _ui.vol_slider and not is_equal_approx(_ui.vol_slider.value, float(st["volume"])):
-		_ui.vol_slider.set_value_no_signal(float(st["volume"]))
-	if _ui.sens_slider and not is_equal_approx(_ui.sens_slider.value, float(st["motion_sens"])):
-		_ui.sens_slider.set_value_no_signal(float(st["motion_sens"]))
-	if _ui.flip_check and _ui.flip_check.button_pressed != bool(st["motion_flip"]):
-		_ui.flip_check.set_pressed_no_signal(bool(st["motion_flip"]))
+	_ui.settings_panel.show_values(save)
 
 
 func _build_audio() -> void:
