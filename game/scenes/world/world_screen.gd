@@ -14,6 +14,7 @@ signal fish_requested(request: Dictionary)
 signal closed
 ## The door of the player's own hut (HutScreen).
 signal hut_requested
+signal guide_requested
 ## The player took a way on to another area: main.gd opens it, with the
 ## player at its way `arrive` (2026-12-19).
 signal way_taken(to_area: String, arrive: String)
@@ -77,6 +78,7 @@ var _shop: ShopPanel
 var _talk: TalkPanel
 var _bag: BagPanel
 var _album: AlbumPanel
+var _guide_key: Button
 var _fanfare: AudioStreamPlayer
 var _journal: Label
 var _next_goal: Label
@@ -1564,6 +1566,18 @@ func _build_hud() -> void:
 	_clock.pressed.connect(open_wait)
 	_hud.add_child(_clock)
 	_hud.move_child(_clock, _shop.get_index())   # under the panels, so it never covers their close key
+	# What is biting here now, under the time.
+	_guide_key = _button(tr("GUIDE_KEY"), 22)
+	_guide_key.anchor_left = 1.0
+	_guide_key.anchor_right = 1.0
+	_guide_key.offset_left = -276.0
+	_guide_key.offset_right = -16.0
+	_guide_key.offset_top = 104.0
+	_guide_key.offset_bottom = 168.0
+	Instrument.dress(_guide_key, "fish", UiTheme.SKY, false)
+	_guide_key.pressed.connect(func() -> void: guide_requested.emit())
+	_hud.add_child(_guide_key)
+	_hud.move_child(_guide_key, _shop.get_index())
 	_wait = WaitPanel.new()
 	_wait.chosen.connect(wait_for)
 	_hud.add_child(_wait)
@@ -1617,5 +1631,6 @@ func _build_debug() -> void:
 		return
 	var menu: Control = (load(DEBUG_MENU) as GDScript).new(self)
 	_hud.add_child(menu)
-	_clock.offset_left -= 136.0   # the debug key takes the corner
-	_clock.offset_right -= 136.0
+	for key: Button in [_clock, _guide_key]:   # the debug key takes the corner
+		key.offset_left -= 136.0
+		key.offset_right -= 136.0

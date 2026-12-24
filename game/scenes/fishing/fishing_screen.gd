@@ -77,8 +77,6 @@ var _result_panel: Control:
 	get: return _ui.result_panel
 var _result_label: Label:
 	get: return _ui.result_label
-var _log_text: RichTextLabel:
-	get: return _ui.log_text
 var _fx := SplashFx.new(9)
 var _rng := RandomNumberGenerator.new()
 var _time := 0.0
@@ -189,6 +187,7 @@ var float_dip := 0.0
 var _float_vel := 0.0
 
 var _debug_menu: Control
+var _why_notes: Array[Dictionary] = []   ## WhyReport's lines that have no picture
 var in_steps := false         ## set before it enters the tree: made by build_steps, not at once
 var _governor: QualityGovernor
 
@@ -1911,17 +1910,30 @@ func _show_why() -> void:
 		"cut_on_dive": bool(_hud["cut_on_dive"]), "thrown_on_shake": bool(_hud["thrown_on_shake"]),
 	}
 	var lines := WhyReport.lines(resolved, _fight_ctx, tr(_fight_ctx["species"]["name_key"]), tr("SLOT_%s" % String(conditions["slot"]).to_upper()), String(_result["outcome"]), stats, Weather.climate(_db, spot()))
-	var texts: Array[String] = []
-	for l: Dictionary in lines:
-		var args: Array = []
-		for a: Variant in l["args"]:
-			args.append(tr(a) if (typeof(a) == TYPE_STRING and is_key(a)) else a)
-		texts.append(tr(l["key"]) % args if not args.is_empty() else tr(l["key"]))
+	_ui.why_head.text = _why_words(lines[0])
+	_ui.why_board.show_lines(lines, _fight_ctx["species"], String(_fight_ctx["lure"]["id"]), String(conditions["slot"]))
+	_why_notes = lines.slice(1).filter(func(l: Dictionary) -> bool: return not l["key"] in WhyBoard.KEYS)
+	_write_why()
+	_ui.result_panel.visible = false
+	_ui.why_panel.visible = true
+
+
+## A line of the report in the player's language.
+func _why_words(l: Dictionary) -> String:
+	var args: Array = []
+	for a: Variant in l["args"]:
+		args.append(tr(a) if (typeof(a) == TYPE_STRING and is_key(a)) else a)
+	return tr(l["key"]) % args if not args.is_empty() else tr(l["key"])
+
+
+## Under the pictures: the open one in words, then what has no picture.
+func _write_why() -> void:
+	var texts: Array[String] = [_why_words(_ui.why_board.cards[_ui.why_board.open])]
+	for l: Dictionary in _why_notes:
+		texts.append(_why_words(l))
 	texts.append(tr("FIGHT_DETAIL") % [_hud["time_s"], _hud["max_tension_kg"], _hud["line_strength_kg"]] + ("\n" + tr("FIGHT_CAP") if _hud["cap_applied"] else ""))
 	texts.append(tr("DATA_NOTE"))
 	_ui.why_text.text = "\n\n".join(texts)
-	_ui.result_panel.visible = false
-	_ui.why_panel.visible = true
 
 
 ## Whether an argument of the why report is itself a translation key.
@@ -2243,42 +2255,41 @@ func _show_result() -> void:
 	_ui.pull_pressed = false
 
 
+## The catch log: every fish of the place, what was caught of it and how
+## likely it is now; a tap opens its page in the guide.
 func _update_log() -> void:
-	var lines: Array[String] = []
-	# What this place gives now (Almanac): a goal for the log this month.
-	var now := {}
-	for row: Dictionary in Almanac.today(_db, _k, spot(), int(conditions["month"]), String(conditions["slot"]), String(conditions.get("weather", "clear")))["species"]:
-		now[row["species_id"]] = row
 	var missing := 0
 	var in_season := 0
-	for id: String in now:
-		if String(now[id]["level"]) != "out":
+	for c: Node in _ui.log_rows.get_children():
+		_ui.log_rows.remove_child(c)
+		c.queue_free()
+	for row: Dictionary in Almanac.today(_db, _k, spot(), int(conditions["month"]), String(conditions["slot"]), String(conditions.get("weather", "clear")))["species"]:
+		var id: String = row["species_id"]
+		if row["level"] != "out":
 			in_season += 1
-			if not save["log"].has(id):
-				missing += 1
-	lines.append(tr("LOG_SEASON_GOAL") % [missing, in_season])
-	lines.append("")
-	var soft := UiTheme.INK_SOFT.to_html(false)
-	for entry: Dictionary in spot()["species"]:
-		var id: String = entry["species_id"]
-		var sp: Dictionary = _species_by_id(id)
-		var rare := Almanac.is_rare(_k, sp)
-		var species_name := ("◊ " if rare else "") + tr(sp["name_key"])
-		var hint := ""
-		if now.has(id):
-			hint = "\n[color=#%s]%s[/color]" % [soft, tr("LOG_NOW") % [tr("ALMANAC_LEVEL_%s" % String(now[id]["level"]).to_upper()), tr("SLOT_%s" % String(now[id]["best_slot"]).to_upper())]]
-		if save["log"].has(id):
-			var e: Dictionary = save["log"][id]
-			lines.append(tr("LOG_ROW") % ["[b]%s[/b]" % species_name, int(e["count"]), float(e["best_length_cm"]), float(e["best_weight_kg"]), e["first_seen"]] + hint)
-		elif rare:
-			lines.append(tr("LOG_RARE_UNKNOWN") + hint)   # a secret until it is caught
-		else:
-			lines.append(tr("LOG_EMPTY_ROW") % species_name + hint)
-	lines.append("")
-	lines.append(skills_text())
-	lines.append("")
-	lines.append("[color=#%s]%s[/color]" % [soft, tr("DATA_NOTE")])
-	_ui.log_text.text = "\n".join(lines)
+			missing += int(not save["log"].has(id))
+		var line := FishRow.of_log(row, save["log"].get(id, {}), Almanac.is_rare(_k, _species_by_id(id)))
+		line.pressed.connect(func() -> void: open_guide("" if line.secret else id))
+		_ui.log_rows.add_child(line)
+	_ui.log_text.text = tr("LOG_SEASON_GOAL") % [missing, in_season]
+	_ui.log_note.text = skills_text() + "\n\n" + tr("DATA_NOTE")
+
+
+## The guide over the water: this place now, on a fish's page or the list.
+func open_guide(species_id: String) -> void:
+	var guide := AlmanacScreen.new()
+	guide.save = save
+	guide.look_only()
+	guide.spot_index = (_db["spot"] as Array).find(spot())
+	guide.read_clock()
+	if not conditions.has("minute") or conditions["month"] != guide.month or conditions["slot"] != guide.slot:
+		guide.go_to(int(conditions["month"]), String(conditions["slot"]))   # a day set by hand
+	guide.picked = species_id
+	_water.visible = false   # nothing to draw behind a full screen
+	guide.closed.connect(func() -> void:
+		_water.visible = true
+		guide.queue_free())
+	add_child(guide)
 
 
 func _update_texts() -> void:

@@ -348,14 +348,25 @@ func _go_to_spot(spot_id: String, leaving: Control) -> void:
 		_open_fishing(Game.fishing_request(spot_id), null, leaving)
 
 
-## The almanac opens over the title; "Fish here" goes to the place as the map does.
-func _open_almanac() -> void:
+## The guide, over the title, where "Fish here" goes to the place as the map
+## does, or over a street, about the water there.
+func _open_almanac(world: WorldScreen = null) -> void:
 	var screen := AlmanacScreen.new()
+	screen.save = Profile.save
+	if world != null:
+		screen.spot_index = Db.database()["spot"].find(Db.record("spot", world.area.spot_id))
+		screen.read_clock()
+		screen.look_only()
+		world.pause()
+	else:
+		_show_title(false)
 	screen.closed.connect(func() -> void:
 		screen.queue_free()
-		_show_title(true))
+		if world != null:
+			world.wake()
+		else:
+			_show_title(true))
 	screen.spot_chosen.connect(func(spot_id: String) -> void: _go_to_spot(spot_id, screen))
-	_show_title(false)
 	add_child(screen)
 
 
@@ -396,6 +407,7 @@ func _open_world(area_id: String = "galata_bridge", arrive_way: String = "") -> 
 	world.fish_requested.connect(func(request: Dictionary) -> void: _open_fishing(request, world))
 	world.way_taken.connect(func(to_area: String, arrive: String) -> void: _take_way(world, to_area, arrive))
 	world.hut_requested.connect(_open_hut.bind(world))
+	world.guide_requested.connect(_open_almanac.bind(world))
 	world.closed.connect(func() -> void:
 		world.queue_free()
 		_show_title(true))

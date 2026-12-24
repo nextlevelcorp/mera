@@ -30,6 +30,7 @@ var progress := -1.0               ## loading: how far the float has come, 0..1 
 var bait := ""                     ## the item under the float
 var clear_of: Array[Rect2] = []    ## parts of the picture (0..1) kept free of fish: a card lies there
 var _t := 0.0
+var _gone: Array[Dictionary] = []  ## fish swimming out of the picture
 
 
 ## The place's water at an hour: `rows` from Almanac.today. most: how many
@@ -43,9 +44,18 @@ func show_place(spot: Dictionary, position_record: Dictionary, at_slot: String, 
 	for r: Dictionary in rows:
 		if String(r["level"]) != "out" and some.size() < most:
 			some.append(r)
+	var was := {}
+	for f: Dictionary in fish:
+		was[f["species_id"]] = f
 	fish = lay_out(some, Db.database(), depth_m, size if size.x > 0.0 else Vector2(1280, 720), clear_of)
 	for f: Dictionary in fish:
 		f["name"] = tr(f["name_key"])
+		var before: Dictionary = was.get(f["species_id"], {})
+		# One that was there swims to its new place; a new one comes in.
+		f["now"] = before.get("now", f["at"])
+		f["there"] = before.get("there", 1.0 if was.is_empty() else 0.0)
+		was.erase(f["species_id"])
+	_gone.assign(was.values())
 	queue_redraw()
 
 
@@ -67,6 +77,7 @@ static func deepest(spot: Dictionary) -> Dictionary:
 static func lay_out(rows: Array, database: Dictionary, deep_m: float, area: Vector2, keep_clear: Array[Rect2] = []) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var boxes: Array[Rect2] = []
+	boxes.append(Rect2(area.x - 84.0, 0.0, 84.0, area.y))   # the metres down the edge
 	for c: Rect2 in keep_clear:
 		boxes.append(Rect2(c.position * area, c.size * area))
 	for i in rows.size():
@@ -81,7 +92,7 @@ static func lay_out(rows: Array, database: Dictionary, deep_m: float, area: Vect
 		var half := Vector2(px * 0.6, px * 0.24 + 16.0)
 		var best := Vector2.ZERO
 		var worst := INF
-		var home := 0.14 + 0.70 * fposmod(0.55 + i * 0.618, 1.0)   # spread, and the same each time
+		var home := 0.14 + 0.70 * (hash(rows[i]["species_id"]) % 101) / 100.0   # the same in every month
 		for down: float in [0.5, 0.35, 0.65, 0.2, 0.8, 0.05, 0.95]:
 			var at := lerpf(lo, hi, down)
 			var y := clampf(depth_y(at, deep_m, area.y), area.y * SURFACE + half.y + 6.0, area.y * 0.90 - half.y)
@@ -125,6 +136,12 @@ func _gui_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	for f: Dictionary in fish:
+		f["now"] = (f["now"] as Vector2).lerp(f["at"], 1.0 - exp(-4.0 * delta))
+		f["there"] = minf(float(f["there"]) + delta * 2.5, 1.0)
+	for f: Dictionary in _gone:
+		f["there"] = float(f["there"]) - delta * 2.5
+	_gone = _gone.filter(func(f: Dictionary) -> bool: return f["there"] > 0.0)
 	queue_redraw()
 
 
@@ -154,8 +171,8 @@ func _draw() -> void:
 	for f: Dictionary in fish:
 		if f["species_id"] == picked:
 			_range(f)
-	for i in fish.size():
-		_fish(fish[i], i)
+	for f: Dictionary in _gone + fish:
+		_fish(f)
 	draw_polyline(line, Color(1, 1, 1, 0.75 if progress < 0.0 else 0.5), 3.0, true)
 	if progress >= 0.0:
 		_float(line)
@@ -240,27 +257,32 @@ func _range(f: Dictionary) -> void:
 		draw_dashed_line(Vector2(0.0, y), Vector2(size.x, y), Color(1, 1, 1, 0.6), 2.0, 12.0)
 
 
-func _fish(f: Dictionary, i: int) -> void:
+func _fish(f: Dictionary) -> void:
 	var px: float = f["px"]
+	var i := hash(f["species_id"]) % 97   # each its own way and beat, whoever else is there
+	var there: float = f["there"]
 	var turned := i % 2 == 1
-	var at := (f["at"] as Vector2) * size + Vector2(sin(_t * 0.35 + i * 2.1) * 16.0, sin(_t * 0.6 + i) * 3.0)
+	var at := (f["now"] as Vector2) * size + Vector2(sin(_t * 0.35 + i * 2.1) * 16.0, sin(_t * 0.6 + i) * 3.0)
 	var spine := PackedVector2Array()
 	for k in 10:
 		var u := k / 9.0
 		spine.append(at + Vector2((0.5 - u) * px * (-1.0 if turned else 1.0), sin(_t * 3.2 + i - u * 4.5) * px * 0.035 * u * u))
 	var tint := Color(1, 1, 1, 1.0 if f["level"] == "good" else (0.9 if f["level"] == "some" else 0.62))
+	if f["species_id"] == picked:
+		tint.a = 1.0
+	tint.a *= there
 	if slot == "night":
 		tint = Color(0.78, 0.84, 0.95, tint.a)
 	FishPicture.draw_bent(self, FishPicture.held_by(self, f["species_id"]), spine, px, turned, tint)
 	if names:
-		_tag(at + Vector2(0.0, px * 0.21 + 14.0), String(f["name"]), UiTheme.PEARL if f["species_id"] != picked else UiTheme.APRICOT, 0.93 if f["level"] != "few" else 0.75)
+		_tag(at + Vector2(0.0, px * 0.21 + 14.0), String(f["name"]), UiTheme.PEARL if f["species_id"] != picked else UiTheme.APRICOT, (0.93 if f["level"] != "few" else 0.75) * there)
 
 
 func _tag(centre: Vector2, text: String, fill: Color, alpha: float) -> void:
 	var font := ThemeDB.fallback_font
 	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
 	_box(Rect2(centre - Vector2(w * 0.5 + 9.0, 13.0), Vector2(w + 18.0, 26.0)), Color(fill, alpha), 13.0)
-	draw_string(font, centre + Vector2(-w * 0.5, 6.5), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, UiTheme.INK)
+	draw_string(font, centre + Vector2(-w * 0.5, 6.5), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(UiTheme.INK, minf(alpha * 1.1, 1.0)))
 
 
 func _box(r: Rect2, c: Color, radius: float) -> void:

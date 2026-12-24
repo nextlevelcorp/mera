@@ -72,8 +72,8 @@ func test_the_bait_for_a_fish_and_the_fish_for_a_bait_agree() -> void:
 		for b: Dictionary in best:
 			assert_true(not seen.has(b["item_id"]), "%s once for %s" % [b["item_id"], sp["id"]])
 			seen[b["item_id"]] = true
-			assert_true(float(b["fit"]) <= last, "best first")
-			last = float(b["fit"])
+			assert_true(float(b["rank"]) <= last, "best first")
+			last = float(b["rank"])
 	for o: Dictionary in Baiting.options(db, SaveGame.fresh()):
 		for name_key: String in Baiting.good_for(db, k, o):
 			var sp: Dictionary = (db["species"] as Array).filter(func(s: Dictionary) -> bool: return s["name_key"] == name_key)[0]

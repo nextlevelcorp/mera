@@ -273,7 +273,7 @@ func test_loop_casts_bites_fights_and_logs() -> void:
 		screen._process(1.0 / 60.0)
 	assert_eq(Engine.time_scale, 1.0, "normal speed again after the catch")
 	screen._update_log()
-	assert_true(screen._log_text.text != "", "the log lists the species")
+	assert_true(screen._ui.log_rows.get_child_count() > 0, "the log lists the species")
 	screen.free()
 	Engine.time_scale = 1.0
 

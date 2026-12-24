@@ -210,6 +210,13 @@ func _draw_glyph(c: Vector2, r: float) -> void:
 			draw_rect(Rect2(c - Vector2(s * 0.8, s), Vector2(s * 1.6, s * 2.0)), g, false, 2.5)
 			for dy: float in [-0.45, 0.0, 0.45]:
 				draw_line(c + Vector2(-s * 0.45, s * dy), c + Vector2(s * 0.45, s * dy), g, 2.0)
+		"fish":
+			# A fish under the surface.
+			draw_arc(c + Vector2(0, s * 1.15), s * 1.05, PI * 1.2, PI * 1.8, 14, g, 3.0, true)
+			draw_arc(c + Vector2(0, -s * 0.45), s * 1.05, PI * 0.2, PI * 0.8, 14, g, 3.0, true)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(s * 0.7, s * 0.35), c + Vector2(s * 1.2, -s * 0.15), c + Vector2(s * 1.2, s * 0.85)]), g)
+			draw_circle(c + Vector2(-s * 0.4, s * 0.25), s * 0.13, g)
+			draw_line(c + Vector2(-s * 1.1, -s * 0.85), c + Vector2(s * 1.1, -s * 0.85), g, 2.5, true)
 		"album":
 			# Two pages open, a fish on the right one.
 			draw_polyline(PackedVector2Array([c + Vector2(0, s * 0.85), c + Vector2(-s * 1.1, s * 0.6), c + Vector2(-s * 1.1, -s * 0.85), c + Vector2(0, -s * 0.6), c + Vector2(s * 1.1, -s * 0.85), c + Vector2(s * 1.1, s * 0.6), c + Vector2(0, s * 0.85), c + Vector2(0, -s * 0.6)]), g, 2.5, true)

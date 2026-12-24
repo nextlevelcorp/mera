@@ -161,10 +161,19 @@ func test_why_panel_explains_a_lost_fish() -> void:
 	screen._result = {"outcome": FightSim.OUTCOME_LINE_BREAK}
 	screen._show_why()
 	assert_true(screen._why_panel.visible and not screen._result_panel.visible, "the why panel replaces the result panel")
-	var parts: PackedStringArray = screen._why_text.text.split("\n\n")
-	assert_eq(parts.size(), 8, "six reasons, the fight's numbers and the data note")
-	assert_true(screen._why_text.text.contains("2.60"), "the peak tension is named")
-	assert_true(not screen._why_text.text.contains("WHY_"), "no raw translation key leaks through")
+	assert_true(screen._ui.why_head.text.contains("2.60"), "what happened comes first, with the peak tension")
+	var board: WhyBoard = screen._ui.why_board
+	assert_eq(board.cards.size(), 5, "a picture for depth, food, time, size and line")
+	assert_eq(board.cards[board.open]["key"], "WHY_TENSION", "the weakest is open: the line broke")
+	assert_eq(board.cards[board.open]["grade"], "WHY_POOR", "and marked poor")
+	assert_true(screen._why_text.text.contains("2.60"), "and said in words")
+	board.choose(0)
+	assert_true(not screen._why_text.text.contains("2.60 kg of"), "a tap opens another")
+	var ranks: Array = board.cards.map(func(c: Dictionary) -> int: return WhyBoard.RANK[c["grade"]])
+	assert_eq(ranks.min(), 0, "no mark is worse than the open one")
+	for c: Dictionary in board.cards:
+		screen._ui.why_board.choose(board.cards.find(c))
+		assert_true(not screen._why_text.text.contains("WHY_"), "no raw translation key leaks through")
 	screen.free()
 
 
@@ -204,3 +213,10 @@ func test_side_strain_reads_the_thumb_on_the_pull_pad() -> void:
 	assert_true(FightController.steer_from_pad(10.0, 210.0) < -0.8, "far left pulls left")
 	assert_true(FightController.steer_from_pad(200.0, 210.0) > 0.8, "far right pulls right")
 	assert_eq(FightController.steer_from_pad(500.0, 210.0), 1.0, "clamped")
+
+
+func test_the_marks_of_the_why_board() -> void:
+	assert_eq(WhyBoard.grade("WHY_TENSION", [2.0, 2.6, 77.0, 1.0]), "WHY_GOOD", "well under the line's limit")
+	assert_eq(WhyBoard.grade("WHY_TENSION", [2.4, 2.6, 92.0, 1.0]), "WHY_FAIR", "near it")
+	assert_eq(WhyBoard.grade("WHY_TENSION", [2.7, 2.6, 104.0, 1.0]), "WHY_POOR", "over it")
+	assert_eq(WhyBoard.grade("WHY_TACKLE", [5.0, 14.0, "WHY_GOOD", 8.0, "WHY_FAIR"]), "WHY_FAIR", "the worse of bait and hook")

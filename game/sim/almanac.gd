@@ -29,18 +29,16 @@ static func today(db: Dictionary, k: Dictionary, spot: Dictionary, month: int, s
 	}
 	var rows: Array[Dictionary] = []
 	var sky := {"slot": slot, "weather": weather}
-	var effect := Weather.effect(k, sky)
 	for entry: Dictionary in spot.get("species", []):
 		var sp := _species(db, String(entry["species_id"]))
 		if sp.is_empty():
 			continue
-		var months: Array = entry["abundance_by_month"]
 		var activity: Dictionary = sp["activity_by_slot"]
 		var best := slot
 		for s: String in SLOTS:
 			if float(activity.get(s, 0.0)) > float(activity.get(best, 0.0)):
 				best = s
-		var chance := float(months[month - 1]) * Weather.activity(sp, sky, float(effect["dull"])) * Weather.rough_factor(CatchModel.n(float(sp["aggression"])), float(effect["rough"]))
+		var chance := chance_of(k, entry, sp, month, sky)
 		var rule := Regulations.rule(db, String(spot.get("jurisdiction", "")), String(sp["id"]))
 		rows.append({
 			"species_id": String(sp["id"]), "name_key": String(sp["name_key"]), "scientific_name": String(sp.get("scientific_name", "")),
@@ -51,6 +49,52 @@ static func today(db: Dictionary, k: Dictionary, spot: Dictionary, month: int, s
 	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["chance"]) > float(b["chance"]))
 	out["species"] = rows
 	return out
+
+
+## How likely a species of a place is in a month under a sky ({slot, weather}):
+## its abundance there that month, times how much it feeds then.
+static func chance_of(k: Dictionary, entry: Dictionary, sp: Dictionary, month: int, sky: Dictionary) -> float:
+	var effect := Weather.effect(k, sky)
+	return float(entry["abundance_by_month"][month - 1]) * Weather.activity(sp, sky, float(effect["dull"])) * Weather.rough_factor(CatchModel.n(float(sp["aggression"])), float(effect["rough"]))
+
+
+## The guide's year at a time of day under a clear sky, twelve of
+## {share 0..1, level, closed}: how likely the species is each month (1.0 is
+## twice "likely now"), and whether its closed season covers the month's
+## middle. species_id "": how many of the place's species are about.
+static func year(db: Dictionary, k: Dictionary, spot: Dictionary, slot: String, species_id := "") -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for m in range(1, 13):
+		out.append(_moment(db, k, spot, m, slot, species_id))
+	return out
+
+
+## The same for the times of day of one month: {slot: {share, level, closed}}.
+static func day(db: Dictionary, k: Dictionary, spot: Dictionary, month: int, species_id := "") -> Dictionary:
+	var out := {}
+	for s: String in SLOTS:
+		out[s] = _moment(db, k, spot, month, s, species_id)
+	return out
+
+
+static func _moment(db: Dictionary, k: Dictionary, spot: Dictionary, month: int, slot: String, species_id: String) -> Dictionary:
+	var sky := {"slot": slot, "weather": "clear"}
+	var about := 0
+	var kinds := 0
+	for entry: Dictionary in spot.get("species", []):
+		var sp := _species(db, String(entry["species_id"]))
+		if sp.is_empty():
+			continue
+		var chance := chance_of(k, entry, sp, month, sky)
+		if sp["id"] == species_id:
+			var rule := Regulations.rule(db, String(spot.get("jurisdiction", "")), species_id)
+			return {"share": 0.0 if level(k, chance) == "out" else clampf(chance / (2.0 * float(k["ALMANAC_GOOD"])), 0.0, 1.0), "level": level(k, chance),
+				"closed": is_closed(closed_dates(String(rule.get("closed_season", ""))), 15, month)}
+		kinds += 1
+		if chance >= float(k["ALMANAC_SOME"]):
+			about += 1
+	var share := float(about) / maxf(kinds, 1.0)
+	return {"share": share, "level": "good" if share >= 0.5 else ("some" if share >= 0.25 else "few"), "closed": false}
 
 
 ## The day's weather by time of day at a place, the slots in the order they
