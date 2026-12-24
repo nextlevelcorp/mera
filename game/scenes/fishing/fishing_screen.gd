@@ -398,6 +398,7 @@ func apply_conditions() -> void:
 	# Neighbours get bites about as often as a bite comes here and now.
 	_neighbours.set_pace(WaitSim.new(_ctx, _k, _db["species"], 15.0, 1).median_wait_s() * 1.3)
 	if _water:
+		_water.sea_look = String(_ctx["spot"].get("sea_look", ""))
 		if _sound:
 			_sound.set_conditions(float(conditions["wind_ms"]), float(_env["chop"]), String(conditions.get("weather", "clear")))
 			_sound.set_shore(conditions, stage_kind())
@@ -1860,9 +1861,11 @@ func apply_stage() -> void:
 			_water.stage.arrange(NeighborAnglers.layout(_session_seed, places.size(), places[0], places[places.size() - 1] + 2.0))
 		if _water.stage and request.has("neighbours"):
 			var colors: Array = []
+			var names: Array = []
 			for nb: Dictionary in request["neighbours"]:
 				colors.append(nb["jacket"])
-			_water.stage.set_people(colors)
+				names.append(nb.get("figure", ""))
+			_water.stage.set_people(colors, names)
 
 
 # ------------------------------------------------------------------ input

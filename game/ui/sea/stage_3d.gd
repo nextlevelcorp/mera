@@ -27,6 +27,8 @@ const ROD_LEN := 3.0
 ## The neighbours are six real people (Person3D, MakeHuman's CC0 data,
 ## 2026-12-23), named as in the street's sprites (PixelArt.FIGURES).
 const FIGURES: Array[String] = ["male-a", "female-b", "male-g", "female-d", "male-c", "male-e"]
+## Figures only a person of the roster who names one has (NpcRoster, figure).
+const NAMED: Array[String] = ["male-k", "female-i"]
 ## Where the right hand holds the rod while fishing, the butt under the forearm.
 const HANDS := Vector3(-0.04, 1.02, 0.30)
 const BUTT_M := 0.34                ## how far the rod runs on behind that hand
@@ -59,6 +61,8 @@ var look := ""                      ## a variant of the kind (look_of), set by m
 var foot := Vector2(0.05, 0.35)      ## where a fish comes up clear of the place: to the side, and past the edge
 const VOLCANIC := "volcanic"        ## the look of black sand and black rock (look_of)
 const POSTS := "posts"              ## the look of a beach with rows of oak posts against the waves (look_of)
+const PALMS := "palms"              ## the look of a beach under coconut palms (look_of)
+const TIMBER := "timber"            ## the look of a wooden jetty for a quay (look_of)
 var rail_h := 0.0                   ## the height of a rail to lay a rod on; 0: the anglers bring a rod holder
 
 var _people: Array[Node3D] = []
@@ -80,7 +84,7 @@ static func make(stage_kind: String, stage_look: String = "") -> Stage3D:
 		"bridge":
 			return Bridge3D.new()
 		"quay":
-			return Quay3D.new()
+			return Quay3D.new(stage_look)
 		"boat":
 			return Boat3D.new()
 		"beach":
@@ -91,16 +95,23 @@ static func make(stage_kind: String, stage_look: String = "") -> Stage3D:
 
 
 ## The look of a position's stage from its structure_tags: VOLCANIC for a
-## beach or rocks tagged as volcanic, POSTS for a beach with oak posts, rock
-## armour as Rocks3D.look_for, else "".
+## beach or rocks tagged as volcanic, POSTS for a beach with oak posts, PALMS
+## for one with palms, TIMBER for a timber jetty, rock armour as
+## Rocks3D.look_for, else "".
 static func look_of(stage_kind: String, tags: Array) -> String:
-	if not stage_kind in ["beach", "rocks"]:
+	if not stage_kind in ["beach", "rocks", "quay"]:
 		return ""
 	for tag: String in tags:
-		if tag.to_lower().contains(VOLCANIC):
+		var word := tag.to_lower()
+		if stage_kind == "quay":
+			if word.contains(TIMBER):
+				return TIMBER
+		elif word.contains(VOLCANIC):
 			return VOLCANIC
-		if stage_kind == "beach" and tag.to_lower().contains("oak"):
+		elif stage_kind == "beach" and word.contains("oak"):
 			return POSTS
+		elif stage_kind == "beach" and word.contains("palm"):
+			return PALMS
 	return Rocks3D.look_for(tags) if stage_kind == "rocks" else ""
 
 
@@ -167,17 +178,24 @@ func set_wet(wet: float) -> void:
 
 ## The anglers beside the player, from the world (FishingRequest.neighbours):
 ## as many figures as colours; the rest are hidden. A colour names an angler
-## of the world, so the same angler is always the same figure.
-func set_people(colors: Array) -> void:
+## of the world, so the same angler is always the same figure; names holds the
+## figures of those who have one of their own ("" for the others).
+func set_people(colors: Array, names: Array = []) -> void:
 	for i in _people.size():
 		_people[i].visible = i < colors.size()
 		if i < colors.size():
-			_dress(i, figure_for(colors[i] as Color))
+			var own := (FIGURES + NAMED).find(String(names[i])) if i < names.size() else -1
+			_dress(i, own if own >= 0 else figure_for(colors[i] as Color))
 
 
 ## Which of FIGURES an angler of this colour wears.
 static func figure_for(color: Color) -> int:
 	return absi(hash(color.to_html(false))) % FIGURES.size()
+
+
+## The name of figure f, of FIGURES and then NAMED.
+static func figure_name(f: int) -> String:
+	return FIGURES[f] if f < FIGURES.size() else NAMED[f - FIGURES.size()]
 
 
 ## Puts figure f on neighbour i.
@@ -190,7 +208,7 @@ func _dress(i: int, f: int) -> void:
 	if old:
 		person.remove_child(old)
 		old.queue_free()
-	var figure := Person3D.make(FIGURES[f])
+	var figure := Person3D.make(figure_name(f))
 	figure.name = "Figure"
 	person.add_child(figure)
 

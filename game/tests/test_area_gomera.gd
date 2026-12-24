@@ -77,7 +77,8 @@ func test_the_islands_stand_apart_on_the_map() -> void:
 		if c["country"] == "ES":
 			assert_true(not (c["spots"] as Array).any(func(s: Dictionary) -> bool: return s["id"] == "gomera_port"), "so the mainland's stays close")
 	for s: Dictionary in Db.database()["spot"]:
-		assert_true(s["lon"] > MapModel.BOX[0] and s["lon"] < MapModel.BOX[2] and s["lat"] > MapModel.BOX[1] and s["lat"] < MapModel.BOX[3], "%s lies on the chart" % s["id"])
+		var box: Array = MapModel.BOX if s["lon"] > MapModel.BOX[0] else MapModel.INSET
+		assert_true(s["lon"] > box[0] and s["lon"] < box[2] and s["lat"] > box[1] and s["lat"] < box[3], "%s lies on the chart" % s["id"])
 
 
 func test_the_shore_is_volcanic_in_both_views() -> void:

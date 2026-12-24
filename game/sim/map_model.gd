@@ -8,12 +8,23 @@ extends RefCounted
 
 ## The chart's box: min lon, min lat, max lon, max lat (tools/map/build_land.py).
 const BOX: Array[float] = [-30.0, 21.0, 45.0, 53.5]
+## The Lesser Antilles, far past the box's western edge: they are shown in a
+## frame on the empty Atlantic, moved but at the same scale (build_land.py).
+const INSET: Array[float] = [-64.5, 11.4, -57.5, 18.14]
+const INSET_AT: Array[float] = [-27.0, 35.85]   ## where its top left corner goes: lon, lat
 
 
 ## Where (lat, lon) lies on the chart, in degrees of longitude from its top
 ## left corner. Mercator, so shapes keep their proportions at every zoom.
 static func chart_xy(lat: float, lon: float) -> Vector2:
+	if lon < BOX[0]:
+		return inset_rect().position + Vector2(lon - INSET[0], _mercator(INSET[3]) - _mercator(lat))
 	return Vector2(lon - BOX[0], _mercator(BOX[3]) - _mercator(lat))
+
+
+## The frame of the INSET on the chart.
+static func inset_rect() -> Rect2:
+	return Rect2(INSET_AT[0] - BOX[0], _mercator(BOX[3]) - _mercator(INSET_AT[1]), INSET[2] - INSET[0], _mercator(INSET[3]) - _mercator(INSET[1]))
 
 
 static func chart_size() -> Vector2:

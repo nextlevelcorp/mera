@@ -1575,6 +1575,96 @@
     0.24
    ],
    "shop": "tackle"
+  },
+  {
+   "id": "firmin",
+   "name_key": "NPC_FIRMIN",
+   "role": "angler",
+   "area": "anses_arlet",
+   "figure": "male-k",
+   "jacket": [
+    0.93,
+    0.91,
+    0.84
+   ],
+   "schedule": {
+    "dawn": {
+     "activity": "fish",
+     "position_id": "arlet_ponton",
+     "offset_m": -3.0
+    },
+    "day": {
+     "activity": "fish",
+     "position_id": "arlet_burgos",
+     "offset_m": 3.0
+    },
+    "evening": {
+     "activity": "fish",
+     "position_id": "arlet_ponton",
+     "offset_m": -3.0
+    },
+    "night": {
+     "activity": "away"
+    }
+   }
+  },
+  {
+   "id": "loriane",
+   "name_key": "NPC_LORIANE",
+   "role": "angler",
+   "area": "anses_arlet",
+   "figure": "female-i",
+   "jacket": [
+    0.96,
+    0.78,
+    0.26
+   ],
+   "schedule": {
+    "dawn": {
+     "activity": "away"
+    },
+    "day": {
+     "activity": "fish",
+     "position_id": "arlet_ponton",
+     "offset_m": -3.0
+    },
+    "evening": {
+     "activity": "fish",
+     "position_id": "arlet_plage",
+     "offset_m": -3.0
+    },
+    "night": {
+     "activity": "fish",
+     "position_id": "arlet_ponton",
+     "offset_m": -3.0
+    }
+   }
+  },
+  {
+   "id": "lucette",
+   "name_key": "NPC_LUCETTE",
+   "role": "vendor",
+   "area": "anses_arlet",
+   "figure": "female-j",
+   "jacket": [
+    0.84,
+    0.3,
+    0.26
+   ],
+   "shop": "fishmonger"
+  },
+  {
+   "id": "rodrigue",
+   "name_key": "NPC_RODRIGUE",
+   "role": "vendor",
+   "area": "anses_arlet",
+   "figure": "male-l",
+   "jacket": [
+    0.24,
+    0.48,
+    0.66
+   ],
+   "shop": "tackle"
   }
  ]
 }

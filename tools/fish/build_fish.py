@@ -470,6 +470,102 @@ class Painter:
         d = S - self.gill_edge()
         self.blend("#262c33", np.exp(-((d + 0.002) / 0.008) ** 2) * window(Y, -0.2, 0.6, 0.15) * 0.6)
 
+    # The fish of the Caribbean (2026-12-24).
+    def yellowtail(self):
+        """Yellowtail snapper: a broad yellow band from the eye that widens to
+        take the whole tail base, yellow spots over a blue-grey back, fine pink
+        and yellow lines on a white belly."""
+        rows = self.look["scales"][1]
+        self.blend("#f6f3ec", window(Y, -1.0, -0.12, 0.10) * 0.6)
+        self.blend("#e59a86", step(0.45, 0.9, np.cos(V * rows * 2 * np.pi)) * window(Y, -0.80, -0.14, 0.08) * step(self.gill, self.gill + 0.06, S) * 0.45)
+        self.dots("#e9c62c", 60, 0.0085, 0.24, 0.84, 0.30, 0.88, 0.9)
+        half = 0.085 + 0.26 * step(0.45, 1.0, S) + 0.9 * step(0.88, 1.0, S)
+        middle = 0.10 - 0.02 * S
+        self.blend("#f2c81e", (1 - step(half * 0.75, half * 1.1, np.abs(Y - middle + self.noise(20, 6) * 0.02))) * step(0.01, 0.05, S) * 0.97)
+
+    def jack_sheen(self):
+        """Horse-eye jack: dark blue over silver with a gold sheen, a small
+        black spot high on the edge of the gill cover."""
+        self.blend("#24405a", step(0.42, 0.85, Y) * 0.65)
+        self.blend("#f7f8f2", window(Y, -0.6, 0.2, 0.2) * 0.45)
+        self.blend("#d9c268", window(Y, -0.35, 0.30, 0.2) * step(0.35, 0.95, S) * 0.35)
+        self.blob(self.gill + 0.010, 0.44, 0.0075, 0.06, "#14181b", 0.85)
+
+    def grunt_stripes(self):
+        """French grunt: yellow stripes on blue-silver, level above the lateral
+        line and slanting up to the back below it."""
+        self.blend("#a9c3cc", window(Y, -0.7, 0.9, 0.2) * 0.45)
+        on = step(self.gill - 0.10, self.gill - 0.04, S) * (1 - step(0.955, 0.99, S))
+        level = step(0.35, 0.80, np.cos((Y - 0.40) * 2 * np.pi / 0.215))
+        slant = step(0.30, 0.78, np.cos((Y - 0.40 - (S - 0.3) * 1.25 + 0.55 * (S - 0.3) ** 2) * 2 * np.pi / 0.200))
+        above = step(0.27, 0.33, Y)
+        self.blend("#e6b017", np.maximum(level * above, slant * (1 - above) * step(-0.90, -0.65, Y)) * on * 0.96)
+        head = 1 - step(self.gill - 0.05, self.gill - 0.01, S)
+        self.blend("#e6b017", step(0.45, 0.85, np.cos((Y - 0.55 * S - 0.12) * 2 * np.pi / 0.26)) * head * step(0.03, 0.07, S) * 0.85)
+
+    def squirrel_stripes(self):
+        """Squirrelfish: red with silver-white stripes along the scale rows,
+        red over the head with a white bar from the mouth over the cheek."""
+        rows = self.look["scales"][1]
+        body = step(self.gill, self.gill + 0.03, S)
+        self.blend("#f6dcd2", step(0.05, 0.75, np.cos(V * rows * 2 * np.pi)) * body * window(Y, -0.72, 0.78, 0.12) * 0.72)
+        self.blend("#8f1d1c", step(0.72, 0.95, -np.cos(V * rows * 2 * np.pi)) * body * step(-0.4, 0.2, Y) * 0.35)
+        self.blend("#fbeee6", step(0.30, 0.75, -Y) * 0.6)
+        bar = Y + 0.38 - (S - 0.05) * 0.9
+        self.blend("#fff4ec", np.exp(-(bar / 0.085) ** 2) * window(S, 0.05, self.gill - 0.02, 0.02) * 0.9)
+        d = S - self.gill_edge()
+        self.blend("#fbe7de", np.exp(-((d + 0.010) / 0.008) ** 2) * window(Y, -0.6, 0.5, 0.15) * 0.8)
+
+    def sergeant_bars(self):
+        """Sergeant major: five black bars, a bright yellow back between them,
+        pale blue-silver below."""
+        self.blend("#f0cf22", step(0.02, 0.55, Y + self.noise(10, 5) * 0.08) * step(0.12, 0.22, S) * 0.95)
+        for i, at in enumerate((0.235, 0.395, 0.555, 0.715, 0.875)):
+            half = 0.034 - 0.003 * i
+            lean = 0.012 * (1 - Y * Y)
+            r = window(S - lean, at - half, at + half, 0.010) * step(-0.86, -0.55, Y + self.noise(18, 9) * 0.10)
+            self.blend("#17191d", r * 0.97)
+
+    def barracuda_blots(self):
+        """Great barracuda: some twenty faint slanting bars on the back and a
+        scatter of ink-black blots low on the side, most of them behind."""
+        self.blend("#f7f9f8", window(Y, -0.65, 0.05, 0.15) * step(self.gill, 0.36, S) * 0.5)
+        for i in range(20):
+            at = 0.29 + 0.64 * i / 19
+            r = window(S - 0.016 * (Y - 0.4), at - 0.0085, at + 0.0085, 0.007) * step(0.10, 0.34, Y)
+            self.blend("#3c5358", r * 0.55)
+        for _ in range(17):
+            s = 0.40 + 0.56 * self.rng.uniform(0, 1) ** 0.6
+            self.blob(s, self.rng.uniform(-0.62, -0.05), self.rng.uniform(0.004, 0.0085), self.rng.uniform(0.07, 0.13), "#14181b", 0.92, 0.5)
+
+    def coney_dots(self):
+        """Coney: red-brown and paler below, strewn with small blue spots ringed
+        in black; two black spots on the tail base and two on the lip."""
+        self.blend("#8e4a2c", step(-0.15, 0.35, Y + self.noise(12, 7) * 0.2) * 0.6)
+        self.blend("#e8c9a6", step(0.15, 0.7, -Y) * 0.45)
+        for _ in range(150):
+            s, y = self.rng.uniform(0.03, 0.93), self.rng.uniform(-0.80, 0.86)
+            q = np.hypot((S - s) / 0.0048, (Y - y) * 0.5 * self.look["depth"] / 0.0048)
+            self.blend("#33201a", (1 - step(1.0, 1.55, q)) * 0.75)
+            self.blend("#7fb4e0", (1 - step(0.55, 1.0, q)) * 0.95)
+        for at in (0.905, 0.950):
+            self.blob(at, 0.72, 0.0125, 0.16, "#120f10", 0.96, 0.1)
+        for at in (0.016, 0.034):
+            self.blob(at, -0.42, 0.0065, 0.12, "#120f10", 0.9, 0.1)
+
+    def snapper_rows(self):
+        """Grey snapper: olive-grey with a rust centre to each scale, in rows,
+        and a dark band from the snout through the eye."""
+        cells, rows = self.look["scales"][:2]
+        body = step(self.gill + 0.01, self.gill + 0.05, S) * (1 - step(0.94, 1.0, S))
+        around = V * rows * 2
+        dot = np.cos(S * cells * 2 * np.pi + np.floor(around) * np.pi) * np.cos((around % 1.0 - 0.5) * np.pi)
+        self.blend("#a65c3a", step(0.40, 0.92, dot) * body * step(-0.95, -0.55, Y) * 0.68)
+        self.blend("#d99a7c", step(0.2, 0.8, -Y) * step(0.15, 0.4, S) * 0.25)
+        es, ey = self.look["eye"][:2]
+        line = 0.10 + (S / es) * (ey / 0.33 - 0.10) * 1.0
+        self.blend("#4a3b34", np.exp(-((Y - line) / 0.13) ** 2) * (1 - step(self.gill - 0.03, self.gill + 0.05, S)) * step(0.01, 0.04, S) * 0.55)
+
     def chromatophores(self):
         self.blend("#8f3440", step(0.1, 0.9, Y) * 0.35)
         for _ in range(900):

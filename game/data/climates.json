@@ -323,5 +323,28 @@
     }
    }
   }
+ },
+ {
+  "id": "martinique",
+  "rain_days_by_month": [18.93, 13.60, 12.77, 11.50, 12.70, 16.43, 20.00, 19.57, 17.90, 18.17, 19.00, 17.60],
+  "gale_name_key": "WIND_ALISIOS",
+  "gale_dir": "E",
+  "gale_days_by_month": [3, 3, 3, 2.5, 2, 2.5, 2.5, 1.5, 1, 1, 1.5, 2.5],
+  "provenance": {
+   "default": {
+    "source": "Days with at least 1 mm of rain: Météo-France normals 1981-2010 for Fort-de-France, as given by Wikipedia (Fort-de-France, climate table), https://en.wikipedia.org/wiki/Fort-de-France",
+    "accessed": "2026-12-24"
+   },
+   "fields": {
+    "gale_dir": {
+     "design_fill": true,
+     "note": "The trade wind blows from the east over the Lesser Antilles; the direction stands for east to north-east."
+    },
+    "gale_days_by_month": {
+     "design_fill": true,
+     "note": "How many days a month the trade wind blows hard is the game's; more in the dry season. Hurricanes are not in the game."
+    }
+   }
+  }
  }
 ]

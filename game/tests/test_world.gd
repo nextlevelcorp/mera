@@ -97,6 +97,10 @@ func test_every_street_is_furnished_clear_of_its_places() -> void:
 			continue
 		var a: WorldArea = WorldArea.load_area(file.get_basename(), Db.database())["area"]
 		assert_true(a.props.size() >= 10, "%s is furnished (%d props)" % [file, a.props.size()])
+		for s: Dictionary in a.signs:
+			var at: Vector2 = s["pos"]
+			for l: Vector2 in a.lamps:
+				assert_true(absf(l.x - at.x) > 2.9 or l.y < at.y or l.y > at.y + 3.5, "%s: no lamp stands before the sign %s" % [a.id, s["key"]])
 		for pr: Dictionary in a.props:
 			var r: Rect2 = pr["rect"]
 			var what := "%s: the %s at %s" % [file, pr["kind"], str(pr["pos"])]

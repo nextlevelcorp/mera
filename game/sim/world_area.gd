@@ -17,10 +17,10 @@ const OVER_WATER := ["pier", "beach", "rocks"]
 const SHOPS := ["fishmonger", "tackle"]
 ## How a building is drawn (WorldPainter): a row of houses, or a landmark.
 const PAVINGS: Array[String] = ["plain", "granite", "limestone", "clay", "lava", "marble"]   ## in world_ground.gdshader's order
-const LOOKS := ["houses", "galata_tower", "mosque", "bazaar", "castle", "lighthouse", "hill_fort", "ore_loader", "armour_blocks", "white_tower", "arcades", "port_cranes", "sea_fort", "moored_boats", "palace", "striped_lighthouse", "citadel", "clock_tower", "yali_mosque", "pier_hall", "white_village", "rhino_statue", "aqueduct", "eagle_aqueduct", "watchtower", "cliff", "canal_grande", "piazza_unita", "wind_rose", "palazzi", "coast_fort", "boccadasse", "sea_wall", "lido", "gozzi", "castle_stairs", "st_andrew", "faros", "hut", "torre_conde", "canary_town", "lava_cliff", "malo_houses", "malo_castle", "malo_walls", "fort_national", "oak_posts"]
+const LOOKS := ["houses", "galata_tower", "mosque", "bazaar", "castle", "lighthouse", "hill_fort", "ore_loader", "armour_blocks", "white_tower", "arcades", "port_cranes", "sea_fort", "moored_boats", "palace", "striped_lighthouse", "citadel", "clock_tower", "yali_mosque", "pier_hall", "white_village", "rhino_statue", "aqueduct", "eagle_aqueduct", "watchtower", "cliff", "canal_grande", "piazza_unita", "wind_rose", "palazzi", "coast_fort", "boccadasse", "sea_wall", "lido", "gozzi", "castle_stairs", "st_andrew", "faros", "hut", "torre_conde", "canary_town", "lava_cliff", "malo_houses", "malo_castle", "malo_walls", "fort_national", "oak_posts", "creole_houses", "arlet_church", "coconut_palm", "palm_islet"]
 const ROAD_AXES := ["x", "y"]
 ## What stands on the skyline behind an area (2026-12-22).
-const BACKDROPS := ["city", "mountains"]
+const BACKDROPS := ["city", "mountains", "hills"]
 ## How a way leads to another area (2026-12-19): on foot along the shore, on
 ## the city ferry across the water, or by coach to another town of the country
 ## (2026-12-18).
@@ -57,7 +57,7 @@ var entries: Array[Vector2] = []    ## where anglers walk in; empty: the end pla
 var lanes_y: Array[float] = []      ## open lines anglers walk along to get round blocked ground
 var bends: Array[Vector2] = []      ## where a breakwater turns: anglers bound beyond it go by it
 var top_open_y := 0.0               ## the top of the walkable ground: the camera looks above it
-var backdrop := "city"              ## the skyline: far houses, or mountains behind a village
+var backdrop := "city"              ## the skyline: far houses, or mountains or green hills behind a village
 var paving := "plain"               ## how the squares are paved (PAVINGS), as is usual in the country
 var look_ahead_m := 4.0             ## how far above it the camera looks near the top
 ## Where the walk leads on to another area (all optional): {id, to (the area),

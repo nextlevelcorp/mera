@@ -32,7 +32,7 @@ static func now_utc() -> float:
 ## uses the last ones from the save. conditions empty: the game's clock at the
 ## spot (WorldClock); conditions with a time ("minute", from the world) keep
 ## following the clock, without one they stay as given (tests, the debug menu).
-## neighbours: [{id, jacket: Color}] of the anglers fishing beside that
+## neighbours: [{id, jacket: Color, figure}] of the anglers fishing beside that
 ## position in the world; null (the title's direct entry) keeps the default four.
 static func fishing_request(spot_id: String = "", position_id: String = "", rig: String = "", conditions: Dictionary = {}, neighbours: Variant = null) -> Dictionary:
 	var r := {"spot_id": spot_id, "position_id": position_id, "rig": rig, "conditions": conditions}

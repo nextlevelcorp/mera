@@ -6313,5 +6313,334 @@
     }
    }
   }
+ },
+ {
+  "id": "anses_arlet",
+  "name_key": "SPOT_FR_ARLET",
+  "region": "Les Anses-d'Arlet, Martinique: the village jetty before the church, the rocks of the Pointe Burgos and the village beach, on the Caribbean Sea",
+  "jurisdiction": "fr_martinique",
+  "climate": "martinique",
+  "lat": 14.4911,
+  "lon": -61.0803,
+  "shore_type": "rock",
+  "water_class": "marine",
+  "typical_clarity": 17,
+  "pressure": 7,
+  "access_difficulty": 1,
+  "sea_look": "tropical",
+  "water_temp_by_month_c": [
+   27.3,
+   26.8,
+   26.9,
+   27.3,
+   27.9,
+   28.2,
+   28.3,
+   29.0,
+   29.5,
+   29.3,
+   28.4,
+   27.6
+  ],
+  "species": [
+   {
+    "species_id": "colas",
+    "abundance_by_month": [
+     0.55,
+     0.55,
+     0.55,
+     0.6,
+     0.6,
+     0.55,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.55
+    ]
+   },
+   {
+    "species_id": "gorette",
+    "abundance_by_month": [
+     0.6,
+     0.6,
+     0.6,
+     0.6,
+     0.6,
+     0.6,
+     0.6,
+     0.6,
+     0.6,
+     0.6,
+     0.6,
+     0.6
+    ]
+   },
+   {
+    "species_id": "sergent",
+    "abundance_by_month": [
+     0.55,
+     0.55,
+     0.55,
+     0.6,
+     0.6,
+     0.6,
+     0.6,
+     0.6,
+     0.6,
+     0.55,
+     0.55,
+     0.55
+    ]
+   },
+   {
+    "species_id": "marignan",
+    "abundance_by_month": [
+     0.45,
+     0.45,
+     0.45,
+     0.45,
+     0.45,
+     0.45,
+     0.45,
+     0.45,
+     0.45,
+     0.45,
+     0.45,
+     0.45
+    ]
+   },
+   {
+    "species_id": "sarde",
+    "abundance_by_month": [
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.35,
+     0.4,
+     0.4,
+     0.4,
+     0.35,
+     0.3,
+     0.3,
+     0.3
+    ]
+   },
+   {
+    "species_id": "watalibi",
+    "abundance_by_month": [
+     0.35,
+     0.35,
+     0.35,
+     0.35,
+     0.35,
+     0.35,
+     0.35,
+     0.35,
+     0.35,
+     0.35,
+     0.35,
+     0.35
+    ]
+   },
+   {
+    "species_id": "mayol",
+    "abundance_by_month": [
+     0.2,
+     0.2,
+     0.25,
+     0.3,
+     0.35,
+     0.35,
+     0.35,
+     0.3,
+     0.3,
+     0.25,
+     0.2,
+     0.2
+    ]
+   },
+   {
+    "species_id": "becune",
+    "abundance_by_month": [
+     0.16,
+     0.16,
+     0.16,
+     0.16,
+     0.18,
+     0.2,
+     0.2,
+     0.2,
+     0.2,
+     0.18,
+     0.16,
+     0.16
+    ]
+   }
+  ],
+  "positions": [
+   {
+    "id": "arlet_ponton",
+    "name_key": "POS_FR_ARLET_PONTON",
+    "map_x": 0.5,
+    "map_y": 0.5,
+    "facing": "W",
+    "depth_profile": [
+     {
+      "distance_m": 0,
+      "depth_m": 4
+     },
+     {
+      "distance_m": 15,
+      "depth_m": 7
+     },
+     {
+      "distance_m": 40,
+      "depth_m": 12
+     }
+    ],
+    "bottom_type": "mixed",
+    "structure": 15,
+    "structure_tags": [
+     "timber jetty",
+     "clear shallows"
+    ],
+    "exposure_by_wind": {
+     "N": 0.3,
+     "NE": 0.1,
+     "E": 0.05,
+     "SE": 0.1,
+     "S": 0.4,
+     "SW": 0.7,
+     "W": 0.9,
+     "NW": 0.6
+    },
+    "current": 3,
+    "landing_difficulty": 0.3,
+    "stage": "quay",
+    "provenance": {
+     "default": {
+      "design_fill": true
+     }
+    }
+   },
+   {
+    "id": "arlet_burgos",
+    "name_key": "POS_FR_ARLET_BURGOS",
+    "map_x": 0.5,
+    "map_y": 0.5,
+    "facing": "W",
+    "depth_profile": [
+     {
+      "distance_m": 0,
+      "depth_m": 5
+     },
+     {
+      "distance_m": 12,
+      "depth_m": 11
+     },
+     {
+      "distance_m": 35,
+      "depth_m": 18
+     }
+    ],
+    "bottom_type": "rock",
+    "structure": 17,
+    "structure_tags": [
+     "volcanic rocks",
+     "coral"
+    ],
+    "exposure_by_wind": {
+     "N": 0.5,
+     "NE": 0.2,
+     "E": 0.05,
+     "SE": 0.1,
+     "S": 0.4,
+     "SW": 0.8,
+     "W": 0.9,
+     "NW": 0.8
+    },
+    "current": 6,
+    "landing_difficulty": 0.6,
+    "stage": "rocks",
+    "provenance": {
+     "default": {
+      "design_fill": true
+     }
+    }
+   },
+   {
+    "id": "arlet_plage",
+    "name_key": "POS_FR_ARLET_PLAGE",
+    "map_x": 0.5,
+    "map_y": 0.5,
+    "facing": "W",
+    "depth_profile": [
+     {
+      "distance_m": 0,
+      "depth_m": 1.5
+     },
+     {
+      "distance_m": 15,
+      "depth_m": 4.5
+     },
+     {
+      "distance_m": 40,
+      "depth_m": 9
+     }
+    ],
+    "bottom_type": "mixed",
+    "structure": 13,
+    "structure_tags": [
+     "golden sand",
+     "coral heads",
+     "coconut palms"
+    ],
+    "exposure_by_wind": {
+     "N": 0.3,
+     "NE": 0.1,
+     "E": 0.05,
+     "SE": 0.1,
+     "S": 0.4,
+     "SW": 0.7,
+     "W": 0.9,
+     "NW": 0.6
+    },
+    "current": 2,
+    "landing_difficulty": 0.25,
+    "stage": "beach",
+    "provenance": {
+     "default": {
+      "design_fill": true
+     }
+    }
+   }
+  ],
+  "provenance": {
+   "default": {
+    "design_fill": true,
+    "note": "The way each place faces, its depths and its hold on the fish are design fills. Ciguatera, the poison that some reef fish of the Caribbean carry, is not in the game."
+   },
+   "fields": {
+    "lat": {
+     "source": "Wikidata Q1928126 (Les Anses-d'Arlet), P625, CC0",
+     "accessed": "2026-12-24"
+    },
+    "lon": {
+     "source": "Wikidata Q1928126 (Les Anses-d'Arlet), P625, CC0",
+     "accessed": "2026-12-24"
+    },
+    "water_temp_by_month_c": {
+     "source": "Sea temperatures at Fort-de-France and Les Anses-d'Arlet: January 27.2-27.4, February 26.8, July 28.3, August 29.0, September 29.5, November 28.4, December 27.6: https://www.cabaigne.net and https://seatemperature.info (search extracts). March to June and October are drawn between them by the game",
+     "accessed": "2026-12-24"
+    },
+    "species": {
+     "source": "GBIF.org occurrence search (api.gbif.org, accessed 2026-12-24), records in the box 14.45-14.55 N, 61.12-61.03 W: Abudefduf saxatilis 125, Lutjanus griseus 89, Haemulon flavolineatum 65, Cephalopholis fulva 49, Ocyurus chrysurus 36, Caranx latus 22, Holocentrus adscensionis 20, Sphyraena barracuda 15. Counts only, no record copied. Monthly abundances are design fills.",
+     "accessed": "2026-12-24"
+    }
+   }
+  }
  }
 ]

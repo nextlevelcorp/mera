@@ -234,6 +234,54 @@
     "no_minimum": true,
     "status": "read",
     "note": "Spondyliosoma cantharus is not in Çizelge 7: 'Diğer türler', no size limit"
+   },
+   {
+    "species_id": "colas",
+    "no_minimum": true,
+    "status": "read",
+    "note": "Ocyurus chrysurus is not in Çizelge 7: 'Diğer türler', no size limit"
+   },
+   {
+    "species_id": "mayol",
+    "no_minimum": true,
+    "status": "read",
+    "note": "Caranx latus is not in Çizelge 7: 'Diğer türler', no size limit"
+   },
+   {
+    "species_id": "gorette",
+    "no_minimum": true,
+    "status": "read",
+    "note": "Haemulon flavolineatum is not in Çizelge 7: 'Diğer türler', no size limit"
+   },
+   {
+    "species_id": "marignan",
+    "no_minimum": true,
+    "status": "read",
+    "note": "Holocentrus adscensionis is not in Çizelge 7: 'Diğer türler', no size limit"
+   },
+   {
+    "species_id": "sergent",
+    "no_minimum": true,
+    "status": "read",
+    "note": "Abudefduf saxatilis is not in Çizelge 7: 'Diğer türler', no size limit"
+   },
+   {
+    "species_id": "becune",
+    "no_minimum": true,
+    "status": "read",
+    "note": "Sphyraena barracuda is not in Çizelge 7: 'Diğer türler', no size limit"
+   },
+   {
+    "species_id": "watalibi",
+    "no_minimum": true,
+    "status": "read",
+    "note": "Cephalopholis fulva is not in Çizelge 7: 'Diğer türler', no size limit"
+   },
+   {
+    "species_id": "sarde",
+    "no_minimum": true,
+    "status": "read",
+    "note": "Lutjanus griseus is not in Çizelge 7: 'Diğer türler', no size limit"
    }
   ],
   "provenance": {
@@ -858,6 +906,100 @@
     },
     "summer_time": {
      "source": "IANA Time Zone Database (public domain), file europe, https://github.com/eggert/tz/blob/main/europe: Europe/Paris: 1:00 with the EU rules; summer time from 01:00 UTC on the last Sunday of March to 01:00 UTC on the last Sunday of October (Directive 2000/84/EC)",
+     "accessed": "2026-12-24"
+    }
+   }
+  }
+ },
+ {
+  "id": "fr_martinique",
+  "name_key": "JUR_FR_MQ",
+  "country": "MQ",
+  "part_of": "FR",
+  "utc_offset_h": -4,
+  "summer_time": "none",
+  "scope": "Waters of Martinique, recreational fishing from the shore",
+  "official": true,
+  "rules": [
+   {
+    "species_id": "colas",
+    "min_length_cm": 40,
+    "status": "read",
+    "note": "p. 7: sarde queue jaune, Ocyurus chrysurus, over 40 cm. The limit of three sardes a day is not in the game"
+   },
+   {
+    "species_id": "mayol",
+    "min_length_cm": 15,
+    "status": "read",
+    "note": "p. 5: every fish species that the leaflet does not name has a minimum of 15 cm; Caranx latus is not named. The limit of three carangues and barracudas a day is not in the game"
+   },
+   {
+    "species_id": "gorette",
+    "min_length_cm": 15,
+    "status": "read",
+    "note": "p. 5: every fish species that the leaflet does not name has a minimum of 15 cm; Haemulon flavolineatum is not named"
+   },
+   {
+    "species_id": "marignan",
+    "min_length_cm": 15,
+    "status": "read",
+    "note": "p. 5: every fish species that the leaflet does not name has a minimum of 15 cm; Holocentrus adscensionis is not named"
+   },
+   {
+    "species_id": "sergent",
+    "min_length_cm": 15,
+    "status": "read",
+    "note": "p. 5: every fish species that the leaflet does not name has a minimum of 15 cm; Abudefduf saxatilis is not named"
+   },
+   {
+    "species_id": "becune",
+    "min_length_cm": 15,
+    "status": "read",
+    "note": "p. 8: barracuda, Sphyraena barracuda, over 15 cm. The limit of three barracudas and carangues a day is not in the game"
+   },
+   {
+    "species_id": "watalibi",
+    "min_length_cm": 15,
+    "status": "read",
+    "note": "p. 5: every fish species that the leaflet does not name has a minimum of 15 cm; p. 9 lists watalibi, Cephalopholis fulva, among the three groupers that may be caught; all others are forbidden"
+   },
+   {
+    "species_id": "sarde",
+    "min_length_cm": 15,
+    "status": "read",
+    "note": "p. 5: every fish species that the leaflet does not name has a minimum of 15 cm; Lutjanus griseus is not named. The limit of three sardes a day is not in the game"
+   },
+   {
+    "species_id": "cipura",
+    "min_length_cm": 15,
+    "status": "read",
+    "note": "p. 5: every fish species that the leaflet does not name has a minimum of 15 cm; Sparus aurata is not named and does not live here"
+   },
+   {
+    "species_id": "levrek",
+    "min_length_cm": 15,
+    "status": "read",
+    "note": "p. 5: every fish species that the leaflet does not name has a minimum of 15 cm; Dicentrarchus labrax is not named and does not live here"
+   },
+   {
+    "species_id": "sargoz",
+    "min_length_cm": 15,
+    "status": "read",
+    "note": "p. 5: every fish species that the leaflet does not name has a minimum of 15 cm; Diplodus sargus is not named and does not live here"
+   }
+  ],
+  "provenance": {
+   "default": {
+    "source": "Mémento de la pêche maritime de loisir en Martinique, Direction de la Mer de la Martinique (2019), the French State's leaflet on arrêté préfectoral R02-2019-04-08-004 of 8 April 2019: https://www.dm.martinique.developpement-durable.gouv.fr/IMG/pdf/memento_peche_loisir.pdf",
+    "accessed": "2026-12-24"
+   },
+   "fields": {
+    "utc_offset_h": {
+     "source": "IANA Time Zone Database (public domain), file northamerica, https://github.com/eggert/tz/blob/main/northamerica: America/Martinique: UTC-4 since 28 September 1980, no summer time",
+     "accessed": "2026-12-24"
+    },
+    "summer_time": {
+     "source": "IANA Time Zone Database (public domain), file northamerica, https://github.com/eggert/tz/blob/main/northamerica: America/Martinique: UTC-4 since 28 September 1980, no summer time",
      "accessed": "2026-12-24"
     }
    }

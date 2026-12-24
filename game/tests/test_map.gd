@@ -282,3 +282,41 @@ func test_the_whole_coast_has_every_place_and_country_name_on_the_screen() -> vo
 			var at := m.chart.to_screen(MapModel.chart_xy(MapScreen.NAMES[code][0], MapScreen.NAMES[code][1]))
 			assert_true(at.x > 90.0 and at.x < size.x - 60.0, "%s's name is on the screen (%s)" % [code, at])
 		m.free()
+
+
+## The Caribbean (2026-12-24) lies far past the chart's western edge: it is
+## moved, at its own scale, into a frame on the empty Atlantic.
+func test_the_caribbean_is_a_frame_on_the_empty_atlantic() -> void:
+	var frame := MapModel.inset_rect()
+	var whole := Rect2(Vector2.ZERO, MapModel.chart_size())
+	assert_true(whole.encloses(frame.grow(0.2)), "the frame is on the chart: %s" % str(frame))
+	var arlet := MapModel.chart_xy(14.488, -61.085)
+	assert_true(frame.grow(-1.5).has_point(arlet), "Martinique is well inside it: %s" % str(arlet))
+	var pelee := MapModel.chart_xy(14.809, -61.165)
+	assert_true(pelee.y < arlet.y and pelee.x < arlet.x, "north is up in it and east at the right")
+	assert_near(MapModel.chart_xy(14.488, -60.085).x - arlet.x, 1.0, "a degree there is as long as a degree here", 1e-4)
+	for s: Dictionary in Db.database()["spot"]:
+		if float(s["lon"]) > MapModel.BOX[0]:
+			assert_true(not frame.grow(0.8).has_point(MapScreen._xy(s)), "%s is not under it" % s["id"])
+	var sheet := Image.load_from_file(ProjectSettings.globalize_path("res://assets/map/chart_distance.png"))
+	for x in 15:
+		for y in 15:
+			var at := frame.position + frame.size * Vector2(x, y) / 14.0
+			var open := x == 0 or y == 0 or x == 14 or y == 14
+			assert_true(not open or _inland(sheet, at) < 0.0, "its edge cuts no island at %s" % str(at))
+	var most := 0.0
+	for k in 12:
+		most = maxf(most, _inland(sheet, MapModel.chart_xy(14.50 + 0.03 * k, -61.0 - 0.012 * k)))
+	assert_true(most > 0.03, "Martinique's land is drawn in it: %.3f degrees from the sea at the most" % most)
+
+
+func test_every_countrys_key_fits_on_the_screen() -> void:
+	var before := TranslationServer.get_locale()
+	for lang: String in ["en", "tr", "es", "pt"]:
+		TranslationServer.set_locale(lang)
+		var m := MapScreen.new()
+		m.size = Vector2(1280, 720)
+		m.open_countries()
+		assert_true(m._tabs.get_combined_minimum_size().x <= 1240.0, "%s: %d keys take %.0f px" % [lang, m._tabs.get_child_count(), m._tabs.get_combined_minimum_size().x])
+		m.free()
+	TranslationServer.set_locale(before)

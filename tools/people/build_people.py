@@ -123,6 +123,15 @@ PEOPLE["female-h"] = dict(sex="female", age=44, weight=0.5, muscle=0.5, height=0
     outfit="male_casualsuit02", paint=[[ALL, (178, 92, 116), 1.0], [(0.0, 0.43, 0.735, 1.0), (58, 66, 88), 1.0], [(0.735, 0.43, 0.8, 0.6), (58, 66, 88), 1.0]],
     clear=[(0.565, 0.17, 0.075)], shoes="shoes04", hair="toigo_blunt_bob_with_bangs", hair_colour=(32, 28, 30), eyes="darkbrown", close=True, more=2, brow_colour=(44, 36, 36),
     shape=smile("asian", {"head/head-round": 0.3}))
+# Anglers of Les Anses-d'Arlet (2026-12-24): a person of the roster names one (NpcRoster, figure).
+PEOPLE["male-k"] = dict(sex="male", age=67, weight=0.5, muscle=0.55, height=0.5, body="african", skin="old_african_male", tan=0.95,
+    outfit="male_casualsuit05", paint=[[(0.0, 0.0, 1.0, 0.552), (226, 214, 184), 0.85], [(0.6, 0.552, 1.0, 1.0), (226, 214, 184), 0.85], [(0.0, 0.552, 0.6, 1.0), (74, 92, 112), 0.9]],
+    shoes="shoes01", hair="short02", hair_colour=(176, 172, 168), hat="fedora01", hat_colour=(222, 190, 128), eyes="darkbrown", brow_colour=(120, 116, 112),
+    shape={"head/head-oval": 0.3, "expression/units/african/mouth-corner-puller": 0.4})
+PEOPLE["female-i"] = dict(sex="female", age=31, weight=0.42, muscle=0.6, height=0.55, body="african", skin="young_african_female", tan=0.95,
+    outfit="female_casualsuit01", paint=[[ALL, (236, 176, 66), 1.0], [(0.0, 0.44, 0.72, 1.0), (46, 108, 122), 1.0], [(0.72, 0.44, 0.77, 0.6), (46, 108, 122), 1.0]],
+    clear=[(0.795, 0.23, 0.085)], shoes="shoes04", hair="afro01", hair_colour=(38, 28, 24), eyes="darkbrown", brow_colour=(32, 24, 22),
+    shape={"head/head-oval": 0.35, "expression/units/african/mouth-corner-puller": 0.5})
 # People who only walk the streets: built into a scratch folder and drawn from
 # there by tools/sprites/render_people.gd (name them on the command line).
 STREET = {
@@ -143,6 +152,12 @@ STREET = {
     "female-f": dict(sex="female", age=42, weight=0.52, muscle=0.5, height=0.5, skin="middleage_caucasian_female", tan=0.8,
         outfit="female_casualsuit01", paint=[[ALL, (206, 164, 84), 1.0], [(0.0, 0.44, 0.72, 1.0), (52, 60, 78), 1.0], [(0.72, 0.44, 0.77, 0.6), (52, 60, 78), 1.0]],
         clear=[(0.795, 0.23, 0.085)], shoes="shoes04", hair="bob01", hair_colour=(44, 34, 32), eyes="darkbrown"),
+    "female-j": dict(sex="female", age=59, weight=0.7, muscle=0.45, height=0.46, body="african", skin="middleage_african_female", tan=0.95,
+        outfit="female_casualsuit01", paint=[[ALL, (212, 74, 66), 1.0], [(0.0, 0.44, 0.72, 1.0), (238, 226, 198), 1.0], [(0.72, 0.44, 0.77, 0.6), (238, 226, 198), 1.0]],
+        clear=[(0.795, 0.23, 0.085)], shoes="shoes04", hair="rehmanpolanski_hair_bun_brown", hair_colour=(70, 62, 60), eyes="darkbrown", brow_colour=(60, 50, 46)),
+    "male-l": dict(sex="male", age=45, weight=0.66, muscle=0.6, height=0.54, body="african", skin="middleage_african_male", tan=0.95,
+        outfit="male_casualsuit02", paint=[[ALL, (74, 150, 186), 1.0], [(0.0, 0.43, 0.735, 1.0), (206, 196, 172), 1.0], [(0.735, 0.43, 0.8, 0.6), (206, 196, 172), 1.0]],
+        clear=[(0.565, 0.17, 0.075)], shoes="shoes04", hair="short01", hair_colour=(34, 28, 26), eyes="darkbrown", brow_colour=(30, 24, 22)),
 }
 
 

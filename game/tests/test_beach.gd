@@ -159,3 +159,46 @@ func test_the_evening_light_is_softer_than_the_suns_disc() -> void:
 	view.set_conditions("day", 0.3, 0.6, 1.0)
 	assert_eq(view._sun.light_color, WaterView.SUNS["day"][1], "by day it is the sun's own")
 	view.free()
+
+
+## Les Anses-d'Arlet (2026-12-24): coconut palms lean over the sand.
+func test_palms_stand_up_the_beach_clear_of_the_cast() -> void:
+	assert_eq(Stage3D.look_of("beach", ["golden sand", "coconut palms"]), Stage3D.PALMS, "told by the place's words")
+	assert_eq(Stage3D.look_of("quay", ["coconut palms"]), "", "a stone quay has none")
+	var palms := Stage3D.make("beach", Stage3D.PALMS) as Beach3D
+	assert_true(palms.palms.size() >= 6, "a row of them: %d" % palms.palms.size())
+	for at: Vector3 in palms.palms:
+		assert_true(absf(at.x) > 5.0, "none where the angler swings the rod: %s" % str(at))
+		assert_true(at.z < palms.waterline_z() - Beach3D.WASH_RUN - 1.5, "none stands in the wash: %s" % str(at))
+		assert_near(at.y, -Beach3D.SLOPE * at.z, "each has its foot in the sand", 0.02)
+		for x: float in palms.people_at:
+			for side: float in [x, -x]:
+				assert_true(Vector2(at.x - side, at.z + palms.stand_back).length() > 1.0, "none in a neighbour: %s" % str(at))
+	var tris := 0
+	for c: Node in palms.find_children("*", "MultiMeshInstance3D", true, false):
+		var mm := (c as MultiMeshInstance3D).multimesh
+		if mm.mesh is ArrayMesh:
+			for s in mm.mesh.get_surface_count():
+				tris += (mm.mesh as ArrayMesh).surface_get_array_index_len(s) / 3 * mm.instance_count
+	assert_true(tris > 1500 and tris < 20000, "light enough for a phone: %d triangles" % tris)
+	palms.free()
+
+
+## The village's wooden jetty: planks over the water, no stone.
+func test_a_timber_jetty_is_wood_over_the_water() -> void:
+	assert_eq(Stage3D.look_of("quay", ["timber jetty", "clear shallows"]), Stage3D.TIMBER, "told by the place's words")
+	assert_eq(Stage3D.look_of("quay", ["harbour breakwater"]), "", "other quays are stone")
+	assert_eq(Stage3D.look_of("rocks", ["timber jetty"]), "", "rocks are never wood")
+	var jetty := Stage3D.make("quay", Stage3D.TIMBER)
+	assert_eq(jetty.look, Stage3D.TIMBER, "make() passes the look on")
+	var wood := 0
+	for m: Node in jetty.find_children("*", "MeshInstance3D", true, false):
+		var mat: Material = (m as MeshInstance3D).material_override
+		if mat == null and (m as MeshInstance3D).mesh is PrimitiveMesh:
+			mat = ((m as MeshInstance3D).mesh as PrimitiveMesh).material
+		if mat is StandardMaterial3D and (mat as StandardMaterial3D).albedo_texture != null:
+			var path := (mat as StandardMaterial3D).albedo_texture.resource_path
+			assert_true(not path.contains("cobblestone") and not path.contains("stone_wall"), "no stone in it: %s" % path)
+			wood += 1 if path.contains("planks") else 0
+	assert_true(wood >= 1, "planks")
+	jetty.free()

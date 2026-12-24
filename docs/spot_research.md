@@ -133,3 +133,6 @@ The owner asked for places with other fish or another climate. Same method as It
 
 ## Saint-Malo (2026-12-24)
 The second place of the same request, for a cold sea. GBIF counts for 48.60-48.75 N, 2.15-1.90 W: Labrus bergylta 165, Trisopterus luscus 123, Scyliorhinus canicula 74, Pollachius pollachius 65, Conger conger 56, Spondyliosoma cantharus 21, Dicentrarchus labrax 14, Belone belone 5, Scomber scombrus 2, Merlangius merlangus 2. A shore guide names bass, mackerel, pollack and garfish for the Môle des Noires and the Sillon, and bass, wrasse and pollack for the Pointe de la Varde. First simulated visits gave the beach a fish every 10 to 20 minutes in August; its bottom was made a little deeper (10 m at 40 m) and it gives one about every 5 minutes now.
+
+## Les Anses-d'Arlet, Martinique (2026-12-24)
+The third place of the same request, for the tropics. GBIF counts for 14.45-14.55 N, 61.12-61.03 W: Abudefduf saxatilis 125, Lutjanus griseus 89, Haemulon flavolineatum 65, Cephalopholis fulva 49, Ocyurus chrysurus 36, Caranx latus 22, Holocentrus adscensionis 20, Sphyraena barracuda 15. First simulated visits gave the beach a fish every 10 to 50 minutes and the jetty one every 5 to 10; both were made deeper (9 m and 12 m at 40 m), and the beach gives one about every 6 minutes on a float now, the jetty about every 4.

@@ -24,7 +24,15 @@
   "congre": 90,
   "vieille": 110,
   "roussette": 80,
-  "tacaud": 70
+  "tacaud": 70,
+  "colas": 240,
+  "sarde": 220,
+  "watalibi": 210,
+  "mayol": 150,
+  "marignan": 160,
+  "becune": 110,
+  "gorette": 100,
+  "sergent": 60
  },
  "default_price_per_kg": 80,
  "lures": [

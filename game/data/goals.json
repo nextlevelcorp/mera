@@ -57,6 +57,7 @@
     {"id": "shore_lagos_pier", "title_key": "GOAL_SHORE", "kind": "spot_species", "spot": "lagos_pier", "target": 5},
     {"id": "shore_cascais_bay", "title_key": "GOAL_SHORE", "kind": "spot_species", "spot": "cascais_bay", "target": 4},
     {"id": "shore_gomera_port", "title_key": "GOAL_SHORE", "kind": "spot_species", "spot": "gomera_port", "target": 6},
-    {"id": "shore_saint_malo", "title_key": "GOAL_SHORE", "kind": "spot_species", "spot": "saint_malo", "target": 6}
+    {"id": "shore_saint_malo", "title_key": "GOAL_SHORE", "kind": "spot_species", "spot": "saint_malo", "target": 6},
+    {"id": "shore_anses_arlet", "title_key": "GOAL_SHORE", "kind": "spot_species", "spot": "anses_arlet", "target": 6}
   ]
 }
