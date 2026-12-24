@@ -1243,3 +1243,25 @@ CHECK_SLOWER,It lies higher up. Turn the reel slower.,Daha yukarıda. Makarayı 
 CHECK_FLOAT_DEEPER,It lies deeper. Reel in and set the float deeper.,"Daha derinde. Topla, şamandırayı derine ayarla.",Está más abajo. Recoge y pon el flotador más hondo.,Está mais fundo. Recolhe e põe a boia mais funda.
 CHECK_FLOAT_HIGHER,It lies higher up. Reel in and set the float higher.,"Daha yukarıda. Topla, şamandırayı sığa ayarla.",Está más arriba. Recoge y pon el flotador menos hondo.,Está mais acima. Recolhe e põe a boia menos funda.
 CHECK_WAIT,"The hour, the bait and the depth are right. Wait.","Saat, yem ve derinlik doğru. Şimdi bekle.",Todo está bien. Espera la picada.,Está tudo certo. Espera pelo toque.
+BACKUP_KEY,Back up or move your save,Kaydını yedekle ya da taşı,Guarda o traslada tu partida,Guardar ou mudar a tua partida
+BACKUP_TITLE,Your save as a code,Kaydın kod olarak,Tu partida en un código,A tua partida num código
+BACKUP_HOLDS,Level %d · %d fish · %d species,Seviye %d · %d balık · %d tür,Nivel %d · %d peces · %d especies,Nível %d · %d peixes · %d espécies
+BACKUP_LAST_DAY,last fished %s,son av %s,última pesca %s,última pesca %s
+BACKUP_HERE,On this phone: %s,Bu telefonda: %s,En este teléfono: %s,Neste telemóvel: %s
+BACKUP_TAKE,Take it with you,Yanına al,Llévatela,Leva-a contigo
+BACKUP_COPY,Copy the code,Kodu kopyala,Copiar el código,Copiar o código
+BACKUP_FILE,Save as a file,Dosya olarak kaydet,Guardar en un archivo,Guardar num ficheiro
+BACKUP_BRING,Bring one here,Buraya getir,Trae una aquí,Traz uma para aqui
+BACKUP_PASTE,Paste a code,Kodu yapıştır,Pegar un código,Colar um código
+BACKUP_OPEN,Open a file,Dosya aç,Abrir un archivo,Abrir um ficheiro
+BACKUP_UNDO,Go back to the save before the last code,Son koddan önceki kayda dön,Volver a la partida anterior al último código,Voltar à partida anterior ao último código
+BACKUP_COPIED,"Copied. Send it to yourself in a message, then paste it on the other phone.","Kopyalandı. Kendine mesajla gönder, diğer telefonda yapıştır.","Copiado. Envíatelo en un mensaje y pégalo en el otro teléfono.","Copiado. Envia-o a ti próprio numa mensagem e cola-o no outro telemóvel."
+BACKUP_REFUSED,The browser did not let the game copy. Save it as a file instead.,Tarayıcı kopyalamaya izin vermedi. Dosya olarak kaydet.,El navegador no ha dejado copiar. Guárdala en un archivo.,O navegador não deixou copiar. Guarda-a num ficheiro.
+BACKUP_SAVED,"The file is in your downloads. Keep it, or open it here on the other phone.","Dosya indirilenlerde. Sakla ya da diğer telefonda buradan aç.","El archivo está en tus descargas. Guárdalo o ábrelo aquí en el otro teléfono.","O ficheiro está nas transferências. Guarda-o ou abre-o aqui no outro telemóvel."
+BACKUP_ASK,Paste the code here,Kodu buraya yapıştır,Pega aquí el código,Cola aqui o código
+BACKUP_DAMAGED,"There is no whole Mera code in it. Copy all of it, from MERA1 to the end.","İçinde tam bir Mera kodu yok. MERA1'den sonuna kadar hepsini kopyala.","No contiene un código de Mera completo. Cópialo entero, desde MERA1 hasta el final.","Não tem um código do Mera completo. Copia-o todo, de MERA1 até ao fim."
+BACKUP_NEWER,This code is from a newer Mera. Update the game on this phone first.,Bu kod daha yeni bir Mera'dan. Önce bu telefondaki oyunu güncelle.,Este código es de un Mera más nuevo. Actualiza antes el juego en este teléfono.,Este código é de um Mera mais recente. Atualiza primeiro o jogo neste telemóvel.
+BACKUP_FOUND,The code holds: %s,Kodun içindeki: %s,El código contiene: %s,O código contém: %s
+BACKUP_REPLACES,It takes the place of the save on this phone.,Bu telefondaki kaydın yerine geçer.,Ocupará el lugar de la partida de este teléfono.,Vai ocupar o lugar da partida deste telemóvel.
+BACKUP_YES,Use this save,Bu kaydı kullan,Usar esta partida,Usar esta partida
+BACKUP_NO,Keep mine,Benimki kalsın,Quedarme con la mía,Ficar com a minha

@@ -9,12 +9,14 @@ Mera does not ask who you are. Your progress (your catches, settings, coins and 
 [CONTROLLER], [ADDRESS], [EMAIL]. Write to that address for anything in this notice.
 
 ## 2. What the game stores, and where
-- **Your save**, in your browser's storage for this site (Godot's `user://` folder, which the browser keeps in IndexedDB): your catch log and records, the fish in your bag, coins, tackle, skills and level, badges, quests, days fished, your best result in today's water, your settings (volume, motion controls, home shore). It never leaves your device; we cannot see it.
+- **Your save**, in your browser's storage for this site (Godot's `user://` folder, which the browser keeps in IndexedDB): your catch log and records, the fish in your bag, coins, tackle, skills and level, badges, quests, days fished, your best result in today's water, your settings (volume, motion controls, home shore, language). It leaves your device only if you copy it yourself (section 3); we cannot see it.
 - **No account, no name, no e-mail, no cookie for tracking, no advertising identifier, no analytics.**
 - Storing the save is needed for the game to work, the service you ask for (the ePrivacy Directive's exemption for what is strictly necessary).
 
 ## 3. What happens when you share
 When you tap Share on a catch card or a challenge, your device's share sheet sends the picture or the link to the app you choose. A challenge link carries the place, the time of day, the number of casts and your score, nothing about you. What happens next is up to that app and the people you send it to.
+
+In the title's settings you can copy your save as a code or keep it as a file, for a backup or another phone. The code holds what is listed under "Your save" above and nothing else. It goes only where you put it; anyone you give it to can play on from your save.
 
 ## 4. Hosting
 The game is served by GitHub Pages (GitHub, Inc.). Like any web server, GitHub sees your IP address when your browser downloads the game; GitHub states that it logs visitors' IP addresses for security, under its own privacy statement (https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). We do not receive these logs.

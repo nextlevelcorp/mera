@@ -5,6 +5,8 @@ extends RefCounted
 ## device. A static holder, like Db. With an empty path the save lives in
 ## memory only (tests).
 
+const BEFORE := ".before"   ## the file of the save that a code replaced
+
 static var save := SaveGame.fresh()
 static var status := ""
 static var path := ""
@@ -33,6 +35,23 @@ static func flush() -> void:
 	if persistent():
 		save["revision"] = int(save.get("revision", 0)) + 1
 		SaveFile.store(save, path)
+
+
+## Puts another save in this one's place (SaveCode) and writes it. The old
+## one is written beside it first, so that the player can go back.
+static func replace(other: Dictionary) -> void:
+	if persistent():
+		SaveFile.store(save, path + BEFORE)
+	save = other
+	flush()
+
+
+## The save that a code replaced last, {} if none did.
+static func before() -> Dictionary:
+	if not persistent() or not FileAccess.file_exists(path + BEFORE):
+		return {}
+	var read := SaveFile.load_save(path + BEFORE)
+	return read["save"] if read["status"] != SaveGame.STATUS_RESET else {}
 
 
 ## The shore the title starts from (Homes), kept in the settings.
