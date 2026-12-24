@@ -343,8 +343,7 @@ func _open_map() -> void:
 
 func _go_to_spot(spot_id: String, leaving: Control) -> void:
 	if FileAccess.file_exists("res://data/areas/%s.json" % spot_id):
-		leaving.queue_free()
-		_open_world(spot_id)
+		_enter_street(spot_id, leaving)
 	else:
 		_open_fishing(Game.fishing_request(spot_id), null, leaving)
 
@@ -405,33 +404,55 @@ func _open_world(area_id: String = "galata_bridge", arrive_way: String = "") -> 
 	return world
 
 
-## A way leads on to another area (2026-12-19): the curtain falls, the next
-## area opens with the player at the way they came out by, and it lifts.
+## The water of the place ahead over everything, while it is made
+## (PassageView). still: the view that is left, which melts into it.
+func _passage(spot_id: String, position_id: String, conditions: Dictionary, still: TextureRect) -> PassageView:
+	var view := PassageView.new()
+	add_child(view)
+	var spot: Dictionary = Db.record("spot", spot_id)
+	if conditions.is_empty():
+		conditions = WorldClock.at(Db.database(), Db.constants(), spot, Game.now_utc())
+	view.show_place(spot, position_id, conditions)
+	await get_tree().process_frame
+	_melt(still, 1.0 if ViewFeel.asked_for_calm() else 1.45, 0.35)
+	await get_tree().create_timer(0.36).timeout
+	return view
+
+
+## A street opens behind the passage view. from: the screen that chose it.
+func _enter_street(area_id: String, from: Node, arrive_way: String = "") -> WorldScreen:
+	var spot_id := String(WorldArea.load_area(area_id, Db.database())["area"].spot_id)
+	var still := await _still(get_viewport_rect().size * 0.5)
+	if from != null:
+		from.queue_free()
+	var view := await _passage(spot_id, "", {}, still)
+	var made: Array[WorldScreen] = []
+	var steps: Array[Callable] = [func() -> void: made.append(_open_world(area_id, arrive_way))]
+	await view.run(steps, 0.35, 0.75)
+	await get_tree().process_frame   # its first frame is a long one
+	view.leave()
+	return made[0]
+
+
+## A way leads on to another area (2026-12-19), with the player at the way
+## they came out by.
 func _take_way(from: WorldScreen, to_area: String, arrive: String) -> void:
-	var curtain := _curtain()
-	await get_tree().create_timer(0.35).timeout
-	from.queue_free()
-	var world := _open_world(to_area, arrive)
-	move_child(curtain, -1)
+	var world := await _enter_street(to_area, from, arrive)
 	var toast := tr(Db.record("spot", world.area.spot_id)["name_key"])
 	var trip := WorldScreen.trip_text(int(world.area.way(arrive).get("minutes", 0)))
 	if trip != "":
 		toast = tr("WORLD_ARRIVED") % [toast, trip]
-	world.show_toast(toast, 2.5)
-	await get_tree().process_frame
-	await get_tree().process_frame
-	var t := create_tween()
-	t.tween_property(curtain, "modulate:a", 0.0, 0.5)
-	t.tween_callback(curtain.queue_free)
+	world.show_toast(toast, 4.0)
 
 
 ## Fishing mode opens over whoever called; the result comes back (to the
 ## world when it called, else to the title). leaving: a screen that chose the
 ## place and goes away.
 func _open_fishing(request: Dictionary, world: WorldScreen = null, leaving: Control = null) -> void:
-	# One trip, not two games (2026-12-13, without the black cut since
-	# 2026-12-23): a still of this view moves in on the angler while the water
-	# loads behind it, then melts into the camera coming down to them (Arrival).
+	# One trip, not two games (2026-12-13): a still of this view moves in on the
+	# angler and melts into the water seen from the side (PassageView,
+	# 2026-12-24), which stays while the 3D view is made behind it a step a
+	# frame; then the camera comes down to the angler (Arrival).
 	var focus := world.player_on_screen() if world != null else _scene.angler_on_screen()
 	if leaving != null:
 		focus = get_viewport_rect().size * 0.5
@@ -449,6 +470,7 @@ func _open_fishing(request: Dictionary, world: WorldScreen = null, leaving: Cont
 		await lean.finished
 	var screen: FishingScreen = (load(FISHING_SCREEN) as PackedScene).instantiate()
 	screen.request = request
+	screen.in_steps = true
 	# The level and experience as the trip begins: the trip saves some of its
 	# experience on the way, and the level-up is paid when it ends.
 	var level_from := Profile.level()
@@ -480,11 +502,16 @@ func _open_fishing(request: Dictionary, world: WorldScreen = null, leaving: Cont
 	else:
 		_show_title(false)
 	_music.play("water")
+	var view := await _passage(String(request["spot_id"]), String(request.get("position_id", "")), request.get("conditions", {}), still)
 	add_child(screen)
-	screen.arrive()
-	await get_tree().process_frame   # the first frames after a load are long: melt after them
-	await get_tree().process_frame
-	_melt(still, 1.0 if calm else 1.45, 0.5)
+	get_viewport().scaling_3d_scale = 0.25   # what is drawn behind the view only has to be compiled
+	await view.run(screen.build_steps(), 0.05, 0.4)
+	await view.run(screen.unveil_steps(), 0.4, 0.95)
+	screen.arrive()   # the figure, the true size and the shadows are drawn once behind the view too
+	for i in 3:
+		await get_tree().process_frame
+	screen.begin()
+	view.leave()
 
 
 ## The view as it is now, held over everything while what is under it changes.
@@ -605,7 +632,7 @@ func _start_fishing() -> void:
 
 
 func _start_walk() -> void:
-	_with_home(func(home: Dictionary) -> void: _open_world(String(home["area_id"])))
+	_with_home(func(home: Dictionary) -> void: _enter_street(String(home["area_id"]), null))
 
 
 ## A newcomer chooses a first shore before anything else (Homes); everyone

@@ -189,10 +189,41 @@ var float_dip := 0.0
 var _float_vel := 0.0
 
 var _debug_menu: Control
+var in_steps := false         ## set before it enters the tree: made by build_steps, not at once
+var _governor: QualityGovernor
 
 
 func _ready() -> void:
+	if in_steps:
+		# Main makes it step by step behind the passage view (begin_steps).
+		process_mode = Node.PROCESS_MODE_DISABLED
+		visible = false   # the 3D view is no canvas item: it is drawn meanwhile
+		return
 	setup()
+	add_child(DeviceGuard.new())
+
+
+## The setup as steps with a frame between them, then the 3D view part by
+## part, so that no one frame has every shader to compile (2026-12-24).
+func build_steps(save_path: String = SaveFile.DEFAULT_PATH) -> Array[Callable]:
+	return [_set_rules.bind(save_path), _make_water, _make_controls, _make_views, _set_ready]
+
+
+## After build_steps: what is in view is hidden and shown again a part a frame.
+func unveil_steps() -> Array[Callable]:
+	var out: Array[Callable] = []
+	for part: Node3D in _water.parts_in_view():
+		part.visible = false
+		out.append(func() -> void: part.visible = true)
+	out.append(func() -> void: visible = true)   # the keys and words
+	return out
+
+
+## The end of the steps: from here it runs.
+func begin() -> void:
+	in_steps = false
+	visible = true
+	process_mode = Node.PROCESS_MODE_INHERIT
 	add_child(DeviceGuard.new())
 
 
@@ -202,6 +233,11 @@ func setup(save_path: String = SaveFile.DEFAULT_PATH) -> void:
 	if not Db.ok():
 		push_error("Game data failed to load: %s" % str(Db.errors))
 		return
+	for step: Callable in build_steps(save_path):
+		step.call()
+
+
+func _set_rules(save_path: String) -> void:
 	_db = Db.database()
 	_k = Db.constants()
 	Profile.open(save_path)
@@ -258,8 +294,14 @@ func setup(save_path: String = SaveFile.DEFAULT_PATH) -> void:
 		_session.rigged = _session.lure_id()
 		_session.legends = Db.legends()
 		_session.date = Time.get_date_string_from_system()
+
+
+func _make_water() -> void:
 	_water = WaterView.new()
 	add_child(_water)
+
+
+func _make_controls() -> void:
 	_overlay = FishingOverlay.new(self)
 	add_child(_overlay)
 	_ui = FishingHud.new(self)
@@ -269,6 +311,9 @@ func setup(save_path: String = SaveFile.DEFAULT_PATH) -> void:
 	_bait_screen.leader_pressed.connect(switch_leader)
 	_bait_screen.done.connect(_on_baited)
 	_ui.add_child(_bait_screen)
+
+
+func _make_views() -> void:
 	# Under every control: the close-up landing, then the bucket.
 	_landing_view = LandingView.new()
 	_landing_view.shot = _water.shot
@@ -293,6 +338,9 @@ func setup(save_path: String = SaveFile.DEFAULT_PATH) -> void:
 	add_child(_sound)
 	_motion = DeviceMotion.new()
 	add_child(_motion)
+
+
+func _set_ready() -> void:
 	apply_conditions()
 	_water.shot.warm()
 	feel.calm = ViewFeel.asked_for_calm()
@@ -1217,6 +1265,9 @@ func _step_shot(delta: float) -> void:
 ## the place in view; a tap goes straight to the end. Not for a player whose
 ## device asks for less motion.
 func arrive() -> void:
+	if get_window():
+		_governor = QualityGovernor.new(Vector2(get_window().size))
+		_apply_quality()
 	if _water == null or feel.calm:
 		return
 	_view_yaw = _ready_yaw()
@@ -1709,7 +1760,9 @@ func _process(delta: float) -> void:
 	if _clock_check_s <= 0.0:
 		_clock_check_s = 1.0
 		follow_clock()
-	_stats.add(delta)
+	_stats.add(real_delta)
+	if _governor and _governor.frame(real_delta):
+		_apply_quality()
 	_update_motion(delta)
 	_landing_view.advance(delta)
 	if _has_stage() and _water.stage is Boat3D:
@@ -1940,9 +1993,16 @@ func _store() -> void:
 	Profile.flush()
 
 
+## The size the 3D view is drawn at, by how fast this device draws it.
+func _apply_quality() -> void:
+	get_viewport().scaling_3d_scale = _governor.scale()
+	_water.set_lean(_governor.lean())
+
+
 ## Leaves the fishing view: whoever opened it gets the result; opened on its
 ## own (tests, the old entry), it goes back to the title scene.
 func _exit_tree() -> void:
+	get_viewport().scaling_3d_scale = 1.0
 	get_tree().call_group(Music.GROUP, "duck", false)
 	Engine.time_scale = 1.0   # never leave the whole game in slow motion
 
@@ -2331,6 +2391,8 @@ func debug_info() -> String:
 	else:
 		lines.append("motion: no sensor data (%s); tap water to jig: %.2f" % [_motion.permission if _motion else "-", _tap_jig])
 	lines.append("wind across screen %.0f px/s2; rod bend %.2f rad" % [wind_accel(), _rod.total_bend()])
+	if _governor:
+		lines.append("3D size %.2f of %s%s" % [_governor.scale(), get_window().size, ", no shadows" if _governor.lean() else ""])
 	lines.append("fps avg %.0f, worst 1%% %.0f over %.0f s" % [_stats.average_fps(), _stats.low_1pct_fps(), _stats.seconds()])
 	return "\n".join(lines)
 

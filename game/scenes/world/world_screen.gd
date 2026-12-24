@@ -168,6 +168,7 @@ func setup() -> void:
 func apply_conditions() -> void:
 	_apply_art_light()
 	_replan_npcs()
+	_set_things()
 
 
 ## The conditions at this place by Game's clock (WorldClock).
@@ -720,14 +721,17 @@ func _process(delta: float) -> void:
 	_update_guide()
 	_journal.text = journal_text()
 	_journal.visible = _journal.text != ""
-	_update_goal_card()
+	_goal_s -= delta
+	if _goal_s <= 0.0:
+		_goal_s = 0.5
+		_update_goal_card()
 	_toast_s = maxf(_toast_s - delta, 0.0)
 	_toast.visible = _toast_s > 0.0
 	if is_inside_tree():
 		var seen := _seen_m()
 		_air.set_shader_parameter("view_m", seen.position)
 		_air.set_shader_parameter("span_m", seen.size)
-	queue_redraw()
+	_step_things(delta)
 	_boats.queue_redraw()
 
 
@@ -799,9 +803,21 @@ const SHORE_M := 1.5                ## how far past its own edge the sand is dra
 ## Above the Karaköy roofs the camera may look this far, so the tower shows,
 ## and near the top it looks ahead by up to the area's look_ahead_m.
 const BACKDROP_M := 8.0
+## What walks: its shadow moves with it.
+const WALKERS := ["npc", "walker", "player"]
 
 var _canvas_tint: CanvasModulate
 var _hud_tint: CanvasModulate   ## the interface at night (UiTheme.NIGHT_DIM)
+var _road: Node2D
+var _traffic: Node2D
+var _far: Node2D
+var _floor: Node2D
+var _low: Node2D        ## marks on the ground that change, and moving shadows
+var _stand: Node2D      ## holds _things, sorted by y
+var _top: Node2D
+var _things: Array[StreetThing] = []
+var _far_s := 0.0
+var _goal_s := 0.0      ## until the goal card is read again
 var _tiles := {}                     ## kind -> TextureRect
 var _water_mats: Array[ShaderMaterial] = []
 var _ground_mats: Array[ShaderMaterial] = []
@@ -894,6 +910,7 @@ func _build_art() -> void:
 	details.z_index = -1
 	details.draw.connect(func() -> void: WorldPainter.ground_details(details, area, _crossings, NO_TILE))
 	add_child(details)
+	_build_layers()
 	_canvas_tint = CanvasModulate.new()
 	add_child(_canvas_tint)
 	_over = CanvasLayer.new()
@@ -1021,247 +1038,347 @@ func _draw_boats() -> void:
 		WorldPainter.ferry(_boats, f["x"], f["y"], f["dir"], _time)
 
 
-func _draw() -> void:
-	if area == null:
-		return
-	var slot := String(conditions.get("slot", "day"))
-	var k := Db.constants()
-	var lit := slot in LIT_SLOTS
+## The street's layers, back to front. What never changes is drawn once (again
+## when the light does); traffic, people and animals every frame.
+func _build_layers() -> void:
+	_road = _layer(_draw_road)
+	_traffic = _layer(_draw_traffic)
+	_far = _layer(_draw_far)
+	_floor = _layer(_draw_floor)
+	_low = _layer(_draw_low)
+	_stand = Node2D.new()
+	_stand.y_sort_enabled = true
+	add_child(_stand)
+	_top = _layer(_draw_top)
+
+
+func _layer(painter: Callable) -> Node2D:
+	var n := Node2D.new()
+	n.draw.connect(painter)
+	add_child(n)
+	return n
+
+
+## Everything that stands: made anew when the light, the crowd or the animals
+## change. Slow things (plants in the wind, smoke) are drawn ten times a second.
+func _set_things() -> void:
+	for th: StreetThing in _things:
+		th.queue_free()
+	_things.clear()
+	var lit := String(conditions.get("slot", "day")) in LIT_SLOTS
+	for b: Dictionary in area.rects:
+		if b["kind"] == "building":
+			var r: Rect2 = b["rect"]
+			var smoking: bool = b["look"] == "hut" and lit and is_home()
+			var th := _thing("building", b, Vector2(r.get_center().x, r.end.y), 0.1 if smoking else StreetThing.STILL)
+			th.reach_m = Vector2(r.size.x, r.size.y + 6.0)
+	for sh: Dictionary in area.shops:
+		var at: Vector2 = sh["pos"]
+		_thing("kiosk_back", sh, at + Vector2(0.0, -1.3))
+		_thing("kiosk_front", sh, at + Vector2(0.0, 1.2))
+	for lamp: Vector2 in area.lamps:
+		_thing("lamp", lamp, lamp)
+	for cart: Vector2 in area.carts:
+		_thing("cart", cart, cart)
+	for sign: Dictionary in area.signs:
+		_thing("sign", sign, sign["pos"])
+	for w: Dictionary in area.ways:
+		_thing("way", [w, false], (w["pos"] as Vector2) + Vector2(0.0, -0.6))
+	for i in area.props.size():
+		var pr: Dictionary = area.props[i]
+		_thing("prop", [pr, i], pr["pos"], 0.1 if pr["kind"] == "planter" else StreetThing.STILL)
+	for n: Dictionary in _npcs:
+		_thing("npc", n, Vector2.ZERO, 0.0).visible = false   # until _step_things finds them here
+	for w: Dictionary in _crowd:
+		_thing("walker", [w, Crowd.walker_at(w, _time)], Vector2.ZERO, 0.0)
+	_thing("player", null, walk.pos, 0.0)
+	for c: Dictionary in life.cats:
+		_thing("cat", c, c["pos"], 0.0)
+	for b: Dictionary in life.birds:
+		_thing("pigeon", b, b["pos"], 0.0)
+	for i in finds.size():
+		_thing("find", [finds[i], i], finds[i]["pos"], 0.0)
+	for n: Node2D in [_road, _far, _floor]:
+		n.queue_redraw()
+
+
+func _thing(kind: String, data: Variant, foot: Vector2, every := StreetThing.STILL) -> StreetThing:
+	var th := StreetThing.new(kind, data, foot, area.px_per_m, _draw_item, every)
+	_things.append(th)
+	_stand.add_child(th)
+	return th
+
+
+## Moves what moves, and draws again what has to be.
+func _step_things(delta: float) -> void:
+	var view := _seen_m()
+	var near_way := walk.nearest_way()
+	var taken := _taken_here()
+	for th: StreetThing in _things:
+		match th.kind:
+			"npc":
+				var st: Dictionary = _npc_state.get(th.data["id"], {"present": false})
+				th.visible = st["present"]
+				if th.visible:
+					th.stand(st["pos"])
+			"walker":
+				th.data[1] = Crowd.walker_at(th.data[0], _time)
+				th.stand(th.data[1]["pos"])
+			"player":
+				th.stand(walk.pos)
+			"cat":
+				th.stand(th.data["pos"])
+			"pigeon":
+				th.visible = not th.data["air"]
+				th.stand(th.data["pos"])
+			"find":
+				th.visible = not th.data[1] in taken
+			"way":
+				# Its ring turns while the player stands at it.
+				var active: bool = near_way == th.data[0]
+				if active or th.data[1]:
+					th.data[1] = active
+					th.pen.queue_redraw()
+		th.step(delta, view)
+	_far_s -= delta
+	if _far_s <= 0.0 and view.position.y < 1.0:
+		_far_s = 0.2   # its clouds drift a few pixels a second
+		_far.queue_redraw()
+	if area.trams or area.road_axis != "":
+		_traffic.queue_redraw()
+	_low.queue_redraw()
+	_top.queue_redraw()
+
+
+func _draw_road() -> void:
 	var road := Rect2()
 	for r: Dictionary in area.rects:
 		if r["kind"] == "road":
 			road = r["rect"]
 			if area.road_axis == "y":
 				road = road.grow_individual(0.0, BACKDROP_M, 0.0, BACKDROP_M)
-	WorldPainter.road(self, road, _crossings, area)
+	WorldPainter.road(_road, road, _crossings, area)
+
+
+func _draw_traffic() -> void:
+	var k := Db.constants()
 	for t: Dictionary in Crowd.trams(area, _time, k):
-		WorldPainter.tram(self, t["x"], t["y"], t["dir"])
-	for c: Dictionary in Crowd.cars(area, _time, slot, k):
+		WorldPainter.tram(_traffic, t["x"], t["y"], t["dir"])
+	for c: Dictionary in Crowd.cars(area, _time, String(conditions.get("slot", "day")), k):
 		if area.road_axis == "x":
-			WorldPainter.car_side(self, c["x"], c["y"], c["dir"], c["colour"])
+			WorldPainter.car_side(_traffic, c["x"], c["y"], c["dir"], c["colour"])
 		else:
-			WorldPainter.car(self, c["x"], c["y"], c["dir"], c["colour"])
-	# Over the traffic, which leaves behind the far houses.
+			WorldPainter.car(_traffic, c["x"], c["y"], c["dir"], c["colour"])
+
+
+## Over the traffic, which leaves behind the far houses.
+func _draw_far() -> void:
+	var grey := 1.0 - float(SKIES[weather()][1])
 	if area.backdrop == "mountains":
-		WorldPainter.far_mountains(self, -1.0, area.size_m.x + 1.0, -BACKDROP_M - 1.0, 0.5, hash(area.id), _time, 1.0 - float(SKIES[weather()][1]))
+		WorldPainter.far_mountains(_far, -1.0, area.size_m.x + 1.0, -BACKDROP_M - 1.0, 0.5, hash(area.id), _time, grey)
 	else:
-		WorldPainter.far_city(self, -1.0, area.size_m.x + 1.0, -BACKDROP_M - 1.0, 0.5, hash(area.id), _time, 1.0 - float(SKIES[weather()][1]))
+		WorldPainter.far_city(_far, -1.0, area.size_m.x + 1.0, -BACKDROP_M - 1.0, 0.5, hash(area.id), _time, grey)
+
+
+## Edges and rails, and the shadows of what does not move.
+func _draw_floor() -> void:
 	for rail: Dictionary in area.rails:
-		WorldPainter.rail(self, rail["from"], rail["to"])
+		WorldPainter.rail(_floor, rail["from"], rail["to"])
 	for r: Dictionary in area.rects:
 		match String(r["kind"]):
 			"pier":
-				WorldPainter.pier_edge(self, r["rect"])
+				WorldPainter.pier_edge(_floor, r["rect"])
 				if r["look"] == "steps":
-					WorldPainter.steps(self, r["rect"])
+					WorldPainter.steps(_floor, r["rect"])
 			"rocks":
-				WorldPainter.rock_edge(self, r["rect"], int(r["seed"]))
+				WorldPainter.rock_edge(_floor, r["rect"], int(r["seed"]))
+	var sun := _shade()
+	if sun != Vector2.ZERO:
+		for th: StreetThing in _things:
+			if not th.kind in WALKERS:
+				_cast(_floor, th.kind, th.data, sun)
+
+
+func _draw_low() -> void:
 	for p: Dictionary in life.prints:
-		WorldPainter.foot_print(self, p, StreetLife.PRINT_S)
+		WorldPainter.foot_print(_low, p, StreetLife.PRINT_S)
 	for l: Dictionary in life.leaps:
-		WorldPainter.leap(self, l)
+		WorldPainter.leap(_low, l)
 	var near := walk.nearest_marker()
 	for m: Dictionary in area.markers:
-		WorldPainter.marker(self, m["pos"], m["facing"], not near.is_empty() and near["position_id"] == m["position_id"], _time)
-	# Everything that stands is drawn from the back of the screen to the front.
-	var items: Array = []
-	for b: Dictionary in area.rects:
-		if b["kind"] == "building":
-			items.append([(b["rect"] as Rect2).end.y, "building", b])
-	for sh: Dictionary in area.shops:
-		items.append([(sh["pos"] as Vector2).y - 1.3, "kiosk_back", sh])
-		items.append([(sh["pos"] as Vector2).y + 1.2, "kiosk_front", sh])
-	for lamp: Vector2 in area.lamps:
-		items.append([lamp.y, "lamp", lamp])
-	for cart: Vector2 in area.carts:
-		items.append([cart.y, "cart", cart])
-	for sign: Dictionary in area.signs:
-		items.append([(sign["pos"] as Vector2).y, "sign", sign])
-	var near_way := walk.nearest_way()
-	for w: Dictionary in area.ways:
-		items.append([(w["pos"] as Vector2).y - 0.6, "way", [w, near_way == w]])
-	for i in area.props.size():
-		items.append([(area.props[i]["pos"] as Vector2).y, "prop", [area.props[i], i]])
-	for n: Dictionary in _npcs:
-		var st: Dictionary = _npc_state[n["id"]]
-		if st["present"]:
-			items.append([(st["pos"] as Vector2).y, "npc", n])
-	for w: Dictionary in _crowd:
-		var at := Crowd.walker_at(w, _time)
-		items.append([(at["pos"] as Vector2).y, "walker", [w, at]])
-	items.append([walk.pos.y, "player", null])
-	for c: Dictionary in life.cats:
-		items.append([(c["pos"] as Vector2).y, "cat", c])
-	for b: Dictionary in life.birds:
-		if not b["air"]:
-			items.append([(b["pos"] as Vector2).y, "pigeon", b])
-	var taken := _taken_here()
-	for i in finds.size():
-		if not i in taken:
-			items.append([(finds[i]["pos"] as Vector2).y, "find", finds[i]])
-	items.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
-	var sun: Vector2 = SUN.get(slot, Vector2.ZERO)
-	if sun != Vector2.ZERO and float(SKIES[weather()][1]) > 0.5:   # under cloud nothing throws one
-		for it: Array in items:
-			_cast(it[1], it[2], sun)
-	for it: Array in items:
-		_draw_item(it[1], it[2], lit)
+		WorldPainter.marker(_low, m["pos"], m["facing"], not near.is_empty() and near["position_id"] == m["position_id"], _time)
+	var sun := _shade()
+	if sun != Vector2.ZERO:
+		var view := _seen_m()
+		for th: StreetThing in _things:
+			if th.kind in WALKERS and th.in_view(view):
+				_cast(_low, th.kind, th.data, sun)
+
+
+func _draw_top() -> void:
 	for n: Dictionary in _npcs:
 		if _npc_state[n["id"]]["present"] and has_story(n["id"]):
-			WorldPainter.story_mark(self, _npc_state[n["id"]]["pos"], _time)
+			WorldPainter.story_mark(_top, _npc_state[n["id"]]["pos"], _time)
 	for b: Dictionary in life.birds:
 		if b["air"]:
-			WorldPainter.pigeon(self, b, _time)
+			WorldPainter.pigeon(_top, b, _time)
 	if weather() == "gale":
 		var across := float(WIND_X[String(conditions["wind_dir"])])
-		WorldPainter.blown_leaves(self, _seen_m(), -1.0 if across < 0.0 else 1.0, _time)
+		WorldPainter.blown_leaves(_top, _seen_m(), -1.0 if across < 0.0 else 1.0, _time)
 	for i in (mini(GULLS, area.gulls.size()) if GullFlock.flies_at(String(conditions.get("slot", "day"))) else 0):
 		var a := _time * (0.18 + i * 0.03) + i * 1.7
 		var centre := area.gulls[i]
-		WorldPainter.gull(self, centre + Vector2(cos(a) * 5.0, sin(a) * 3.0), _time + i * 0.4, 3.0)
+		WorldPainter.gull(_top, centre + Vector2(cos(a) * 5.0, sin(a) * 3.0), _time + i * 0.4, 3.0)
+
+
+## Where the shadow of one metre of height falls; zero when nothing throws one
+## (at night, and under cloud).
+func _shade() -> Vector2:
+	return SUN.get(String(conditions.get("slot", "day")), Vector2.ZERO) if float(SKIES[weather()][1]) > 0.5 else Vector2.ZERO
 
 
 ## The shadow a standing thing throws on the ground.
-func _cast(kind: String, data: Variant, sun: Vector2) -> void:
+func _cast(ci: Node2D, kind: String, data: Variant, sun: Vector2) -> void:
 	match kind:
 		"building":
 			var fp: Rect2 = data["rect"]
 			if data["look"] in WorldPainter.LOW_LOOKS:
 				return
-			WorldPainter.cast_box(self, fp.position.x, fp.size.x, fp.end.y, 5.0, sun)
+			WorldPainter.cast_box(ci, fp.position.x, fp.size.x, fp.end.y, 5.0, sun)
 		"kiosk_front":
 			var at: Vector2 = data["pos"]
-			WorldPainter.cast_box(self, at.x - 2.3, 4.6, at.y + 1.2, 3.2, sun)
+			WorldPainter.cast_box(ci, at.x - 2.3, 4.6, at.y + 1.2, 3.2, sun)
 		"lamp":
-			WorldPainter.cast_box(self, data.x - 0.08, 0.16, data.y, 3.6, sun)
-			WorldPainter.cast_crown(self, data, 0.75, 0.2, 3.5, sun)
+			WorldPainter.cast_box(ci, data.x - 0.08, 0.16, data.y, 3.6, sun)
+			WorldPainter.cast_crown(ci, data, 0.75, 0.2, 3.5, sun)
 		"sign", "way":
 			var foot: Vector2 = data["pos"] if kind == "sign" else data[0]["pos"]
-			WorldPainter.cast_box(self, foot.x - 1.0, 2.0, foot.y, 1.4, sun * 0.6)
+			WorldPainter.cast_box(ci, foot.x - 1.0, 2.0, foot.y, 1.4, sun * 0.6)
 		"cart":
-			WorldPainter.cast_box(self, data.x - 0.9, 1.8, data.y, 2.2, sun)
+			WorldPainter.cast_box(ci, data.x - 0.9, 1.8, data.y, 2.2, sun)
 		"prop":
 			var pr: Dictionary = data[0]
 			var r: Rect2 = pr["rect"]
 			if pr["kind"] == "planter":
-				WorldPainter.cast_box(self, r.get_center().x - 0.1, 0.2, r.end.y, 1.2, sun)
-				WorldPainter.cast_crown(self, pr["pos"], 0.75, 0.55, 1.7, sun)
+				WorldPainter.cast_box(ci, r.get_center().x - 0.1, 0.2, r.end.y, 1.2, sun)
+				WorldPainter.cast_crown(ci, pr["pos"], 0.75, 0.55, 1.7, sun)
 			else:
-				WorldPainter.cast_box(self, r.position.x, r.size.x, r.end.y, 0.7, sun)
+				WorldPainter.cast_box(ci, r.position.x, r.size.x, r.end.y, 0.7, sun)
 		"npc":
 			var st: Dictionary = _npc_state[data["id"]]
-			WorldPainter.cast_person(self, data["frames"], st["pos"], Vector2.DOWN, float(st["phase"]), false, sun)
+			WorldPainter.cast_person(ci, data["frames"], st["pos"], Vector2.DOWN, float(st["phase"]), false, sun)
 		"walker":
-			WorldPainter.cast_person(self, data[0]["frames"], data[1]["pos"], data[1]["facing"], data[1]["phase"], true, sun)
+			WorldPainter.cast_person(ci, data[0]["frames"], data[1]["pos"], data[1]["facing"], data[1]["phase"], true, sun)
 		"player":
-			WorldPainter.cast_person(self, _player_frames, walk.pos, walk.facing, _walk_phase, _moving, sun)
+			WorldPainter.cast_person(ci, _player_frames, walk.pos, walk.facing, _walk_phase, _moving, sun)
 
 
-func _draw_item(kind: String, data: Variant, lit: bool) -> void:
+func _draw_item(ci: Node2D, kind: String, data: Variant) -> void:
+	var lit := String(conditions.get("slot", "day")) in LIT_SLOTS
 	match kind:
 		"prop":
-			WorldPainter.prop(self, String(data[0]["kind"]), data[0]["pos"], int(data[1]), area.paving, _time)
+			WorldPainter.prop(ci, String(data[0]["kind"]), data[0]["pos"], int(data[1]), area.paving, _time)
 		"building":
 			var fp: Rect2 = data["rect"]
 			var sign_text := tr(data["sign_key"]) if data["sign_key"] != "" else ""
 			match String(data["look"]):
 				"galata_tower":
-					WorldPainter.galata_tower(self, Vector2(fp.position.x + 11.0, fp.position.y + 4.0))
-					WorldPainter.house_row(self, fp, int(data["seed"]), sign_text, lit)
+					WorldPainter.galata_tower(ci, Vector2(fp.position.x + 11.0, fp.position.y + 4.0))
+					WorldPainter.house_row(ci, fp, int(data["seed"]), sign_text, lit)
 				"mosque":
-					WorldPainter.mosque(self, fp)
+					WorldPainter.mosque(ci, fp)
 				"bazaar":
-					WorldPainter.bazaar(self, fp, sign_text)
+					WorldPainter.bazaar(ci, fp, sign_text)
 				"castle":
-					WorldPainter.castle(self, fp)
+					WorldPainter.castle(ci, fp)
 				"palace":
-					WorldPainter.palace(self, fp, int(data["seed"]))
+					WorldPainter.palace(ci, fp, int(data["seed"]))
 				"lighthouse":
-					WorldPainter.lighthouse(self, fp, lit)
+					WorldPainter.lighthouse(ci, fp, lit)
 				"hut":
-					WorldPainter.hut(self, fp, lit, is_home(), _time)
+					WorldPainter.hut(ci, fp, lit, is_home(), _time)
 				"clock_tower":
-					WorldPainter.clock_tower(self, fp)
+					WorldPainter.clock_tower(ci, fp)
 				"yali_mosque":
-					WorldPainter.yali_mosque(self, fp)
+					WorldPainter.yali_mosque(ci, fp)
 				"pier_hall":
-					WorldPainter.pier_hall(self, fp)
+					WorldPainter.pier_hall(ci, fp)
 				"aqueduct":
-					WorldPainter.aqueduct(self, fp)
+					WorldPainter.aqueduct(ci, fp)
 				"eagle_aqueduct":
-					WorldPainter.eagle_aqueduct(self, fp)
+					WorldPainter.eagle_aqueduct(ci, fp)
 				"watchtower":
-					WorldPainter.watchtower(self, fp, int(data["seed"]))
+					WorldPainter.watchtower(ci, fp, int(data["seed"]))
 				"canal_grande":
-					WorldPainter.canal_grande(self, fp, lit)
+					WorldPainter.canal_grande(ci, fp, lit)
 				"piazza_unita":
-					WorldPainter.piazza_unita(self, fp, lit)
+					WorldPainter.piazza_unita(ci, fp, lit)
 				"castle_stairs":
-					WorldPainter.castle_stairs(self, fp, lit)
+					WorldPainter.castle_stairs(ci, fp, lit)
 				"st_andrew":
-					WorldPainter.st_andrew(self, fp)
+					WorldPainter.st_andrew(ci, fp)
 				"faros":
-					WorldPainter.faros(self, fp, lit)
+					WorldPainter.faros(ci, fp, lit)
 				"palazzi":
-					WorldPainter.palazzi(self, fp, int(data["seed"]), lit)
+					WorldPainter.palazzi(ci, fp, int(data["seed"]), lit)
 				"coast_fort":
-					WorldPainter.coast_fort(self, fp)
+					WorldPainter.coast_fort(ci, fp)
 				"boccadasse":
-					WorldPainter.boccadasse(self, fp, int(data["seed"]), lit)
+					WorldPainter.boccadasse(ci, fp, int(data["seed"]), lit)
 				"sea_wall":
-					WorldPainter.sea_wall(self, fp)
+					WorldPainter.sea_wall(ci, fp)
 				"lido":
-					WorldPainter.lido(self, fp)
+					WorldPainter.lido(ci, fp)
 				"gozzi":
-					WorldPainter.gozzi(self, fp)
+					WorldPainter.gozzi(ci, fp)
 				"wind_rose":
-					WorldPainter.wind_rose(self, fp)
+					WorldPainter.wind_rose(ci, fp)
 				"cliff":
-					WorldPainter.cliff(self, fp, int(data["seed"]))
+					WorldPainter.cliff(ci, fp, int(data["seed"]))
 				"white_village":
-					WorldPainter.white_village(self, fp, int(data["seed"]), lit)
+					WorldPainter.white_village(ci, fp, int(data["seed"]), lit)
 				"rhino_statue":
-					WorldPainter.rhino_statue(self, fp)
+					WorldPainter.rhino_statue(ci, fp)
 				"striped_lighthouse":
-					WorldPainter.lighthouse(self, fp, lit, true)
+					WorldPainter.lighthouse(ci, fp, lit, true)
 				"citadel":
-					WorldPainter.citadel(self, fp, sign_text)
+					WorldPainter.citadel(ci, fp, sign_text)
 				"hill_fort":
-					WorldPainter.hill_fort(self, fp, int(data["seed"]))
+					WorldPainter.hill_fort(ci, fp, int(data["seed"]))
 				"ore_loader":
-					WorldPainter.ore_loader(self, fp)
+					WorldPainter.ore_loader(ci, fp)
 				"armour_blocks":
-					WorldPainter.armour_blocks(self, fp, int(data["seed"]))
+					WorldPainter.armour_blocks(ci, fp, int(data["seed"]))
 				"white_tower":
-					WorldPainter.white_tower(self, fp)
+					WorldPainter.white_tower(ci, fp)
 				"arcades":
-					WorldPainter.arcades(self, fp, int(data["seed"]))
+					WorldPainter.arcades(ci, fp, int(data["seed"]))
 				"port_cranes":
-					WorldPainter.port_cranes(self, fp, int(data["seed"]))
+					WorldPainter.port_cranes(ci, fp, int(data["seed"]))
 				"sea_fort":
-					WorldPainter.sea_fort(self, fp)
+					WorldPainter.sea_fort(ci, fp)
 				"moored_boats":
-					WorldPainter.moored_boats(self, fp, int(data["seed"]))
+					WorldPainter.moored_boats(ci, fp, int(data["seed"]))
 				_:
-					WorldPainter.house_row(self, fp, int(data["seed"]), sign_text, lit)
+					WorldPainter.house_row(ci, fp, int(data["seed"]), sign_text, lit)
 		"cat":
-			WorldPainter.cat(self, data, _time)
+			WorldPainter.cat(ci, data, _time)
 		"pigeon":
-			WorldPainter.pigeon(self, data, _time)
+			WorldPainter.pigeon(ci, data, _time)
 		"find":
-			WorldPainter.find(self, data["pos"], data["kind"], _time)
+			WorldPainter.find(ci, data[0]["pos"], data[0]["kind"], _time)
 		"kiosk_back":
-			WorldPainter.kiosk_back(self, data["pos"], data["id"] == "fishmonger")
+			WorldPainter.kiosk_back(ci, data["pos"], data["id"] == "fishmonger")
 		"kiosk_front":
-			WorldPainter.kiosk_front(self, data["pos"], data["id"] == "fishmonger", tr("SHOP_%s" % String(data["id"]).to_upper()))
+			WorldPainter.kiosk_front(ci, data["pos"], data["id"] == "fishmonger", tr("SHOP_%s" % String(data["id"]).to_upper()))
 		"lamp":
-			WorldPainter.lamp(self, data, lit)
+			WorldPainter.lamp(ci, data, lit)
 		"cart":
-			WorldPainter.simit_cart(self, data)
+			WorldPainter.simit_cart(ci, data)
 		"sign":
-			WorldPainter.place_sign(self, data["pos"], tr(data["key"]))
+			WorldPainter.place_sign(ci, data["pos"], tr(data["key"]))
 		"way":
-			WorldPainter.way_post(self, data[0]["pos"], data[0]["kind"], tr(data[0]["sign_key"]), data[1], _time)
+			WorldPainter.way_post(ci, data[0]["pos"], data[0]["kind"], tr(data[0]["sign_key"]), data[1], _time)
 		"npc":
 			var st: Dictionary = _npc_state[data["id"]]
 			var arrived: bool = (st["pos"] as Vector2).distance_to(st["target"]) < 0.3
@@ -1271,24 +1388,24 @@ func _draw_item(kind: String, data: Variant, lit: bool) -> void:
 			elif not arrived:
 				face = ((st["target"] as Vector2) - (st["pos"] as Vector2)).normalized()
 			if arrived and st["fishing"] and st["facing"] == "W":
-				WorldPainter.rod_out(self, st["pos"], st["facing"], _time)
-			WorldPainter.person(self, data["frames"], st["pos"], face, float(st["phase"]), not arrived)
+				WorldPainter.rod_out(ci, st["pos"], st["facing"], _time)
+			WorldPainter.person(ci, data["frames"], st["pos"], face, float(st["phase"]), not arrived)
 			if arrived and st["fishing"] and st["facing"] == "E":
-				WorldPainter.rod_out(self, st["pos"], st["facing"], _time)
+				WorldPainter.rod_out(ci, st["pos"], st["facing"], _time)
 			# Anglers fish on in the rain and shopkeepers stand under their awning.
 			if weather() == "rain" and not (arrived and st["fishing"]) and not area.shops.any(func(sh: Dictionary) -> bool: return (sh["pos"] as Vector2).distance_to(st["pos"]) < 2.0):
-				WorldPainter.umbrella(self, st["pos"], hash(data["id"]), float(st["phase"]), not arrived)
+				WorldPainter.umbrella(ci, st["pos"], hash(data["id"]), float(st["phase"]), not arrived)
 		"walker":
 			var at: Dictionary = data[1]
-			WorldPainter.person(self, data[0]["frames"], at["pos"], at["facing"], at["phase"], true)
+			WorldPainter.person(ci, data[0]["frames"], at["pos"], at["facing"], at["phase"], true)
 			if weather() == "rain":
-				WorldPainter.umbrella(self, at["pos"], int(data[0]["palette"]), at["phase"], true)
+				WorldPainter.umbrella(ci, at["pos"], int(data[0]["palette"]), at["phase"], true)
 		"player":
 			# No rod while walking: the angler carries it packed (owner, 2026-11-18).
 			var f := walk.facing if walk.facing.length() > 0.01 else Vector2.DOWN
-			WorldPainter.person(self, _player_frames, walk.pos, f, _walk_phase, _moving)
+			WorldPainter.person(ci, _player_frames, walk.pos, f, _walk_phase, _moving)
 			if weather() == "rain":
-				WorldPainter.umbrella(self, walk.pos, 1, _walk_phase, _moving)
+				WorldPainter.umbrella(ci, walk.pos, 1, _walk_phase, _moving)
 
 
 # ------------------------------------------------------------------ controls

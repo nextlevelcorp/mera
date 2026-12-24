@@ -104,24 +104,12 @@ static func options(database: Dictionary, save: Dictionary) -> Array[Dictionary]
 ## whether it reaches the depth they feed at. With `here` (species ids) only
 ## those of the place count.
 static func good_for(database: Dictionary, k: Dictionary, option: Dictionary, here: Array = []) -> Array[String]:
-	var item := FightSetup.lure_of(database, option["rig"], {"float_bait": option["float_bait"], "lure_id": option["item_id"], "float_depth_m": 99.0})
-	var squid_jig := String(item["hook_pattern"]) == "squid_jig"
+	var item := item_of(database, option)
 	var rows: Array = []
 	for sp: Dictionary in database.get("species", []):
 		if not here.is_empty() and not sp["id"] in here:
 			continue
-		# A squid is landed on a squid jig's pins and a fish on a hook (CatchModel.hook).
-		if bool(sp.get("cephalopod", false)) != squid_jig:
-			continue
-		var food := CatchModel.diet_fit(k, sp, item["imitates"])
-		if food <= float(k["DIET_MISS"]):
-			continue
-		var gape := float(sp["mouth_gape_mm"])
-		var fit := food * CatchModel.band(float(item["length_cm"]), float(k["SIZE_LO"]) * gape / 10.0, float(k["SIZE_HI"]) * gape / 10.0, float(k["SIZE_M"]) * gape / 10.0)
-		if not squid_jig:
-			fit *= CatchModel.band(float(item["hook_gape_mm"]), float(k["GAPE_LO"]) * gape, float(k["GAPE_HI"]) * gape, float(k["GAPE_M"]) * gape)
-		if float(item["run_depth_max_m"]) + float(item.get("call_m", 0.0)) < float(sp["feeding_depth_min_m"]):
-			fit = 0.0
+		var fit := fit_of(k, item, sp)
 		if fit >= GOOD_FOR_FIT:
 			rows.append([fit, rows.size(), String(sp["name_key"])])
 	rows.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0] if a[0] != b[0] else a[1] < b[1])
@@ -129,6 +117,43 @@ static func good_for(database: Dictionary, k: Dictionary, option: Dictionary, he
 	for r: Array in rows:
 		out.append(r[2])
 	return out
+
+
+## The other way round: what to put on for a species, best first, each bait
+## or lure once on the rig that suits it best: [{item_id, name_key, rig, fit}].
+static func best_for(database: Dictionary, k: Dictionary, sp: Dictionary) -> Array[Dictionary]:
+	var best := {}
+	for o: Dictionary in options(database, SaveGame.fresh()):
+		var fit := fit_of(k, item_of(database, o), sp)
+		if fit >= GOOD_FOR_FIT and fit > float((best.get(o["item_id"], {}) as Dictionary).get("fit", 0.0)):
+			best[o["item_id"]] = {"item_id": o["item_id"], "name_key": o["name_key"], "rig": o["rig"], "fit": fit}
+	var out: Array[Dictionary] = []
+	out.assign(best.values())
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["fit"] > b["fit"] if a["fit"] != b["fit"] else String(a["item_id"]) < String(b["item_id"]))
+	return out
+
+
+## An option as it hangs in the water, on as deep a float as it needs.
+static func item_of(database: Dictionary, option: Dictionary) -> Dictionary:
+	return FightSetup.lure_of(database, option["rig"], {"float_bait": option["float_bait"], "lure_id": option["item_id"], "float_depth_m": 99.0})
+
+
+## How well a bait or lure suits a species, 0..1.
+static func fit_of(k: Dictionary, item: Dictionary, sp: Dictionary) -> float:
+	var squid_jig := String(item["hook_pattern"]) == "squid_jig"
+	# A squid is landed on a squid jig's pins and a fish on a hook (CatchModel.hook).
+	if bool(sp.get("cephalopod", false)) != squid_jig:
+		return 0.0
+	var food := CatchModel.diet_fit(k, sp, item["imitates"])
+	if food <= float(k["DIET_MISS"]):
+		return 0.0
+	if float(item["run_depth_max_m"]) + float(item.get("call_m", 0.0)) < float(sp["feeding_depth_min_m"]):
+		return 0.0
+	var gape := float(sp["mouth_gape_mm"])
+	var fit := food * CatchModel.band(float(item["length_cm"]), float(k["SIZE_LO"]) * gape / 10.0, float(k["SIZE_HI"]) * gape / 10.0, float(k["SIZE_M"]) * gape / 10.0)
+	if not squid_jig:
+		fit *= CatchModel.band(float(item["hook_gape_mm"]), float(k["GAPE_LO"]) * gape, float(k["GAPE_HI"]) * gape, float(k["GAPE_M"]) * gape)
+	return fit
 
 
 ## Distance from a point to a polyline, and how far along it (0..1) the
