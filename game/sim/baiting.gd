@@ -120,17 +120,36 @@ static func good_for(database: Dictionary, k: Dictionary, option: Dictionary, he
 
 
 ## The other way round: what to put on for a species, best first, each bait
-## or lure once on the rig that suits it best: [{item_id, name_key, rig, fit}].
+## or lure once on the rig that suits it best: [{item_id, name_key, rig, fit,
+## rank}]. The rank is the fit, less for one that does not get down to the
+## middle of the water the fish feeds in.
 static func best_for(database: Dictionary, k: Dictionary, sp: Dictionary) -> Array[Dictionary]:
 	var best := {}
 	for o: Dictionary in options(database, SaveGame.fresh()):
-		var fit := fit_of(k, item_of(database, o), sp)
-		if fit >= GOOD_FOR_FIT and fit > float((best.get(o["item_id"], {}) as Dictionary).get("fit", 0.0)):
-			best[o["item_id"]] = {"item_id": o["item_id"], "name_key": o["name_key"], "rig": o["rig"], "fit": fit}
+		var item := item_of(database, o)
+		var fit := fit_of(k, item, sp)
+		var shallow := float(sp["feeding_depth_min_m"])
+		var half := maxf(0.5 * (float(sp["feeding_depth_max_m"]) - shallow), 0.5)
+		var rank := fit * lerpf(float(k["BAIT_RANK_SHALLOW"]), 1.0, clampf((float(item["run_depth_max_m"]) + float(item.get("call_m", 0.0)) - shallow) / half, 0.0, 1.0))
+		if fit >= GOOD_FOR_FIT and rank > float((best.get(o["item_id"], {}) as Dictionary).get("rank", 0.0)):
+			best[o["item_id"]] = {"item_id": o["item_id"], "name_key": o["name_key"], "rig": o["rig"], "fit": fit, "rank": rank}
 	var out: Array[Dictionary] = []
 	out.assign(best.values())
-	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["fit"] > b["fit"] if a["fit"] != b["fit"] else String(a["item_id"]) < String(b["item_id"]))
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["rank"] > b["rank"] if a["rank"] != b["rank"] else String(a["item_id"]) < String(b["item_id"]))
 	return out
+
+
+## The first few of best_for, one for each rig before a second for any: ways
+## to fish for it, not three of the same.
+static func ways_for(best: Array[Dictionary], most: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var rest: Array[Dictionary] = []
+	var rigs := {}
+	for b: Dictionary in best:
+		(rest if rigs.has(b["rig"]) else out).append(b)
+		rigs[b["rig"]] = true
+	out.append_array(rest)
+	return out.slice(0, most)
 
 
 ## An option as it hangs in the water, on as deep a float as it needs.

@@ -72,8 +72,8 @@ FISH_STATUS,%s · %s %d m/s,%s · %s %d m/s,%s · %s %d m/s,%s · %s %d m/s
 FISH_RIG_INFO,Lure: %s · longest cast about %.0f m,Yem: %s · en uzak atış yaklaşık %.0f m,Señuelo: %s · lance máximo unos %.0f m,Amostra: %s · lança até cerca de %.0f m
 RIG_WARN_RANGE,Lure outside the rod's casting weight,"Yem, kamışın atış ağırlığının dışında",Señuelo fuera del peso de lance de la caña,Amostra fora do peso de lançamento da cana
 LOG_TITLE,Catch log,Av defteri,Registro de capturas,Diário de capturas
-LOG_ROW,"%s: %d caught · best %.0f cm, %.2f kg · first %s","%s: %d adet · en iyi %.0f cm, %.2f kg · ilk %s","%s: %d capturas · mejor %.0f cm, %.2f kg · primera %s","%s: %d apanhados · melhor %.0f cm, %.2f kg · primeiro %s"
-LOG_EMPTY_ROW,%s: not caught yet,%s: henüz tutulmadı,%s: aún no capturado,%s: ainda não apanhado
+LOG_ROW,"%d caught · best %.0f cm, %.2f kg","%d adet · en iyi %.0f cm, %.2f kg","%d capturas · mejor %.0f cm, %.2f kg","%d apanhados · melhor %.0f cm, %.2f kg"
+LOG_EMPTY_ROW,Not caught yet,Henüz tutulmadı,Aún no capturado,Ainda não apanhado
 SAVE_RESET,Your save could not be read and was reset.,"Kaydın okunamadı, sıfırlandı.",No se pudo leer tu partida; se ha reiniciado.,Não foi possível ler o teu progresso e foi reposto.
 SAVE_MIGRATED,Your save was updated to the new format.,Kaydın yeni biçime güncellendi.,Tu partida se ha actualizado al nuevo formato.,O teu progresso foi atualizado para o novo formato.
 DBG_OPEN,Debug,Debug,Debug,Debug
@@ -501,7 +501,6 @@ FIGHT_MARK_DRAG,drag,fren,freno,travão
 FIGHT_MARK_BREAK,line breaks,misina kopar,se rompe,a linha parte
 FIGHT_MARK_STRAIN,strain,zorlanma,esfuerzo,esforço
 LOG_SEASON_GOAL,This month here: %d of the %d fish in season are not in your log yet,Bu ay burada: %d tür henüz defterinde yok (mevsimi olan %d türden),Este mes aquí: %d de los %d peces de temporada aún no están en tu registro,Este mês aqui: %d dos %d peixes da época ainda não estão no teu diário
-LOG_NOW,%s · best at %s,%s · en iyi: %s,%s · mejor: %s,%s · melhor: %s
 SPOT_MODA,"Moda, Kadıköy","Moda, Kadıköy","Moda, Kadıköy","Moda, Kadıköy"
 POS_MODA_INCIBURNU,İnciburnu lighthouse,İnciburnu Feneri,Faro de İnciburnu,Farol de İnciburnu
 POS_MODA_KOYU,"Moda bay, by the sailing club","Moda Koyu, Deniz Kulübü önü","Bahía de Moda, junto al club náutico","Baía de Moda, junto ao clube de vela"
@@ -619,7 +618,7 @@ SPECIES_BROWN_MEAGRE,Brown meagre,Eşkina,Corvallo,Corvina-preta
 SPECIES_SHI_DRUM,Shi drum,Minekop,Verrugato,Calafate-de-riscas
 SPECIES_BLOTCHED_PICAREL,Blotched picarel,İstrongilos,Chucla,Trombeiro-malhado
 SPECIES_COMMON_PANDORA,Common pandora,Mercan,Breca,Bica
-LOG_RARE_UNKNOWN,◊ ???: a rare fish lives here,◊ ???: burada nadir bir balık yaşıyor,◊ ???: aquí vive un pez raro,◊ ???: vive aqui um peixe raro
+LOG_RARE_UNKNOWN,A rare fish lives here,Burada nadir bir balık yaşıyor,Aquí vive un pez raro,Aqui vive um peixe raro
 FISH_RARE_CATCH,A rare fish: %s!,Nadir bir balık: %s!,¡Un pez raro: %s!,Um peixe raro: %s!
 SPECIES_PAINTED_COMBER,Painted comber,Yazılı hani,Serrano,Serrano
 SPECIES_ROUND_GOBY,Round goby,Kömürcü kaya balığı,Gobio redondo,Caboz-redondo
@@ -1169,3 +1168,14 @@ WHY_WIRE,"The wire leader shows in this water, and %s is wary: fewer of them tak
 DBG_GEAR,Rods: grade %d,Kamış sınıfı: %d,Cañas: grado %d,Canas: grau %d
 PASSAGE_TIP,Biting here now: %s. Put on: %s,Şu an burada çıkan: %s. Tak: %s,Ahora pica aquí: %s. Pon: %s,A picar aqui agora: %s. Põe: %s
 PASSAGE_WAIT,"One moment, getting your tackle ready","Bir dakika, takımın hazırlanıyor","Un momento, preparando tu equipo","Um momento, a preparar o teu material"
+GUIDE_NOW,Now,Şimdi,Ahora,Agora
+GUIDE_HINT,"Tap a fish. Slide along the months and see who comes and goes.","Bir balığa dokun. Ayların üstünde kaydır, kimin gelip kimin gittiğini gör.","Toca un pez. Desliza por los meses y mira quién llega y quién se va.","Toca num peixe. Desliza pelos meses e vê quem chega e quem parte."
+GUIDE_PUT_ON,What to put on,Ne takmalı,Qué ponerle,O que pôr no anzol
+GUIDE_EATS,Eats %s,Yediği: %s,Come %s,Come %s
+GUIDE_DEPTH,%d to %d m deep,%d–%d m derinde,De %d a %d m,De %d a %d m
+WHY_CARD_DEPTH,Depth,Derinlik,Profundidad,Profundidade
+WHY_CARD_FOOD,Food,Yem,Comida,Comida
+WHY_CARD_TIME,Time,Saat,Hora,Hora
+WHY_CARD_SIZE,Size,Boy,Tamaño,Tamanho
+WHY_CARD_LINE,Line,Misina,Hilo,Linha
+GUIDE_KEY,Guide,Rehber,Guía,Guia

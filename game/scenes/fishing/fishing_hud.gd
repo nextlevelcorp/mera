@@ -62,13 +62,17 @@ var result_detail: Label
 var log_panel: Control
 var why_panel: Control
 var why_text: Label
+var why_head: Label
+var why_board: WhyBoard
 var why_button: Button
 var settings_panel: Control
 var settings_button: Button
 var vol_slider: HSlider
 var sens_slider: HSlider
 var flip_check: CheckButton
-var log_text: RichTextLabel
+var log_text: Label          ## how much of the season is still missing
+var log_rows: VBoxContainer   ## a FishRow for each fish of the place
+var log_note: Label
 ## The link challenge's end (Challenge): the score, the rival's and the share key.
 var challenge_panel: Control
 var challenge_label: Label
@@ -363,21 +367,30 @@ func _build_log() -> void:
 	var box := _panel(Vector2(700, 0))
 	log_panel = box.get_parent()
 	log_panel.visible = false
-	box.add_child(UiTheme.header(_plain_label(tr("LOG_TITLE"), 30), func() -> void: log_panel.visible = false))
+	var head := UiTheme.header(_plain_label(tr("LOG_TITLE"), 30), func() -> void: log_panel.visible = false)
+	var guide := Instrument.dress(_button(tr("GUIDE_KEY"), 20, func() -> void: scr.open_guide("")), "fish", UiTheme.SKY, false)
+	head.add_child(guide)
+	head.move_child(guide, 1)
+	box.add_child(head)
+	log_text = _plain_label("", 18)
+	log_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(log_text)
 	# A place has up to a dozen fish: the list scrolls inside the sheet.
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(0, 520)
+	scroll.custom_minimum_size = Vector2(0, 470)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	box.add_child(scroll)
-	log_text = RichTextLabel.new()
-	log_text.bbcode_enabled = true
-	log_text.fit_content = true
-	log_text.scroll_active = false
-	log_text.mouse_filter = Control.MOUSE_FILTER_PASS   # a drag on the words scrolls the list
-	log_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	log_text.add_theme_font_size_override("normal_font_size", 19)
-	log_text.add_theme_font_size_override("bold_font_size", 21)
-	scroll.add_child(log_text)
+	var all := VBoxContainer.new()
+	all.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(all)
+	log_rows = VBoxContainer.new()
+	log_rows.add_theme_constant_override("separation", 4)
+	all.add_child(log_rows)
+	log_note = _plain_label("", 15)
+	log_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	log_note.add_theme_color_override("font_color", UiTheme.INK_SOFT)
+	log_note.mouse_filter = Control.MOUSE_FILTER_PASS
+	all.add_child(log_note)
 
 
 func _build_why() -> void:
@@ -387,12 +400,18 @@ func _build_why() -> void:
 	box.add_child(UiTheme.header(_plain_label(tr("WHY_TITLE"), 30), func() -> void:
 		why_panel.visible = false
 		result_panel.visible = true))
+	why_head = _plain_label("", 20)
+	why_head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(why_head)
+	why_board = WhyBoard.new()
+	why_board.chosen.connect(func(_i: int) -> void: scr._write_why())
+	box.add_child(why_board)
 	why_text = _plain_label("", 18)
 	why_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	why_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	# The reasons can be more than the screen holds: they scroll inside the sheet.
+	# The words can be more than the screen holds: they scroll inside the sheet.
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(0, 520)
+	scroll.custom_minimum_size = Vector2(0, 200)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.add_child(why_text)
 	box.add_child(scroll)
