@@ -62,7 +62,15 @@ jobs:
         run: '"$GODOT" --headless --path game --import'
 
       - name: Unit tests
-        run: '"$GODOT" --headless --path game --script res://tests/run_tests.gd'
+        run: |
+          # The runner counts assertions only: an error in a script ends its
+          # test quietly, so its line in the output fails the job too.
+          set -o pipefail
+          "$GODOT" --headless --path game --script res://tests/run_tests.gd 2>&1 | tee tests.log
+          if grep -n "SCRIPT ERROR\|Parse Error" tests.log; then
+            echo "::error::A script error during the tests (lines above)."
+            exit 1
+          fi
 
       - name: Export web build
         run: |
