@@ -317,7 +317,7 @@ func _draw_tension_bar(size: Vector2) -> void:
 	# What each mark is, in words (proof sprint: the panel's realism critics
 	# want to see the drag and the break point, not guess them).
 	var font := get_theme_default_font()
-	var fs := 17
+	var fs := 20
 	marks.draw_string(font, Vector2(nx - 60, y + h + 33), tr("FIGHT_MARK_DRAG"), HORIZONTAL_ALIGNMENT_CENTER, 120, fs, UiTheme.INK)
 	marks.draw_string(font, Vector2(x + w - 128, y + h + 33), tr("FIGHT_MARK_BREAK"), HORIZONTAL_ALIGNMENT_RIGHT, 128, fs, UiTheme.CORAL_INK)
 	if absf(thr - drag_ratio) > 0.15 and thr < 0.8:   # room for its word between the others

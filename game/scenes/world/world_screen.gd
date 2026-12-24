@@ -769,7 +769,15 @@ func journal_text() -> String:
 	for q: Dictionary in _quests:
 		if Quests.is_active(Profile.save, q["id"]):
 			titles.append(tr(q["title_key"]))
-	return tr("QUEST_JOURNAL") % ", ".join(titles) if not titles.is_empty() else ""
+	return quests_line(titles)
+
+
+## The quests taken here, on the street's card: the first by its name, the
+## others as a number, so the card stays small.
+static func quests_line(titles: Array[String]) -> String:
+	if titles.is_empty():
+		return ""
+	return TranslationServer.translate("QUEST_JOURNAL") % titles[0] + (" +%d" % (titles.size() - 1) if titles.size() > 1 else "")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -1461,7 +1469,7 @@ func _build_hud() -> void:
 	rim.width = 3.0
 	rim.default_color = UiTheme.INK
 	_guide.add_child(rim)
-	_guide_label = UiTheme.chip(_label(18))
+	_guide_label = UiTheme.chip(_label(20))
 	_hud.add_child(_guide)
 	_hud.add_child(_guide_label)
 	# The stick pad under the left thumb.
@@ -1522,12 +1530,12 @@ func _build_hud() -> void:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 4)
 	card.add_child(col)
-	_rank_label = _card_label(col, 18, UiTheme.INK)
+	_rank_label = _card_label(col, 20, UiTheme.INK)
 	_rank_bar = _card_bar(col, UiTheme.APRICOT)
-	_next_goal = _card_label(col, 17, UiTheme.INK)
+	_next_goal = _card_label(col, 20, UiTheme.INK)
 	_goal_bar = _card_bar(col, UiTheme.SEA_GLASS)
-	_unlock_label = _card_label(col, 15, UiTheme.INK_SOFT)
-	_journal = _card_label(col, 15, UiTheme.INK_SOFT)
+	_unlock_label = _card_label(col, 20, UiTheme.INK_SOFT)
+	_journal = _card_label(col, 20, UiTheme.INK_SOFT)
 	_hud.add_child(card)
 	var local := Regulations.species_at(Db.database(), String(Db.record("spot", area.spot_id).get("jurisdiction", "")))
 	_shop = ShopPanel.new()
@@ -1604,7 +1612,7 @@ func _on_pad_input(event: InputEvent) -> void:
 
 ## A square key in the top left row: its sign over its word.
 func _tile(text: String, place: int, glyph: String, tint: Color) -> Button:
-	var b := Instrument.dress(_button(text, UiTheme.fit_size(text, TILE_W - 10.0, 18)), glyph, tint, true)
+	var b := Instrument.dress(_button(text, UiTheme.fit_size(text, TILE_W - 10.0, 20)), glyph, tint, true)
 	b.position = Vector2(16.0 + place * (TILE_W + 8.0), 16.0)
 	b.custom_minimum_size = Vector2(TILE_W, 96.0)
 	_hud.add_child(b)

@@ -87,7 +87,7 @@ func _draw() -> void:
 		b.set_border_width_all(4 if i == open else 2)
 		draw_style_box(b, r)
 		var title := tr(TITLES[KEYS.find(cards[i]["key"])])
-		draw_string(font, r.position + Vector2(6.0, 27.0), title, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 12.0, UiTheme.fit_size(title, r.size.x - 14.0, 18), UiTheme.INK)
+		draw_string(font, r.position + Vector2(6.0, 27.0), title, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 12.0, UiTheme.fit_size(title, r.size.x - 14.0, 20), UiTheme.INK)
 		var pic := Rect2(r.position + Vector2(12.0, 38.0), Vector2(r.size.x - 24.0, 142.0))
 		match cards[i]["key"]:
 			"WHY_DEPTH":
@@ -103,7 +103,7 @@ func _draw() -> void:
 		var pill := Rect2(r.position.x + 12.0, r.end.y - 42.0, r.size.x - 24.0, 30.0)
 		draw_style_box(FishRow._fill(TINTS[mark], 15), pill)
 		_sign(pill.position + Vector2(18.0, 15.0), mark)
-		draw_string(font, pill.position + Vector2(30.0, 21.0), tr(mark), HORIZONTAL_ALIGNMENT_CENTER, pill.size.x - 36.0, 17, UiTheme.INK)
+		draw_string(font, pill.position + Vector2(30.0, 21.0), tr(mark), HORIZONTAL_ALIGNMENT_CENTER, pill.size.x - 36.0, 20, UiTheme.INK)
 
 
 ## The mark as a shape, for whoever does not see the colours apart.
@@ -135,7 +135,7 @@ func _depth(font: Font, r: Rect2, args: Array) -> void:
 	draw_line(Vector2(at.x + 6.0, r.position.y), at, UiTheme.PEARL, 1.5, true)
 	draw_circle(at, 7.0, UiTheme.INK)
 	draw_circle(at, 5.0, UiTheme.APRICOT)
-	draw_string(font, Vector2(r.end.x - 60.0, clampf(at.y - 10.0, r.position.y + 14.0, r.end.y - 4.0)), "%.0f m" % float(args[4]), HORIZONTAL_ALIGNMENT_LEFT, 40.0, 14, UiTheme.PEARL)
+	draw_string(font, Vector2(r.end.x - 68.0, clampf(at.y - 10.0, r.position.y + 14.0, r.end.y - 4.0)), "%.0f m" % float(args[4]), HORIZONTAL_ALIGNMENT_LEFT, 60.0, 20, UiTheme.PEARL)
 
 
 ## args: name, what it eats, what the bait passes for, mark.
@@ -144,7 +144,7 @@ func _food(font: Font, r: Rect2, args: Array) -> void:
 	var long := r.size.x
 	draw_texture_rect(FishPicture.held_by(self, species["id"]), Rect2(Vector2(r.position.x, r.position.y + 42.0), FishPicture.FRAME / FishPicture.FRAME.x * long), false)
 	var want := tr(args[1])
-	draw_multiline_string(font, Vector2(r.position.x - 6.0, r.end.y - 13.0), want, HORIZONTAL_ALIGNMENT_CENTER, r.size.x + 12.0, 14, 2, UiTheme.INK_SOFT)
+	draw_multiline_string(font, Vector2(r.position.x - 6.0, r.end.y - 21.0), want, HORIZONTAL_ALIGNMENT_CENTER, r.size.x + 12.0, 20, 2, UiTheme.INK_SOFT)
 
 
 ## When it feeds: the four times of day, the higher the hungrier.
@@ -174,7 +174,7 @@ func _size(font: Font, r: Rect2, args: Array) -> void:
 	draw_line(c - Vector2(gap * 0.5, 0.0), c - Vector2(gap * 0.5, gap * 0.35), UiTheme.PEARL, 3.0, true)
 	var long := float(args[0]) * k
 	TackleArt.draw_item(self, item_id, Rect2(r.get_center().x - long * 0.5, r.position.y, long, 50.0))
-	draw_string(font, Vector2(r.position.x, r.position.y + 62.0), "%.0f cm" % float(args[0]), HORIZONTAL_ALIGNMENT_RIGHT, r.size.x, 14, UiTheme.INK_SOFT)
+	draw_string(font, Vector2(r.position.x, r.position.y + 62.0), "%.0f cm" % float(args[0]), HORIZONTAL_ALIGNMENT_RIGHT, r.size.x, 20, UiTheme.INK_SOFT)
 
 
 ## args: greatest load, the line's strength, per cent, the drag.

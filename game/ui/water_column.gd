@@ -285,9 +285,9 @@ func _fish(f: Dictionary) -> void:
 
 func _tag(centre: Vector2, text: String, fill: Color, alpha: float) -> void:
 	var font := ThemeDB.fallback_font
-	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
-	_box(Rect2(centre - Vector2(w * 0.5 + 9.0, 13.0), Vector2(w + 18.0, 26.0)), Color(fill, alpha), 13.0)
-	draw_string(font, centre + Vector2(-w * 0.5, 6.5), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(UiTheme.INK, minf(alpha * 1.1, 1.0)))
+	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.LEAST).x
+	_box(Rect2(centre - Vector2(w * 0.5 + 9.0, 14.0), Vector2(w + 18.0, 28.0)), Color(fill, alpha), 14.0)
+	draw_string(font, centre + Vector2(-w * 0.5, 6.5), text, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.LEAST, Color(UiTheme.INK, minf(alpha * 1.1, 1.0)))
 
 
 func _box(r: Rect2, c: Color, radius: float) -> void:

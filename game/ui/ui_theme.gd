@@ -32,6 +32,10 @@ const HUD_TILE := &"HudTile"
 ## A key without a box, for the least of a screen's choices (close, skip).
 const QUIET := &"QuietButton"
 const RADIUS := 14
+## The least size of words: about 11 pixels of a phone 844 wide.
+const LEAST := 20
+## The least height of a key: about 33 pixels there.
+const LEAST_KEY := 60.0
 ## The interface at night: the pearl dims to moonlight, so it does not glare
 ## over a dark sea.
 const NIGHT_DIM := Color(0.80, 0.85, 0.93)

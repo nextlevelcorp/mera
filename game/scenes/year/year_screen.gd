@@ -76,15 +76,15 @@ func _draw_card(b: Button, m: int, tint: Color) -> void:
 	var w := b.size.x
 	var h := b.size.y
 	# A strip of the water it lives in, the fish in it.
-	var pond := Rect2(10, 10, w - 20.0, h - 66.0)
+	var pond := Rect2(10, 10, w - 20.0, h - 72.0)
 	b.draw_style_box(FishRow._fill(tint.lerp(UiTheme.PEARL, 0.35), 12), pond)
 	var long := minf(pond.size.x * 0.78, pond.size.y * 1.9)
 	var pic := Vector2(long, long * 0.5)
 	b.draw_texture_rect(FishPicture.held_by(b, l["species_id"]), Rect2(pond.get_center() - pic * 0.5, pic), false, Color.WHITE if done else Color(UiTheme.INK, 0.42))
 	var word := "%s: %s" % [tr("MONTH_%d" % m).capitalize(), tr(Db.record("species", l["species_id"])["name_key"])]
-	b.draw_string(font, Vector2(12, h - 33.0), word, HORIZONTAL_ALIGNMENT_LEFT, w - 24.0, UiTheme.fit_size(word, w - 26.0, 21), UiTheme.INK)
+	b.draw_string(font, Vector2(12, h - 38.0), word, HORIZONTAL_ALIGNMENT_LEFT, w - 24.0, UiTheme.fit_size(word, w - 26.0, 21), UiTheme.INK)
 	var place := tr(Db.record("spot", l["spot_id"])["name_key"])
-	b.draw_string(font, Vector2(12, h - 12.0), place, HORIZONTAL_ALIGNMENT_LEFT, w - 24.0, UiTheme.fit_size(place, w - 26.0, 16), UiTheme.INK_SOFT)
+	b.draw_string(font, Vector2(12, h - 14.0), place, HORIZONTAL_ALIGNMENT_LEFT, w - 24.0, UiTheme.fit_size(place, w - 26.0, 20), UiTheme.INK_SOFT)
 	if done:
 		var c := Vector2(pond.end.x - 20.0, pond.position.y + 20.0)
 		b.draw_circle(c, 15.0, BoatScreen.GOOD, true, -1.0, true)

@@ -97,6 +97,9 @@ func _init(screen: FishingScreen) -> void:
 	_build_why()
 	_build_settings()
 	_build_challenge()
+	for c: Node in get_children():   # a long word widens a right-hand key inwards
+		if c is Button and (c as Button).anchor_left == 1.0:
+			(c as Button).grow_horizontal = Control.GROW_DIRECTION_BEGIN
 
 
 func _build_hud() -> void:
@@ -111,7 +114,7 @@ func _build_hud() -> void:
 	# Motion status: in the settings sheet (2026-12-12: less on the screen),
 	# shown only where the browser can send motion and it is not on yet. A
 	# tap on it (like any tap) lets iPhone Safari ask for permission.
-	motion_chip = _button("", 16, func() -> void:
+	motion_chip = _button("", 20, func() -> void:
 		if scr._motion:
 			scr._motion.request_permission())
 	motion_chip.anchor_left = 1.0
@@ -263,7 +266,7 @@ func _build_hud() -> void:
 	_tile(drift_button, 128.0, "drift", UiTheme.SEA_GLASS)
 	drift_button.offset_left += TILE_W + 8.0
 	drift_button.offset_right += TILE_W + 8.0 + 8.0
-	drift_button.add_theme_font_size_override("font_size", mini(UiTheme.fit_size(tr("FISH_GIVE_LINE"), TILE_W, 18), UiTheme.fit_size(tr("FISH_GIVE_LINE_ON"), TILE_W, 18)))
+	drift_button.add_theme_font_size_override("font_size", mini(UiTheme.fit_size(tr("FISH_GIVE_LINE"), TILE_W, 20), UiTheme.fit_size(tr("FISH_GIVE_LINE_ON"), TILE_W, 20)))
 	drift_button.visible = false
 	add_child(drift_button)
 
@@ -307,7 +310,7 @@ func _build_rig_panel() -> void:
 	box.add_child(bait_cycle)
 	leader_key = _button("", 22, func() -> void: scr.switch_leader())
 	box.add_child(leader_key)
-	rig_label = _plain_label("", 18)
+	rig_label = _plain_label("", 20)
 	rig_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rig_label.add_theme_color_override("font_color", UiTheme.INK_SOFT)
 	box.add_child(rig_label)
@@ -385,7 +388,7 @@ func _build_log() -> void:
 	head.add_child(guide)
 	head.move_child(guide, 1)
 	box.add_child(head)
-	log_text = _plain_label("", 18)
+	log_text = _plain_label("", 20)
 	log_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(log_text)
 	# A place has up to a dozen fish: the list scrolls inside the sheet.
@@ -399,7 +402,7 @@ func _build_log() -> void:
 	log_rows = VBoxContainer.new()
 	log_rows.add_theme_constant_override("separation", 4)
 	all.add_child(log_rows)
-	log_note = _plain_label("", 15)
+	log_note = _plain_label("", 20)
 	log_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	log_note.add_theme_color_override("font_color", UiTheme.INK_SOFT)
 	log_note.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -419,7 +422,7 @@ func _build_why() -> void:
 	why_board = WhyBoard.new()
 	why_board.chosen.connect(func(_i: int) -> void: scr._write_why())
 	box.add_child(why_board)
-	why_text = _plain_label("", 18)
+	why_text = _plain_label("", 20)
 	why_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	why_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	# The words can be more than the screen holds: they scroll inside the sheet.
@@ -454,7 +457,7 @@ func _build_settings() -> void:
 	sens_slider = _slider(0.5, 2.0, 0.1, func(v: float) -> void: scr._change_setting("motion_sens", v))
 	box.add_child(sens_slider)
 	# Live view of what the phone reports, so a wrong reading can be seen.
-	mon_label = _plain_label("", 16)
+	mon_label = _plain_label("", 20)
 	mon_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	mon_label.add_theme_color_override("font_color", UiTheme.INK_SOFT)
 	box.add_child(mon_label)
@@ -470,7 +473,7 @@ func _build_settings() -> void:
 	mon_jig.custom_minimum_size = Vector2(0, 12)
 	box.add_child(mon_jig)
 	box.add_child(_button(tr("SET_RECENTER"), 20, func() -> void: scr._gesture.calibrated = false))
-	var help := _plain_label(tr("SET_MOTION_HELP"), 15)
+	var help := _plain_label(tr("SET_MOTION_HELP"), 20)
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	help.add_theme_color_override("font_color", UiTheme.INK_SOFT)
 	box.add_child(help)
@@ -579,7 +582,7 @@ func _place_bottom(control: Control, right_side: bool, control_size: Vector2, dx
 ## A square key in the left column, y px down: its sign over its word.
 func _tile(button: Button, y: float, glyph: String, tint: Color) -> void:
 	Instrument.dress(button, glyph, tint, true)
-	button.add_theme_font_size_override("font_size", UiTheme.fit_size(button.text, TILE_W - 10.0, 18))
+	button.add_theme_font_size_override("font_size", UiTheme.fit_size(button.text, TILE_W - 10.0, 20))
 	button.offset_left = 16.0
 	button.offset_right = 16.0 + TILE_W
 	button.offset_top = y

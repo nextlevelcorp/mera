@@ -80,7 +80,7 @@ func _init() -> void:
 	_leader.offset_bottom = -24.0
 	_leader.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_leader.focus_mode = Control.FOCUS_NONE
-	_leader.add_theme_font_size_override("font_size", 17)
+	_leader.add_theme_font_size_override("font_size", 20)
 	_leader.pressed.connect(func() -> void: leader_pressed.emit())
 	add_child(_leader)
 	_tabs = HBoxContainer.new()
@@ -193,7 +193,7 @@ func _card(o: Dictionary, current: bool) -> Button:
 	var words := RichTextLabel.new()
 	words.bbcode_enabled = true
 	words.scroll_active = false
-	words.add_theme_font_size_override("normal_font_size", 19)
+	words.add_theme_font_size_override("normal_font_size", 20)
 	words.add_theme_font_size_override("bold_font_size", 22)
 	var soft := UiTheme.INK_SOFT.to_html(false)
 	var suited := Baiting.good_for(Db.database(), Db.constants(), o, here)

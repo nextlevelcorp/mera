@@ -239,7 +239,7 @@ func _tackle() -> void:
 	draw_dashed_line(end, mark - Vector2(76.0, 0.0), Color(1, 1, 1, 0.28), 1.5, 8.0)
 	_box(Rect2(mark - Vector2(76.0, 15.0), Vector2(66.0, 30.0)), UiTheme.PEARL, 9.0)
 	draw_colored_polygon([mark, mark + Vector2(-11.0, -9.0), mark + Vector2(-11.0, 9.0)], UiTheme.PEARL)
-	draw_string(ThemeDB.fallback_font, mark + Vector2(-76.0, 6.5), "%d m" % roundi(sea.bait_m), HORIZONTAL_ALIGNMENT_CENTER, 66.0, 18, UiTheme.INK)
+	draw_string(ThemeDB.fallback_font, mark + Vector2(-76.0, 6.5), "%d m" % roundi(sea.bait_m), HORIZONTAL_ALIGNMENT_CENTER, 66.0, 20, UiTheme.INK)
 
 
 ## The bait hanging from the line's end: a sabiki as its flies up the line

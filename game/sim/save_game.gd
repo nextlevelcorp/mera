@@ -201,7 +201,10 @@ static func apply_result(save: Dictionary, result: Dictionary, date: String) -> 
 	stats["casts"] = int(stats["casts"]) + int(result["casts"])
 	stats["fish_landed"] = int(stats["fish_landed"]) + (result["catches"] as Array).size()
 	stats["lures_lost"] = int(stats["lures_lost"]) + (result["lost"] as Array).size()
-	stats["fish_lost"] = int(stats["fish_lost"]) + (result["events"] as Array).size() - (result["catches"] as Array).size()
+	# A fight is one event; the catches hold a sabiki's extra fish too. From
+	# zero up: a save from before 2026-12-24 can hold a negative count.
+	var lost := (result["events"] as Array).filter(func(e: Dictionary) -> bool: return e["type"] != FightSim.OUTCOME_LANDED)
+	stats["fish_lost"] = maxi(int(stats["fish_lost"]), 0) + lost.size()
 	stats["play_s"] = int(stats["play_s"]) + int(float(result["time_s"]))
 
 

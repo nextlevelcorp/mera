@@ -302,7 +302,7 @@ static func dress(key: Button, glyph_name: String, own_tint: Color, tile: bool) 
 static func back_key(on_press: Callable) -> Button:
 	var b := Button.new()
 	b.text = TranslationServer.translate("PROTO_BACK")
-	b.add_theme_font_size_override("font_size", 18)
+	b.add_theme_font_size_override("font_size", 20)
 	b.position = Vector2(16, 16)
 	b.custom_minimum_size = Vector2(104, 96)
 	b.pressed.connect(on_press)
