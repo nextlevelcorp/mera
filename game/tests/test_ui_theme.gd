@@ -75,3 +75,11 @@ func test_the_cast_key_is_the_primary_one() -> void:
 	assert_eq(scr._ui.main_button.theme_type_variation, UiTheme.PRIMARY, "Cast stands out")
 	assert_true(scr._ui.main_button.custom_minimum_size.y >= FishingHud.TOUCH_MIN * 0.8, "and is big enough for a thumb")
 	scr.free()
+
+
+func test_a_pressed_tile_does_not_grow() -> void:
+	UiTheme.install()
+	var t := ThemeDB.get_default_theme()
+	var up := t.get_stylebox(&"normal", UiTheme.HUD_TILE).get_minimum_size().y
+	for state: StringName in [&"pressed", &"hover_pressed"]:
+		assert_true(t.get_stylebox(state, UiTheme.HUD_TILE).get_minimum_size().y <= up + 4.0, "%s: %.0f px, up %.0f" % [state, t.get_stylebox(state, UiTheme.HUD_TILE).get_minimum_size().y, up])

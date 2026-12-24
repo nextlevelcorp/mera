@@ -17,6 +17,7 @@ signal spot_chosen(spot_id: String)
 
 const PANEL_W := 372.0
 const GOOD := Color("4f9d7c")
+const ABOARD_S := 0.9        ## a landed fish on its way into the boat
 
 var lesson := {}
 var water: BoatWater
@@ -36,6 +37,8 @@ var _hint: Label
 var _hint_left_s := 0.0
 var _sound: SoundDirector
 var _paused := false
+var _aboard := {}            ## that fish: {left_s, species_id, length_cm}; no key answers meanwhile
+var _shown := {}             ## water.known as the marks were last drawn
 var _last_m := 0.0
 var _was := {}               ## the fight's signs a moment ago, for the splashes
 
@@ -51,7 +54,9 @@ func _init(a_lesson: Dictionary, a_slot: String = "day", seed_value: int = 1) ->
 	view.show_sea(water)
 	view.lowered.connect(func(metres: float) -> void: water.lower_to(metres))
 	add_child(view)
-	add_child(Instrument.back_key(func() -> void: closed.emit()))
+	add_child(Instrument.back_key(func() -> void:
+		if _aboard.is_empty():
+			closed.emit()))
 	var guide := Button.new()
 	guide.text = tr("GUIDE_KEY")
 	guide.add_theme_font_size_override("font_size", 18)
@@ -253,7 +258,7 @@ func pause(on: bool) -> void:
 
 
 func pick_slot(s: String) -> void:
-	if fight != null or s == water.slot:
+	if _busy() or s == water.slot:
 		return
 	water.set_slot(s)
 	view.show_sea(water)
@@ -262,7 +267,7 @@ func pick_slot(s: String) -> void:
 
 
 func pick_bait(i: int) -> void:
-	if fight != null:
+	if _busy():
 		return
 	water.set_option(offers[i])
 	if water.want_m == 0.0:
@@ -287,10 +292,15 @@ func show_answers() -> void:
 			break
 
 
+## A fish is on the line or on its way into the boat.
+func _busy() -> bool:
+	return fight != null or not _aboard.is_empty()
+
+
 ## The round key goes down: a strike, or in a fight the pull.
 func press() -> void:
 	held = true
-	if fight != null or card != null or water.option.is_empty():
+	if _busy() or card != null or water.option.is_empty():
 		return
 	hook = water.strike()
 	if hook.is_empty():
@@ -315,12 +325,15 @@ func _process(delta: float) -> void:
 			_say("LESSON_WAIT" if not water.option.is_empty() else "LESSON_PICK_BAIT", 0.0)
 	if fight != null:
 		_step_fight(delta)
+	elif not _aboard.is_empty():
+		_aboard["left_s"] = float(_aboard["left_s"]) - delta
+		if float(_aboard["left_s"]) <= 0.0:
+			_take_aboard()
 	elif card == null:
-		var knew := water.known.duplicate()
 		water.advance(delta)
 		_hear()
-		if water.known != knew:
-			refresh()
+	if water.known != _shown:
+		refresh()
 	_deep.text = "%d m" % roundi(water.want_m) if water.want_m > 0.0 else ""
 	_key.queue_redraw()
 
@@ -340,7 +353,7 @@ func _hear() -> void:
 				if e["species_id"] == lesson["species_id"]:
 					_hint_with(tr("LESSON_%s" % String(e["reason"]).to_upper()) % its, 5.0)
 	water.events.clear()
-	if water.known["depth"] == "wrong" and _hint_left_s <= 0.0:
+	if water.phase == BoatWater.FISHING and water.known["depth"] == "wrong" and _hint_left_s <= 0.0:
 		_hint_with(tr("LESSON_DEEPER" if water.depth_way > 0 else "LESSON_HIGHER") % its, 4.0)
 
 
@@ -359,26 +372,29 @@ func _step_fight(delta: float) -> void:
 		return
 	_sound.set_reel(0.0, false)
 	_sound.set_tension(0.0)
-	var its: bool = hook["species_id"] == lesson["species_id"]
 	var landed := fight.sim.outcome == FightSim.OUTCOME_LANDED
-	var length := float((water.fight_context(hook)["play"] as Dictionary)["fish_length_cm"])
 	fight = null
 	view.fight = {}
 	held = false
 	if landed:
+		_aboard = {"left_s": ABOARD_S, "species_id": hook["species_id"], "length_cm": float((water.fight_context(hook)["play"] as Dictionary)["fish_length_cm"])}
 		view.landed_s = 0.0
 		_sound.play("splash_heavy", -8.0)
-		await get_tree().create_timer(0.9).timeout
-		view.landed_s = -1.0
-	else:
-		_hint_with(tr(FightSim.outcome_key(String(hud["outcome"]), hud)), 4.0)
-	if landed and its:
-		learn(length)
 		return
-	if landed:
-		_hint_with(tr("LESSON_OTHER") % [tr(water.species(hook["species_id"])["name_key"]), tr(water.species(lesson["species_id"])["name_key"])], 5.0)
+	_hint_with(tr(FightSim.outcome_key(String(hud["outcome"]), hud)), 4.0)
 	water.go_on()
-	refresh()
+
+
+## The landed fish is in the boat: the lesson's end, or back in the water.
+func _take_aboard() -> void:
+	var got := _aboard
+	_aboard = {}
+	view.landed_s = -1.0
+	if got["species_id"] == lesson["species_id"]:
+		learn(got["length_cm"])
+		return
+	_hint_with(tr("LESSON_OTHER") % [tr(water.species(got["species_id"])["name_key"]), tr(water.species(lesson["species_id"])["name_key"])], 5.0)
+	water.go_on()
 
 
 ## The month's fish is in the boat: the lesson is learnt, and paid once.
@@ -392,6 +408,7 @@ func learn(length_cm: float) -> void:
 
 
 func refresh() -> void:
+	_shown = water.known.duplicate()
 	for b: Button in _skies.values() + _baits:
 		b.queue_redraw()
 	for about: String in _marks:

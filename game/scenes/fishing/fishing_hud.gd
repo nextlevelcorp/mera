@@ -256,19 +256,28 @@ func _build_hud() -> void:
 	anchor_button.visible = false
 	add_child(boat_button)
 	add_child(anchor_button)
-	# A float's line given out to the current (FloatDrift): the wait's key in
-	# the boat key's place, top right; the left is the reel's.
+	# A float's line given out to the current (FloatDrift): beside the key
+	# that takes it in; the right side is the cast card's.
 	drift_button = _button(tr("FISH_GIVE_LINE"), 22, func() -> void: scr.toggle_give_line())
 	drift_button.toggle_mode = true
-	drift_button.anchor_left = 1.0
-	drift_button.anchor_right = 1.0
-	drift_button.offset_left = -296.0
-	drift_button.offset_right = -16.0
-	drift_button.offset_top = 262.0
-	drift_button.offset_bottom = 262.0 + TOUCH_MIN
-	Instrument.dress(drift_button, "drift", UiTheme.SEA_GLASS, false)
+	_tile(drift_button, 128.0, "drift", UiTheme.SEA_GLASS)
+	drift_button.offset_left += TILE_W + 8.0
+	drift_button.offset_right += TILE_W + 8.0 + 8.0
+	drift_button.add_theme_font_size_override("font_size", mini(UiTheme.fit_size(tr("FISH_GIVE_LINE"), TILE_W, 18), UiTheme.fit_size(tr("FISH_GIVE_LINE_ON"), TILE_W, 18)))
 	drift_button.visible = false
 	add_child(drift_button)
+
+
+## Words in the middle column: a line too long for the room between the keys
+## and the cast card takes two.
+func say(label: Label, text: String) -> void:
+	if label.text == text:
+		return
+	label.text = text
+	var room := maxf(size.x, 1280.0) - 2.0 * (CastCard.OPEN.x + 32.0)
+	var wide := label.get_theme_font("font").get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x + label.get_theme_stylebox("normal").get_minimum_size().x
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wide > room else TextServer.AUTOWRAP_OFF
+	label.custom_minimum_size.x = room if wide > room else 0.0
 
 
 func _build_rig_panel() -> void:

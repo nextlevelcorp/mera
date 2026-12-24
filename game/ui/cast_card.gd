@@ -37,7 +37,7 @@ func _init() -> void:
 ## A new cast: ctx is the wait's context.
 func set_cast(ctx: Dictionary, save: Dictionary) -> void:
 	_ctx = ctx
-	check = CastCheck.pick(Db.database(), Db.constants(), ctx, save)
+	check = CastCheck.pick(Db.database(), Db.constants(), ctx, save, func(o: Dictionary) -> bool: return Db.opens_at(save, o["rig"], o["item_id"]) > 0)
 	_sp = Db.record("species", check["species_id"]) if not check.is_empty() else {}
 	where = ""
 	_drawn_m = -1.0
@@ -104,8 +104,18 @@ func line() -> String:
 		"CHECK_HOUR":
 			return tr(key) % tr("SLOT_%s" % String(check["best_slot"]).to_upper())
 		"CHECK_BAIT":
-			return tr(key) % tr((check["better"] as Dictionary).get("name_key", "FISH_BAIT"))
+			return tr(key) % _short((check["better"] as Dictionary).get("name_key", "FISH_BAIT"))
+		"CHECK_OFF_BED":
+			var better: Dictionary = check["better"]
+			var name_key: String = better.get("name_key", "RIG_SHORT_FLOAT")
+			return tr(key) % (_short(name_key) + (" (%s)" % tr("RIG_SHORT_FLOAT") if better.get("rig", "") == "float" else ""))   # the same bait, on another rig
 	return tr(key)
+
+
+## A bait's name without what stands in brackets or after a comma: the foot
+## has three short lines.
+func _short(name_key: String) -> String:
+	return tr(name_key).get_slice(",", 0).get_slice(" (", 0)
 
 
 ## The water from the surface to the bed, the layer the fish feeds in, and

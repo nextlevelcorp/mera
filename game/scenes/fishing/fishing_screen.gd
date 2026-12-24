@@ -2094,7 +2094,7 @@ func result() -> Dictionary:
 
 
 func _toast(text: String, seconds: float) -> void:
-	_ui.toast_label.text = text
+	_ui.say(_ui.toast_label, text)
 	_toast_s = seconds
 	_ui.toast_label.visible = true
 
@@ -2342,11 +2342,12 @@ func _update_texts() -> void:
 	match phase:
 		Phase.WAIT:
 			_ui.distance_label.text = "%.1f m" % float(_wait_state.get("lure_distance_m", 0.0))
-			_ui.depth_label.text = tr("WAIT_HUD") % [float(_wait_state.get("depth_m", 0.0)), float(_wait_state.get("water_depth_m", 0.0)), float(_wait_state.get("retrieve_ms", 0.0))]
+			var at := tr("WAIT_HUD") % [float(_wait_state.get("depth_m", 0.0)), float(_wait_state.get("water_depth_m", 0.0)), float(_wait_state.get("retrieve_ms", 0.0))]
 			if _wait_state.get("boat", false):
-				_ui.depth_label.text += " · " + tr("BOAT_DRIFT_HUD") % [float(_wait_state.get("drift_ms", 0.0)), float(_wait_state.get("drift_m", 0.0))]
+				at += "\n" + tr("BOAT_DRIFT_HUD") % [float(_wait_state.get("drift_ms", 0.0)), float(_wait_state.get("drift_m", 0.0))]
 			elif float(_wait_state.get("float_drift_ms", 0.0)) > 0.0 and (_give_line or float(_wait_state.get("float_drift_m", 0.0)) > 0.0):
-				_ui.depth_label.text += " · " + tr("FLOAT_DRIFT_HUD") % [float(_wait_state["float_drift_ms"]), float(_wait_state.get("float_drift_m", 0.0))]
+				at += "\n" + tr("FLOAT_DRIFT_HUD") % [float(_wait_state["float_drift_ms"]), float(_wait_state.get("float_drift_m", 0.0))]
+			_ui.say(_ui.depth_label, at)
 		Phase.FIGHT:
 			_ui.tension_label.text = "%.2f / %.2f kg" % [_hud["tension_kg"], _hud["line_strength_kg"]]
 			var landing: bool = _hud["in_landing"]

@@ -16,10 +16,12 @@ const LAYER_STEPS := 40
 ## The fish to talk about, for a CatchModel context: the likeliest one here
 ## now that this bait suits; else the one it would suit at a better hour,
 ## because the bait says what the angler is after; else the likeliest one here
-## now, and the bait is wrong. {species_id, hour, bait
-## (true when right), best_slot, better (Baiting.best_for's entry, one in the
-## bag first)}, or {} when nothing of the place feeds this month.
-static func pick(db: Dictionary, k: Dictionary, ctx: Dictionary, save: Dictionary) -> Dictionary:
+## now that something open to the player suits, and the bait is wrong.
+## {species_id, hour, bait (true when right), best_slot, better (Baiting.best_for's
+## entry, one in the bag first; for a bait on the bed that suits, what fishes
+## higher; {} when there is none)}, or {} when nothing of the place feeds this
+## month. closed(option) -> bool: what a level still closes.
+static func pick(db: Dictionary, k: Dictionary, ctx: Dictionary, save: Dictionary, closed := Callable()) -> Dictionary:
 	var cond: Dictionary = ctx["conditions"]
 	var month := int(cond["month"])
 	var item: Dictionary = (ctx["lure"] as Dictionary).duplicate()
@@ -30,6 +32,7 @@ static func pick(db: Dictionary, k: Dictionary, ctx: Dictionary, save: Dictionar
 		deep = maxf(deep, float(p["depth_m"]))
 	var other := {}
 	var later := {}
+	var on_bed := Presentation.is_bottom(item)
 	var later_chance := float(k["ALMANAC_SOME"])
 	for row: Dictionary in Almanac.today(db, k, ctx["spot"], month, cond["slot"], cond.get("weather", "clear"))["species"]:
 		var sp := _species(db, row["species_id"])
@@ -38,16 +41,18 @@ static func pick(db: Dictionary, k: Dictionary, ctx: Dictionary, save: Dictionar
 		var suits := Baiting.fit_of(k, item, sp) >= Baiting.GOOD_FOR_FIT
 		if float(row["chance"]) >= float(k["ALMANAC_SOME"]):
 			if suits:
-				return _of(db, k, sp, row, save, true, true)
+				return _of(db, k, sp, row, save, true, true, on_bed, closed)
 			if other.is_empty():
-				other = _of(db, k, sp, row, save, true, false)
+				other = _of(db, k, sp, row, save, true, false, false, closed)
+				if (other["better"] as Dictionary).is_empty():
+					other = {}   # nothing the player can put on yet: another fish
 		elif suits:
 			for e: Dictionary in ctx["spot"]["species"]:
 				if e["species_id"] == sp["id"]:
 					var chance := Almanac.chance_of(k, e, sp, month, {"slot": row["best_slot"], "weather": "clear"})
 					if chance >= later_chance:
 						later_chance = chance
-						later = _of(db, k, sp, row, save, false, true)
+						later = _of(db, k, sp, row, save, false, true, on_bed, closed)
 	return other if later.is_empty() else later
 
 
@@ -91,14 +96,15 @@ static func say(check: Dictionary, lure: Dictionary, where: String) -> String:
 	if Presentation.is_float(lure):
 		return "CHECK_FLOAT_DEEPER" if where == "deeper" else "CHECK_FLOAT_HIGHER"
 	if Presentation.is_bottom(lure):
-		return "CHECK_BAIT"   # it lies on the bed and stays there
+		return "CHECK_OFF_BED"   # the bait stays on the bed, and the fish feeds above it
 	if float(lure["sink_rate_m_per_s"]) > 0.0:
 		return "CHECK_SINK" if where == "deeper" else "CHECK_REEL_UP"
 	return "CHECK_FASTER" if where == "deeper" else "CHECK_SLOWER"
 
 
-static func _of(db: Dictionary, k: Dictionary, sp: Dictionary, row: Dictionary, save: Dictionary, hour: bool, bait: bool) -> Dictionary:
-	var best := Baiting.best_for(db, k, sp)
+static func _of(db: Dictionary, k: Dictionary, sp: Dictionary, row: Dictionary, save: Dictionary, hour: bool, bait: bool, off_bed: bool, closed: Callable) -> Dictionary:
+	var best := Baiting.best_for(db, k, sp, func(o: Dictionary) -> bool:
+		return (off_bed and o["rig"] == Presentation.BOTTOM) or (closed.is_valid() and closed.call(o)))
 	var better: Dictionary = best[0] if not best.is_empty() else {}
 	var have := {}
 	for o: Dictionary in Baiting.options(db, save):

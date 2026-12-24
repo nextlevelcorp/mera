@@ -1207,6 +1207,7 @@ LESSON_TRY,Try it for real: %s,Gerçekten dene: %s,Pruébalo de verdad: %s,Exper
 LESSON_BACK,Back to the year,Yıla dön,Volver al año,Voltar ao ano
 CHECK_HOUR,It feeds little now. Its best hour: %s,Bu saatte az yiyor. En iyi saati: %s,Ahora come poco. Su mejor hora: %s,Agora come pouco. A melhor hora: %s
 CHECK_BAIT,Not with this. Try: %s,Bununla olmaz. Dene: %s,Con esto no. Prueba: %s,Com isto não. Experimenta: %s
+CHECK_OFF_BED,It feeds higher up. Try: %s,Daha yukarıda yiyor. Dene: %s,Come más arriba. Prueba: %s,Come mais acima. Usa: %s
 CHECK_FARTHER,The water here is too shallow for it. Cast farther.,Burası ona sığ. Daha uzağa at.,Aquí hay poca agua para él. Lanza más lejos.,Aqui há pouca água para ele. Lança mais longe.
 CHECK_SINK,It lies deeper. Let the bait sink.,Daha derinde. Bırak batsın.,Está más abajo. Deja que baje.,Está mais fundo. Deixa descer.
 CHECK_REEL_UP,It lies higher up. Turn the reel.,Daha yukarıda. Makarayı çevir.,Está más arriba. Gira el carrete.,Está mais acima. Roda o carreto.

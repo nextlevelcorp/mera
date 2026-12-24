@@ -122,10 +122,13 @@ static func good_for(database: Dictionary, k: Dictionary, option: Dictionary, he
 ## The other way round: what to put on for a species, best first, each bait
 ## or lure once on the rig that suits it best: [{item_id, name_key, rig, fit,
 ## rank}]. The rank is the fit, less for one that does not get down to the
-## middle of the water the fish feeds in.
-static func best_for(database: Dictionary, k: Dictionary, sp: Dictionary) -> Array[Dictionary]:
+## middle of the water the fish feeds in. leave_out(option) -> bool drops
+## some (what a level still closes).
+static func best_for(database: Dictionary, k: Dictionary, sp: Dictionary, leave_out := Callable()) -> Array[Dictionary]:
 	var best := {}
 	for o: Dictionary in options(database, SaveGame.fresh()):
+		if leave_out.is_valid() and leave_out.call(o):
+			continue
 		var item := item_of(database, o)
 		var fit := fit_of(k, item, sp)
 		var shallow := float(sp["feeding_depth_min_m"])
