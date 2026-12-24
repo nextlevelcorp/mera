@@ -6,12 +6,13 @@ extends RefCounted
 ## and session counters, from version 3 the best score of today's water,
 ## from version 4 the days fished (Streak), from version 5 the wall of
 ## records: the named big fish, what was heard of them and which were landed
-## (Legends), and from version 6 the hut's tank (Hut) and what was picked up
-## along the shore (ShoreFinds; data_model.md 12).
+## (Legends), from version 6 the hut's tank (Hut) and what was picked up
+## along the shore (ShoreFinds), and from version 7 the fish kept today, for
+## the day's limit (DayLimits; data_model.md 12).
 ## Pure functions: reading and writing the file is SaveFile's job, so the
 ## migration and record rules are unit-tested headless.
 
-const VERSION := 6
+const VERSION := 7
 
 ## The languages of the string table, each by its own name.
 const LANGUAGES := {"en": "English", "tr": "Türkçe", "es": "Español", "pt": "Português"}
@@ -27,7 +28,7 @@ static func fresh() -> Dictionary:
 		"version": VERSION, "revision": 0, "log": {}, "last_rig": "lrf", "last_position": "", "settings": default_settings(),
 		"inventory": {"items": []}, "money": 0, "stats": default_stats(), "daily": {},
 		"days": {"last": "", "streak": 0, "best": 0, "total": 0}, "wall": {"legends": {}},
-		"hut": {"tank": []}, "finds": ShoreFinds.none(),
+		"hut": {"tank": []}, "finds": ShoreFinds.none(), "day_catch": [],
 	}
 
 
@@ -128,6 +129,14 @@ static func is_valid(d: Dictionary) -> bool:
 	var finds: Variant = d.get("finds")
 	if typeof(finds) != TYPE_DICTIONARY or typeof((finds as Dictionary).get("taken")) != TYPE_DICTIONARY or typeof((finds as Dictionary).get("counts")) != TYPE_DICTIONARY:
 		return false
+	if typeof(d.get("day_catch")) != TYPE_ARRAY:
+		return false
+	for f: Variant in d["day_catch"]:
+		if typeof(f) != TYPE_DICTIONARY or typeof((f as Dictionary).get("species_id")) != TYPE_STRING or typeof((f as Dictionary).get("position_id")) != TYPE_STRING:
+			return false
+		for key: String in ["weight_kg", "at_s"]:
+			if typeof((f as Dictionary).get(key)) not in [TYPE_INT, TYPE_FLOAT]:
+				return false
 	for id: Variant in d["log"]:
 		var e: Variant = d["log"][id]
 		if typeof(e) != TYPE_DICTIONARY:
@@ -196,17 +205,23 @@ static func _migrate(d: Dictionary, from_version: int) -> Dictionary:
 		out["hut"] = {"tank": []}
 	if typeof(out.get("finds")) != TYPE_DICTIONARY:
 		out["finds"] = ShoreFinds.none()
+	# Version 6 to 7 (2026-12-24): the fish kept today, none known.
+	if not out.has("day_catch"):
+		out["day_catch"] = []
 	out["version"] = VERSION
 	return out
 
 
 ## Moves a finished session (Game's FishingResult) into the save: kept fish
-## go to the bag, the counters rise. date: "YYYY-MM-DD" from the caller.
+## go to the bag and count for the day's limit, the counters rise. date:
+## "YYYY-MM-DD" from the caller.
 static func apply_result(save: Dictionary, result: Dictionary, date: String) -> void:
 	var stats: Dictionary = save["stats"]
 	for c: Dictionary in result["catches"]:
 		if c.get("kept", false):
 			Inventory.add_fish(save, c["species_id"], float(c["length_cm"]), float(c["weight_kg"]), date)
+			if c.has("at_s"):
+				save["day_catch"].append({"species_id": c["species_id"], "weight_kg": c["weight_kg"], "at_s": c["at_s"], "position_id": c["position_id"]})
 	stats["casts"] = int(stats["casts"]) + int(result["casts"])
 	stats["fish_landed"] = int(stats["fish_landed"]) + (result["catches"] as Array).size()
 	stats["lures_lost"] = int(stats["lures_lost"]) + (result["lost"] as Array).size()

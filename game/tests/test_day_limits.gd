@@ -1,9 +1,10 @@
 extends "res://tests/test_base.gd"
 ## How much an angler may keep in a day (2026-12-24): each country's own rule,
 ## read in its official text, holds on the fish kept today; what is over it
-## goes back in the sea. The fish kept are counted without anything new in
-## the save.
+## goes back in the sea. The save remembers the fish kept today, so one that
+## was sold still counts when the game is opened again.
 
+const FILE := "user://test_day_limits.json"
 const SIZES := {"tr_national": "galata_bridge", "es_andalusia": "maro", "it_national": "genova_corso_italia", "pt_national": "sesimbra_port",
 	"gr_national": "patras_port", "es_canarias": "gomera_port", "fr_atlantic": "saint_malo", "fr_martinique": "anses_arlet"}
 
@@ -136,27 +137,94 @@ func test_the_day_is_the_places_own() -> void:
 	assert_eq(DayLimits.of_day(Db.database(), Db.record("spot", "galata_bridge"), [{"at_s": late}], late - 8.0 * 3600.0).size(), 0, "in Istanbul it is already the next morning")
 
 
-func test_todays_fish_are_read_from_the_bag_at_the_start() -> void:
-	var save := SaveGame.fresh()
-	Inventory.add_fish(save, "colas", 42.0, 0.9, "2026-06-10")
-	Inventory.add_fish(save, "sarde", 30.0, 0.5, "2026-06-09")
-	var got := DayLimits.from_bag(save, "2026-06-10", 1000.0)
-	assert_eq(got, [{"species_id": "colas", "weight_kg": 0.9, "at_s": 1000.0}], "only today's, as kept now")
-
-
 func test_a_trip_adds_what_it_kept_to_the_day() -> void:
-	var was: Dictionary = Profile.save
-	var before: Array = Game.day_catch
-	Profile.save = SaveGame.fresh()
-	Game.day_catch = []
+	var save := SaveGame.fresh()
 	var trip := Game.empty_result()
-	trip["catches"] = [{"species_id": "colas", "length_cm": 42.0, "weight_kg": 0.9, "kept": true, "at_s": 500.0},
-		{"species_id": "colas", "length_cm": 44.0, "weight_kg": 1.0, "kept": false, "at_s": 600.0}]
+	trip["catches"] = [{"species_id": "colas", "length_cm": 42.0, "weight_kg": 0.9, "kept": true, "at_s": 500.0, "position_id": "arlet_ponton"},
+		{"species_id": "colas", "length_cm": 44.0, "weight_kg": 1.0, "kept": false, "at_s": 600.0, "position_id": "arlet_ponton"}]
+	SaveGame.apply_result(save, trip, "2026-06-10")
+	assert_eq(save["day_catch"], [{"species_id": "colas", "weight_kg": 0.9, "at_s": 500.0, "position_id": "arlet_ponton"}], "the one kept")
+
+
+## Ends a trip at the Ponton that kept so many yellowtails at the game's clock.
+func _bring_home(count: int) -> void:
+	var trip := Game.empty_result()
+	for i in count:
+		trip["catches"].append({"species_id": "colas", "length_cm": 42.0, "weight_kg": 0.9, "kept": true, "at_s": Game.now_utc(), "position_id": "arlet_ponton"})
 	Profile.apply(trip, 1, Profile.level_parts())
-	assert_eq(Game.day_catch, [{"species_id": "colas", "weight_kg": 0.9, "at_s": 500.0}], "the one kept, also after it is sold")
-	assert_eq(Profile.save.keys(), SaveGame.fresh().keys() + (["quests"] if Profile.save.has("quests") else []), "and nothing new in the save")
-	Profile.save = was
-	Game.day_catch = before
+
+
+func _open_at(utc: String, waited_h := 0.0) -> void:
+	Game.fixed_utc = Time.get_unix_time_from_datetime_string(utc)
+	Game.waited_s = waited_h * 3600.0
+	Profile.open(FILE)
+
+
+func _close() -> void:
+	Game.fixed_utc = NAN
+	Game.waited_s = 0.0
+	for f: String in [FILE, FILE + ".bak"]:
+		DirAccess.remove_absolute(f)
+	Profile.open("")
+
+
+func test_a_fish_sold_still_counts_when_the_game_is_opened_again() -> void:
+	DirAccess.remove_absolute(FILE)
+	_open_at("2026-06-10T16:00:00")   # noon in Martinique
+	_bring_home(3)
+	Profile.save["inventory"]["items"] = []   # all sold
+	Profile.flush()
+	_open_at("2026-06-10T20:00:00")
+	assert_eq(_says("fr_martinique", Profile.save["day_catch"], _fish("colas", 0.9)), "count", "no fourth that afternoon")
+	_open_at("2026-06-11T12:00:00")
+	assert_eq(Profile.save["day_catch"], [], "the next morning starts from none")
+	_close()
+
+
+func test_the_day_ends_where_the_fish_was_caught() -> void:
+	# The save's last position is that of an earlier visit when the angler
+	# walks to the water from the street.
+	DirAccess.remove_absolute(FILE)
+	_open_at("2026-06-10T20:30:00")   # 16:30 in Martinique, 23:30 in Istanbul
+	Profile.save["last_position"] = "karakoy_east"
+	_bring_home(3)
+	_open_at("2026-06-10T21:30:00")
+	assert_eq((Profile.save["day_catch"] as Array).size(), 3, "an hour later it is the same day there")
+	_close()
+
+
+func test_a_landing_says_where_and_when() -> void:
+	var c := _land(_session("arlet_ponton"), "colas", 42.0, 0.9, 700.0)
+	assert_eq([c["at_s"], c["position_id"]], [700.0, "arlet_ponton"], "for the day's count")
+
+
+func test_a_day_the_angler_only_waited_for_is_not_counted_when_it_comes() -> void:
+	DirAccess.remove_absolute(FILE)
+	_open_at("2026-06-10T16:00:00")
+	_bring_home(1)
+	_open_at("2026-06-10T16:00:00", 20.0)   # waited for the next morning
+	_bring_home(2)
+	_open_at("2026-06-10T16:30:00", 20.0)   # from the water to the street
+	assert_eq((Profile.save["day_catch"] as Array).size(), 3, "both days are kept while the page is open")
+	Profile.flush()
+	_open_at("2026-06-10T17:00:00")
+	assert_eq((Profile.save["day_catch"] as Array).size(), 1, "opened again, the clock is back at today: today's one")
+	_close()
+
+
+func test_a_version_6_save_starts_the_days_fish_from_none() -> void:
+	var old := SaveGame.fresh()
+	old["version"] = 6
+	old.erase("day_catch")
+	old["money"] = 75
+	var read := SaveGame.from_data(old)
+	assert_eq(read["status"], SaveGame.STATUS_MIGRATED, "kept, not reset")
+	assert_eq(read["save"]["day_catch"], [], "no fish of today")
+	assert_eq(int(read["save"]["money"]), 75, "and the rest untouched")
+	for bad: Variant in ["none", [5], [{"species_id": "colas"}], [{"species_id": "colas", "position_id": "arlet_ponton", "weight_kg": "x", "at_s": 1.0}]]:
+		var broken := SaveGame.fresh()
+		broken["day_catch"] = bad
+		assert_eq(SaveGame.from_data(broken)["status"], SaveGame.STATUS_RESET, "a list that is none: %s" % [bad])
 
 
 func test_a_legal_fish_let_go_is_no_undersize_deed() -> void:
