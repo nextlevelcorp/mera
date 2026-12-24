@@ -25,6 +25,7 @@ const LANES := [
 	[[39.95, 11.0], [41.1, 11.9], [40.0, 13.2], [38.9, 14.0]],
 	[[40.85, 28.5], [40.75, 28.0], [40.78, 27.4]],
 	[[39.6, 24.75], [39.1, 24.75], [38.6, 24.95], [38.15, 25.3]],
+	[[12.6, -62.9], [14.4, -62.2], [16.2, -62.9], [17.2, -63.9]],
 ]
 
 var middle := Vector2(27, 12)
@@ -200,6 +201,7 @@ static func ship_at(lane: Array, t: float) -> Array:
 
 func _draw_life() -> void:
 	var view := Rect2(Vector2.ZERO, size).grow(40.0)
+	_draw_inset()
 	for i in LANES.size():
 		# Slower on the screen the nearer the view is, as things are from above.
 		var ship := ship_at(LANES[i], _t * 0.05 / sqrt(scale_px / 28.0) + i * 3.7)
@@ -228,6 +230,17 @@ func _draw_life() -> void:
 			_life.draw_polyline(bird, UiTheme.INK_SOFT, 3.6, true)
 			_life.draw_polyline(bird, Color.WHITE, 2.2, true)
 	_life.draw_set_transform(Vector2.ZERO)
+
+
+## The frame round the islands moved in from far away (MapModel.INSET), as an
+## atlas sets one: a pearl band ruled in ink, a shadow under it.
+func _draw_inset() -> void:
+	var frame := MapModel.inset_rect()
+	var r := Rect2(to_screen(frame.position), frame.size * scale_px)
+	_life.draw_rect(Rect2(r.position + Vector2(0, 4), r.size), Color(UiTheme.INK, 0.22), false, 9.0)
+	_life.draw_rect(r, UiTheme.PEARL, false, 7.0)
+	_life.draw_rect(r.grow(3.5), Color(UiTheme.INK, 0.55), false, 1.5)
+	_life.draw_rect(r.grow(-3.5), Color(UiTheme.INK, 0.35), false, 1.0)
 
 
 func _ferry(at: Vector2, way_x: float, big: float, roll: float) -> void:

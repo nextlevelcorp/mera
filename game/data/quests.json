@@ -1238,6 +1238,87 @@
      "cast": 12
     }
    }
+  },
+  {
+   "id": "firmin_colas",
+   "giver": "firmin",
+   "title_key": "QUEST_FIRMIN_COLAS_TITLE",
+   "ask_key": "QUEST_FIRMIN_COLAS_ASK",
+   "thanks_key": "QUEST_FIRMIN_COLAS_THANKS",
+   "need": {
+    "species": "colas",
+    "count": 1,
+    "min_length_cm": 40
+   },
+   "reward": {
+    "money": 150,
+    "items": {
+     "shrimp": 10
+    },
+    "xp": {
+     "strike": 12
+    }
+   }
+  },
+  {
+   "id": "firmin_becune",
+   "giver": "firmin",
+   "title_key": "QUEST_FIRMIN_BECUNE_TITLE",
+   "ask_key": "QUEST_FIRMIN_BECUNE_ASK",
+   "thanks_key": "QUEST_FIRMIN_BECUNE_THANKS",
+   "need": {
+    "species": "becune",
+    "count": 1
+   },
+   "reward": {
+    "money": 260,
+    "items": {
+     "spin_minnow": 2
+    },
+    "xp": {
+     "knots": 16
+    }
+   }
+  },
+  {
+   "id": "loriane_sergents",
+   "giver": "loriane",
+   "title_key": "QUEST_LORIANE_SERGENTS_TITLE",
+   "ask_key": "QUEST_LORIANE_SERGENTS_ASK",
+   "thanks_key": "QUEST_LORIANE_SERGENTS_THANKS",
+   "need": {
+    "species": "sergent",
+    "count": 2
+   },
+   "reward": {
+    "money": 90,
+    "items": {
+     "ragworm": 10
+    },
+    "xp": {
+     "cast": 12
+    }
+   }
+  },
+  {
+   "id": "loriane_marignan",
+   "giver": "loriane",
+   "title_key": "QUEST_LORIANE_MARIGNAN_TITLE",
+   "ask_key": "QUEST_LORIANE_MARIGNAN_ASK",
+   "thanks_key": "QUEST_LORIANE_MARIGNAN_THANKS",
+   "need": {
+    "species": "marignan",
+    "count": 2
+   },
+   "reward": {
+    "money": 160,
+    "items": {
+     "shrimp": 10
+    },
+    "xp": {
+     "strike": 12
+    }
+   }
   }
  ]
 }

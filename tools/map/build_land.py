@@ -11,10 +11,28 @@ Each polygon ring is clipped to the box the game's countries need
 and written as flat [lon, lat, lon, lat, ...] lists rounded to 4 decimals.
 """
 import json
+import math
 import sys
 
 BOX = (-30.0, 21.0, 45.0, 53.5)   # min lon, min lat, max lon, max lat
+# The Lesser Antilles lie past the box: they are moved, at their own scale,
+# into a frame on the empty Atlantic (as MapModel.INSET). No island is cut.
+INSET = (-64.5, 11.4, -57.5, 18.14)
+INSET_AT = (-27.0, 35.85)         # where its top left corner goes: lon, lat
 TOLERANCE = 0.004                # degrees, about 400 m
+
+
+def merc(lat):
+    return math.degrees(math.log(math.tan(math.pi / 4 + math.radians(lat) / 2)))
+
+
+def unmerc(y):
+    return math.degrees(2 * math.atan(math.exp(math.radians(y))) - math.pi / 2)
+
+
+def moved(p):
+    """A point of the INSET where the chart shows it, as if it lay there."""
+    return (p[0] - INSET[0] + INSET_AT[0], unmerc(merc(p[1]) - merc(INSET[3]) + merc(INSET_AT[1])))
 
 
 def clip(ring, box):
@@ -83,11 +101,12 @@ def main(src, dst):
             outer = [tuple(p[:2]) for p in poly[0]]
             xs = [p[0] for p in outer]
             ys = [p[1] for p in outer]
-            if max(xs) < BOX[0] or min(xs) > BOX[2] or max(ys) < BOX[1] or min(ys) > BOX[3]:
-                continue
-            r = simplify(clip(outer, BOX), TOLERANCE)
-            if len(r) >= 4:
-                rings.append([round(v, 4) for p in r for v in p])
+            for box in (BOX, INSET):
+                if max(xs) < box[0] or min(xs) > box[2] or max(ys) < box[1] or min(ys) > box[3]:
+                    continue
+                r = simplify(clip(outer, box), TOLERANCE)
+                if len(r) >= 4:
+                    rings.append([round(v, 4) for p in r for v in (p if box is BOX else moved(p))])
     out = {
         "source": "Natural Earth 1:10m land (ne_10m_land), public domain: https://www.naturalearthdata.com/about/terms-of-use/",
         "box": list(BOX), "tolerance_deg": TOLERANCE, "rings": rings,

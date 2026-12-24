@@ -273,6 +273,13 @@
       "fresh"
      ]
     },
+    "sea_look": {
+     "type": "enum",
+     "values": [
+      "tropical"
+     ],
+     "required": false
+    },
     "typical_clarity": {
      "type": "int",
      "min": 1,
@@ -1062,7 +1069,7 @@
     "rules": {
      "type": "list",
      "min_items": 1,
-     "max_items": 40,
+     "max_items": 80,
      "item": {
       "type": "object",
       "fields": {

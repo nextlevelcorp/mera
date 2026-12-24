@@ -68,10 +68,15 @@ TOWN = {
     # "dry": where SRTM gives 0 m it is sea, whatever the 1:10m coast says; that
     # coast fills the bays between the headlands here and a town stood on them.
     "saint_malo": {"city_m": 15, "city_km": 1.2, "dry": True},
+    # "hills": the near shore is hills and headlands and keeps their own shape.
+    "anses_arlet": {"city_m": 6, "city_km": 0.4, "dry": True, "hills": True},
 }
 # A position far from its spot's point: where it looks from (lat, lon). The
-# Pointe de la Varde is read off the SRTM ground, 4.8 km from the old town.
-EYE = {"malo_varde": (48.685, -1.988)}
+# Pointe de la Varde is read off the SRTM ground, 4.8 km from the old town;
+# so are the bay and the headland of Les Anses-d'Arlet, which the 1:10m coast
+# straightens out.
+EYE = {"malo_varde": (48.685, -1.988),
+    "arlet_ponton": (14.4888, -61.0835), "arlet_plage": (14.4885, -61.0818), "arlet_burgos": (14.4945, -61.0905)}
 DIRS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
 
 
@@ -196,11 +201,11 @@ def profile(ox, oy, edges, town, frame):
                 h, city = ground(ox + dx * s, oy + dy * s, inland, town, frame)
                 drop = s * s / (2.0 * R_EARTH) * (1.0 - REFRACTION)
                 e = math.atan2(h - drop - EYE_M, s)
-                if s < NEAR_M:
+                if s < NEAR_M and not town.get("hills"):
                     e = min(e, NEAR_ELEV)
                 if e > best:
                     best, best_d, best_city = e, s, city
-                s += STEP_M
+                s += STEP_M * 0.2 if s < NEAR_M and town.get("hills") else STEP_M
         if best <= 0.0:
             elev.append(0.0)
             dist.append(0.0)

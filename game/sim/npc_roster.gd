@@ -53,6 +53,7 @@ static func load_roster(area: WorldArea) -> Dictionary:
 		seen[id] = true
 		if String(n.get("area", DEFAULT_AREA)) != area.id:
 			continue   # someone of another place
+		n["figure"] = String(n.get("figure", ""))   # whose look they have; "" goes by the jacket
 		here.append(n)
 		if not String(n.get("role", "")) in ROLES:
 			errors.append("npcs:%s: unknown role" % id)

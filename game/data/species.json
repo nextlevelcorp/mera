@@ -3319,5 +3319,713 @@
     }
    }
   }
+ },
+ {
+  "id": "colas",
+  "name_key": "SPECIES_YELLOWTAIL_SNAPPER",
+  "scientific_name": "Ocyurus chrysurus",
+  "strength": 9,
+  "stamina": 9,
+  "speed": 13,
+  "caution": 12,
+  "aggression": 13,
+  "schooling": 16,
+  "feeding_depth_min_m": 1,
+  "feeding_depth_max_m": 30,
+  "temp_min_c": 17,
+  "temp_max_c": 32,
+  "activity_by_slot": {
+   "dawn": 0.9,
+   "day": 0.7,
+   "evening": 1.0,
+   "night": 0.6
+  },
+  "salinity": [
+   "marine"
+  ],
+  "mouth_gape_mm": 16,
+  "diet_tags": [
+   "small_fish",
+   "crustacean",
+   "squid"
+  ],
+  "surface_thrash": 7,
+  "teeth": 3,
+  "dive": 7,
+  "head_shake": 8,
+  "venomous": false,
+  "length_min_cm": 18.0,
+  "length_max_cm": 52.0,
+  "length_record_cm": 52.0,
+  "weight_record_kg": 1.387,
+  "rarity": 4,
+  "lw_a": 0.0153,
+  "lw_b": 2.8503,
+  "regulation": {
+   "no_minimum": true,
+   "as_of": "2026-09-16",
+   "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Ocyurus chrysurus is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm"
+  },
+  "provenance": {
+   "default": {
+    "design_fill": true,
+    "note": "Strength, stamina, speed, caution, aggression, schooling, depths, temperatures, activity, mouth, diet tags, thrash, teeth, dive, head shake and rarity are design fills; lengths, weights and the length-weight relation are sourced; it feeds in mid water in schools over the reef."
+   },
+   "fields": {
+    "scientific_name": {
+     "source": "WoRMS AphiaID 159803: https://www.marinespecies.org/aphia.php?p=taxdetails&id=159803",
+     "accessed": "2026-12-24"
+    },
+    "regulation": {
+     "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Ocyurus chrysurus is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm",
+     "accessed": "2026-12-24"
+    },
+    "length_min_cm": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table 1, S1 and S5 (row: Ocyurus chrysurus, n=1501, TL 10.5-52.0 cm, a 0.0153, b 2.8503)",
+     "accessed": "2026-12-24",
+     "note": "Within the sample; the game's smallest on a hook is a design fill (18.0 cm)."
+    },
+    "length_max_cm": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table 1, S1 and S5 (row: Ocyurus chrysurus, n=1501, TL 10.5-52.0 cm, a 0.0153, b 2.8503)",
+     "accessed": "2026-12-24"
+    },
+    "length_record_cm": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table 1, S1 and S5 (row: Ocyurus chrysurus, n=1501, TL 10.5-52.0 cm, a 0.0153, b 2.8503)",
+     "accessed": "2026-12-24",
+     "note": "The largest in the sample, not a world record."
+    },
+    "weight_record_kg": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table 1, S1 and S5 (row: Ocyurus chrysurus, n=1501, TL 10.5-52.0 cm, a 0.0153, b 2.8503)",
+     "accessed": "2026-12-24",
+     "note": "The heaviest fish of the sample (Table S5), not a world record."
+    },
+    "lw_a": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table 1, S1 and S5 (row: Ocyurus chrysurus, n=1501, TL 10.5-52.0 cm, a 0.0153, b 2.8503)",
+     "accessed": "2026-12-24"
+    },
+    "lw_b": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table 1, S1 and S5 (row: Ocyurus chrysurus, n=1501, TL 10.5-52.0 cm, a 0.0153, b 2.8503)",
+     "accessed": "2026-12-24"
+    }
+   }
+  }
+ },
+ {
+  "id": "mayol",
+  "name_key": "SPECIES_HORSE_EYE_JACK",
+  "scientific_name": "Caranx latus",
+  "strength": 15,
+  "stamina": 16,
+  "speed": 17,
+  "caution": 9,
+  "aggression": 16,
+  "schooling": 14,
+  "feeding_depth_min_m": 0.5,
+  "feeding_depth_max_m": 25,
+  "temp_min_c": 17,
+  "temp_max_c": 32,
+  "activity_by_slot": {
+   "dawn": 1.0,
+   "day": 0.4,
+   "evening": 1.0,
+   "night": 0.6
+  },
+  "salinity": [
+   "marine"
+  ],
+  "mouth_gape_mm": 36,
+  "diet_tags": [
+   "small_fish",
+   "squid"
+  ],
+  "surface_thrash": 8,
+  "teeth": 3,
+  "dive": 9,
+  "head_shake": 9,
+  "venomous": false,
+  "length_min_cm": 20.5,
+  "length_max_cm": 73.0,
+  "length_record_cm": 73.0,
+  "weight_record_kg": 4.6,
+  "rarity": 10,
+  "lw_a": 0.0188,
+  "lw_b": 2.8886,
+  "regulation": {
+   "no_minimum": true,
+   "as_of": "2026-09-16",
+   "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Caranx latus is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm"
+  },
+  "provenance": {
+   "default": {
+    "design_fill": true,
+    "note": "Strength, stamina, speed, caution, aggression, schooling, depths, temperatures, activity, mouth, diet tags, thrash, teeth, dive, head shake and rarity are design fills; lengths, weights and the length-weight relation are sourced; it hunts small fish along the reef's edge and runs hard."
+   },
+   "fields": {
+    "scientific_name": {
+     "source": "WoRMS AphiaID 126804: https://www.marinespecies.org/aphia.php?p=taxdetails&id=126804",
+     "accessed": "2026-12-24"
+    },
+    "regulation": {
+     "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Caranx latus is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm",
+     "accessed": "2026-12-24"
+    },
+    "length_min_cm": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table 1, S1 and S5 (row: Caranx latus, n=203, TL 20.5-73.0 cm, a 0.0188, b 2.8886)",
+     "accessed": "2026-12-24"
+    },
+    "length_max_cm": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table 1, S1 and S5 (row: Caranx latus, n=203, TL 20.5-73.0 cm, a 0.0188, b 2.8886)",
+     "accessed": "2026-12-24"
+    },
+    "length_record_cm": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table 1, S1 and S5 (row: Caranx latus, n=203, TL 20.5-73.0 cm, a 0.0188, b 2.8886)",
+     "accessed": "2026-12-24",
+     "note": "The largest in the sample, not a world record."
+    },
+    "weight_record_kg": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table 1, S1 and S5 (row: Caranx latus, n=203, TL 20.5-73.0 cm, a 0.0188, b 2.8886)",
+     "accessed": "2026-12-24",
+     "note": "The heaviest fish of the sample (Table S5), not a world record."
+    },
+    "lw_a": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table 1, S1 and S5 (row: Caranx latus, n=203, TL 20.5-73.0 cm, a 0.0188, b 2.8886)",
+     "accessed": "2026-12-24"
+    },
+    "lw_b": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table 1, S1 and S5 (row: Caranx latus, n=203, TL 20.5-73.0 cm, a 0.0188, b 2.8886)",
+     "accessed": "2026-12-24"
+    }
+   }
+  }
+ },
+ {
+  "id": "gorette",
+  "name_key": "SPECIES_FRENCH_GRUNT",
+  "scientific_name": "Haemulon flavolineatum",
+  "strength": 5,
+  "stamina": 5,
+  "speed": 7,
+  "caution": 6,
+  "aggression": 14,
+  "schooling": 17,
+  "feeding_depth_min_m": 1,
+  "feeding_depth_max_m": 20,
+  "temp_min_c": 17,
+  "temp_max_c": 32,
+  "activity_by_slot": {
+   "dawn": 0.6,
+   "day": 0.4,
+   "evening": 0.9,
+   "night": 1.0
+  },
+  "salinity": [
+   "marine"
+  ],
+  "mouth_gape_mm": 12,
+  "diet_tags": [
+   "worm",
+   "crustacean",
+   "mollusc"
+  ],
+  "surface_thrash": 3,
+  "teeth": 1,
+  "dive": 6,
+  "head_shake": 5,
+  "venomous": false,
+  "length_min_cm": 11.0,
+  "length_max_cm": 23.0,
+  "length_record_cm": 23.0,
+  "weight_record_kg": 0.184,
+  "rarity": 2,
+  "lw_a": 0.0181,
+  "lw_b": 2.9435,
+  "regulation": {
+   "no_minimum": true,
+   "as_of": "2026-09-16",
+   "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Haemulon flavolineatum is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm"
+  },
+  "provenance": {
+   "default": {
+    "design_fill": true,
+    "note": "Strength, stamina, speed, caution, aggression, schooling, depths, temperatures, activity, mouth, diet tags, thrash, teeth, dive, head shake and rarity are design fills; lengths, weights and the length-weight relation are sourced; it rests in schools by day and feeds at night."
+   },
+   "fields": {
+    "scientific_name": {
+     "source": "WoRMS AphiaID 275727: https://www.marinespecies.org/aphia.php?p=taxdetails&id=275727",
+     "accessed": "2026-12-24"
+    },
+    "regulation": {
+     "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Haemulon flavolineatum is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm",
+     "accessed": "2026-12-24"
+    },
+    "length_min_cm": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table 1, S1 and S5 (row: Haemulon flavolineatum, n=444, TL 8.5-23.0 cm, a 0.0181, b 2.9435)",
+     "accessed": "2026-12-24",
+     "note": "Within the sample; the game's smallest on a hook is a design fill (11.0 cm)."
+    },
+    "length_max_cm": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table 1, S1 and S5 (row: Haemulon flavolineatum, n=444, TL 8.5-23.0 cm, a 0.0181, b 2.9435)",
+     "accessed": "2026-12-24"
+    },
+    "length_record_cm": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table 1, S1 and S5 (row: Haemulon flavolineatum, n=444, TL 8.5-23.0 cm, a 0.0181, b 2.9435)",
+     "accessed": "2026-12-24",
+     "note": "The largest in the sample, not a world record."
+    },
+    "weight_record_kg": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table 1, S1 and S5 (row: Haemulon flavolineatum, n=444, TL 8.5-23.0 cm, a 0.0181, b 2.9435)",
+     "accessed": "2026-12-24",
+     "note": "Worked out from the relation at the greatest length; one weight in Table S5 (1065 g) is a slip and is not used."
+    },
+    "lw_a": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table 1, S1 and S5 (row: Haemulon flavolineatum, n=444, TL 8.5-23.0 cm, a 0.0181, b 2.9435)",
+     "accessed": "2026-12-24"
+    },
+    "lw_b": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table 1, S1 and S5 (row: Haemulon flavolineatum, n=444, TL 8.5-23.0 cm, a 0.0181, b 2.9435)",
+     "accessed": "2026-12-24"
+    }
+   }
+  }
+ },
+ {
+  "id": "marignan",
+  "name_key": "SPECIES_SQUIRRELFISH",
+  "scientific_name": "Holocentrus adscensionis",
+  "strength": 6,
+  "stamina": 5,
+  "speed": 9,
+  "caution": 7,
+  "aggression": 14,
+  "schooling": 10,
+  "feeding_depth_min_m": 1,
+  "feeding_depth_max_m": 25,
+  "temp_min_c": 17,
+  "temp_max_c": 32,
+  "activity_by_slot": {
+   "dawn": 0.5,
+   "day": 0.1,
+   "evening": 0.7,
+   "night": 1.0
+  },
+  "salinity": [
+   "marine"
+  ],
+  "mouth_gape_mm": 14,
+  "diet_tags": [
+   "crustacean",
+   "worm"
+  ],
+  "surface_thrash": 4,
+  "teeth": 3,
+  "dive": 12,
+  "head_shake": 6,
+  "venomous": false,
+  "length_min_cm": 14.0,
+  "length_max_cm": 31.5,
+  "length_record_cm": 31.5,
+  "weight_record_kg": 0.3835,
+  "rarity": 4,
+  "lw_a": 0.0227,
+  "lw_b": 2.7794,
+  "regulation": {
+   "no_minimum": true,
+   "as_of": "2026-09-16",
+   "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Holocentrus adscensionis is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm"
+  },
+  "provenance": {
+   "default": {
+    "design_fill": true,
+    "note": "Strength, stamina, speed, caution, aggression, schooling, depths, temperatures, activity, mouth, diet tags, thrash, teeth, dive, head shake and rarity are design fills; lengths, weights and the length-weight relation are sourced; it hides in holes by day and feeds at night."
+   },
+   "fields": {
+    "scientific_name": {
+     "source": "WoRMS AphiaID 159378: https://www.marinespecies.org/aphia.php?p=taxdetails&id=159378",
+     "accessed": "2026-12-24"
+    },
+    "regulation": {
+     "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Holocentrus adscensionis is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm",
+     "accessed": "2026-12-24"
+    },
+    "length_min_cm": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table 1, S1 and S5 (row: Holocentrus adscensionis, n=1044, TL 14.0-31.5 cm, a 0.0227, b 2.7794)",
+     "accessed": "2026-12-24"
+    },
+    "length_max_cm": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table 1, S1 and S5 (row: Holocentrus adscensionis, n=1044, TL 14.0-31.5 cm, a 0.0227, b 2.7794)",
+     "accessed": "2026-12-24"
+    },
+    "length_record_cm": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table 1, S1 and S5 (row: Holocentrus adscensionis, n=1044, TL 14.0-31.5 cm, a 0.0227, b 2.7794)",
+     "accessed": "2026-12-24",
+     "note": "The largest in the sample, not a world record."
+    },
+    "weight_record_kg": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table 1, S1 and S5 (row: Holocentrus adscensionis, n=1044, TL 14.0-31.5 cm, a 0.0227, b 2.7794)",
+     "accessed": "2026-12-24",
+     "note": "The heaviest fish of the sample (Table S5), not a world record."
+    },
+    "lw_a": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table 1, S1 and S5 (row: Holocentrus adscensionis, n=1044, TL 14.0-31.5 cm, a 0.0227, b 2.7794)",
+     "accessed": "2026-12-24"
+    },
+    "lw_b": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table 1, S1 and S5 (row: Holocentrus adscensionis, n=1044, TL 14.0-31.5 cm, a 0.0227, b 2.7794)",
+     "accessed": "2026-12-24"
+    }
+   }
+  }
+ },
+ {
+  "id": "sergent",
+  "name_key": "SPECIES_SERGEANT_MAJOR",
+  "scientific_name": "Abudefduf saxatilis",
+  "strength": 3,
+  "stamina": 4,
+  "speed": 9,
+  "caution": 4,
+  "aggression": 17,
+  "schooling": 16,
+  "feeding_depth_min_m": 0.3,
+  "feeding_depth_max_m": 10,
+  "temp_min_c": 17,
+  "temp_max_c": 32,
+  "activity_by_slot": {
+   "dawn": 0.6,
+   "day": 1.0,
+   "evening": 0.6,
+   "night": 0.0
+  },
+  "salinity": [
+   "marine"
+  ],
+  "mouth_gape_mm": 7,
+  "diet_tags": [
+   "worm",
+   "crustacean",
+   "mollusc"
+  ],
+  "surface_thrash": 4,
+  "teeth": 1,
+  "dive": 5,
+  "head_shake": 4,
+  "venomous": false,
+  "length_min_cm": 12.5,
+  "length_max_cm": 18.5,
+  "length_record_cm": 18.5,
+  "weight_record_kg": 0.1613,
+  "rarity": 2,
+  "lw_a": 0.0417,
+  "lw_b": 2.769,
+  "regulation": {
+   "no_minimum": true,
+   "as_of": "2026-09-16",
+   "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Abudefduf saxatilis is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm"
+  },
+  "provenance": {
+   "default": {
+    "design_fill": true,
+    "note": "Strength, stamina, speed, caution, aggression, schooling, depths, temperatures, activity, mouth, diet tags, thrash, teeth, dive, head shake and rarity are design fills; lengths, weights and the length-weight relation are sourced; it feeds by day round rocks and jetties."
+   },
+   "fields": {
+    "scientific_name": {
+     "source": "WoRMS AphiaID 159288: https://www.marinespecies.org/aphia.php?p=taxdetails&id=159288",
+     "accessed": "2026-12-24"
+    },
+    "regulation": {
+     "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Abudefduf saxatilis is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm",
+     "accessed": "2026-12-24"
+    },
+    "length_min_cm": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table 1, S1 and S5 (row: Abudefduf saxatilis, n=93, TL 12.5-18.5 cm, a 0.0417, b 2.769)",
+     "accessed": "2026-12-24"
+    },
+    "length_max_cm": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table 1, S1 and S5 (row: Abudefduf saxatilis, n=93, TL 12.5-18.5 cm, a 0.0417, b 2.769)",
+     "accessed": "2026-12-24"
+    },
+    "length_record_cm": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table 1, S1 and S5 (row: Abudefduf saxatilis, n=93, TL 12.5-18.5 cm, a 0.0417, b 2.769)",
+     "accessed": "2026-12-24",
+     "note": "The largest in the sample, not a world record."
+    },
+    "weight_record_kg": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table 1, S1 and S5 (row: Abudefduf saxatilis, n=93, TL 12.5-18.5 cm, a 0.0417, b 2.769)",
+     "accessed": "2026-12-24",
+     "note": "The heaviest fish of the sample (Table S5), not a world record."
+    },
+    "lw_a": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table 1, S1 and S5 (row: Abudefduf saxatilis, n=93, TL 12.5-18.5 cm, a 0.0417, b 2.769)",
+     "accessed": "2026-12-24"
+    },
+    "lw_b": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table 1, S1 and S5 (row: Abudefduf saxatilis, n=93, TL 12.5-18.5 cm, a 0.0417, b 2.769)",
+     "accessed": "2026-12-24"
+    }
+   }
+  }
+ },
+ {
+  "id": "becune",
+  "name_key": "SPECIES_GREAT_BARRACUDA",
+  "scientific_name": "Sphyraena barracuda",
+  "strength": 17,
+  "stamina": 13,
+  "speed": 20,
+  "caution": 11,
+  "aggression": 18,
+  "schooling": 2,
+  "feeding_depth_min_m": 0.5,
+  "feeding_depth_max_m": 20,
+  "temp_min_c": 17,
+  "temp_max_c": 32,
+  "activity_by_slot": {
+   "dawn": 1.0,
+   "day": 0.7,
+   "evening": 1.0,
+   "night": 0.2
+  },
+  "salinity": [
+   "marine"
+  ],
+  "mouth_gape_mm": 60,
+  "diet_tags": [
+   "small_fish"
+  ],
+  "surface_thrash": 17,
+  "teeth": 19,
+  "dive": 3,
+  "head_shake": 15,
+  "venomous": false,
+  "length_min_cm": 51.0,
+  "length_max_cm": 119.0,
+  "length_record_cm": 119.0,
+  "weight_record_kg": 8.75,
+  "rarity": 13,
+  "lw_a": 0.003001,
+  "lw_b": 3.111349,
+  "regulation": {
+   "no_minimum": true,
+   "as_of": "2026-09-16",
+   "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Sphyraena barracuda is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm"
+  },
+  "provenance": {
+   "default": {
+    "design_fill": true,
+    "note": "Strength, stamina, speed, caution, aggression, schooling, depths, temperatures, activity, mouth, diet tags, thrash, teeth, dive, head shake and rarity are design fills; lengths, weights and the length-weight relation are sourced; it hangs still near the surface and strikes in one rush."
+   },
+   "fields": {
+    "scientific_name": {
+     "source": "WoRMS AphiaID 345843: https://www.marinespecies.org/aphia.php?p=taxdetails&id=345843",
+     "accessed": "2026-12-24"
+    },
+    "regulation": {
+     "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Sphyraena barracuda is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm",
+     "accessed": "2026-12-24"
+    },
+    "length_min_cm": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table S3, S1 and S5 (row: Sphyraena barracuda, n=14, TL 51.0-119.0 cm, a 0.003001, b 3.111349)",
+     "accessed": "2026-12-24"
+    },
+    "length_max_cm": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table S3, S1 and S5 (row: Sphyraena barracuda, n=14, TL 51.0-119.0 cm, a 0.003001, b 3.111349)",
+     "accessed": "2026-12-24"
+    },
+    "length_record_cm": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table S3, S1 and S5 (row: Sphyraena barracuda, n=14, TL 51.0-119.0 cm, a 0.003001, b 3.111349)",
+     "accessed": "2026-12-24",
+     "note": "The largest in the sample, not a world record."
+    },
+    "weight_record_kg": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table S3, S1 and S5 (row: Sphyraena barracuda, n=14, TL 51.0-119.0 cm, a 0.003001, b 3.111349)",
+     "accessed": "2026-12-24",
+     "note": "The heaviest fish of the sample (Table S5), not a world record."
+    },
+    "lw_a": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table S3, S1 and S5 (row: Sphyraena barracuda, n=14, TL 51.0-119.0 cm, a 0.003001, b 3.111349)",
+     "accessed": "2026-12-24"
+    },
+    "lw_b": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table S3, S1 and S5 (row: Sphyraena barracuda, n=14, TL 51.0-119.0 cm, a 0.003001, b 3.111349)",
+     "accessed": "2026-12-24"
+    }
+   }
+  }
+ },
+ {
+  "id": "watalibi",
+  "name_key": "SPECIES_CONEY",
+  "scientific_name": "Cephalopholis fulva",
+  "strength": 8,
+  "stamina": 7,
+  "speed": 7,
+  "caution": 7,
+  "aggression": 16,
+  "schooling": 3,
+  "feeding_depth_min_m": 2,
+  "feeding_depth_max_m": 35,
+  "temp_min_c": 17,
+  "temp_max_c": 32,
+  "activity_by_slot": {
+   "dawn": 1.0,
+   "day": 0.6,
+   "evening": 1.0,
+   "night": 0.3
+  },
+  "salinity": [
+   "marine"
+  ],
+  "mouth_gape_mm": 24,
+  "diet_tags": [
+   "small_fish",
+   "crustacean"
+  ],
+  "surface_thrash": 4,
+  "teeth": 5,
+  "dive": 14,
+  "head_shake": 7,
+  "venomous": false,
+  "length_min_cm": 13.0,
+  "length_max_cm": 33.0,
+  "length_record_cm": 33.0,
+  "weight_record_kg": 0.6455,
+  "rarity": 5,
+  "lw_a": 0.0208,
+  "lw_b": 2.9266,
+  "regulation": {
+   "no_minimum": true,
+   "as_of": "2026-09-16",
+   "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Cephalopholis fulva is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm"
+  },
+  "provenance": {
+   "default": {
+    "design_fill": true,
+    "note": "Strength, stamina, speed, caution, aggression, schooling, depths, temperatures, activity, mouth, diet tags, thrash, teeth, dive, head shake and rarity are design fills; lengths, weights and the length-weight relation are sourced; it waits by its hole in the reef and dives back into it."
+   },
+   "fields": {
+    "scientific_name": {
+     "source": "WoRMS AphiaID 279148: https://www.marinespecies.org/aphia.php?p=taxdetails&id=279148",
+     "accessed": "2026-12-24"
+    },
+    "regulation": {
+     "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Cephalopholis fulva is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm",
+     "accessed": "2026-12-24"
+    },
+    "length_min_cm": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table 1, S1 and S5 (row: Cephalopholis fulva, n=679, TL 13.0-33.0 cm, a 0.0208, b 2.9266)",
+     "accessed": "2026-12-24"
+    },
+    "length_max_cm": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table 1, S1 and S5 (row: Cephalopholis fulva, n=679, TL 13.0-33.0 cm, a 0.0208, b 2.9266)",
+     "accessed": "2026-12-24"
+    },
+    "length_record_cm": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table 1, S1 and S5 (row: Cephalopholis fulva, n=679, TL 13.0-33.0 cm, a 0.0208, b 2.9266)",
+     "accessed": "2026-12-24",
+     "note": "The largest in the sample, not a world record."
+    },
+    "weight_record_kg": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table 1, S1 and S5 (row: Cephalopholis fulva, n=679, TL 13.0-33.0 cm, a 0.0208, b 2.9266)",
+     "accessed": "2026-12-24",
+     "note": "The heaviest fish of the sample (Table S5), not a world record."
+    },
+    "lw_a": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table 1, S1 and S5 (row: Cephalopholis fulva, n=679, TL 13.0-33.0 cm, a 0.0208, b 2.9266)",
+     "accessed": "2026-12-24"
+    },
+    "lw_b": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table 1, S1 and S5 (row: Cephalopholis fulva, n=679, TL 13.0-33.0 cm, a 0.0208, b 2.9266)",
+     "accessed": "2026-12-24"
+    }
+   }
+  }
+ },
+ {
+  "id": "sarde",
+  "name_key": "SPECIES_GREY_SNAPPER",
+  "scientific_name": "Lutjanus griseus",
+  "strength": 12,
+  "stamina": 11,
+  "speed": 12,
+  "caution": 17,
+  "aggression": 13,
+  "schooling": 10,
+  "feeding_depth_min_m": 1,
+  "feeding_depth_max_m": 25,
+  "temp_min_c": 17,
+  "temp_max_c": 32,
+  "activity_by_slot": {
+   "dawn": 0.7,
+   "day": 0.2,
+   "evening": 1.0,
+   "night": 1.0
+  },
+  "salinity": [
+   "marine"
+  ],
+  "mouth_gape_mm": 28,
+  "diet_tags": [
+   "small_fish",
+   "crustacean"
+  ],
+  "surface_thrash": 7,
+  "teeth": 9,
+  "dive": 15,
+  "head_shake": 10,
+  "venomous": false,
+  "length_min_cm": 16.5,
+  "length_max_cm": 48.0,
+  "length_record_cm": 48.0,
+  "weight_record_kg": 1.673,
+  "rarity": 8,
+  "lw_a": 0.0158,
+  "lw_b": 2.9645,
+  "regulation": {
+   "no_minimum": true,
+   "as_of": "2026-09-16",
+   "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Lutjanus griseus is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm"
+  },
+  "provenance": {
+   "default": {
+    "design_fill": true,
+    "note": "Strength, stamina, speed, caution, aggression, schooling, depths, temperatures, activity, mouth, diet tags, thrash, teeth, dive, head shake and rarity are design fills; lengths, weights and the length-weight relation are sourced; it is a wary fish that feeds at dusk and at night."
+   },
+   "fields": {
+    "scientific_name": {
+     "source": "WoRMS AphiaID 159797: https://www.marinespecies.org/aphia.php?p=taxdetails&id=159797",
+     "accessed": "2026-12-24"
+    },
+    "regulation": {
+     "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Lutjanus griseus is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm",
+     "accessed": "2026-12-24"
+    },
+    "length_min_cm": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table 1, S1 and S5 (row: Lutjanus griseus, n=223, TL 16.5-48.0 cm, a 0.0158, b 2.9645)",
+     "accessed": "2026-12-24"
+    },
+    "length_max_cm": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table 1, S1 and S5 (row: Lutjanus griseus, n=223, TL 16.5-48.0 cm, a 0.0158, b 2.9645)",
+     "accessed": "2026-12-24"
+    },
+    "length_record_cm": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table 1, S1 and S5 (row: Lutjanus griseus, n=223, TL 16.5-48.0 cm, a 0.0158, b 2.9645)",
+     "accessed": "2026-12-24",
+     "note": "The largest in the sample, not a world record."
+    },
+    "weight_record_kg": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table 1, S1 and S5 (row: Lutjanus griseus, n=223, TL 16.5-48.0 cm, a 0.0158, b 2.9645)",
+     "accessed": "2026-12-24",
+     "note": "The heaviest fish of the sample (Table S5), not a world record."
+    },
+    "lw_a": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table 1, S1 and S5 (row: Lutjanus griseus, n=223, TL 16.5-48.0 cm, a 0.0158, b 2.9645)",
+     "accessed": "2026-12-24"
+    },
+    "lw_b": {
+     "source": "Morphometric Relationships between Length and Weight of 109 Fish Species in the Caribbean Sea (French West Indies), Animals 2023, 13(24): 3852, https://doi.org/10.3390/ani13243852 (CC BY 4.0), Table 1, S1 and S5 (row: Lutjanus griseus, n=223, TL 16.5-48.0 cm, a 0.0158, b 2.9645)",
+     "accessed": "2026-12-24"
+    }
+   }
+  }
  }
 ]

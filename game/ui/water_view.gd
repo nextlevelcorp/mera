@@ -29,6 +29,16 @@ const PALETTES := {
 	# at the horizon, never black.
 	"night": [Color(0.084, 0.121, 0.174), Color(0.102, 0.146, 0.21), Color(0.15, 0.205, 0.28), Color(0.22, 0.32, 0.40)],
 }
+## Seas of another colour (a spot's sea_look): [deep, shallow] for each slot, in
+## place of the PALETTES'. Clear water over pale sand is turquoise (design fill).
+const SEA_LOOKS := {
+	"tropical": {
+		"dawn": [Color(0.05, 0.24, 0.34), Color(0.18, 0.52, 0.56)],
+		"day": [Color(0.01, 0.20, 0.33), Color(0.03, 0.47, 0.50)],
+		"evening": [Color(0.05, 0.19, 0.31), Color(0.17, 0.42, 0.47)],
+		"night": [Color(0.13, 0.225, 0.30), Color(0.20, 0.39, 0.45)],
+	},
+}
 ## Sun (moon at night) direction in world space (x right, y up, -z away),
 ## colour, and how bright its disc and glitter are.
 const SUNS := {
@@ -108,6 +118,7 @@ var shot: CloseShot              ## the camera's close shots of a fish
 var _light := 1.0
 var _chop := 0.3
 var weather := "clear"
+var sea_look := ""               ## the water's colour (SEA_LOOKS), set before set_conditions
 var _rain: MultiMeshInstance3D
 var _rain_mat: ShaderMaterial
 
@@ -198,7 +209,7 @@ func set_conditions(slot: String, chop: float, visibility: float, light: float, 
 	weather = kind
 	var look: Dictionary = SKIES[kind]
 	var grey := float(look["grey"])
-	var palette: Array = grey_palette(PALETTES[slot], grey)
+	var palette: Array = grey_palette(palette_of(slot, sea_look), grey)
 	var sun: Array = (SUNS[slot] as Array).duplicate()
 	sun[1] = (sun[1] as Color).lerp(Color.BLACK, grey * 0.9)   # its glow in the air goes behind the cloud
 	sun[2] = float(sun[2]) * pow(1.0 - grey, 2.0)
@@ -242,6 +253,11 @@ func set_conditions(slot: String, chop: float, visibility: float, light: float, 
 	_apply_quality()
 	if sun_dir.y > 0.0:
 		_sun.look_at_from_position(Vector3.ZERO, -sun_dir, Vector3.UP if absf(sun_dir.x) + absf(sun_dir.z) > 0.01 else Vector3.FORWARD)
+
+
+## A slot's palette over a sea of this look ("" for the ordinary one).
+static func palette_of(slot: String, look: String) -> Array:
+	return (PALETTES[slot] as Array).slice(0, 2) + (SEA_LOOKS[look][slot] as Array) if SEA_LOOKS.has(look) else PALETTES[slot]
 
 
 ## A slot's palette under cloud: each colour goes to its own grey, a little

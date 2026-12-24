@@ -67,7 +67,7 @@ static func shadow(ci: CanvasItem, foot_m: Vector2, w_m: float) -> void:
 
 const SHADE := Color(0.05, 0.07, 0.20, 0.24)
 ## Looks that lie low or stand in the water: they throw no long shadow.
-const LOW_LOOKS := ["armour_blocks", "moored_boats", "wind_rose", "lido", "gozzi", "sea_wall", "cliff", "lava_cliff", "ore_loader", "sea_fort", "fort_national", "oak_posts"]
+const LOW_LOOKS := ["armour_blocks", "moored_boats", "wind_rose", "lido", "gozzi", "sea_wall", "cliff", "lava_cliff", "ore_loader", "sea_fort", "fort_national", "oak_posts", "palm_islet"]
 ## Volcanic ground (2026-12-24): black sand, basalt, its boulders and the
 ## red-brown rock of a lava cliff. Design fills after the Canary Islands.
 const BLACK_SAND := Color(0.27, 0.26, 0.29)
@@ -702,6 +702,28 @@ static func far_mountains(ci: CanvasItem, x0: float, x1: float, top_m: float, y_
 			var h := high + rough * (sin(k) + 0.45 * sin(k * 2.7 + 1.0) + 0.2 * sin(k * 7.1))
 			box(ci, x, y_m - h, 0.25, h, c)
 			box(ci, x, y_m - h, 0.25, 0.2, c.lightened(0.18))
+			x += 0.25
+
+
+## The green hills of a warm, wet island behind a village (2026-12-24): sky,
+## a pale range and two wooded ones, rounded, down to the line y_m.
+static func far_hills(ci: CanvasItem, x0: float, x1: float, top_m: float, y_m: float, seed_value: int, t: float, grey := 0.0) -> void:
+	sky(ci, x0, x1, top_m, y_m, t, grey)
+	var phase := float(seed_value % 100)
+	for layer in 3:
+		var c: Color = [Color(0.55, 0.72, 0.74), Color(0.38, 0.60, 0.46), Color(0.27, 0.50, 0.31)][layer]
+		var high: float = [6.2, 4.5, 2.4][layer]
+		var rough: float = [1.9, 1.3, 0.7][layer]
+		var x := x0
+		while x < x1:
+			var k := x * (0.075 + 0.035 * layer) + phase + layer * 5.0
+			var h := high + rough * (absf(sin(k)) * 1.5 - 0.6 + 0.25 * sin(k * 2.3 + 1.0))
+			if layer == 2:
+				h += 0.25 * absf(sin(x * 2.1 + phase)) + 0.125 * float(int(x * 4.0) % 3)   # the crowns of trees
+			box(ci, x, y_m - h, 0.25, h, c)
+			box(ci, x, y_m - h, 0.25, 0.25, c.lightened(0.16))
+			if layer > 0 and int(x * 4.0 + layer) % 5 < 2:
+				box(ci, x, y_m - h * (0.35 + 0.4 * absf(sin(k * 3.1))), 0.25, 0.25, c.darkened(0.10))
 			x += 0.25
 
 
@@ -2158,6 +2180,268 @@ static func oak_posts(ci: CanvasItem, footprint: Rect2, seed_value: int) -> void
 		box(ci, x + 0.0625, y - h + 0.0625, 0.3125, 0.125, oak.lightened(0.32))
 		box(ci, x + 0.0625, y - 0.45, 0.3125, 0.4, Color(0.24, 0.30, 0.18))
 		y += 0.62
+
+
+## Les Anses-d'Arlet (2026-12-24). A coconut palm with its foot at a point: a
+## thin ringed trunk that leans, long feathered fronds and nuts under them.
+static func coconut_palm(ci: CanvasItem, foot: Vector2, high: float, seed_value: int) -> void:
+	var lean := (1.0 if seed_value % 2 == 0 else -1.0) * (0.9 + 0.3 * (seed_value % 3))
+	var leaf := Color(0.30, 0.55, 0.26) if seed_value % 3 == 0 else Color(0.38, 0.62, 0.28)
+	shadow(ci, foot, 1.1)
+	var steps_n := int(high / 0.125)
+	for i in steps_n:
+		var u := float(i) / steps_n
+		var x := foot.x + lean * u * u
+		var half := 0.19 - 0.06 * u
+		box(ci, x - half - 0.0625, foot.y - (i + 1) * 0.125, half * 2.0 + 0.125, 0.125, INK)
+		box(ci, x - half, foot.y - (i + 1) * 0.125, half * 2.0, 0.125, Color(0.66, 0.56, 0.44) if i % 3 > 0 else Color(0.50, 0.41, 0.31))
+	var top := foot + Vector2(lean, -high)
+	for pass_ in 2:
+		for i in 11:
+			var a := PI * (-0.16 + 1.32 * i / 10.0)
+			var long := 2.35 + 0.3 * float((i * 7 + seed_value) % 3)
+			var c := leaf.lightened(0.12) if i % 2 == 0 else leaf.darkened(0.12)
+			for k in 18:
+				var u := (k + 1) / 18.0
+				var rib := top + Vector2(-cos(a) * long * u, -sin(a) * 1.55 * u + 1.55 * u * u)
+				var wide := 0.42 * sin(PI * pow(u, 0.7)) + 0.0625
+				if pass_ == 0:
+					box(ci, rib.x - 0.125, rib.y - 0.125, 0.25, wide + 0.1875, INK)
+				else:
+					box(ci, rib.x - 0.0625, rib.y - 0.0625, 0.125, 0.125, c.lightened(0.16))
+					box(ci, rib.x - 0.0625, rib.y + 0.0625, 0.125 if k % 3 else 0.0625, wide, c)
+	for i in 3:
+		disc(ci, top + Vector2(-0.22 + 0.22 * i, 0.2 + 0.08 * (i % 2)), 0.16, INK)
+		disc(ci, top + Vector2(-0.22 + 0.22 * i, 0.2 + 0.08 * (i % 2)), 0.11, Color(0.62, 0.52, 0.24))
+
+
+## The ground of a block of the village: grass, and a thick hedge at its back
+## that runs into the hills.
+static func green_yard(ci: CanvasItem, footprint: Rect2, seed_value: int) -> void:
+	var r := footprint
+	box(ci, r.position.x, r.position.y - 0.1, r.size.x, r.size.y + 0.1, Color(0.42, 0.60, 0.32))
+	box(ci, r.position.x, r.position.y - 0.1, r.size.x, 1.6, Color(0.24, 0.44, 0.27))
+	var x := r.position.x
+	while x < r.end.x:
+		var k := hash(Vector2i(seed_value, int(x * 4.0))) % 7
+		var w := minf(0.5, r.end.x - x)
+		box(ci, x, r.position.y - 0.4 + 0.0625 * (k % 4), w, 0.4, Color(0.27, 0.50, 0.31))
+		box(ci, x, r.position.y + 1.2 + 0.125 * (k % 3), w, 0.4, Color(0.24, 0.44, 0.27))
+		if k < 4:
+			box(ci, x + 0.125, r.position.y + 0.125 * (k + 1), 0.25, 0.1875, Color(0.34, 0.56, 0.32))
+		if k > 4:
+			box(ci, x + 0.0625, r.position.y + 2.4 + 0.5 * (k - 4), 0.1875, 0.125, Color(0.50, 0.68, 0.38))
+		x += 0.5
+
+
+## A row of the village's small Creole houses, painted boards under tin roofs
+## with louvred shutters, some with a gallery upstairs, and gardens between
+## them. Their colours, sizes and order are design fills.
+static func creole_houses(ci: CanvasItem, footprint: Rect2, seed_value: int, lit: bool) -> void:
+	var walls: Array[Color] = [Color(0.98, 0.80, 0.42), Color(0.46, 0.78, 0.78), Color(0.97, 0.95, 0.88), Color(0.95, 0.58, 0.50), Color(0.70, 0.84, 0.56), Color(0.96, 0.74, 0.78), Color(0.56, 0.70, 0.90)]
+	var trims: Array[Color] = [Color(0.24, 0.46, 0.52), Color(0.98, 0.97, 0.92), Color(0.86, 0.34, 0.30), Color(0.98, 0.97, 0.92), Color(0.30, 0.42, 0.28), Color(0.44, 0.34, 0.50), Color(0.98, 0.97, 0.92)]
+	var tins: Array[Color] = [Color(0.76, 0.32, 0.26), Color(0.56, 0.64, 0.68), Color(0.66, 0.42, 0.30), Color(0.40, 0.56, 0.56)]
+	var front := footprint.end.y
+	green_yard(ci, footprint, seed_value)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var x := footprint.position.x + 0.3
+	var i := seed_value
+	while x < footprint.end.x - 3.4:
+		var w := minf(rng.randf_range(4.0, 5.6), footprint.end.x - x - 0.2)
+		creole_house(ci, x, w, front - 0.3, 2 if i % 3 == 0 else 1, walls[i % walls.size()], trims[i % trims.size()], tins[(i * 3) % tins.size()], i, lit)
+		x += w
+		var gap := rng.randf_range(0.7, 1.7)
+		if x + gap < footprint.end.x:
+			# The garden: a bush in flower, now and then a palm behind the fence.
+			if i % 4 == 1:
+				coconut_palm(ci, Vector2(x + gap * 0.5, front - 1.2), 4.4, i)
+			var bloom: Color = [Color(0.88, 0.30, 0.56), Color(0.96, 0.52, 0.24), Color(0.94, 0.86, 0.36)][i % 3]
+			for k in 5:
+				disc(ci, Vector2(x + gap * (0.15 + 0.175 * k), front - 0.75 - 0.3 * float(k % 2)), 0.42, Color(0.20, 0.38, 0.20))
+			for k in 7:
+				box(ci, x + gap * (0.05 + 0.13 * k), front - 1.25 + 0.25 * float((k * 3) % 4), 0.1875, 0.1875, bloom.lightened(0.12 * float(k % 2)))
+		x += gap
+		i += 1
+
+
+static func creole_house(ci: CanvasItem, x: float, w: float, foot_y: float, floors: int, wall: Color, trim: Color, tin: Color, seed_value: int, lit: bool) -> void:
+	var high := 2.5 if floors == 1 else 4.6
+	var top := foot_y - high
+	# The boards, one above the other, on a low plinth.
+	block(ci, x, top, w, high, wall)
+	var y := top + 0.375
+	while y < foot_y - 0.3:
+		box(ci, x + 0.0625, y, w - 0.125, 0.0625, wall.darkened(0.10))
+		y += 0.3125
+	box(ci, x + 0.0625, foot_y - 0.25, w - 0.125, 0.25, Color(0.66, 0.62, 0.58))
+	# Doors and windows between louvred shutters.
+	var bays := 3 if w > 4.7 else 2
+	for storey in floors:
+		var base := foot_y - 0.25 - storey * 2.2
+		for b in bays:
+			var cx := x + w * (b + 0.5) / bays
+			var door := storey == 0 and b == (seed_value % bays) or storey == 1
+			var h := 1.75 if door else 1.05
+			var glow := lit and hash(Vector3i(seed_value, storey, b)) % 5 < 3
+			var foot := base if door else base - 0.6
+			block(ci, cx - 0.34, foot - h, 0.68, h, LIT_WINDOW if glow else (trim.darkened(0.35) if door and storey == 0 else GLASS))
+			for side: float in [-0.66, 0.34]:
+				block(ci, cx + side, foot - h, 0.32, h, trim)
+				var ly := foot - h + 0.1875
+				while ly < foot - 0.125:
+					box(ci, cx + side + 0.0625, ly, 0.1875, 0.0625, trim.darkened(0.22))
+					ly += 0.1875
+	if floors == 2:
+		# The gallery: a floor, thin posts and a rail before the upstairs doors.
+		var deck := foot_y - 2.45
+		box(ci, x - 0.2, deck, w + 0.4, 0.1875, INK)
+		box(ci, x - 0.2, deck, w + 0.4, 0.125, trim.lightened(0.1))
+		box(ci, x - 0.2, deck - 0.75, w + 0.4, 0.125, trim)
+		var px := x - 0.1
+		while px < x + w + 0.1:
+			box(ci, px, deck - 0.7, 0.0625, 0.7, trim)
+			px += 0.25
+		for k in bays + 1:
+			var post := x - 0.15 + (w + 0.18) * k / bays
+			box(ci, post, top - 0.1, 0.125, high + 0.1, trim.darkened(0.08))
+	# The tin roof, stepping in to its ridge, ribbed, with lace under the eaves.
+	var rows := 11
+	for k in rows:
+		var u := float(k) / rows
+		var cut := 1.15 * u - 0.35
+		var ry := top - (k + 1) * 0.125
+		box(ci, x + cut - 0.0625, ry, w - 2.0 * cut + 0.125, 0.125, INK)
+		box(ci, x + cut, ry, w - 2.0 * cut, 0.125, tin.lightened(0.16 * u))
+	var rib := x - 0.1
+	while rib < x + w:
+		var into := minf(rib - x + 0.35, x + w + 0.35 - rib)
+		var up := minf(into / 1.15, 1.0) * rows * 0.125
+		box(ci, rib, top - up, 0.0625, up, tin.darkened(0.16))
+		rib += 0.4375
+	box(ci, x + 0.8, top - rows * 0.125 - 0.0625, w - 1.6, 0.125, tin.darkened(0.28))
+	var lace := x - 0.3
+	while lace < x + w + 0.25:
+		box(ci, lace, top, 0.125, 0.1875, Color(0.99, 0.98, 0.94))
+		lace += 0.25
+	box(ci, x - 0.35, top - 0.0625, w + 0.7, 0.125, Color(0.99, 0.98, 0.94))
+
+
+## The church of Saint-Henri: a chapel of 1671 rebuilt after 1763, its bell
+## tower brought back to its old shape in 2010 (monumentum.fr PA00135665); it
+## faces the village's jetty. The colours, the number of openings and the
+## clock are design fills.
+static func arlet_church(ci: CanvasItem, footprint: Rect2, seed_value: int, lit: bool) -> void:
+	var front := footprint.end.y
+	var cx := footprint.get_center().x
+	var w := footprint.size.x
+	var white := Color(0.97, 0.94, 0.86)
+	var stone := Color(0.72, 0.60, 0.50)
+	var slate := Color(0.44, 0.42, 0.50)
+	green_yard(ci, footprint, seed_value)
+	for side: float in [-1.0, 1.0]:
+		# Leaning towards the church, so that the next block does not cut them.
+		coconut_palm(ci, Vector2(cx + side * (w * 0.5 - 1.6), front - 1.0), 4.8, seed_value + (1 if side > 0.0 else 0))
+	var foot := front - 0.6
+	# The nave: its front wall with a sloping shoulder on each side.
+	for k in 16:
+		var u := k / 16.0
+		var half := 4.3 - 2.6 * u
+		box(ci, cx - half - 0.1875, foot - 3.7 - (k + 1) * 0.125, half * 2.0 + 0.375, 0.125, INK)
+		box(ci, cx - half - 0.125, foot - 3.7 - (k + 1) * 0.125, half * 2.0 + 0.25, 0.125, Color(0.74, 0.36, 0.28))
+		if k > 1:
+			box(ci, cx - half + 0.1875, foot - 3.7 - (k + 1) * 0.125, half * 2.0 - 0.375, 0.125, white.darkened(0.03))
+	block(ci, cx - 4.1, foot - 3.75, 8.2, 3.75, white)
+	box(ci, cx - 4.04, foot - 0.4, 8.08, 0.4, stone)
+	for side: float in [-1.0, 1.0]:
+		box(ci, cx + side * 3.95 - 0.1875, foot - 3.7, 0.375, 3.7, stone.lightened(0.12))
+		var wx := cx + side * 2.75
+		disc(ci, Vector2(wx, foot - 2.4), 0.5, INK)
+		block(ci, wx - 0.5, foot - 2.4, 1.0, 1.5, LIT_WINDOW if lit else Color(0.32, 0.46, 0.56))
+		disc(ci, Vector2(wx, foot - 2.4), 0.4, LIT_WINDOW if lit else Color(0.32, 0.46, 0.56))
+		box(ci, wx - 0.03, foot - 2.75, 0.0625, 1.85, white)
+		box(ci, wx - 0.44, foot - 1.9, 0.88, 0.0625, white)
+	# The tower over the door: two storeys, the bell, the pointed roof, the cross.
+	block(ci, cx - 1.55, foot - 7.6, 3.1, 7.6, white.lightened(0.02))
+	for side: float in [-1.0, 1.0]:
+		box(ci, cx + side * 1.4 - 0.125, foot - 7.5, 0.25, 7.1, stone.lightened(0.12))
+	for band: float in [2.9, 5.0, 7.6]:
+		block(ci, cx - 1.75, foot - band - 0.1, 3.5, 0.3, stone.lightened(0.2))
+	disc(ci, Vector2(cx, foot - 1.7), 0.8, INK)
+	block(ci, cx - 0.8, foot - 1.7, 1.6, 1.7, Color(0.45, 0.28, 0.18))
+	disc(ci, Vector2(cx, foot - 1.7), 0.7, Color(0.52, 0.34, 0.22))
+	box(ci, cx - 0.03, foot - 2.3, 0.0625, 2.3, INK)
+	disc(ci, Vector2(cx, foot - 4.05), 0.62, INK)
+	disc(ci, Vector2(cx, foot - 4.05), 0.52, Color(0.98, 0.97, 0.93))
+	px_line(ci, Vector2(cx, foot - 4.05), Vector2(cx, foot - 4.42), INK)
+	px_line(ci, Vector2(cx, foot - 4.05), Vector2(cx + 0.25, foot - 3.95), INK)
+	disc(ci, Vector2(cx, foot - 6.5), 0.5, INK)
+	block(ci, cx - 0.5, foot - 6.5, 1.0, 1.2, Color(0.24, 0.22, 0.28))
+	disc(ci, Vector2(cx, foot - 6.0), 0.27, Color(0.82, 0.66, 0.30))
+	box(ci, cx - 0.34, foot - 6.0, 0.6875, 0.25, Color(0.72, 0.56, 0.24))
+	for k in 20:
+		var half := 1.75 * (1.0 - k / 20.0)
+		box(ci, cx - half - 0.0625, foot - 7.8 - (k + 1) * 0.125, half * 2.0 + 0.125, 0.125, INK)
+		box(ci, cx - half, foot - 7.8 - (k + 1) * 0.125, half * 2.0, 0.125, slate if k % 4 else slate.darkened(0.14))
+		box(ci, cx - half, foot - 7.8 - (k + 1) * 0.125, half * 0.7, 0.125, slate.lightened(0.14))
+	box(ci, cx - 0.0625, foot - 11.2, 0.125, 1.0, INK)
+	box(ci, cx - 0.3125, foot - 10.95, 0.625, 0.125, INK)
+
+
+## A wooden jetty: planks laid across, a beam along each side, and piles that
+## stand out over the edge and go down into the clear water.
+static func jetty(ci: CanvasItem, r: Rect2, seed_value: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var wood := Color(0.74, 0.60, 0.44)
+	box(ci, r.position.x + 0.5, r.end.y, r.size.x, 0.6, Color(0.05, 0.2, 0.25, 0.35))
+	box(ci, r.end.x, r.position.y + 2.0, 0.6, r.size.y - 1.6, Color(0.05, 0.2, 0.25, 0.35))
+	var y := r.position.y
+	while y < r.end.y - 0.05:
+		var c := wood.lightened(rng.randf_range(0.0, 0.16)) if rng.randf() < 0.6 else wood.darkened(rng.randf_range(0.0, 0.12))
+		box(ci, r.position.x, y, r.size.x, 0.375, c)
+		box(ci, r.position.x, y + 0.3125, r.size.x, 0.0625, Color(0.42, 0.30, 0.22))
+		for nail: float in [0.4375, r.size.x - 0.5]:
+			box(ci, r.position.x + nail, y + 0.125, 0.0625, 0.0625, Color(0.36, 0.28, 0.24))
+		if rng.randf() < 0.3:
+			box(ci, r.position.x + rng.randf_range(0.6, r.size.x - 1.6), y + 0.1875, rng.randf_range(0.4, 0.9), 0.0625, c.darkened(0.14))
+		y += 0.375
+	for side: float in [r.position.x, r.end.x - 0.25]:
+		box(ci, side, r.position.y, 0.25, r.size.y, Color(0.56, 0.42, 0.30))
+		box(ci, side + 0.1875, r.position.y, 0.0625, r.size.y, Color(0.36, 0.26, 0.20))
+	box(ci, r.position.x, r.end.y - 0.0625, r.size.x, 0.4375, INK)
+	box(ci, r.position.x, r.end.y, r.size.x, 0.3125, Color(0.46, 0.33, 0.24))
+	var py := r.position.y + 5.0
+	while py <= r.end.y + 0.4:
+		for side: float in [r.position.x - 0.1, r.end.x - 0.3]:
+			block(ci, side, py - 0.9, 0.4, 1.3, Color(0.52, 0.38, 0.27))
+			box(ci, side + 0.0625, py - 0.8375, 0.275, 0.1875, Color(0.80, 0.68, 0.52))
+			box(ci, side + 0.0625, py + 0.0625, 0.275, 0.28, Color(0.28, 0.30, 0.22))
+		py += 4.0
+
+
+## The rocky islet off the village beach (snorkeling-report.com), with palms
+## on it; its shape and the palms are design fills.
+static func palm_islet(ci: CanvasItem, footprint: Rect2, seed_value: int) -> void:
+	var front := footprint.end.y
+	var x0 := footprint.position.x
+	var w := footprint.size.x
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var rock := Color(0.42, 0.37, 0.36)
+	box(ci, x0 - 0.6, front - 1.6, w + 1.2, 1.7, Color(0.62, 0.92, 0.88, 0.35))
+	for k in 24:
+		var u := (k + 0.5) / 24.0
+		var half := 1.2 * sqrt(sin(PI * u)) + 0.45
+		disc(ci, Vector2(x0 + w * u, front - 1.5 + 0.3 * rng.randf()), half, rock.darkened(0.2 * rng.randf()))
+	for k in 20:
+		var u := 0.06 + 0.88 * (k + 0.5) / 20.0
+		disc(ci, Vector2(x0 + w * u, front - 2.2 + 0.3 * rng.randf()), 0.45 + 0.4 * rng.randf(), rock.lightened(0.18 * rng.randf()))
+	for k in 12:
+		var u := 0.14 + 0.72 * (k + 0.5) / 12.0
+		disc(ci, Vector2(x0 + w * u, front - 2.9 - 0.4 * sin(PI * u)), 0.6 + 0.25 * rng.randf(), Color(0.26, 0.48, 0.26).lightened(0.12 * rng.randf()))
+	for k in 3:
+		coconut_palm(ci, Vector2(x0 + w * (0.3 + 0.2 * k), front - 2.9 - 0.3 * float(k % 2)), 3.4 + 0.5 * float((k * 2) % 3), seed_value + k)
 
 
 ## Dalí's "Rhinoceros dressed in lace" (1956), a bronze cast placed in the

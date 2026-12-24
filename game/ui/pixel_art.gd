@@ -30,6 +30,7 @@ const FIGURES: Array[String] = [
 	"male-a", "male-b", "male-c", "male-d", "male-e", "male-f", "male-g",
 	"female-a", "female-b", "female-c", "female-d", "female-e", "female-f",
 	"male-h", "male-i", "male-j", "female-g", "female-h",
+	"male-k", "male-l", "female-i", "female-j",
 ]
 
 

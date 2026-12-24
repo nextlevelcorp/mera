@@ -152,3 +152,18 @@ func test_nothing_of_the_street_is_left_over_the_fishing_view() -> void:
 	for layer: CanvasLayer in layers:
 		assert_true(not layer.visible, "layer %d of the street is hidden" % layer.layer)
 	w.free()
+
+
+## Les Anses-d'Arlet (2026-12-24): clear, shallow water over pale sand.
+func test_a_tropical_sea_is_turquoise() -> void:
+	for slot: String in WaterView.PALETTES:
+		var plain := WaterView.palette_of(slot, "")
+		var reef := WaterView.palette_of(slot, "tropical")
+		assert_eq(plain, WaterView.PALETTES[slot], "every other sea keeps its colours at %s" % slot)
+		assert_true(reef[0] == plain[0] and reef[1] == plain[1], "the sky is the sky at %s" % slot)
+		assert_true((reef[3] as Color).get_luminance() > (plain[3] as Color).get_luminance() * 1.15, "its shallows are brighter at %s" % slot)
+	var day: Color = WaterView.palette_of("day", "tropical")[3]
+	assert_true(day.h > 0.44 and day.h < 0.54 and day.s > 0.7, "turquoise by day: %s" % str(day))
+	var street: Array = WorldScreen.water_of("day", "tropical")
+	assert_true((street[1] as Color).h > 0.44 and (street[1] as Color).h < 0.53, "and in the street: %s" % str(street[1]))
+	assert_eq(WorldScreen.water_of("day", ""), WorldScreen.WATER["day"], "other streets keep theirs")

@@ -24,28 +24,35 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
 
-BOX = (-30.0, 21.0, 45.0, 53.5)  # as build_land.py and MapModel.BOX
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from build_land import BOX, INSET, INSET_AT, merc  # noqa: E402
+
 PPD = 52                         # land texels per degree of longitude
 Image.MAX_IMAGE_PIXELS = None
 
 
-def merc(lat):
-    return math.degrees(math.log(math.tan(math.pi / 4 + math.radians(lat) / 2)))
+def relief(whole, box, w, h):
+    """The plate carree picture's part under box (lon, lat), in w x h Mercator texels."""
+    top, bottom = merc(box[3]), merc(box[1])
+    per = whole.size[0] / 360.0
+    src = np.asarray(whole.crop([round(v) for v in ((box[0] + 180) * per, (90 - box[3]) * per, (box[2] + 180) * per, (90 - box[1]) * per)])).astype(np.float32)
+    y = top - (np.arange(h) + 0.5) / h * (top - bottom)
+    lat = np.degrees(2 * np.arctan(np.exp(np.radians(y))) - math.pi / 2)
+    rows = (box[3] - lat) * per - 0.5
+    cols = (np.arange(w) + 0.5) / w * src.shape[1] - 0.5
+    grid = np.meshgrid(rows, cols, indexing='ij')
+    return np.stack([ndimage.map_coordinates(src[..., c], grid, order=3, mode='nearest') for c in range(3)], -1)
 
 
 def main(tif, land, out):
     top, bottom = merc(BOX[3]), merc(BOX[1])
     w, h = round((BOX[2] - BOX[0]) * PPD), round((top - bottom) * PPD)
-    src = Image.open(tif).convert('RGB')
-    per = src.size[0] / 360.0
-    src = np.asarray(src.crop([round(v) for v in ((BOX[0] + 180) * per, (90 - BOX[3]) * per, (BOX[2] + 180) * per, (90 - BOX[1]) * per)])).astype(np.float32)
-    # Rows of the plate carree picture for the chart's Mercator rows.
-    y = top - (np.arange(h) + 0.5) / h * (top - bottom)
-    lat = np.degrees(2 * np.arctan(np.exp(np.radians(y))) - math.pi / 2)
-    rows = (BOX[3] - lat) * per - 0.5
-    cols = (np.arange(w) + 0.5) / w * src.shape[1] - 0.5
-    grid = np.meshgrid(rows, cols, indexing='ij')
-    pic = np.stack([ndimage.map_coordinates(src[..., c], grid, order=3, mode='nearest') for c in range(3)], -1)
+    whole = Image.open(tif).convert('RGB')
+    pic = relief(whole, BOX, w, h)
+    # The Lesser Antilles, in their frame on the Atlantic.
+    iw, ih = round((INSET[2] - INSET[0]) * PPD), round((merc(INSET[3]) - merc(INSET[1])) * PPD)
+    ix, iy = round((INSET_AT[0] - BOX[0]) * PPD), round((top - merc(INSET_AT[1])) * PPD)
+    pic[iy:iy + ih, ix:ix + iw] = relief(whole, INSET, iw, ih)
     # The coast, four times as fine.
     ss = 4
     mask = Image.new('L', (w * ss, h * ss))

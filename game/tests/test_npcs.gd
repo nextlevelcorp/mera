@@ -103,3 +103,31 @@ func test_a_world_angler_always_wears_the_same_figure() -> void:
 		assert_true(f >= 0 and f < Stage3D.FIGURES.size(), "a figure that exists")
 		seen[f] = true
 	assert_true(seen.size() >= 4, "different anglers look different (%d figures used)" % seen.size())
+
+
+## Someone can be drawn as a figure of their own (2026-12-24), in the street
+## and beside the player on the shore alike; everyone else by their jacket.
+func test_a_person_can_have_a_figure_of_their_own() -> void:
+	var stage := Stage3D.make("quay")
+	var red := Color(0.5, 0.1, 0.1)
+	stage.set_people([red, red, red], ["male-k", "", "female-i"])
+	assert_eq(Stage3D.figure_name(stage._figures[0]), "male-k", "the one the roster names")
+	assert_eq(stage._figures[1], Stage3D.figure_for(red), "no name: by the jacket")
+	assert_eq(Stage3D.figure_name(stage._figures[2]), "female-i", "and another by name")
+	stage.free()
+	for a: Dictionary in AnglerLook.LOOKS:
+		assert_true(not String(a["figure"]) in Stage3D.NAMED, "nobody of the roster is the player's double")
+	var world := WorldScreen.new()
+	world.area_id = "anses_arlet"
+	world.profile_path = ""
+	world.conditions = {"slot": "dawn", "month": 2, "wind_dir": "E", "wind_ms": 3}
+	world.setup()
+	for n: Dictionary in world._npcs:
+		assert_eq(n["frames"], PixelArt.figure(String(n["figure"])), "%s walks as %s" % [n["id"], n["figure"]])
+	var seen := 0
+	for m: Dictionary in world.area.markers:
+		for nb: Dictionary in world.neighbours_of(m):
+			assert_true(String(nb["figure"]) != "", "%s stands beside you as in the street" % nb["id"])
+			seen += 1
+	assert_true(seen >= 1, "someone fishes at dawn")
+	world.free()

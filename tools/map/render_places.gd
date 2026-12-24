@@ -16,6 +16,7 @@ const MIDDLE := {
 	"sesimbra_port": Vector2(49, -1.0), "lagos_pier": Vector2(23, 28), "cascais_bay": Vector2(26, 38),
 	"gomera_port": Vector2(33, -1.5),
 	"saint_malo": Vector2(62, -1.5),
+	"anses_arlet": Vector2(54, -1.5),
 }
 
 

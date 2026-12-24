@@ -43,6 +43,14 @@ const WATER := {
 	"evening": [Color(0.13, 0.31, 0.52), Color(0.44, 0.56, 0.74), Color(1.0, 0.84, 0.60), 0.6], "night": [Color(0.10, 0.21, 0.42), Color(0.26, 0.42, 0.62), Color(0.80, 0.90, 1.0), 0.45],
 }
 
+## Water of another colour (a spot's sea_look): [deep, shallow] in place of WATER's.
+const WATER_LOOKS := {
+	"tropical": {
+		"dawn": [Color(0.18, 0.50, 0.62), Color(0.62, 0.80, 0.80)], "day": [Color(0.08, 0.52, 0.66), Color(0.42, 0.85, 0.82)],
+		"evening": [Color(0.14, 0.42, 0.56), Color(0.48, 0.72, 0.74)], "night": [Color(0.09, 0.26, 0.44), Color(0.25, 0.50, 0.62)],
+	},
+}
+
 ## How each weather (Weather.KINDS) changes the street, a design fill: a tint
 ## over the slot's, how much of the sun is left, how fast clouds go over, the
 ## rain and the fog.
@@ -138,7 +146,7 @@ func setup() -> void:
 		var c: Array = n["jacket"]
 		rec["jacket_color"] = Color(c[0], c[1], c[2])
 		# The figure they wear at the rail, from the same colour.
-		rec["frames"] = PixelArt.figure(Stage3D.FIGURES[Stage3D.figure_for(rec["jacket_color"])])
+		rec["frames"] = PixelArt.figure(rec["figure"] if rec["figure"] != "" else Stage3D.FIGURES[Stage3D.figure_for(rec["jacket_color"])])
 		_npcs.append(rec)
 	var q := Quests.load_quests(roster["all"], Db.database(), Db.shop())
 	if not q["ok"]:
@@ -303,7 +311,7 @@ func neighbours_of(marker: Dictionary) -> Array:
 	for n: Dictionary in _npcs:
 		var st: Dictionary = _npc_state[n["id"]]
 		if st["present"] and st["fishing"] and st["facing"] == marker["facing"] and (st["pos"] as Vector2).distance_to(st["target"]) < 0.3:
-			out.append({"id": n["id"], "jacket": n["jacket_color"]})
+			out.append({"id": n["id"], "jacket": n["jacket_color"], "figure": n["figure"]})
 	return out
 
 
@@ -822,7 +830,7 @@ const TILES := {"plaza": "cobble", "walkway": "paving", "road": "asphalt", "buil
 ## Looks with no ground tile of their own: they stand in the sea (the water
 ## shows round them), on the sand (the beach shows round them), on rocks or
 ## on a square.
-const NO_TILE := ["ore_loader", "armour_blocks", "moored_boats", "sea_fort", "striped_lighthouse", "clock_tower", "yali_mosque", "pier_hall", "rhino_statue", "lighthouse", "wind_rose", "lido", "gozzi", "sea_wall", "faros", "white_tower", "hut", "fort_national", "oak_posts"]
+const NO_TILE := ["ore_loader", "armour_blocks", "moored_boats", "sea_fort", "striped_lighthouse", "clock_tower", "yali_mosque", "pier_hall", "rhino_statue", "lighthouse", "wind_rose", "lido", "gozzi", "sea_wall", "faros", "white_tower", "hut", "fort_national", "oak_posts", "coconut_palm", "palm_islet"]
 const WATER_SHADER := preload("res://scenes/world/world_water.gdshader")
 const GROUND_SHADER := preload("res://scenes/world/world_ground.gdshader")
 const AIR_SHADER := preload("res://scenes/world/world_air.gdshader")
@@ -1036,7 +1044,7 @@ func _apply_art_light() -> void:
 	for pool: Sprite2D in _pools:
 		pool.modulate = Color(1, 1, 1, 0.75 * float(GLOW.get(slot, 0.0)))
 		pool.visible = float(GLOW.get(slot, 0.0)) > 0.01
-	var sea: Array = WATER.get(slot, WATER["day"])
+	var sea := water_of(slot, String(Db.record("spot", area.spot_id).get("sea_look", "")) if area else "")
 	for m: ShaderMaterial in _water_mats:
 		for i in 4:
 			m.set_shader_parameter(["deep", "shallow", "glint", "light"][i], sea[i])
@@ -1061,6 +1069,12 @@ func _apply_art_light() -> void:
 		for w: Dictionary in _crowd:
 			w["frames"] = PixelArt.figure(walker(int(w["palette"]), AnglerLook.mine()["figure"]))
 		life = StreetLife.new(area, Db.constants(), slot, hash(area.id + slot + "life"))
+
+
+## WATER at a slot, in the colours of a sea of this look ("" for the ordinary one).
+static func water_of(slot: String, look: String) -> Array:
+	var sea: Array = WATER.get(slot, WATER["day"])
+	return (WATER_LOOKS[look].get(slot, WATER_LOOKS[look]["day"]) as Array) + sea.slice(2) if WATER_LOOKS.has(look) else sea
 
 
 ## The figure of a passer-by: anyone but the player's own.
@@ -1214,7 +1228,9 @@ func _draw_traffic() -> void:
 ## Over the traffic, which leaves behind the far houses.
 func _draw_far() -> void:
 	var grey := 1.0 - float(SKIES[weather()][1])
-	if area.backdrop == "mountains":
+	if area.backdrop == "hills":
+		WorldPainter.far_hills(_far, -1.0, area.size_m.x + 1.0, -BACKDROP_M - 1.0, 0.5, hash(area.id), _time, grey)
+	elif area.backdrop == "mountains":
 		WorldPainter.far_mountains(_far, -1.0, area.size_m.x + 1.0, -BACKDROP_M - 1.0, 0.5, hash(area.id), _time, grey)
 	else:
 		WorldPainter.far_city(_far, -1.0, area.size_m.x + 1.0, -BACKDROP_M - 1.0, 0.5, hash(area.id), _time, grey)
@@ -1227,6 +1243,9 @@ func _draw_floor() -> void:
 	for r: Dictionary in area.rects:
 		match String(r["kind"]):
 			"pier":
+				if r["look"] == Stage3D.TIMBER:
+					WorldPainter.jetty(_floor, r["rect"], int(r["seed"]))
+					continue
 				WorldPainter.pier_edge(_floor, r["rect"])
 				if r["look"] == "steps":
 					WorldPainter.steps(_floor, r["rect"])
@@ -1389,6 +1408,14 @@ func _draw_item(ci: Node2D, kind: String, data: Variant) -> void:
 					WorldPainter.fort_national(ci, fp, int(data["seed"]))
 				"oak_posts":
 					WorldPainter.oak_posts(ci, fp, int(data["seed"]))
+				"creole_houses":
+					WorldPainter.creole_houses(ci, fp, int(data["seed"]), lit)
+				"arlet_church":
+					WorldPainter.arlet_church(ci, fp, int(data["seed"]), lit)
+				"coconut_palm":
+					WorldPainter.coconut_palm(ci, Vector2(fp.get_center().x, fp.end.y), 3.6 + 0.35 * (int(data["seed"]) % 4), int(data["seed"]))
+				"palm_islet":
+					WorldPainter.palm_islet(ci, fp, int(data["seed"]))
 				"lava_cliff":
 					WorldPainter.cliff(ci, fp, int(data["seed"]), WorldPainter.LAVA)
 				"torre_conde":

@@ -21,7 +21,7 @@ const CARD_W := 392.0
 const FLY_S := 1.1
 const FISH_PER_ROW := 5
 ## Where a country's name stands, [lat, lon], clear of its places (design fill).
-const NAMES := {"TR": [38.9, 34.0], "GR": [36.0, 21.3], "IT": [42.7, 12.6], "ES": [40.1, -3.6], "PT": [41.0, -8.0], "IC": [29.6, -17.6], "FR": [46.4, 2.6]}
+const NAMES := {"TR": [38.9, 34.0], "GR": [36.0, 21.3], "IT": [42.7, 12.6], "ES": [40.1, -3.6], "PT": [41.0, -8.0], "IC": [29.6, -17.6], "FR": [46.4, 2.6], "MQ": [17.0, -61.0]}
 
 var country := ""            ## "" with the whole coast in view
 var selected := ""           ## the place whose card is open
@@ -373,7 +373,7 @@ func _build_tabs() -> void:
 		b.name = String(c["country"])
 		b.toggle_mode = true
 		b.focus_mode = Control.FOCUS_NONE
-		b.custom_minimum_size = Vector2(150, 70)
+		b.custom_minimum_size = Vector2(0, 70)
 		b.add_theme_font_size_override("font_size", 20)
 		var species := {}
 		for s: Dictionary in c["spots"]:

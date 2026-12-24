@@ -307,6 +307,23 @@
     "money": 460,
     "items": {"shrimp": 20}
    }
+  },
+  {
+   "id": "arlet_admiral",
+   "spot": "anses_arlet",
+   "species": "becune",
+   "length_cm": 142,
+   "name_key": "LEGEND_ARLET_ADMIRAL",
+   "story_key": "LEGEND_ARLET_ADMIRAL_STORY",
+   "position": "arlet_ponton",
+   "slot": "dawn",
+   "rig": "spin",
+   "tellers": {"who": "firmin", "where": "loriane", "when": "lucette", "how": "rodrigue"},
+   "fight": {"strength": 18, "stamina": 16, "teeth": 17},
+   "reward": {
+    "money": 460,
+    "items": {"spin_minnow": 3}
+   }
   }
  ]
 }
