@@ -67,3 +67,13 @@ func test_the_street_card_names_one_quest_and_counts_the_rest() -> void:
 	assert_eq(WorldScreen.quests_line([] as Array[String]), "", "none, no line")
 	assert_true(WorldScreen.quests_line(["Supper"] as Array[String]).ends_with("Supper"), "one by its name")
 	assert_true(WorldScreen.quests_line(titles).ends_with("Supper +2"), "more as a number")
+
+
+func test_a_shops_board_is_as_wide_as_its_name() -> void:
+	for locale: String in ["en", "tr", "es", "pt"]:
+		TranslationServer.set_locale(locale)
+		for key: String in ["SHOP_TACKLE", "SHOP_FISHMONGER"]:
+			var text := TranslationServer.translate(key)
+			var words := ThemeDB.fallback_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 9 * WorldPainter.TEXT_SCALE).x / WorldPainter.TEXT_SCALE / WorldPainter.PX
+			assert_true(WorldPainter.board_width(text, 3.6) >= words + 0.4, "%s in %s: %.1f m of words on a board of %.1f m" % [text, locale, words, WorldPainter.board_width(text, 3.6)])
+	TranslationServer.set_locale("en")

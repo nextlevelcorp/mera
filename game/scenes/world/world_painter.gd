@@ -53,6 +53,11 @@ static func label(ci: CanvasItem, centre_m: Vector2, text: String, size: int, c:
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
+## How wide a board is for its words, in metres: never less than least.
+static func board_width(text: String, least: float) -> float:
+	return maxf(ThemeDB.fallback_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 9 * TEXT_SCALE).x / TEXT_SCALE / PX + 0.6, least)
+
+
 ## A soft dark oval where something stands.
 static func shadow(ci: CanvasItem, foot_m: Vector2, w_m: float) -> void:
 	var c := Color(0.05, 0.05, 0.12, 0.3)
@@ -404,7 +409,8 @@ static func kiosk_front(ci: CanvasItem, pos_m: Vector2, fish: bool, name: String
 		box(ci, x - 0.24 + i * 0.6, front - 5.24, 0.6, 0.73, stripe if i % 2 == 0 else Color(0.95, 0.93, 0.88))
 	for i in 9:
 		box(ci, x - 0.24 + i * 0.6 + 0.1, front - 4.51, 0.4, 0.14, stripe if i % 2 == 0 else Color(0.95, 0.93, 0.88))
-	block(ci, x + 0.6, front - 6.1, 3.6, 0.8, Color(0.96, 0.92, 0.8))
+	var board := board_width(name, 3.6)
+	block(ci, pos_m.x - board * 0.5, front - 6.1, board, 0.8, Color(0.96, 0.92, 0.8))
 	label(ci, Vector2(pos_m.x, front - 5.7), name, 9, INK)
 
 
@@ -784,7 +790,8 @@ static func house_row(ci: CanvasItem, footprint: Rect2, seed_value: int, sign_te
 		i += 1
 	if sign_text != "":
 		var mid := Vector2(footprint.get_center().x, front - 2.6)
-		block(ci, mid.x - 3.0, mid.y - 0.45, 6.0, 0.9, Color(0.1, 0.25, 0.5))
+		var board := board_width(sign_text, 6.0)
+		block(ci, mid.x - board * 0.5, mid.y - 0.45, board, 0.9, Color(0.1, 0.25, 0.5))
 		label(ci, mid, sign_text, 9, Color(1, 1, 1))
 
 
@@ -884,7 +891,8 @@ static func bazaar(ci: CanvasItem, footprint: Rect2, sign_text: String) -> void:
 		box(ci, footprint.position.x + 1.0 + i * 0.5, front - 0.9, 0.4, 0.4, [Color(0.85, 0.35, 0.1), Color(0.9, 0.7, 0.2), Color(0.55, 0.25, 0.15)][i % 3])
 		box(ci, footprint.end.x - 4.0 + i * 0.5, front - 0.9, 0.4, 0.4, [Color(0.6, 0.15, 0.1), Color(0.85, 0.55, 0.2), Color(0.4, 0.5, 0.2)][i % 3])
 	if sign_text != "":
-		block(ci, gx - 3.0, front - wall - 1.8, 6.0, 0.9, Color(0.35, 0.2, 0.12))
+		var board := board_width(sign_text, 6.0)
+		block(ci, gx - board * 0.5, front - wall - 1.8, board, 0.9, Color(0.35, 0.2, 0.12))
 		label(ci, Vector2(gx, front - wall - 1.35), sign_text, 9, Color(1.0, 0.92, 0.7))
 
 
@@ -2132,7 +2140,7 @@ static func place_sign(ci: CanvasItem, base_m: Vector2, text: String) -> void:
 	shadow(ci, base_m, 2.4)
 	box(ci, base_m.x - 1.1, base_m.y - 1.6, 0.15, 1.6, Color(0.4, 0.42, 0.45))
 	box(ci, base_m.x + 0.95, base_m.y - 1.6, 0.15, 1.6, Color(0.4, 0.42, 0.45))
-	var w := maxf(ThemeDB.fallback_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 9 * TEXT_SCALE).x / TEXT_SCALE / PX + 0.6, 3.6)
+	var w := board_width(text, 3.6)
 	block(ci, base_m.x - w * 0.5, base_m.y - 2.6, w, 1.1, Color(0.1, 0.3, 0.62))
 	box(ci, base_m.x - w * 0.5 + 0.15, base_m.y - 2.45, w - 0.3, 0.06, Color(1, 1, 1, 0.8))
 	label(ci, base_m + Vector2(0, -2.05), text, 9, Color(1, 1, 1))

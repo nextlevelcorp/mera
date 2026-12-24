@@ -23,3 +23,8 @@ static func ensure() -> void:
 			AudioServer.add_bus(i)
 			AudioServer.set_bus_name(i, bus)
 			AudioServer.set_bus_send(i, &"Master")
+
+
+## The player's volume (settings.volume, 0 to 1) on everything.
+static func set_volume(share: float) -> void:
+	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(share, 0.0001)))

@@ -25,6 +25,8 @@ const CREDITS := [
 ]
 var _music: Music
 var _credits_key: Button
+var _quiet_keys: Array[Button] = []   ## home, settings, thanks: words on the picture itself
+var _settings: SettingsSheet
 var _scene: TitleScene
 var _sky_key: Button   # debug build only
 var _year: Button
@@ -41,16 +43,22 @@ var _update_key: Button   # a newer version is waiting: the player chooses when 
 var profile_path := SaveFile.DEFAULT_PATH
 
 
+## Reads the save, and sets the volume it holds before the first note.
+func _open_save() -> void:
+	if Db.ok():
+		Profile.open(profile_path)
+		AudioBuses.set_volume(float(SaveGame.settings_of(Profile.save)["volume"]))
+
+
 func _ready() -> void:
 	UiTheme.install()   # every screen shares the controls' look (R21)
 	UiFeel.install(get_tree())   # keys squash and pop, sheets ease in
+	# The save, read here so the title shows its streak, best and home before
+	# a screen has opened it.
+	_open_save()
 	_music = Music.new()
 	add_child(_music)
 	_music.play("town")
-	# The save, read here so the title shows its streak, best and home before
-	# a screen has opened it.
-	if Db.ok():
-		Profile.open(profile_path)
 	# The web build is an installable app that plays offline (owner approval
 	# 2026-11-28). Its service worker keeps the last version; a new one waits
 	# for the player to tap the key on the title (2026-12-19: reloading on its
@@ -202,7 +210,11 @@ func _lay_out(primary: Button, keys: Array[Button]) -> void:
 	_credits_key = Button.new()
 	_credits_key.text = tr("CREDITS_KEY")
 	_credits_key.pressed.connect(_open_credits)
-	for k: Button in [_home_key, _credits_key]:
+	var settings_key := Button.new()
+	settings_key.text = tr("SET_BUTTON")
+	settings_key.pressed.connect(func() -> void: _settings.open())
+	_quiet_keys = [_home_key, settings_key, _credits_key]
+	for k: Button in _quiet_keys:
 		k.theme_type_variation = UiTheme.QUIET
 		k.custom_minimum_size.y = UiTheme.LEAST_KEY
 		k.add_theme_font_size_override("font_size", 20)
@@ -254,6 +266,8 @@ func _lay_out(primary: Button, keys: Array[Button]) -> void:
 		k.add_theme_font_size_override("font_size", 20)
 	_grid = grid
 	_fill_rows()
+	_settings = SettingsSheet.of_profile()
+	add_child(_settings)
 	if OS.has_feature("mera_debug"):
 		_add_sky_key()
 
@@ -300,7 +314,7 @@ func _ink_for_sky() -> void:
 	for l: Label in [_title, _note, _version]:
 		l.add_theme_color_override("font_color", ink)
 		l.add_theme_color_override("font_outline_color", edge)
-	for k: Button in [_home_key, _credits_key]:
+	for k: Button in _quiet_keys:
 		for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 			k.add_theme_color_override(state, ink)
 		k.add_theme_color_override("font_outline_color", edge)
@@ -612,9 +626,11 @@ func _show_words(on: bool) -> void:
 	$Column.visible = on
 	_keys.visible = on
 	_promise.visible = on
+	for k: Button in _quiet_keys:
+		k.visible = on
 	_home_key.visible = on and not Homes.needs_choice(Profile.save, Db.constants())
+	_settings.visible = false
 	_version.visible = on
-	_credits_key.visible = on
 	if _sky_key != null:
 		_sky_key.visible = on
 

@@ -66,11 +66,8 @@ var why_text: Label
 var why_head: Label
 var why_board: WhyBoard
 var why_button: Button
-var settings_panel: Control
+var settings_panel: SettingsSheet
 var settings_button: Button
-var vol_slider: HSlider
-var sens_slider: HSlider
-var flip_check: CheckButton
 var log_text: Label          ## how much of the season is still missing
 var log_rows: VBoxContainer   ## a FishRow for each fish of the place
 var log_note: Label
@@ -445,17 +442,11 @@ func _build_settings() -> void:
 	settings_button.offset_left = -16.0 - TILE_W
 	settings_button.offset_right = -16.0
 	add_child(settings_button)
-	var box := _panel(Vector2(640, 0))
-	box.add_theme_constant_override("separation", 8)   # the tallest sheet: it fits a 720 px screen
-	settings_panel = box.get_parent()
-	settings_panel.visible = false
-	box.add_child(UiTheme.header(_plain_label(tr("SET_TITLE"), 30), func() -> void: settings_panel.visible = false))
-	box.add_child(_plain_label(tr("SET_VOLUME"), 20))
-	vol_slider = _slider(0.0, 1.0, 0.05, func(v: float) -> void: scr._change_setting("volume", v))
-	box.add_child(vol_slider)
-	box.add_child(_plain_label(tr("SET_MOTION"), 20))
-	sens_slider = _slider(0.5, 2.0, 0.1, func(v: float) -> void: scr._change_setting("motion_sens", v))
-	box.add_child(sens_slider)
+	settings_panel = SettingsSheet.new()
+	settings_panel.changed.connect(func(key: String, value: Variant) -> void: scr._change_setting(key, value))
+	settings_panel.settled.connect(func() -> void: scr._store())
+	add_child(settings_panel)
+	var box := settings_panel.rows
 	# Live view of what the phone reports, so a wrong reading can be seen.
 	mon_label = _plain_label("", 20)
 	mon_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -477,14 +468,6 @@ func _build_settings() -> void:
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	help.add_theme_color_override("font_color", UiTheme.INK_SOFT)
 	box.add_child(help)
-	flip_check = CheckButton.new()
-	flip_check.text = tr("SET_INVERT")
-	flip_check.add_theme_font_size_override("font_size", 22)
-	flip_check.custom_minimum_size = Vector2(0, TOUCH_MIN * 0.8)
-	flip_check.toggled.connect(func(on: bool) -> void:
-		scr._change_setting("motion_flip", on)
-		scr._store())
-	box.add_child(flip_check)
 
 
 ## The tackle, log and bait keys stand under Back without gaps, whichever of
@@ -495,17 +478,6 @@ func stack_ready_keys() -> void:
 		if b.visible:
 			b.position.y = y
 			y += 104.0
-
-
-func _slider(lo: float, hi: float, step: float, on_change: Callable) -> HSlider:
-	var slider := HSlider.new()
-	slider.min_value = lo
-	slider.max_value = hi
-	slider.step = step
-	slider.custom_minimum_size = Vector2(0, 56)
-	slider.value_changed.connect(on_change)
-	slider.drag_ended.connect(func(_changed: bool) -> void: scr._store())
-	return slider
 
 
 func _on_reel_input(event: InputEvent) -> void:

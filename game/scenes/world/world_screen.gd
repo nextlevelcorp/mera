@@ -103,6 +103,8 @@ var _clock_now := {}       ## the clock's last reading, for the time shown
 var _clock_check_s := 0.0
 var _clock: Button         ## the time and slot, top right; opens the wait panel
 var _wait: WaitPanel
+var _settings: SettingsSheet
+var _settings_key: Button
 
 
 func _ready() -> void:
@@ -244,12 +246,28 @@ func clock_text() -> String:
 	return "%02d:%02d · %s" % [int(_clock_now["hour"]), int(_clock_now["minute"]), slot]
 
 
+func open_settings() -> void:
+	_close_panels()
+	_settings.open()
+
+
+func _panels() -> Array[Control]:
+	return [_shop, _talk, _bag, _album, _wait, _settings]
+
+
+func _close_panels() -> void:
+	for p: Control in _panels():
+		p.visible = false
+
+
+## A panel is open over the street.
+func _busy() -> bool:
+	return _panels().any(func(p: Control) -> bool: return p.visible)
+
+
 ## Opens the wait panel with the times of day still to come here.
 func open_wait() -> void:
-	_shop.visible = false
-	_talk.visible = false
-	_bag.visible = false
-	_album.visible = false
+	_close_panels()
 	_wait.open(wait_choices(), clock_text(), climate())
 
 
@@ -701,7 +719,7 @@ func _process(delta: float) -> void:
 	var way := walk.nearest_way()
 	var cat := life.cat_near(walk.pos, CAT_REACH_M)
 	var hut := is_home() and walk.at_hut()
-	_action.visible = (hut or not m.is_empty() or not shop.is_empty() or not person.is_empty() or not way.is_empty() or cat >= 0) and not _shop.visible and not _talk.visible and not _bag.visible and not _album.visible and not _wait.visible
+	_action.visible = (hut or not m.is_empty() or not shop.is_empty() or not person.is_empty() or not way.is_empty() or cat >= 0) and not _busy()
 	if not shop.is_empty():
 		_prompt.text = tr("SHOP_%s" % String(shop["id"]).to_upper())
 		_action.text = tr("WORLD_OPEN_SHOP")
@@ -747,8 +765,7 @@ func _process(delta: float) -> void:
 ## closest fishing place, with its distance; hidden at a place or in a panel.
 func _update_guide() -> void:
 	var m := walk.guide_target()
-	var busy := _shop.visible or _talk.visible or _bag.visible or _album.visible or _wait.visible
-	_guide.visible = not m.is_empty() and not busy
+	_guide.visible = not m.is_empty() and not _busy()
 	_guide_label.visible = _guide.visible
 	if not _guide.visible or not is_inside_tree():
 		return
@@ -787,7 +804,7 @@ static func quests_line(titles: Array[String]) -> String:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_accept") and not _shop.visible and not _talk.visible and not _bag.visible and not _album.visible and not _wait.visible and _action.visible:
+	if event.is_action_pressed("ui_accept") and not _busy() and _action.visible:
 		act()
 
 
@@ -1443,17 +1460,11 @@ func _build_hud() -> void:
 	back.pressed.connect(func() -> void: closed.emit())
 	var bag := _tile(tr("BAG_TITLE"), 1, "bag", UiTheme.APRICOT)
 	bag.pressed.connect(func() -> void:
-		_shop.visible = false
-		_talk.visible = false
-		_wait.visible = false
-		_album.visible = false
+		_close_panels()
 		_bag.open())
 	var album := _tile(tr("ALBUM_TITLE"), 2, "album", UiTheme.BUTTER)
 	album.pressed.connect(func() -> void:
-		_shop.visible = false
-		_talk.visible = false
-		_wait.visible = false
-		_bag.visible = false
+		_close_panels()
 		_album.open())
 	# What is here, the wallet and the news, on chips from the top down.
 	var column := UiTheme.chip_column(16.0)
@@ -1597,6 +1608,20 @@ func _build_hud() -> void:
 	_guide_key.pressed.connect(func() -> void: guide_requested.emit())
 	_hud.add_child(_guide_key)
 	_hud.move_child(_guide_key, _shop.get_index())
+	# How loud it is and how the phone's motion counts, under the guide.
+	_settings_key = _button(tr("SET_BUTTON"), 22)
+	_settings_key.anchor_left = 1.0
+	_settings_key.anchor_right = 1.0
+	_settings_key.offset_left = -276.0
+	_settings_key.offset_right = -16.0
+	_settings_key.offset_top = 176.0
+	_settings_key.offset_bottom = 240.0
+	Instrument.dress(_settings_key, "settings", UiTheme.MIST, false)
+	_settings_key.pressed.connect(open_settings)
+	_hud.add_child(_settings_key)
+	_hud.move_child(_settings_key, _shop.get_index())
+	_settings = SettingsSheet.of_profile()
+	_hud.add_child(_settings)
 	_wait = WaitPanel.new()
 	_wait.chosen.connect(wait_for)
 	_hud.add_child(_wait)
@@ -1650,6 +1675,6 @@ func _build_debug() -> void:
 		return
 	var menu: Control = (load(DEBUG_MENU) as GDScript).new(self)
 	_hud.add_child(menu)
-	for key: Button in [_clock, _guide_key]:   # the debug key takes the corner
+	for key: Button in [_clock, _guide_key, _settings_key]:   # the debug key takes the corner
 		key.offset_left -= 136.0
 		key.offset_right -= 136.0
