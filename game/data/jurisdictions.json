@@ -555,6 +555,18 @@
     "min_length_cm": 28,
     "status": "unofficial",
     "note": "No size in the guide or in Annex IX: the guide's rule that other fish under 150 g go back, turned into a length with the species' length-weight relation"
+   },
+   {
+    "species_id": "mirmir",
+    "min_length_cm": 20,
+    "status": "unofficial",
+    "note": "Not in the guide's table: the EU Annex IX size (Lithognathus mormyrus 20 cm) by design"
+   },
+   {
+    "species_id": "lufer",
+    "min_length_cm": 26,
+    "status": "unofficial",
+    "note": "No size in the guide or in Annex IX: the guide's rule that other fish under 150 g go back, turned into a length with the species' length-weight relation"
    }
   ],
   "provenance": {

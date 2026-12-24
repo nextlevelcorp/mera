@@ -1057,6 +1057,47 @@
      "strike": 12
     }
    }
+  },
+  {
+   "id": "stavros_striped",
+   "giver": "stavros",
+   "title_key": "QUEST_STAVROS_STRIPED_TITLE",
+   "ask_key": "QUEST_STAVROS_STRIPED_ASK",
+   "thanks_key": "QUEST_STAVROS_STRIPED_THANKS",
+   "need": {
+    "species": "mirmir",
+    "count": 2,
+    "min_length_cm": 22
+   },
+   "reward": {
+    "money": 110,
+    "items": {
+     "shrimp": 10
+    },
+    "xp": {
+     "strike": 12
+    }
+   }
+  },
+  {
+   "id": "giorgos_saddled",
+   "giver": "giorgos",
+   "title_key": "QUEST_GIORGOS_SADDLED_TITLE",
+   "ask_key": "QUEST_GIORGOS_SADDLED_ASK",
+   "thanks_key": "QUEST_GIORGOS_SADDLED_THANKS",
+   "need": {
+    "species": "melanur",
+    "count": 2
+   },
+   "reward": {
+    "money": 110,
+    "items": {
+     "lrf_soft": 4
+    },
+    "xp": {
+     "cast": 12
+    }
+   }
   }
  ]
 }

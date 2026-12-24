@@ -355,6 +355,7 @@ Files in `.claude/skills/`; licences and copyright lines in `.claude/skills/THIR
 | Turkey: Karagöz 18 cm; the other three are not in Çizelge 7 | Tebliğ 6/2 (2024/21), Resmî Gazete 32629 | Official text; facts only |
 | Greece: 23 cm for the saddled seabream and 28 cm for the golden grey mullet | The unofficial guide's rule that other fish under 150 g go back (vgo.gr), turned into a length with each species' length-weight relation; status `unofficial` | Facts; the conversion is ours |
 | Which fish live at Genoa, Patras, Almería and Maro | GBIF occurrence counts (api.gbif.org, read 2026-12-22); boxes and counts in `spots.json` | Counts only; GBIF terms, no record copied |
+| Which fish live at Thessaloniki and Kavala | GBIF occurrence counts (api.gbif.org, read 2026-12-24); boxes and counts in `spots.json` and `spot_research.md` | Counts only; GBIF terms, no record copied |
 | Which fish live at Puerto Banús, Almería and Naples | Junta de Andalucía, "La pesca marítima de recreo en Andalucía" (2008); Visit Naples (search summary) | Facts only |
 | Portuguese names Safia, Ferreira, Dobradiça, Judia | DGRM list (see the Portuguese names above) | Facts only |
 | Turkish name Melanur | Species list of the İzmir fish market, E.Ü. Su Ürünleri Dergisi 2005 (search extract) | Facts only |

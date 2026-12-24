@@ -3806,6 +3806,108 @@
      0.6,
      0.6
     ]
+   },
+   {
+    "species_id": "mirmir",
+    "abundance_by_month": [
+     0.15,
+     0.15,
+     0.2,
+     0.3,
+     0.45,
+     0.55,
+     0.55,
+     0.55,
+     0.55,
+     0.45,
+     0.3,
+     0.2
+    ]
+   },
+   {
+    "species_id": "karagoz",
+    "abundance_by_month": [
+     0.3,
+     0.3,
+     0.3,
+     0.35,
+     0.35,
+     0.35,
+     0.35,
+     0.35,
+     0.4,
+     0.4,
+     0.35,
+     0.3
+    ]
+   },
+   {
+    "species_id": "isparoz",
+    "abundance_by_month": [
+     0.2,
+     0.2,
+     0.25,
+     0.35,
+     0.4,
+     0.45,
+     0.45,
+     0.45,
+     0.4,
+     0.35,
+     0.25,
+     0.2
+    ]
+   },
+   {
+    "species_id": "melanur",
+    "abundance_by_month": [
+     0.1,
+     0.1,
+     0.1,
+     0.15,
+     0.25,
+     0.3,
+     0.3,
+     0.3,
+     0.25,
+     0.2,
+     0.15,
+     0.1
+    ]
+   },
+   {
+    "species_id": "istavrit",
+    "abundance_by_month": [
+     0.15,
+     0.15,
+     0.2,
+     0.3,
+     0.45,
+     0.5,
+     0.5,
+     0.5,
+     0.45,
+     0.4,
+     0.3,
+     0.2
+    ]
+   },
+   {
+    "species_id": "lufer",
+    "abundance_by_month": [
+     0,
+     0,
+     0,
+     0.05,
+     0.15,
+     0.2,
+     0.2,
+     0.25,
+     0.35,
+     0.35,
+     0.2,
+     0.05
+    ]
    }
   ],
   "positions": [
@@ -3961,7 +4063,7 @@
      "accessed": "2026-11-22"
     },
     "species": {
-     "source": "Shore anglers in the Ionian and the northern and central Aegean (406 surveyed, 2008-2012): gilthead sea bream, mullets and Diplodus species were more than 48% of the catch, sea bass prominent; Moutopoulos, Katselis and Kios, 'Estimation and reconstruction of shore-based recreational angling fisheries catches in the Greek Seas (1950-2010)', read as a search summary only: https://ir.lib.uth.gr/xmlui/handle/11615/31176. GBIF.org occurrence search (api.gbif.org, accessed 2026-11-22), records in the box 40.50-40.68 N, 22.80-23.05 E: Sparus aurata 3, Dicentrarchus labrax 2, Pomatomus saltatrix 2, Loligo vulgaris 1, Diplodus sargus 0. A species is listed with at least 3 records. Monthly abundances are design fills.",
+     "source": "Shore anglers in the Ionian and the northern and central Aegean (406 surveyed, 2008-2012): gilthead sea bream, mullets and Diplodus species were more than 48% of the catch, sea bass prominent; Moutopoulos, Katselis and Kios, 'Estimation and reconstruction of shore-based recreational angling fisheries catches in the Greek Seas (1950-2010)', read as a search summary only: https://ir.lib.uth.gr/xmlui/handle/11615/31176. GBIF.org occurrence search (api.gbif.org, accessed 2026-11-22), records in the box 40.50-40.68 N, 22.80-23.05 E: Sparus aurata 3, Dicentrarchus labrax 2, Pomatomus saltatrix 2, Loligo vulgaris 1, Diplodus sargus 0. A species is listed with at least 3 records. Monthly abundances are design fills. Added 2026-12-24: GBIF records in the inner Thermaic Gulf (40.25-40.68 N, 22.55-23.05 E, api.gbif.org, accessed 2026-12-24): Lithognathus mormyrus 79, Diplodus annularis 65, Diplodus vulgaris 45, Oblada melanurus 23, Trachurus mediterraneus 8, Pomatomus saltatrix 5.",
      "accessed": "2026-11-22"
     }
    }
@@ -4044,6 +4146,91 @@
      0.4,
      0.45,
      0.5
+    ]
+   },
+   {
+    "species_id": "karagoz",
+    "abundance_by_month": [
+     0.4,
+     0.4,
+     0.4,
+     0.45,
+     0.45,
+     0.45,
+     0.45,
+     0.45,
+     0.5,
+     0.5,
+     0.45,
+     0.4
+    ]
+   },
+   {
+    "species_id": "mirmir",
+    "abundance_by_month": [
+     0.15,
+     0.15,
+     0.2,
+     0.3,
+     0.4,
+     0.45,
+     0.45,
+     0.45,
+     0.45,
+     0.35,
+     0.25,
+     0.15
+    ]
+   },
+   {
+    "species_id": "melanur",
+    "abundance_by_month": [
+     0.2,
+     0.2,
+     0.25,
+     0.35,
+     0.5,
+     0.55,
+     0.6,
+     0.6,
+     0.55,
+     0.45,
+     0.3,
+     0.2
+    ]
+   },
+   {
+    "species_id": "isparoz",
+    "abundance_by_month": [
+     0.15,
+     0.15,
+     0.2,
+     0.3,
+     0.35,
+     0.4,
+     0.4,
+     0.4,
+     0.35,
+     0.3,
+     0.2,
+     0.15
+    ]
+   },
+   {
+    "species_id": "kefal",
+    "abundance_by_month": [
+     0.25,
+     0.25,
+     0.3,
+     0.35,
+     0.4,
+     0.4,
+     0.35,
+     0.35,
+     0.4,
+     0.45,
+     0.35,
+     0.25
     ]
    }
   ],
@@ -4231,7 +4418,7 @@
   "provenance": {
    "default": {
     "design_fill": true,
-    "note": "The waterfront or harbour as a place to fish, the places to stand, depths and exposure are design fills. Sea bass has no GBIF record in the box; it is listed from the regional angling study."
+    "note": "The waterfront or harbour as a place to fish, the places to stand, depths and exposure are design fills. Sea bass has no GBIF record in the box of the town and 3 in the gulf; it was first listed from the regional angling study."
    },
    "fields": {
     "lat": {
@@ -4247,7 +4434,7 @@
      "accessed": "2026-11-22"
     },
     "species": {
-     "source": "Shore anglers in the Ionian and the northern and central Aegean (406 surveyed, 2008-2012): gilthead sea bream, mullets and Diplodus species were more than 48% of the catch, sea bass prominent; Moutopoulos, Katselis and Kios, 'Estimation and reconstruction of shore-based recreational angling fisheries catches in the Greek Seas (1950-2010)', read as a search summary only: https://ir.lib.uth.gr/xmlui/handle/11615/31176. GBIF.org occurrence search (api.gbif.org, accessed 2026-11-22), records in the box 40.85-40.98 N, 24.30-24.50 E: Sparus aurata 6, Diplodus sargus 5, Dicentrarchus labrax 0. A species is listed with at least 3 records. Monthly abundances are design fills.",
+     "source": "Shore anglers in the Ionian and the northern and central Aegean (406 surveyed, 2008-2012): gilthead sea bream, mullets and Diplodus species were more than 48% of the catch, sea bass prominent; Moutopoulos, Katselis and Kios, 'Estimation and reconstruction of shore-based recreational angling fisheries catches in the Greek Seas (1950-2010)', read as a search summary only: https://ir.lib.uth.gr/xmlui/handle/11615/31176. GBIF.org occurrence search (api.gbif.org, accessed 2026-11-22), records in the box 40.85-40.98 N, 24.30-24.50 E: Sparus aurata 6, Diplodus sargus 5, Dicentrarchus labrax 0. A species is listed with at least 3 records. Monthly abundances are design fills. Added 2026-12-24: GBIF records in the Gulf of Kavala (40.65-40.98 N, 24.15-24.75 E, api.gbif.org, accessed 2026-12-24): Oblada melanurus 12, Diplodus vulgaris 11, Lithognathus mormyrus 10, Diplodus annularis 5, Chelon auratus 3, Dicentrarchus labrax 3.",
      "accessed": "2026-11-22"
     }
    }
