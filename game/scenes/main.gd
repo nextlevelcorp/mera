@@ -58,6 +58,7 @@ func _ready() -> void:
 	_update_key = Button.new()
 	_update_key.text = tr("PWA_UPDATE_READY")
 	_update_key.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_update_key.custom_minimum_size.y = UiTheme.LEAST_KEY
 	_update_key.add_theme_stylebox_override("normal", UiTheme.chip_box(UiTheme.SEA_GLASS))
 	_update_key.add_theme_font_size_override("font_size", 20)
 	_update_key.visible = false
@@ -124,6 +125,7 @@ func _ready() -> void:
 	# This week on the water (CalendarEvents), over the home's waters.
 	_event_key = Button.new()
 	_event_key.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_event_key.custom_minimum_size.y = UiTheme.LEAST_KEY
 	_event_key.add_theme_stylebox_override("normal", UiTheme.chip_box(UiTheme.SKY))
 	_event_key.add_theme_stylebox_override("disabled", UiTheme.chip_box())
 	_event_key.add_theme_color_override("font_disabled_color", UiTheme.INK)
@@ -202,7 +204,8 @@ func _lay_out(primary: Button, keys: Array[Button]) -> void:
 	_credits_key.pressed.connect(_open_credits)
 	for k: Button in [_home_key, _credits_key]:
 		k.theme_type_variation = UiTheme.QUIET
-		k.add_theme_font_size_override("font_size", 18)
+		k.custom_minimum_size.y = UiTheme.LEAST_KEY
+		k.add_theme_font_size_override("font_size", 20)
 		quiet.add_child(k)
 	col.remove_child(_promise)
 	corner.add_child(_promise)
@@ -265,7 +268,7 @@ func _add_sky_key() -> void:
 	key.offset_top = -96.0
 	key.offset_right = 176.0
 	key.offset_bottom = -44.0
-	key.add_theme_font_size_override("font_size", 16)
+	key.add_theme_font_size_override("font_size", 20)
 	var state := {"i": 0}
 	key.pressed.connect(func() -> void:
 		var slots: Array = TitleScene.SLOTS.keys()
@@ -827,7 +830,7 @@ func _home_card(home: Dictionary, suggested: bool, chosen: Callable) -> Button:
 	blurb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	blurb.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	blurb.custom_minimum_size = Vector2(376, 0)
-	blurb.add_theme_font_size_override("font_size", 18)
+	blurb.add_theme_font_size_override("font_size", 20)
 	box.add_child(blurb)
 	for l: Label in [place, blurb]:
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE

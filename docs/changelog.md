@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- Small faults found by a check of the whole game (2026-12-24, the owner: "find the game's other shortcomings too and fix them"). A script played the game at random at four levels and another measured every panel in four languages at two screen sizes.
+  - Words are never set smaller than 20 of the design's pixels now, about 11 on a phone; the street's card, the album, the shops, the guide and the boat lesson went down to 12 to 17. The street's card names one quest and counts the others, an album card has a line for the best fish and one for the next medal, and the small keys at the top of the title are half as tall again.
+  - The tackle shop no longer runs past the top and the bottom of the screen when the seller tells of the big fish: the list of wares gives up the room.
+  - A long word on a key at the right edge ("Barca (150 monedas)") widens it to the left, not off the screen. The float rig's key says "Give line" and "Stop", in words that fit it.
+  - The save's count of lost fish could go below zero, because a sabiki lands several fish in one fight. It counts the fights lost now, and a negative count starts again from none.
 - Thirteen faults of the angler's year and the cast card put right, each with a test (2026-12-24, the owner: "fix these 13 bugs, one test for each").
   - In the boat: a fish you lose swims off and can come back, so a lesson can no longer run out of its fish; a key pressed while a fish comes aboard no longer freezes the lesson; a fish looking at your bait stays in its own water, so the depth you learn is the right one; the mark beside "How deep?" goes away as soon as the bait goes elsewhere, also when you drag it slowly; a new bait is not shown struck through for what the last one did; "It took it. Strike!" stays on the screen; a landed fish is no longer in the water too.
   - The lesson's card says it when a lesson raises your level, with the gifts and what opens. If you go from a lesson to a real shore before your first fish, the game asks for your home shore first.

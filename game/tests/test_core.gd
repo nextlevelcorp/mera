@@ -176,6 +176,22 @@ func test_a_result_fills_the_bag_and_the_counters() -> void:
 	assert_true(SaveGame.is_valid(s), "the save stays valid")
 
 
+func test_the_extra_fish_of_a_sabiki_are_not_fights_won() -> void:
+	# One fight, three fish on the hooks: nothing was lost, and a counter that
+	# went below zero for it (until 2026-12-24) starts again from none.
+	var s := SaveGame.fresh()
+	var r := Game.empty_result()
+	for i in 3:
+		(r["catches"] as Array).append({"species_id": "istavrit", "length_cm": 14.0, "weight_kg": 0.03, "kept": true})
+	r["events"] = [{"type": FightSim.OUTCOME_LANDED, "species_id": "istavrit"}]
+	SaveGame.apply_result(s, r, "2026-12-24")
+	assert_eq(int(s["stats"]["fish_lost"]), 0, "nothing was lost")
+	s["stats"]["fish_lost"] = -4
+	r["events"] = [{"type": FightSim.OUTCOME_LINE_BREAK, "species_id": "istavrit"}]
+	SaveGame.apply_result(s, r, "2026-12-24")
+	assert_eq(int(s["stats"]["fish_lost"]), 1, "the one that broke off")
+
+
 func test_the_session_owns_the_rules_of_a_visit() -> void:
 	var db := Db.database()
 	var pos: String = db["spot"][0]["positions"][0]["id"]

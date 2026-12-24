@@ -94,7 +94,7 @@ func _draw_news(font: Font, r: Rect2) -> void:
 	_face.draw_string(font, Vector2(r.position.x + 16.0, r.get_center().y + 10.0), news[0], HORIZONTAL_ALIGNMENT_LEFT, 150.0, UiTheme.fit_size(news[0], 150.0, 28), UiTheme.INK)
 	for i in range(1, news.size()):
 		var w := r.size.x - 196.0
-		_face.draw_string(font, Vector2(r.position.x + 180.0, r.get_center().y + LINE_H * (i - news.size() * 0.5) + 6.0), news[i], HORIZONTAL_ALIGNMENT_LEFT, w, UiTheme.fit_size(news[i], w, 18), UiTheme.INK)
+		_face.draw_string(font, Vector2(r.position.x + 180.0, r.get_center().y + LINE_H * (i - news.size() * 0.5) + 6.0), news[i], HORIZONTAL_ALIGNMENT_LEFT, w, UiTheme.fit_size(news[i], w, 20), UiTheme.INK)
 
 
 func _draw_face() -> void:
@@ -123,7 +123,7 @@ func _draw_face() -> void:
 	for i in 3:
 		var r := Rect2((tile + 12.0) * i, 282 + under, tile, 168)
 		_face.draw_style_box(FishRow._fill(UiTheme.MIST, 16), r)
-		_face.draw_string(font, r.position + Vector2(8, 26), words[i], HORIZONTAL_ALIGNMENT_CENTER, tile - 16.0, UiTheme.fit_size(words[i], tile - 20.0, 18), UiTheme.INK_SOFT)
+		_face.draw_string(font, r.position + Vector2(8, 26), words[i], HORIZONTAL_ALIGNMENT_CENTER, tile - 16.0, UiTheme.fit_size(words[i], tile - 20.0, 20), UiTheme.INK_SOFT)
 		var view := Rect2(r.position + Vector2(24, 40), Vector2(tile - 48.0, 76))
 		match i:
 			0:
@@ -145,7 +145,7 @@ func _draw_year(font: Font, r: Rect2) -> void:
 			_face.draw_style_box(FishRow._fill(UiTheme.APRICOT, 12), Rect2(x, r.position.y, cell, r.size.y))
 		var tall := maxf(48.0 * clampf(float(_year[i]["share"]), 0.0, 1.0), 4.0)
 		_face.draw_style_box(FishRow._fill((TimeBar.COLOURS[_year[i]["level"]] as Color).darkened(0.10), 5), Rect2(x + 10.0, r.position.y + 58.0 - tall, cell - 20.0, tall))
-		_face.draw_string(font, Vector2(x, r.end.y - 10.0), tr("MONTH_%d" % (i + 1)).left(3).capitalize(), HORIZONTAL_ALIGNMENT_CENTER, cell, 16, UiTheme.INK if on else UiTheme.INK_SOFT)
+		_face.draw_string(font, Vector2(x, r.end.y - 10.0), tr("MONTH_%d" % (i + 1)).left(3).capitalize(), HORIZONTAL_ALIGNMENT_CENTER, cell, 20, UiTheme.INK if on else UiTheme.INK_SOFT)
 
 
 ## The water from top to bottom, and the part of it the fish feeds in.

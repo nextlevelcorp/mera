@@ -16,7 +16,7 @@ const MEDAL_COLOURS := {
 	"gold": Color("f0c961"),
 }
 
-const LEGEND_CARD := Vector2(532, 168)
+const LEGEND_CARD := Vector2(532, 178)
 
 var page := "species"   ## or "legends"
 var _summary: Label
@@ -52,7 +52,7 @@ func _init() -> void:
 		tab.pressed.connect(show_page.bind(id))
 		top.add_child(tab)
 		_tabs[id] = tab
-	_rule = _label(16)
+	_rule = _label(20)
 	_rule.add_theme_color_override("font_color", UiTheme.INK_SOFT)
 	box.add_child(_rule)
 	_scroll = ScrollContainer.new()
@@ -190,7 +190,7 @@ class AlbumCard extends Control:
 
 	func _ready() -> void:
 		var shadow := Color.TRANSPARENT if card["caught"] else Color(UiTheme.INK_SOFT, 0.45)
-		add_child(FishPicture.make(String(card["species_id"]), Vector2(AlbumPanel.CARD.x * 0.46, 78), 184.0, shadow))
+		add_child(FishPicture.make(String(card["species_id"]), Vector2(AlbumPanel.CARD.x * 0.46, 64), 176.0, shadow))
 
 	func _draw() -> void:
 		var medal := String(card["medal"])
@@ -211,8 +211,9 @@ class AlbumCard extends Control:
 			draw_arc(m, 15.0, 0.0, TAU, 24, UiTheme.LINE.darkened(0.15), 2.0, true)
 		var font := get_theme_default_font()
 		var w := AlbumPanel.CARD.x - 28
-		draw_string(font, Vector2(14, 152), String(card["name"]), HORIZONTAL_ALIGNMENT_LEFT, w, fit_size(font, String(card["name"]), w, 20, 14), UiTheme.INK if card["caught"] else UiTheme.INK_SOFT)
-		draw_string(font, Vector2(14, 176), String(card["detail"]), HORIZONTAL_ALIGNMENT_LEFT, w, fit_size(font, String(card["detail"]), w, 15, 11), UiTheme.INK_SOFT)
+		draw_string(font, Vector2(14, 130), String(card["name"]), HORIZONTAL_ALIGNMENT_LEFT, w, fit_size(font, String(card["name"]), w, 22, 14), UiTheme.INK if card["caught"] else UiTheme.INK_SOFT)
+		# The best so far over the next medal, or where it lives on two lines.
+		draw_multiline_string(font, Vector2(14, 152), String(card["detail"]).replace(" · ", "\n"), HORIZONTAL_ALIGNMENT_LEFT, w, 20, 2, UiTheme.INK_SOFT)
 
 	## The largest font size, down to the smallest, at which the text fits the
 	## width: a long name ("Carapau-do-Mediterrâneo") shrinks instead of being cut.
@@ -247,8 +248,8 @@ class LegendCard extends Control:
 		var x := 222.0
 		var w := full.x - x - 14.0
 		draw_string(font, Vector2(x, 34), String(card["name"]), HORIZONTAL_ALIGNMENT_LEFT, w, AlbumCard.fit_size(font, String(card["name"]), w, 24, 15), UiTheme.INK if card["known"] else UiTheme.INK_SOFT)
-		draw_string(font, Vector2(x, 56), String(card["place"]), HORIZONTAL_ALIGNMENT_LEFT, w, AlbumCard.fit_size(font, String(card["place"]), w, 15, 11), UiTheme.INK_SOFT)
-		var y := 84.0
+		draw_string(font, Vector2(x, 59), String(card["place"]), HORIZONTAL_ALIGNMENT_LEFT, w, AlbumCard.fit_size(font, String(card["place"]), w, 20, 14), UiTheme.INK_SOFT)
+		var y := 87.0
 		for line: String in card["lines"]:
-			draw_string(font, Vector2(x, y), line, HORIZONTAL_ALIGNMENT_LEFT, w, AlbumCard.fit_size(font, line, w, 17, 11), UiTheme.INK)
-			y += 23.0
+			draw_string(font, Vector2(x, y), line, HORIZONTAL_ALIGNMENT_LEFT, w, AlbumCard.fit_size(font, line, w, 20, 14), UiTheme.INK)
+			y += 25.0

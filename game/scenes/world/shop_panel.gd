@@ -6,6 +6,11 @@ extends PanelContainer
 ## rules are Economy's; this only shows them and sends the player's choice.
 ## Reads and changes the save through Profile.
 
+const ROWS_H := 360.0      ## the wares' own height, less when a clue stands above them
+const STORY_W := 780.0
+const STORY_SIZE := 21
+const SEPARATION := 10
+
 signal closed
 signal changed   ## money or bag changed, so a HUD can refresh
 
@@ -19,6 +24,7 @@ var _title: Label
 var _money: Label
 var _tabs: HBoxContainer      ## the tackle shop's two counters
 var show_gear := false        ## the rods' counter is open
+var _scroll: ScrollContainer
 var _rows: VBoxContainer
 var _note: Label
 
@@ -29,7 +35,7 @@ func _init() -> void:
 	grow_vertical = Control.GROW_DIRECTION_BOTH
 	var box := VBoxContainer.new()
 	box.custom_minimum_size = Vector2(820, 0)
-	box.add_theme_constant_override("separation", 10)
+	box.add_theme_constant_override("separation", SEPARATION)
 	add_child(box)
 	_title = _label(30)
 	box.add_child(UiTheme.header(_title, func() -> void:
@@ -38,21 +44,20 @@ func _init() -> void:
 	_money = UiTheme.chip(_label(22), UiTheme.BUTTER)
 	_money.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	box.add_child(_money)
-	_story = _label(21, " ")
+	_story = _label(STORY_SIZE, " ")
 	_story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_story.custom_minimum_size = Vector2(780, 0)
+	_story.custom_minimum_size = Vector2(STORY_W, 0)
 	box.add_child(UiTheme.chip(_story, UiTheme.LILAC))
 	_tabs = HBoxContainer.new()
 	_tabs.add_theme_constant_override("separation", 10)
 	box.add_child(_tabs)
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(0, 360)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	box.add_child(scroll)
+	_scroll = ScrollContainer.new()
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	box.add_child(_scroll)
 	_rows = VBoxContainer.new()
 	_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_rows.add_theme_constant_override("separation", 8)
-	scroll.add_child(_rows)
+	_scroll.add_child(_rows)
 	_note = _label(20)
 	box.add_child(_note)
 	visible = false
@@ -64,6 +69,7 @@ func open(kind_id: String) -> void:
 	_note.text = ""
 	visible = true
 	_tell()
+	_scroll.custom_minimum_size.y = rows_height(_story.text if _story.visible else "")
 	_refresh()
 
 
@@ -76,9 +82,27 @@ func _tell() -> void:
 		return
 	Legends.hear(Profile.save, legend["id"], clue)
 	Profile.flush()
-	_story.text = "%s\n%s" % [TalkPanel.clue_text(legend, clue), TalkPanel.heard_text(legend, Profile.save)]
+	_story.text = story_text(legend, clue, Profile.save)
+
+
+## The clue in the seller's words, and how much of the fish is known.
+static func story_text(l: Dictionary, clue: String, save: Dictionary) -> String:
+	var text := "%s\n%s" % [TalkPanel.clue_text(l, clue), TalkPanel.heard_text(l, save)]
 	if clue == "who":
-		_story.text = "%s\n%s" % [tr(legend["name_key"]), _story.text]   # the others say its name themselves
+		text = "%s\n%s" % [TranslationServer.translate(l["name_key"]), text]   # the others say its name themselves
+	return text
+
+
+## The room the clue takes from the wares, so the panel stays on the screen.
+static func story_height(text: String) -> float:
+	if text == "":
+		return 0.0
+	var chip := UiTheme.chip_box().get_minimum_size()
+	return ThemeDB.fallback_font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, STORY_W - chip.x, STORY_SIZE).y + chip.y + SEPARATION
+
+
+static func rows_height(text: String) -> float:
+	return ROWS_H - story_height(text)
 
 
 func _refresh() -> void:
@@ -164,7 +188,7 @@ func _fill_gear(save: Dictionary) -> void:
 	for rig: String in FightSetup.TACKLES:
 		var grade := Gear.grade_of(save, rig)
 		var have := tr("GEAR_HAVE") % tr(Gear.part(Db.database(), "rod", rig, grade)["name_key"])
-		_rows.add_child(_label(18, have if grade < Gear.GRADES else have + " · " + tr("GEAR_BEST")))
+		_rows.add_child(_label(20, have if grade < Gear.GRADES else have + " · " + tr("GEAR_BEST")))
 		if grade == Gear.GRADES:
 			continue
 		var id := Gear.rod_id(rig, grade + 1)
@@ -187,8 +211,8 @@ func _add_ware(save: Dictionary, ware: Dictionary, title: String, about: String,
 	info.fit_content = true
 	info.scroll_active = false
 	info.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	info.add_theme_font_size_override("normal_font_size", 17)
-	info.add_theme_font_size_override("bold_font_size", 20)
+	info.add_theme_font_size_override("normal_font_size", 20)
+	info.add_theme_font_size_override("bold_font_size", 22)
 	info.text = "%s\n[color=#%s]%s[/color]" % [title, UiTheme.INK_SOFT.to_html(false), about]
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.size_flags_vertical = Control.SIZE_SHRINK_CENTER

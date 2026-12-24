@@ -5,7 +5,7 @@ extends Control
 ## time of day and the depth it feeds at, what to put on for it with how many
 ## are in the bag, and what it eats. Draws Almanac's row and Baiting's list.
 
-const PX := 16                 ## the small words
+const PX := 20                 ## the small words
 const BAITS := 3
 const BAIT_H := 58.0
 
@@ -58,18 +58,18 @@ func _draw() -> void:
 	var font := ThemeDB.fallback_font
 	var w := size.x
 	draw_string(font, Vector2(72.0, 30.0), tr(row["name_key"]), HORIZONTAL_ALIGNMENT_LEFT, w - 74.0, UiTheme.fit_size(tr(row["name_key"]), w - 74.0, 27), UiTheme.INK)
-	draw_string(font, Vector2(72.0, 52.0), row["scientific_name"], HORIZONTAL_ALIGNMENT_LEFT, w - 74.0, PX, UiTheme.INK_SOFT)
+	draw_string(font, Vector2(72.0, 54.0), row["scientific_name"], HORIZONTAL_ALIGNMENT_LEFT, w - 74.0, PX, UiTheme.INK_SOFT)
 	_ruler(font, Rect2(0.0, 64.0, w, 126.0))
-	var y := 214.0
+	var y := 215.0
 	for line: String in rules().split("\n"):
-		draw_string(font, Vector2(0.0, y), line, HORIZONTAL_ALIGNMENT_LEFT, w, UiTheme.fit_size(line, w, 17), UiTheme.CORAL_INK if closed_now and y > 230.0 else UiTheme.INK)
-		y += 23.0
+		draw_string(font, Vector2(0.0, y), line, HORIZONTAL_ALIGNMENT_LEFT, w, UiTheme.fit_size(line, w, 20), UiTheme.CORAL_INK if closed_now and y > 230.0 else UiTheme.INK)
+		y += 26.0
 	if closed_now:
-		draw_string(font, Vector2(0.0, y), tr("ALMANAC_CLOSED_NOW"), HORIZONTAL_ALIGNMENT_LEFT, w, 17, UiTheme.CORAL_INK)
-		y += 23.0
+		draw_string(font, Vector2(0.0, y), tr("ALMANAC_CLOSED_NOW"), HORIZONTAL_ALIGNMENT_LEFT, w, 20, UiTheme.CORAL_INK)
+		y += 26.0
 	_tiles(font, y - 8.0)
 	y += 68.0
-	draw_string(font, Vector2(0.0, y), tr("GUIDE_PUT_ON"), HORIZONTAL_ALIGNMENT_LEFT, w, 18, UiTheme.INK)
+	draw_string(font, Vector2(0.0, y), tr("GUIDE_PUT_ON"), HORIZONTAL_ALIGNMENT_LEFT, w, 20, UiTheme.INK)
 	y += 10.0
 	for b: Dictionary in baits:
 		_bait(font, y, b)
@@ -103,21 +103,27 @@ func _ruler(font: Font, r: Rect2) -> void:
 		var big := cm % (5 if step == 1 else 10) == 0
 		draw_line(Vector2(x, foot), Vector2(x, foot - (14.0 if big else 8.0)), UiTheme.INK_SOFT, 2.0 if big else 1.0)
 		if big and cm > 0 and x < r.end.x - 26.0 and absf(x - (x0 + least * k)) > 4.0:
-			draw_string(font, Vector2(x - 20.0, foot - 17.0), str(cm), HORIZONTAL_ALIGNMENT_CENTER, 40.0, 13, UiTheme.INK_SOFT)
+			draw_string(font, Vector2(x - 20.0, foot - 17.0), str(cm), HORIZONTAL_ALIGNMENT_CENTER, 40.0, 20, UiTheme.INK_SOFT)
 	draw_line(Vector2(x0, foot), Vector2(r.end.x - 12.0, foot), UiTheme.INK_SOFT, 2.0)
 
 
 ## Now, the best time of day, the depth.
 func _tiles(font: Font, y: float) -> void:
-	var w := (size.x - 16.0) / 3.0
 	var deep := tr("GUIDE_DEPTH") % [int(species["feeding_depth_min_m"]), int(species["feeding_depth_max_m"])]
 	var words: Array[String] = [tr("ALMANAC_LEVEL_%s" % String(row["level"]).to_upper()), tr("ALMANAC_BEST") % tr("SLOT_%s" % String(row["best_slot"]).to_upper()), deep]
 	var tints: Array[Color] = [TimeBar.COLOURS[row["level"]], UiTheme.LILAC, UiTheme.SKY]
+	# One size for the three; each tile as wide as its words ask.
+	var fs := UiTheme.fit_size("".join(words), size.x - 2.0 * 8.0 - 3.0 * 14.0, 20)
+	var wide: Array[float] = []
+	for word: String in words:
+		wide.append(font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x)
+	var spare := (size.x - 16.0 - wide[0] - wide[1] - wide[2]) / 3.0
+	var x := 0.0
 	for i in 3:
-		var r := Rect2((w + 8.0) * i, y, w, 46.0)
+		var r := Rect2(x, y, wide[i] + spare, 46.0)
 		draw_style_box(FishRow._fill(tints[i], 12), r)
-		var fs := UiTheme.fit_size(words[i], w - 12.0, 17)
-		draw_string(font, Vector2(r.position.x + 6.0, r.get_center().y + fs * 0.36), words[i], HORIZONTAL_ALIGNMENT_CENTER, w - 12.0, fs, UiTheme.INK)
+		draw_string(font, Vector2(r.position.x, r.get_center().y + fs * 0.36), words[i], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, fs, UiTheme.INK)
+		x = r.end.x + 8.0
 
 
 func _bait(font: Font, y: float, b: Dictionary) -> void:
@@ -128,4 +134,4 @@ func _bait(font: Font, y: float, b: Dictionary) -> void:
 	draw_multiline_string(font, Vector2(112.0, y + 20.0), name, HORIZONTAL_ALIGNMENT_LEFT, size.x - 112.0, PX, 1 if have > 0 else 2, UiTheme.INK)
 	var under := "%s%s" % [tr("RIG_SHORT_%s" % String(b["rig"]).to_upper()), (". " + tr("RIG_STOCK") % have) if have > 0 else ""]
 	if font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, PX).x < size.x - 112.0 or have > 0:
-		draw_string(font, Vector2(112.0, y + 42.0), under, HORIZONTAL_ALIGNMENT_LEFT, size.x - 112.0, 15, UiTheme.INK_SOFT)
+		draw_string(font, Vector2(112.0, y + 45.0), under, HORIZONTAL_ALIGNMENT_LEFT, size.x - 112.0, 20, UiTheme.INK_SOFT)

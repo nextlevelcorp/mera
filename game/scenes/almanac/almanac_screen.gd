@@ -65,7 +65,7 @@ func _init() -> void:
 	_title.add_theme_font_size_override("font_size", 32)
 	add_child(_title)
 	_sub.position = Vector2(141, 56)
-	_sub.add_theme_font_size_override("font_size", 18)
+	_sub.add_theme_font_size_override("font_size", 20)
 	add_child(_sub)
 	for i in 2:
 		var arrow := _key("‹›"[i], func() -> void: step(i * 2 - 1))
@@ -98,7 +98,7 @@ func _build_side() -> void:
 	var hint := Label.new()
 	hint.text = tr("GUIDE_HINT")
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hint.add_theme_font_size_override("font_size", 17)
+	hint.add_theme_font_size_override("font_size", 20)
 	hint.add_theme_color_override("font_color", UiTheme.INK_SOFT)
 	_list_box.add_child(hint)
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -110,7 +110,7 @@ func _build_side() -> void:
 	_rows.add_theme_constant_override("separation", 4)
 	all.add_child(_rows)
 	_notes.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_notes.add_theme_font_size_override("font_size", 15)
+	_notes.add_theme_font_size_override("font_size", 20)
 	_notes.add_theme_color_override("font_color", UiTheme.INK_SOFT)
 	_notes.mouse_filter = Control.MOUSE_FILTER_PASS
 	all.add_child(_notes)

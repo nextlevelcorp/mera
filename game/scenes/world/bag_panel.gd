@@ -31,7 +31,7 @@ func _init() -> void:
 	_money = UiTheme.chip(_label(20), UiTheme.BUTTER)
 	_money.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	box.add_child(_money)
-	_skills = _label(18)
+	_skills = _label(20)
 	_skills.add_theme_color_override("font_color", UiTheme.INK_SOFT)
 	_skills.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_skills)

@@ -44,18 +44,19 @@ func log_words() -> String:
 func _draw() -> void:
 	var font := ThemeDB.fallback_font
 	var out: bool = row["level"] == "out"
-	var pic := Vector2(104.0, 52.0)
-	draw_texture_rect(FishPicture.held_by(self, row["species_id"]), Rect2(Vector2(6.0, 12.0), pic), false, Color(UiTheme.INK, 0.35) if in_log and caught.is_empty() else Color(1, 1, 1, 0.45 if out else 1.0))
+	var pic := Vector2(92.0, 46.0)
+	draw_texture_rect(FishPicture.held_by(self, row["species_id"]), Rect2(Vector2(2.0, 15.0), pic), false, Color(UiTheme.INK, 0.35) if in_log and caught.is_empty() else Color(1, 1, 1, 0.45 if out else 1.0))
 	var title := "◊ ???" if secret else tr(row["name_key"])
-	draw_string(font, Vector2(120.0, 30.0), title, HORIZONTAL_ALIGNMENT_LEFT, size.x - 236.0, UiTheme.fit_size(title, size.x - 236.0, 21), UiTheme.INK if not out else UiTheme.INK_SOFT)
 	var tag := tr("ALMANAC_LEVEL_%s" % String(row["level"]).to_upper())
-	var w := font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 18.0
-	draw_style_box(_fill(TimeBar.COLOURS[row["level"]], 11), Rect2(size.x - w - 8.0, 13.0, w, 23.0))
-	draw_string(font, Vector2(size.x - w + 1.0, 30.0), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, UiTheme.INK)
+	var w := font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.LEAST).x + 12.0
+	var room := size.x - w - 111.0
+	draw_string(font, Vector2(100.0, 31.0), title, HORIZONTAL_ALIGNMENT_LEFT, room, UiTheme.fit_size(title, room, 22), UiTheme.INK if not out else UiTheme.INK_SOFT)
+	draw_style_box(_fill(TimeBar.COLOURS[row["level"]], 11), Rect2(size.x - w - 8.0, 10.0, w, 29.0))
+	draw_string(font, Vector2(size.x - w - 2.0, 30.0), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.LEAST, UiTheme.INK)
 	if in_log:
 		var words := log_words()
-		draw_string(font, Vector2(120.0, 58.0), words, HORIZONTAL_ALIGNMENT_LEFT, size.x - 128.0, UiTheme.fit_size(words, size.x - 128.0, 17), UiTheme.INK_SOFT)
-	var from := 120.0
+		draw_string(font, Vector2(100.0, 58.0), words, HORIZONTAL_ALIGNMENT_LEFT, size.x - 108.0, UiTheme.fit_size(words, size.x - 108.0, 20), UiTheme.INK_SOFT)
+	var from := 100.0
 	var cell := (size.x - from - 8.0) / 12.0
 	for i in year.size():
 		var r := Rect2(from + cell * i, 46.0, cell - 3.0, 13.0)

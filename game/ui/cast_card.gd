@@ -90,7 +90,7 @@ func _draw() -> void:
 	var foot := Rect2(8, 284, size.x - 16.0, size.y - 292.0)
 	draw_style_box(FishRow._fill(UiTheme.SEA_GLASS if right else UiTheme.BUTTER, 14), foot)
 	var words := line()
-	var fs := 19
+	var fs := 20
 	while fs > 15 and font.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_CENTER, foot.size.x - 16.0, fs).y > foot.size.y - 8.0:
 		fs -= 1
 	var tall := font.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_CENTER, foot.size.x - 16.0, fs).y
@@ -104,18 +104,18 @@ func line() -> String:
 		"CHECK_HOUR":
 			return tr(key) % tr("SLOT_%s" % String(check["best_slot"]).to_upper())
 		"CHECK_BAIT":
-			return tr(key) % _short((check["better"] as Dictionary).get("name_key", "FISH_BAIT"))
+			return tr(key) % short_name((check["better"] as Dictionary).get("name_key", "FISH_BAIT"))
 		"CHECK_OFF_BED":
 			var better: Dictionary = check["better"]
 			var name_key: String = better.get("name_key", "RIG_SHORT_FLOAT")
-			return tr(key) % (_short(name_key) + (" (%s)" % tr("RIG_SHORT_FLOAT") if better.get("rig", "") == "float" else ""))   # the same bait, on another rig
+			return tr(key) % (short_name(name_key) + (" (%s)" % tr("RIG_SHORT_FLOAT") if better.get("rig", "") == "float" else ""))   # the same bait, on another rig
 	return tr(key)
 
 
 ## A bait's name without what stands in brackets or after a comma: the foot
 ## has three short lines.
-func _short(name_key: String) -> String:
-	return tr(name_key).get_slice(",", 0).get_slice(" (", 0)
+static func short_name(name_key: String) -> String:
+	return TranslationServer.translate(name_key).get_slice(",", 0).get_slice(" (", 0)
 
 
 ## The water from the surface to the bed, the layer the fish feeds in, and

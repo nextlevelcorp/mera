@@ -819,7 +819,7 @@ func strike() -> void:
 		_strike_queued = true
 
 
-## The "Let line out" key: the current carries a float while it is on.
+## The "Give line" key: the current carries a float while it is on.
 func toggle_give_line() -> void:
 	if phase == Phase.WAIT and is_float():
 		_give_line = not _give_line

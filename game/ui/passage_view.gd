@@ -46,7 +46,7 @@ func _init() -> void:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		rows.add_child(l)
 	_tip.add_theme_font_size_override("font_size", 23)
-	_wait.add_theme_font_size_override("font_size", 18)
+	_wait.add_theme_font_size_override("font_size", 20)
 	_wait.add_theme_color_override("font_color", UiTheme.INK_SOFT)
 	_root.add_child(card)
 
@@ -60,7 +60,8 @@ func show_place(spot: Dictionary, position_id: String, conditions: Dictionary) -
 	var slot := String(conditions.get("slot", "day"))
 	var month := int(conditions.get("month", 1))
 	var a := Almanac.today(Db.database(), Db.constants(), spot, month, slot, String(conditions.get("weather", "clear")))
-	column.size = get_viewport().get_visible_rect().size if is_inside_tree() else Vector2(1280, 720)
+	if not is_inside_tree():   # on the screen it fills it by its anchors
+		column.size = Vector2(1280, 720)
 	column.show_place(spot, where, slot, a["species"], 7)
 	_place.text = tr(String(spot["name_key"]))
 	_when.text = "%s, %s" % [tr("SLOT_%s" % slot.to_upper()), tr("MONTH_%d" % month)]

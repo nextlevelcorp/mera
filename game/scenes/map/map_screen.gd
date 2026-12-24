@@ -56,7 +56,7 @@ func _init() -> void:
 	var head := UiTheme.chip_column(18.0)
 	add_child(head)
 	_title = UiTheme.chip(_label(28))
-	_hint = UiTheme.chip(_label(18))
+	_hint = UiTheme.chip(_label(20))
 	head.add_child(_title)
 	head.add_child(_hint)
 	_tabs = HBoxContainer.new()
@@ -103,7 +103,7 @@ func _build_card() -> PanelContainer:
 	_info_text.fit_content = true
 	_info_text.scroll_active = false
 	_info_text.custom_minimum_size = Vector2(CARD_W - 36.0, 0)
-	_info_text.add_theme_font_size_override("normal_font_size", 17)
+	_info_text.add_theme_font_size_override("normal_font_size", 20)
 	_info_text.add_theme_font_size_override("bold_font_size", 26)
 	box.add_child(_info_text)
 	_fish = GridContainer.new()
@@ -478,7 +478,7 @@ func _draw_place(id: String, spot: Dictionary, at: Vector2, real: Vector2, near:
 ## A place's name under its picture; a moved one's on its outer side.
 func _draw_name(name: String, at: Vector2, real: Vector2, r: float, near: float) -> void:
 	var font := get_theme_default_font()
-	var w := font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + 20.0
+	var w := font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x + 20.0
 	var c := at + Vector2(0.0, r + 24.0)
 	if at.distance_to(real) > 3.0:
 		if absf(at.x - real.x) > 8.0:
@@ -487,8 +487,8 @@ func _draw_name(name: String, at: Vector2, real: Vector2, r: float, near: float)
 			c = at - Vector2(0.0, r + 24.0)
 	c.x = clampf(c.x, w * 0.5 + 8.0, maxf(size.x - w * 0.5 - 8.0, w * 0.5 + 8.0))
 	var tag := UiTheme.chip_box(Color(UiTheme.PEARL, 0.93 * near))
-	_pins.draw_style_box(tag, Rect2(c - Vector2(w * 0.5, 14.0), Vector2(w, 28.0)))
-	_pins.draw_string(font, c + Vector2(-w * 0.5 + 10.0, 6.5), name, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(UiTheme.INK, near))
+	_pins.draw_style_box(tag, Rect2(c - Vector2(w * 0.5, 15.0), Vector2(w, 30.0)))
+	_pins.draw_string(font, c + Vector2(-w * 0.5 + 10.0, 6.5), name, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(UiTheme.INK, near))
 
 
 ## This week's fish swims round the picture of its place.

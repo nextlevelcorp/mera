@@ -81,7 +81,7 @@ func _draw() -> void:
 
 
 func _word(font: Font, centre: Vector2, text: String, width: float, on: bool) -> void:
-	var fs := 15
+	var fs := UiTheme.LEAST
 	while fs > 10 and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > width:
 		fs -= 1
 	draw_string(font, centre - Vector2(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x * 0.5, 0.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UiTheme.INK if on else UiTheme.INK_SOFT)

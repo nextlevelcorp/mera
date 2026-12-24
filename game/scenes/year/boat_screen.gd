@@ -59,7 +59,7 @@ func _init(a_lesson: Dictionary, a_slot: String = "day", seed_value: int = 1) ->
 			closed.emit()))
 	var guide := Button.new()
 	guide.text = tr("GUIDE_KEY")
-	guide.add_theme_font_size_override("font_size", 18)
+	guide.add_theme_font_size_override("font_size", 20)
 	guide.position = Vector2(16, 124)
 	guide.custom_minimum_size = Vector2(104, 96)
 	guide.pressed.connect(func() -> void: guide_requested.emit())
@@ -81,7 +81,7 @@ func _init(a_lesson: Dictionary, a_slot: String = "day", seed_value: int = 1) ->
 	if OS.has_feature("mera_debug"):
 		var answers := Button.new()
 		answers.text = "Debug: answers"
-		answers.add_theme_font_size_override("font_size", 16)
+		answers.add_theme_font_size_override("font_size", 20)
 		answers.position = Vector2(16, 232)
 		answers.custom_minimum_size = Vector2(104, 44)
 		answers.pressed.connect(show_answers)
@@ -101,19 +101,19 @@ func _build_panel() -> void:
 	side.add_child(col)
 	var sp := water.species(lesson["species_id"])
 	var head := Control.new()
-	head.custom_minimum_size = Vector2(0, 92)
+	head.custom_minimum_size = Vector2(0, 100)
 	head.draw.connect(func() -> void:
 		var font := ThemeDB.fallback_font
 		var w := head.size.x
 		head.draw_texture_rect(FishPicture.held_by(head, sp["id"]), Rect2(w - 156.0, 8.0, 156.0, 78.0), false)
-		head.draw_string(font, Vector2(0, 20), tr("MONTH_%d" % int(lesson["month"])).capitalize(), HORIZONTAL_ALIGNMENT_LEFT, w - 150.0, 19, UiTheme.INK_SOFT)
+		head.draw_string(font, Vector2(0, 20), tr("MONTH_%d" % int(lesson["month"])).capitalize(), HORIZONTAL_ALIGNMENT_LEFT, w - 150.0, 20, UiTheme.INK_SOFT)
 		var fish_name := tr(sp["name_key"])
 		if font.get_string_size(fish_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x > w - 158.0:   # a long name takes two lines
-			head.draw_multiline_string(font, Vector2(0, 41), fish_name, HORIZONTAL_ALIGNMENT_LEFT, w - 158.0, 19, 2, UiTheme.INK)
+			head.draw_multiline_string(font, Vector2(0, 41), fish_name, HORIZONTAL_ALIGNMENT_LEFT, w - 158.0, 20, 2, UiTheme.INK)
 		else:
 			head.draw_string(font, Vector2(0, 54), fish_name, HORIZONTAL_ALIGNMENT_LEFT, w - 156.0, UiTheme.fit_size(fish_name, w - 160.0, 30), UiTheme.INK)
 		var place := tr(water.spot["name_key"])
-		head.draw_string(font, Vector2(0, 88), place, HORIZONTAL_ALIGNMENT_LEFT, w - 150.0, UiTheme.fit_size(place, w - 160.0, 18), UiTheme.INK_SOFT))
+		head.draw_string(font, Vector2(0, 95), place, HORIZONTAL_ALIGNMENT_LEFT, w, UiTheme.fit_size(place, w, 20), UiTheme.INK_SOFT))
 	col.add_child(head)
 	_question(col, "hour", "LESSON_WHEN")
 	var hours := HBoxContainer.new()
@@ -124,7 +124,7 @@ func _build_panel() -> void:
 		b.draw.connect(func() -> void:
 			TimeBar.draw_sky(b, Rect2(7, 7, b.size.x - 14.0, 34), s)
 			var word := tr("SLOT_%s" % s.to_upper())
-			_word(b, word, 61.0, 16)
+			_word(b, word, 61.0, 20)
 			_ring(b, water.slot == s, "hour"))
 		hours.add_child(b)
 		_skies[s] = b
@@ -139,8 +139,8 @@ func _build_panel() -> void:
 		var b := _choice(Vector2(0, 84), func() -> void: pick_bait(i))
 		b.draw.connect(func() -> void:
 			TackleArt.draw_item(b, o["item_id"], Rect2(12, 8, b.size.x - 24.0, 44))
-			var word := tr(o["name_key"])
-			_word(b, word, 73.0, 16)
+			var word := CastCard.short_name(o["name_key"])
+			_word(b, word, 73.0, 20)
 			_ring(b, water.option == o, "bait"))
 		grid.add_child(b)
 		_baits.append(b)
@@ -174,13 +174,10 @@ func _question(col: VBoxContainer, about: String, text_key: String) -> void:
 	col.add_child(row)
 
 
-## A word across a key, on two smaller lines when it is long.
+## A word across a key.
 func _word(b: Button, text: String, y: float, wished: int) -> void:
 	var font := ThemeDB.fallback_font
 	var w := b.size.x - 10.0
-	if text.contains(" ") and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x > w:
-		b.draw_multiline_string(font, Vector2(5, y - 15.0), text, HORIZONTAL_ALIGNMENT_CENTER, w, 12, 2, UiTheme.INK)
-		return
 	var fs := wished
 	while fs > 9 and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > w:
 		fs -= 1
@@ -200,7 +197,7 @@ func _draw_mark(on: Control, state: String) -> void:
 	on.draw_circle(c, 13.0, {"": UiTheme.LINE, "right": GOOD, "wrong": UiTheme.CORAL_INK}[state], true, -1.0, true)
 	match state:
 		"":
-			on.draw_string(ThemeDB.fallback_font, c + Vector2(-10, 6.5), "?", HORIZONTAL_ALIGNMENT_CENTER, 20, 18, UiTheme.INK)
+			on.draw_string(ThemeDB.fallback_font, c + Vector2(-10, 6.5), "?", HORIZONTAL_ALIGNMENT_CENTER, 20, 20, UiTheme.INK)
 		"right":
 			on.draw_polyline([c + Vector2(-6, 0), c + Vector2(-1.5, 5), c + Vector2(6.5, -5)], UiTheme.PEARL, 3.0, true)
 		"wrong":
