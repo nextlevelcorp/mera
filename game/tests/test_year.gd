@@ -195,3 +195,186 @@ func test_a_learnt_lesson_is_there_after_a_reload() -> void:
 	YearLessons.finish(save, Db.year(), 12, _k)
 	var back := SaveGame.from_data(JSON.parse_string(JSON.stringify(save)))["save"] as Dictionary
 	assert_true(YearLessons.is_done(back, 12), "December is still learnt")
+
+
+# ------------------------------------------------- the review of 2026-12-24
+
+## The lesson's water with the bait on that the month's fish takes, at its hour.
+func _ready_water(month: int, seed_value: int) -> BoatWater:
+	var l := _lesson(month)
+	var sp := _species(l["species_id"])
+	var water := BoatWater.new(_db, _k, l, _best_slot(sp), seed_value)
+	water.set_option(_option(l, true))
+	return water
+
+
+## One of the four baits on the board that the month's fish takes, or refuses.
+func _option(l: Dictionary, right: bool) -> Dictionary:
+	for o: Dictionary in YearLessons.offer(_db, _k, l):
+		if (BoatWater.dislikes(_k, Baiting.item_of(_db, o), _species(l["species_id"])) == "") == right:
+			return o
+	return {}
+
+
+func _count(water: BoatWater) -> int:
+	return water.fish.filter(func(f: Dictionary) -> bool: return f["species_id"] == water.lesson["species_id"]).size()
+
+
+## A boat with a fish on the line that the next step brings in.
+func _boat_with_a_fish(month: int, species_id: String) -> BoatScreen:
+	var l := _lesson(month)
+	var boat := BoatScreen.new(l, _best_slot(_species(l["species_id"])), 5)
+	boat.pick_bait(boat.offers.find(_option(l, true)))
+	for f: Dictionary in boat.water.fish:
+		if f["species_id"] == species_id:
+			f["state"] = "take"
+			boat.water.taker = f
+			break
+	boat.water.phase = BoatWater.TAKE
+	boat.water.take_left_s = 1.0
+	boat.press()
+	boat.fight.sim.outcome = FightSim.OUTCOME_LANDED
+	return boat
+
+
+func test_a_lost_fish_swims_off_and_can_be_hooked_again() -> void:
+	for m: int in [1, 10, 12]:
+		var water := _ready_water(m, 100 + m)
+		var had := _count(water)
+		for i in had + 2:   # more often than there are fish
+			_wait_for(water, 90.0)
+			assert_eq(water.phase, BoatWater.TAKE, "month %d: a take after %d lost fish" % [m, i])
+			water.strike()
+			water.go_on()
+			assert_eq(_count(water), had, "month %d: no fish is gone for good" % m)
+
+
+func test_a_key_pressed_while_the_fish_comes_aboard_changes_nothing() -> void:
+	var kept := Profile.save
+	Profile.save = SaveGame.fresh()
+	var boat := _boat_with_a_fish(10, "lufer")
+	var left := [false]
+	boat.closed.connect(func() -> void: left[0] = true)
+	var option := boat.water.option
+	var slot := boat.water.slot
+	boat._process(0.03)
+	assert_eq(boat.fight, null, "the fight is over")
+	boat.press()
+	boat.pick_bait((boat.offers.find(option) + 1) % boat.offers.size())
+	boat.pick_slot("night" if slot != "night" else "day")
+	for b: Node in boat.find_children("*", "Button", true, false):
+		if (b as Button).text == TranslationServer.translate("PROTO_BACK"):
+			(b as Button).pressed.emit()
+	assert_eq([boat.water.option, boat.water.slot, left[0]], [option, slot, false], "bait, hour and boat stay as they are")
+	for i in 40:
+		boat._process(0.03)
+	assert_eq(boat.water.phase, BoatWater.FISHING, "and the water lives on")
+	assert_eq(boat.card, null, "a bluefish is not October's fish")
+	boat.free()
+	boat = _boat_with_a_fish(10, "palamut")
+	for i in 40:
+		boat._process(0.03)
+	assert_true(boat.card != null and YearLessons.is_done(Profile.save, 10), "October's own fish ends the lesson")
+	boat.free()
+	Profile.save = kept
+
+
+func test_a_fish_does_not_follow_the_bait_out_of_its_water() -> void:
+	for m in range(1, 13):
+		var water := _ready_water(m, 100 + m)
+		var its := {}
+		for f: Dictionary in water.fish:
+			if f["species_id"] == water.lesson["species_id"]:
+				its = f
+		water.fish.assign([its])
+		var home := float(its["home"])
+		water.lower_to(home)
+		water.bait_m = water.want_m
+		its.merge({"x": 0.9, "y": water.bait_m, "state": "look", "left_s": float(_k["YEAR_LOOK_S"])}, true)
+		water.lower_to(water.deep_m * 0.96 if home < water.deep_m * 0.5 else 0.5)
+		for i in 300:
+			water.step()
+			assert_true(water.phase == BoatWater.FISHING or absf(water.bait_m - home) <= water.notice_m(), "month %d: taken at %.1f m, it lives at %.1f m" % [m, water.bait_m, home])
+			if water.phase != BoatWater.FISHING:
+				break
+		if absf(water.bait_m - home) > water.notice_m():
+			assert_true(water.known["depth"] != "right", "month %d: %.1f m is not called right for a fish at %.1f m" % [m, water.bait_m, home])
+
+
+func test_moving_the_bait_takes_the_depth_mark_away_at_once() -> void:
+	var boat := BoatScreen.new(_lesson(10), "dawn", 5)
+	boat.pick_bait(0)
+	boat.water.known["depth"] = "right"
+	boat.refresh()
+	boat.view.lowered.emit(12.0)
+	boat._process(0.01)
+	assert_eq(boat.water.known["depth"], "", "another depth: not known")
+	assert_eq(boat._shown, boat.water.known, "and the marks are drawn again")
+	boat.free()
+
+
+func test_a_slow_drag_asks_about_the_depth_again() -> void:
+	var water := _ready_water(10, 3)
+	_wait_for(water, 60.0)
+	assert_eq(water.known["depth"], "right", "bonito took there")
+	water.strike()
+	water.go_on()
+	var from := water.want_m
+	for i in 20:
+		water.lower_to(from - 0.3 * i)
+	assert_eq(water.known["depth"], "", "six metres up in small steps is another depth")
+
+
+func test_the_new_bait_is_not_drawn_as_the_refused_one() -> void:
+	var l := _lesson(10)
+	var water := BoatWater.new(_db, _k, l, _best_slot(_species(l["species_id"])), 5)
+	water.set_option(_option(l, false))
+	_wait_for(water, 60.0)
+	for i in 600:
+		if water.fish.any(func(f: Dictionary) -> bool: return f["reason"] in ["food", "size"]):
+			break
+		water.step()
+	assert_true(water.fish.any(func(f: Dictionary) -> bool: return f["reason"] in ["food", "size"]), "a fish turned the bait down")
+	water.set_option(_option(l, true))
+	assert_true(not water.fish.any(func(f: Dictionary) -> bool: return f["reason"] in ["food", "size"]), "the bait put on now was not refused")
+
+
+func test_the_call_to_strike_stays_on_the_screen() -> void:
+	var boat := BoatScreen.new(_lesson(10), "dawn", 5)
+	boat.water.known["depth"] = "wrong"
+	boat.water.depth_way = 1
+	boat.water.phase = BoatWater.TAKE
+	boat.water.events.append({"type": "take", "species_id": "lufer"})
+	boat._hear()
+	assert_eq(boat._hint.text, TranslationServer.translate("LESSON_TAKE"), "a bluefish has the bait: strike")
+	boat.free()
+
+
+func test_a_fish_on_its_way_into_the_boat_is_not_in_the_water_too() -> void:
+	var boat := _boat_with_a_fish(10, "palamut")
+	var its := boat.water.taker
+	assert_eq(boat.view.in_water(its), false, "on the line it is drawn on the line")
+	boat._process(0.03)
+	assert_eq(boat.view.in_water(its), false, "and coming aboard it is drawn coming aboard")
+	for f: Dictionary in boat.water.fish:
+		assert_true(f == its or boat.view.in_water(f), "the others swim on")
+	boat.free()
+
+
+func test_a_level_from_a_lesson_is_told_on_its_card() -> void:
+	var kept := Profile.save
+	Profile.save = SaveGame.fresh()
+	var l := _lesson(3)
+	var water := _ready_water(3, 1)
+	var up := Profile.finish_lesson(3)
+	assert_true(int(up["to"]) > int(up["from"]), "the first lesson raises the level")
+	var card := LessonCard.new(l, water, 20.0, up)
+	var said := "\n".join(PackedStringArray(card.news))
+	assert_true(said.contains(str(int(up["to"]))), "the new level: %s" % said)
+	for id: String in up["items"]:
+		assert_true(said.contains(TranslationServer.translate(Db.item(id)["name_key"])), "%s is named" % id)
+	card.free()
+	card = LessonCard.new(l, water, 20.0, {"paid": 60, "from": 4, "to": 4, "money": 0, "items": {}})
+	assert_eq(card.news, [] as Array[String], "no new level: nothing to tell")
+	card.free()
+	Profile.save = kept

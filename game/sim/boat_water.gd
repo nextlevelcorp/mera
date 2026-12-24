@@ -43,6 +43,7 @@ var _k: Dictionary
 var _rng := RandomNumberGenerator.new()
 var _accum := 0.0
 var _still_s := 0.0
+var _asked_m := 0.0                 ## the depth known["depth"] is about
 var _item := {}
 
 
@@ -113,6 +114,7 @@ func set_slot(s: String) -> void:
 
 
 ## Puts something else on the hook: the line comes up and goes down again.
+## A fish still swimming off from the last one has nothing to say of this one.
 func set_option(o: Dictionary) -> void:
 	option = o
 	_item = Baiting.item_of(_db, o)
@@ -123,15 +125,17 @@ func set_option(o: Dictionary) -> void:
 		_let_go()
 	for f: Dictionary in fish:
 		f["shy_s"] = 0.0   # a new thing to look at
+		if f["reason"] != "hour":
+			f["reason"] = ""
 		if f["state"] in ["come", "look"]:
 			f["state"] = "swim"
 
 
 func lower_to(metres: float) -> void:
-	var to := clampf(metres, 0.5, deep_m * 0.96)
-	if absf(to - want_m) > 0.4:
+	want_m = clampf(metres, 0.5, deep_m * 0.96)
+	if absf(want_m - _asked_m) > 0.4:   # from where it was asked, so a slow drag counts too
+		_asked_m = want_m
 		_forget_depth()
-	want_m = to
 
 
 func species(id: String) -> Dictionary:
@@ -196,11 +200,11 @@ static func pull_input(k: Dictionary, fight: FightController, held: bool) -> Dic
 	return {"reel": pull, "rod": pull, "drag_kg": drag, "steer": 0.0}
 
 
-## After a fight, or when the fish is let go: the line goes down again.
+## After a fight: the fish swims off, lost or put back, and the line goes
+## down again.
 func go_on() -> void:
-	phase = FISHING
-	fish.erase(taker)
-	taker = {}
+	taker["at"] = time_s   # it comes into sight again
+	_let_go()
 	bait_m = 0.0
 
 
@@ -219,7 +223,7 @@ func _move(f: Dictionary) -> void:
 		"come":
 			var to := Vector2(signf(float(f["x"])) * 0.9, bait_m)
 			var at := Vector2(float(f["x"]), float(f["y"]))
-			if absf(at.y - bait_m) > notice_m() * 1.6:
+			if not _in_reach(f):
 				f["state"] = "swim"   # the bait went elsewhere
 				return
 			f["dir"] = -signf(float(f["x"]))
@@ -231,6 +235,9 @@ func _move(f: Dictionary) -> void:
 				f["left_s"] = float(_k["YEAR_LOOK_S"])
 				events.append({"type": "look", "species_id": f["species_id"]})
 		"look":
+			if not _in_reach(f):
+				f["state"] = "swim"   # it does not leave its water for a bait
+				return
 			f["y"] = bait_m
 			if float(f["left_s"]) <= 0.0 and phase == FISHING:
 				_decide(f)
@@ -248,12 +255,17 @@ func notice_m() -> float:
 	return maxf(float(_k["YEAR_NOTICE_M"]), float(_k["YEAR_NOTICE_SHARE"]) * deep_m)
 
 
+## Whether the bait hangs in the water this fish keeps to.
+func _in_reach(f: Dictionary) -> bool:
+	return absf(float(f["home"]) - bait_m) <= notice_m()
+
+
 ## A fish sees the bait hanging near its own depth; two at a time come, and
 ## the month's fish before the others.
 func _sees(f: Dictionary) -> bool:
 	if phase != FISHING or option.is_empty() or bait_m < 0.4 or float(f["shy_s"]) > 0.0:
 		return false
-	if absf(float(f["x"])) > float(_k["YEAR_NOTICE_SIDE_M"]) or absf(float(f["y"]) - bait_m) > notice_m():
+	if absf(float(f["x"])) > float(_k["YEAR_NOTICE_SIDE_M"]) or absf(float(f["y"]) - bait_m) > notice_m() or not _in_reach(f):
 		return false
 	var near := fish.filter(func(o: Dictionary) -> bool: return o["state"] in ["come", "look"])
 	if near.any(func(o: Dictionary) -> bool: return signf(float(o["x"])) == signf(float(f["x"]))):
@@ -269,6 +281,7 @@ func _decide(f: Dictionary) -> void:
 	if its:
 		known["depth"] = "right"
 		depth_way = 0
+		_asked_m = bait_m
 		known["hour"] = "wrong" if reason == "hour" else "right"
 		if reason != "hour":
 			known["bait"] = "right" if dislike == "" else "wrong"
@@ -320,3 +333,4 @@ func _watch_depth() -> void:
 	if near != INF and absf(near) > notice_m():
 		known["depth"] = "wrong"
 		depth_way = int(signf(near))
+		_asked_m = bait_m

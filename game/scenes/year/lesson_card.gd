@@ -1,18 +1,21 @@
 class_name LessonCard
 extends Control
 ## The rule a lesson taught, as a picture (2026-12-24): the fish, its year at
-## the place, and the three answers: when, with what, how deep. Two ways on:
+## the place, and the three answers: when, with what, how deep; and the level
+## the lesson raised, with what that gave and opened. Two ways on:
 ## try it at the real place, or back to the year.
 
 signal back_chosen
 signal spot_chosen
 
 const SIZE := Vector2(780, 584)
+const LINE_H := 24.0
 
 var lesson: Dictionary
 var water: BoatWater
 var length_cm := 0.0
 var paid := 0
+var news: Array[String] = []   ## a new level first, then what it brought; empty without one
 var _year: Array[Dictionary] = []
 var _sheet := PanelContainer.new()
 var _face := Control.new()
@@ -23,6 +26,7 @@ func _init(a_lesson: Dictionary, a_water: BoatWater, a_length: float, pay: Dicti
 	water = a_water
 	length_cm = a_length
 	paid = int(pay.get("paid", 0))
+	news = level_news(pay)
 	var sp := water.species(lesson["species_id"])
 	_year = Almanac.year(Db.database(), Db.constants(), water.spot, water.slot, sp["id"])
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -35,8 +39,8 @@ func _init(a_lesson: Dictionary, a_water: BoatWater, a_length: float, pay: Dicti
 	_sheet.set_anchors_preset(Control.PRESET_CENTER)
 	_sheet.offset_left = -SIZE.x * 0.5
 	_sheet.offset_right = SIZE.x * 0.5
-	_sheet.offset_top = -SIZE.y * 0.5
-	_sheet.offset_bottom = SIZE.y * 0.5
+	_sheet.offset_top = -(SIZE.y + _news_h()) * 0.5
+	_sheet.offset_bottom = (SIZE.y + _news_h()) * 0.5
 	add_child(_sheet)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 12)
@@ -59,6 +63,40 @@ func _init(a_lesson: Dictionary, a_water: BoatWater, a_length: float, pay: Dicti
 		keys.add_child(b)
 
 
+## A new level in words: the level, then its reward, its title and what it
+## opens, one line each. pay: Profile.finish_lesson's result.
+static func level_news(pay: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	var from := int(pay.get("from", 0))
+	var to := int(pay.get("to", 0))
+	if to <= from:
+		return out
+	out.append(TranslationServer.translate("LEVEL_UP_BANNER") % to)
+	var gifts := WorldScreen.reward_text(pay)
+	if gifts != "":
+		out.append(TranslationServer.translate("LEVEL_REWARD") % gifts)
+	var title := AnglerLevel.title(Db.levels(), to)
+	if title > AnglerLevel.title(Db.levels(), from):
+		out.append(TranslationServer.translate("LEVEL_NEW_TITLE") % TranslationServer.translate("RANK_%d" % title))
+	var opened := Mastery.opened_between(Db.unlocks(), from, to).map(func(u: Dictionary) -> String: return TranslationServer.translate(u["name_key"]))
+	if not opened.is_empty():
+		out.append(TranslationServer.translate("RANK_UP_OPENS") % ", ".join(PackedStringArray(opened)))
+	return out
+
+
+## The room the news takes between the fish and its year.
+func _news_h() -> float:
+	return 0.0 if news.is_empty() else maxf(LINE_H * (news.size() - 1), 34.0) + 26.0
+
+
+func _draw_news(font: Font, r: Rect2) -> void:
+	_face.draw_style_box(FishRow._fill(UiTheme.SEA_GLASS, 16), r)
+	_face.draw_string(font, Vector2(r.position.x + 16.0, r.get_center().y + 10.0), news[0], HORIZONTAL_ALIGNMENT_LEFT, 150.0, UiTheme.fit_size(news[0], 150.0, 28), UiTheme.INK)
+	for i in range(1, news.size()):
+		var w := r.size.x - 196.0
+		_face.draw_string(font, Vector2(r.position.x + 180.0, r.get_center().y + LINE_H * (i - news.size() * 0.5) + 6.0), news[i], HORIZONTAL_ALIGNMENT_LEFT, w, UiTheme.fit_size(news[i], w, 18), UiTheme.INK)
+
+
 func _draw_face() -> void:
 	var font := ThemeDB.fallback_font
 	var w := _face.size.x
@@ -74,13 +112,16 @@ func _draw_face() -> void:
 		_face.draw_style_box(FishRow._fill(UiTheme.BUTTER, 16), Rect2(0, 116, gw, 34))
 		_face.draw_string(font, Vector2(13, 140), gain, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, UiTheme.INK)
 	_face.draw_texture_rect(FishPicture.held_by(_face, sp["id"]), Rect2(w - 320.0, 0, 320, 160), false)
-	_draw_year(font, Rect2(0, 172, w, 92))
+	if not news.is_empty():
+		_draw_news(font, Rect2(0, 166, w, _news_h() - 12.0))
+	var under := _news_h()
+	_draw_year(font, Rect2(0, 172 + under, w, 92))
 	var tile := (w - 24.0) / 3.0
 	var words: Array[String] = [tr("LESSON_WHEN"), tr("LESSON_WITH"), tr("LESSON_DEEP")]
 	var answers: Array[String] = [tr("SLOT_%s" % water.slot.to_upper()), tr(water.option["name_key"]),
 		tr("GUIDE_DEPTH") % [int(sp["feeding_depth_min_m"]), int(minf(sp["feeding_depth_max_m"], water.deep_m))]]
 	for i in 3:
-		var r := Rect2((tile + 12.0) * i, 282, tile, 168)
+		var r := Rect2((tile + 12.0) * i, 282 + under, tile, 168)
 		_face.draw_style_box(FishRow._fill(UiTheme.MIST, 16), r)
 		_face.draw_string(font, r.position + Vector2(8, 26), words[i], HORIZONTAL_ALIGNMENT_CENTER, tile - 16.0, UiTheme.fit_size(words[i], tile - 20.0, 18), UiTheme.INK_SOFT)
 		var view := Rect2(r.position + Vector2(24, 40), Vector2(tile - 48.0, 76))

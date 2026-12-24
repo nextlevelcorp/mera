@@ -63,7 +63,7 @@ static func make() -> Theme:
 	_buttons(t, QUIET, Color(MIST, 0.0), Color(LINE, 0.0))
 	for v: StringName in [PRIMARY, HUD_KEY, HUD_TILE, QUIET]:
 		t.set_type_variation(v, &"Button")
-	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]:
+	for state: StringName in [&"normal", &"hover", &"pressed", &"disabled"]:   # hover_pressed is pressed's own box
 		(t.get_stylebox(state, HUD_KEY) as StyleBoxFlat).content_margin_left = 62.0   # room for the glyph
 		var tile := t.get_stylebox(state, HUD_TILE) as StyleBoxFlat
 		tile.content_margin_top += 44.0

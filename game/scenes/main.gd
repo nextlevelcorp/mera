@@ -391,7 +391,8 @@ func _open_lesson(month: int, year: Control) -> BoatScreen:
 	boat.closed.connect(func() -> void:
 		boat.queue_free()
 		_open_year())
-	boat.spot_chosen.connect(func(spot_id: String) -> void: _go_to_spot(spot_id, boat))
+	boat.spot_chosen.connect(func(spot_id: String) -> void:
+		_with_home(func(_home_now: Dictionary) -> void: _go_to_spot(spot_id, boat)))
 	boat.guide_requested.connect(func() -> void: _open_lesson_guide(boat))
 	year.queue_free()
 	add_child(boat)

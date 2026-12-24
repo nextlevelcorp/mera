@@ -106,3 +106,37 @@ func test_a_newcomer_hooks_a_fish_soon_at_every_home() -> void:
 			for seed_value in 20:
 				hooked += 1 if _hooks_within_five_minutes(position_id, month, seed_value) else 0
 			assert_true(hooked >= 8, "%s, month %d by day: %d of 20 newcomers hooked a fish within five minutes" % [position_id, month, hooked])
+
+
+## The title with the parts that need the scene tree cut off: it notes where
+## it would go and that it would ask for a home.
+class Title extends "res://scenes/main.gd":
+	var went: Array[String] = []
+	var ask := Callable()
+
+	func _go_to_spot(spot_id: String, _leaving: Control) -> void:
+		went.append(spot_id)
+
+	func _pick_home(then: Callable, _title_key := "", _first := "") -> void:
+		ask = then
+
+	func _apply_home() -> void:
+		pass
+
+
+func test_a_newcomer_chooses_a_home_before_a_lesson_takes_them_to_a_shore() -> void:
+	var kept := Profile.save
+	Profile.save = SaveGame.fresh()
+	var title := Title.new()
+	title._open_lesson(3, Control.new()).spot_chosen.emit("maro")
+	assert_eq(title.went, [] as Array[String], "not before a home is chosen")
+	assert_true(title.ask.is_valid(), "the homes are shown")
+	if title.ask.is_valid():
+		title.ask.call("sesimbra")
+	assert_eq(title.went, ["maro"] as Array[String], "then to Maro")
+	assert_eq(Homes.chosen(Profile.save, Db.constants())["id"], "sesimbra", "with the home chosen")
+	title.ask = Callable()
+	title._open_lesson(3, Control.new()).spot_chosen.emit("maro")
+	assert_true(not title.ask.is_valid() and title.went.size() == 2, "asked once")
+	title.free()
+	Profile.save = kept

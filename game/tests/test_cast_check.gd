@@ -70,3 +70,75 @@ func test_the_words_fit_the_tackle() -> void:
 	assert_eq(CastCheck.say(ok, sink_ctx["lure"], "higher"), "CHECK_REEL_UP", "reel up")
 	assert_eq(CastCheck.say(ok, sink_ctx["lure"], "farther"), "CHECK_FARTHER", "farther")
 	assert_eq(CastCheck.say({"hour": false, "bait": true}, sink_ctx["lure"], "higher"), "CHECK_HOUR", "the hour before the depth")
+
+
+## A save at an angler level, by fish landed.
+func _at_level(level: int) -> Dictionary:
+	var save := SaveGame.fresh()
+	SaveGame.record_catch(save, "istavrit", 14.0, 0.03, "2026-12-24")
+	while AnglerLevel.level_of(save, Db.goals(), _k) < level:
+		save["stats"]["fish_landed"] = int(save["stats"]["fish_landed"]) + 1
+	return save
+
+
+## On the bottom with the right bait at the right hour, for a fish that feeds
+## higher: the card must not call the bait wrong under its green tick.
+func test_a_bait_on_the_bed_is_called_too_deep_not_wrong() -> void:
+	var seen := 0
+	for spot: Dictionary in _db["spot"]:
+		var pos: Dictionary = spot["positions"][-1]
+		for bait: String in ["shrimp", "ragworm"]:
+			for slot: String in ["dawn", "day"]:
+				var ctx := FightSetup.build(_db, spot["species"][0]["species_id"], "bottom", pos["id"], 0.5, {"slot": slot, "month": 7, "wind_dir": "N", "wind_ms": 0}, {"float_bait": bait, "cast_m": 25.0})
+				var card := CastCard.new()
+				card.set_cast(ctx, _at_level(9))
+				var water := CatchModel.depth_at(pos["depth_profile"], 25.0)
+				if not card.check.is_empty() and card.check["hour"] and card.check["bait"]:
+					card.follow(water, water)
+					if card.where == "higher":
+						seen += 1
+						var better: Dictionary = card.check["better"]
+						assert_eq(CastCheck.say(card.check, ctx["lure"], card.where), "CHECK_OFF_BED", "%s, %s: it feeds above the bed" % [spot["id"], card.check["species_id"]])
+						assert_true(better["rig"] != "bottom", "%s: and what gets there is on another rig: %s" % [spot["id"], better])
+				card.free()
+	assert_true(seen > 0, "it happens somewhere")
+
+
+## What the card says to try can be put on at this level.
+func test_the_card_never_advises_a_locked_bait() -> void:
+	var said := 0
+	for level: int in [1, 3, 5, 8]:
+		var save := _at_level(level)
+		for spot: Dictionary in _db["spot"]:
+			for rig: String in ["lrf", "egi"]:
+				if not Db.is_open(save, "rig", rig):
+					continue
+				for at: Array in [["dawn", 10], ["night", 12]]:
+					var card := CastCard.new()
+					card.set_cast(_ctx(spot["positions"][0]["id"], rig, at[0], at[1]), save)
+					if not card.check.is_empty() and not card.check["bait"]:
+						said += 1
+						var better: Dictionary = card.check["better"]
+						assert_eq(Db.opens_at(save, better["rig"], better["item_id"]), 0, "level %d, %s, %s: %s is open" % [level, spot["id"], rig, better["item_id"]])
+					card.free()
+	assert_true(said > 0, "it does advise something")
+
+
+## The advice fits the card's foot in every language, whatever bait it names.
+func test_the_advice_fits_the_card() -> void:
+	UiTheme.install()
+	var was := TranslationServer.get_locale()
+	var card := CastCard.new()
+	card._ctx = _ctx("karakoy_east", "bottom", "dawn", 11)
+	var baits := Baiting.options(_db, SaveGame.fresh())
+	for locale: String in ["en", "tr", "es", "pt"]:
+		TranslationServer.set_locale(locale)
+		for right: bool in [true, false]:
+			for o: Dictionary in baits:
+				card.check = {"hour": true, "bait": right, "best_slot": "dawn", "better": o}
+				card.where = "higher"
+				var words := card.line()
+				var tall := ThemeDB.fallback_font.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_CENTER, CastCard.OPEN.x - 32.0, 15).y
+				assert_true(tall <= CastCard.OPEN.y - 300.0, "%s: %s (%.0f px)" % [locale, words, tall])
+	TranslationServer.set_locale(was)
+	card.free()

@@ -126,9 +126,14 @@ func _life() -> void:
 			_swimmer(f)
 	_tackle()
 	for f: Dictionary in sea.fish:
-		if not String(f["state"]) in ["swim", "leave"] and not (f == sea.taker and not fight.is_empty()):
+		if not String(f["state"]) in ["swim", "leave"] and in_water(f):
 			_swimmer(f)
 	_words()
+
+
+## False for the fish on the line: _fight draws it, until it is in the boat.
+func in_water(f: Dictionary) -> bool:
+	return sea.phase != BoatWater.HOOKED or f != sea.taker
 
 
 func _length(species_id: String) -> float:
