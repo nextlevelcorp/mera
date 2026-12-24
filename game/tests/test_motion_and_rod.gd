@@ -58,6 +58,58 @@ func test_rod_bends_more_under_more_load_and_settles() -> void:
 	assert_true(tip_angle_share > 1.5, "the tip bends more than the butt (fast action)")
 
 
+## The settled bend in radians and the tip, with a fish at a distance (m).
+func _fought(back: float, distance_m: float, ratio: float, fps: float = 60.0) -> Dictionary:
+	var size := Vector2(1280, 720)
+	var butt := Vector2(922, 634)
+	var rest := Vector2(717, 216)
+	var length := butt.distance_to(rest)
+	var angle := RodSpring.raised((rest - butt).angle(), back)
+	WaterView.view_yaw = 0.0   # an earlier test may have left the view turned
+	var end := WaterView.project(Vector2(0.0, distance_m), 0.0, size)
+	var rod := RodSpring.new()
+	var last := Vector2.ZERO
+	for i in int(5.0 * fps):
+		last = rod.tip()
+		rod.step(1.0 / fps, butt, angle, length, Vector2.ZERO, end, ratio)
+	return {"bend": absf(rod.total_bend()), "tip": rod.tip(), "still": last.distance_to(rod.tip()) < 0.5}
+
+
+func test_a_hooked_fish_bends_the_rod_near_and_far() -> void:
+	for distance: float in [5.0, 12.0, 30.0, 60.0]:
+		for back: float in [RodSpring.GUARD, 1.0]:
+			var last := 0.0
+			for ratio: float in [0.05, 0.15, 0.3, 0.5, 0.75, 1.0]:
+				var f := _fought(back, distance, ratio)
+				var at := "%.0f m, back %.2f, load %.2f: %.0f deg" % [distance, back, ratio, rad_to_deg(f["bend"])]
+				assert_true(float(f["bend"]) > last, "more load, more bend (%s)" % at)
+				assert_true(f["still"], "and it stands still under it (%s)" % at)
+				last = f["bend"]
+			assert_true(rad_to_deg(_fought(back, distance, 0.3)["bend"]) > 25.0, "a fish on the drag shows in the rod")
+			assert_true(rad_to_deg(last) > 38.0 and rad_to_deg(last) < 110.0, "a full curve near breaking, not a fold: %.0f" % rad_to_deg(last))
+			assert_near(float(_fought(back, distance, 0.5, 12.0)["bend"]), float(_fought(back, distance, 0.5)["bend"]), "the same curve on a slow phone", 0.02)
+
+
+func _belly(ratio_taut: float, fps: float) -> float:
+	var a := Vector2(740, 200)
+	var b := Vector2(560, 380)
+	var rope := VerletRope.new(a, b, 18, 1.015)
+	for i in int(3.0 * fps):
+		rope.set_total_length(a.distance_to(b) * lerpf(1.015, 1.0, ratio_taut))
+		rope.step(1.0 / fps, a, b, Vector2(0.0, 160.0), ratio_taut)
+	return absf((rope.points[9] - a).cross((b - a).normalized()))
+
+
+func test_a_loaded_line_is_straight_and_a_slack_one_hangs() -> void:
+	assert_true(_belly(0.0, 60.0) > 5.0, "slack, it hangs: %.1f px" % _belly(0.0, 60.0))
+	assert_true(_belly(1.0, 60.0) < 1.0, "loaded, it is straight: %.1f px" % _belly(1.0, 60.0))
+	assert_near(_belly(0.0, 15.0), _belly(0.0, 60.0), "it hangs the same on a slow phone", 4.0)
+
+
+func test_pulling_back_raises_the_rod() -> void:
+	assert_true((_fought(1.0, 30.0, 0.0)["tip"] as Vector2).y < (_fought(0.0, 30.0, 0.0)["tip"] as Vector2).y - 20.0, "the tip goes up")
+
+
 func test_rod_springs_back_after_a_kick() -> void:
 	var rod := RodSpring.new()
 	rod.step(1.0 / 60.0, Vector2(800, 740), -1.2, 520.0, Vector2.ZERO)

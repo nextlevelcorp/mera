@@ -5,6 +5,11 @@ extends RefCounted
 ## visual only: the fight's line tension comes from FightSim, not from here.
 ## Deterministic: the same inputs give the same shape.
 
+## A slow frame is taken in steps no longer than this, or the line would sag
+## more on a slow phone than on a fast one.
+const STEP_S := 1.0 / 60.0
+const MAX_STEPS := 6
+
 var points := PackedVector2Array()
 var segment_length := 0.0
 var iterations := 12
@@ -29,8 +34,20 @@ func total_length() -> float:
 
 
 ## Advances the chain by dt with both ends pinned. force is an acceleration
-## (gravity plus wind) in pixels per second squared.
-func step(dt: float, start: Vector2, end: Vector2, force: Vector2) -> void:
+## (gravity plus wind) in pixels per second squared. taut 0..1: how far the
+## load on the line outweighs both; at 1 it is a straight line.
+func step(dt: float, start: Vector2, end: Vector2, force: Vector2, taut: float = 0.0) -> void:
+	var n := clampi(ceili(dt / STEP_S - 0.01), 1, MAX_STEPS)
+	for _s in n:
+		_step(minf(dt / n, STEP_S), start, end, force * (1.0 - taut))
+	if taut > 0.0:
+		var last := points.size() - 1
+		var share := taut * minf(dt * 14.0, 1.0)
+		for i in range(1, last):
+			points[i] = points[i].lerp(start.lerp(end, float(i) / last), share)
+
+
+func _step(dt: float, start: Vector2, end: Vector2, force: Vector2) -> void:
 	var last := points.size() - 1
 	for i in range(1, last):
 		var p := points[i]

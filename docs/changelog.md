@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- The rod bends like a rod (2026-12-24, the owner: "fix the bending of the rod"). A fish on the drag now draws a clear curve and one near the line's limit bends the rod down to the butt, whether it is at your feet or 60 m out. Before, a far fish hardly showed, and the harder it pulled the straighter the rod stood. With a fish on you hold the rod up, and "Pull" lifts it higher; since 2026-12-19 it had dropped to the side instead. A loaded line is straight and only a slack one hangs, the same on a slow phone.
+- The drag now stands beside the reel on the left, so your hands, the reel and the rod are in sight during the whole fight (2026-12-24).
 - Better rods and reels (2026-12-23, the owner approved everything on the "AAA feel" list). Every kind of fishing has two better outfits to save for: a carbon rod with a smooth reel, and a handbuilt one with cork, a wooden seat and a precision reel. They cast farther, give you longer to strike and hold a stronger run, and the tackle shop says by how much. They open by level, you buy each once, and the best one you own is the one in your hands, in its own colours.
 - A wire leader against teeth (2026-12-23). Bluefish cut one leader in four; none cuts wire. Wary fish see it, though, and fewer of them take by day. Put it on from the baiting board or the rig panel on the spin, float and bottom rigs; a broken line takes it with it. "Why it went so" says when it put a fish off.
 - The reel in your hands is a real spinning reel now, with a drag knob, a ported spool, wound line, side covers and a screwed handle. Its turned parts used to be drawn inside out, which made it look like a toy (2026-12-23).

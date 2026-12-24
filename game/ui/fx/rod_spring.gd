@@ -14,6 +14,10 @@ const LOAD_TORQUE := 250.0     ## torque per unit load at full rod length
 const STIFF_BUTT := 2600.0
 const STIFF_TIP := 140.0
 const DAMPING := 0.22          ## share of critical damping per joint
+const RAISE := 0.45            ## radians towards upright with the rod pulled right back
+const GUARD := 0.6             ## how far back the rod is held as soon as a fish is on
+const GIVE := 0.55             ## load to bend: a blank gives early at the tip, late at the butt
+const FADE := 0.3              ## share of the rod's length from which the line's end pulls less
 
 var angles := PackedFloat32Array()     ## joint bend relative to the segment below
 var velocities := PackedFloat32Array()
@@ -35,7 +39,11 @@ func _init() -> void:
 ## butt: screen position of the butt; base_angle: direction of the unloaded rod
 ## (radians, screen space, y down); length: px; load: force at the tip in
 ## "rod loads" (1.0 bends the rod to its working curve), screen direction.
-func step(dt: float, butt: Vector2, base_angle: float, length: float, load: Vector2) -> void:
+## With a fish on, line_end is where the line goes and tension_ratio how hard
+## it pulls (fish_load): followed in every small step, so a slow phone shows
+## the same curve.
+func step(dt: float, butt: Vector2, base_angle: float, length: float, load: Vector2,
+		line_end: Vector2 = Vector2.ZERO, tension_ratio: float = 0.0) -> void:
 	# Long frames (slow phones, software rendering) are split so the stiff butt
 	# joints never take a step large enough to blow up.
 	dt = clampf(dt, 0.0, MAX_FRAME_S)
@@ -45,16 +53,34 @@ func step(dt: float, butt: Vector2, base_angle: float, length: float, load: Vect
 	for _s in steps:
 		_forward(butt, base_angle, seg)
 		var tip: Vector2 = _points[SEGMENTS]
+		var at_tip := load
+		if tension_ratio > 0.0:
+			at_tip += fish_load(tip, line_end, tension_ratio, length)
 		for i in SEGMENTS:
 			var arm: Vector2 = (tip - _points[i]) / length
 			# 2D cross product: torque of the tip load about joint i.
-			var torque := (arm.x * load.y - arm.y * load.x) * LOAD_TORQUE
+			var torque := (arm.x * at_tip.y - arm.y * at_tip.x) * LOAD_TORQUE
 			var k: float = _stiffness[i]
 			var c := 2.0 * sqrt(k) * DAMPING
 			var acc: float = torque - k * angles[i] - c * velocities[i]
 			velocities[i] += acc * h
 			angles[i] = clampf(angles[i] + velocities[i] * h, -0.6, 0.6)
 	_forward(butt, base_angle, seg)
+
+
+## The rod's angle when it is pulled back (0..1) from base_angle. It leans
+## to the left over the water, so back is clockwise, up towards upright.
+static func raised(base_angle: float, back: float) -> float:
+	return base_angle + RAISE * back
+
+
+## The load of a hooked fish: along the line from the tip towards the line's
+## end on the screen, by the tension over the line's strength. A far fish is
+## drawn close to the rod's tip; the pull fades there, or the tip would pass
+## the fish and be thrown back.
+static func fish_load(tip_at: Vector2, line_end: Vector2, tension_ratio: float, length: float) -> Vector2:
+	var d := line_end - tip_at
+	return d / maxf(d.length(), length * FADE) * pow(clampf(tension_ratio, 0.0, 1.3), GIVE)
 
 
 ## A sudden jolt (a fish turning, a strike): adds angular velocity, most at the tip.
