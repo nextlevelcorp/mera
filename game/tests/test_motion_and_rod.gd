@@ -65,6 +65,7 @@ func _fought(back: float, distance_m: float, ratio: float, fps: float = 60.0) ->
 	var rest := Vector2(717, 216)
 	var length := butt.distance_to(rest)
 	var angle := RodSpring.raised((rest - butt).angle(), back)
+	WaterView.view_yaw = 0.0   # an earlier test may have left the view turned
 	var end := WaterView.project(Vector2(0.0, distance_m), 0.0, size)
 	var rod := RodSpring.new()
 	var last := Vector2.ZERO
