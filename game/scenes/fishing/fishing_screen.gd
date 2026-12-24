@@ -1608,12 +1608,13 @@ func _step_rod_and_line(delta: float) -> void:
 	var back := 0.0
 	match phase:
 		Phase.FIGHT:
-			back = float(current_input()["rod"])
+			# A fish on is fought with the rod up, higher still on a pull.
+			back = lerpf(RodSpring.GUARD, 1.0, float(current_input()["rod"]))
 		Phase.READY, Phase.WAIT:
 			# The rod follows the phone's tilt, so the mapping is visible at once.
 			back = 0.8 * float(_motion_state.get("pull", 0.0))
 	_rod_back = lerpf(_rod_back, back, minf(delta * 10.0, 1.0))
-	base -= 0.45 * _rod_back
+	base = RodSpring.raised(base, _rod_back)
 	base += sway.z
 	var tip := _rod.tip() if _rod.tip() != Vector2.ZERO else rest_tip
 	# Before the cast the lure hangs from the tip and swings like a pendulum.
@@ -1626,19 +1627,23 @@ func _step_rod_and_line(delta: float) -> void:
 	_end_pos = _line_end(size) if _has_line else Vector2.ZERO
 	var dir := (_end_pos - tip).normalized() if _has_line else Vector2.DOWN
 	var amount := 0.03
+	var fish_pull := 0.0
 	match phase:
 		Phase.READY, Phase.CHARGE:
 			amount = 0.04
 		Phase.WAIT:
 			amount = 0.06 + 0.5 * clampf(_tip_kick, 0.0, 1.2)
 		Phase.FIGHT:
-			amount = clampf(float(_hud.get("tension_ratio", 0.0)), 0.0, 1.3)
+			var ratio := clampf(float(_hud.get("tension_ratio", 0.0)), 0.0, 1.3)
+			# Out of the water it hangs straight from the tip.
+			amount = ratio if _landing_now() else 0.0
+			fish_pull = 0.0 if _landing_now() else ratio
 		Phase.LIFT, Phase.RESULT:
 			amount = 0.7 if _lifted() else 0.03
 		Phase.FLIGHT:
 			amount = 0.05
 	var load := dir * amount + Vector2(wind_accel() * 0.0004, 0.0)
-	_rod.step(delta, butt, base, length, load)
+	_rod.step(delta, butt, base, length, load, _end_pos, fish_pull)
 	tip = _rod.tip()
 	# Line paid out from the open spool during the flight.
 	var line_out := 0.0
@@ -1667,6 +1672,7 @@ func _step_rod_and_line(delta: float) -> void:
 		return
 	var dist := tip.distance_to(_end_pos)
 	var slack := 1.02
+	var taut := 0.0
 	match phase:
 		Phase.READY, Phase.CHARGE:
 			slack = 1.0
@@ -1674,7 +1680,8 @@ func _step_rod_and_line(delta: float) -> void:
 			# An angler keeps the line nearly tight; wind gives it a slight belly.
 			slack = 1.006 - 0.004 * clampf(_tip_kick, 0.0, 1.0) + 0.00015 * absf(wind_accel())
 		Phase.FIGHT:
-			slack = lerpf(1.015, 1.0, clampf(float(_hud.get("tension_ratio", 0.0)) * 2.5, 0.0, 1.0))
+			taut = smoothstep(0.01, 0.12, float(_hud.get("tension_ratio", 0.0)))
+			slack = lerpf(1.015, 1.0, taut)
 		Phase.FLIGHT:
 			# Line leaves the spool faster than the lure pulls it straight: a loose belly early on.
 			slack = 1.0 + 0.03 * (1.0 - clampf(_flight_s / maxf(_flight_total_s, 0.001), 0.0, 1.0))
@@ -1683,7 +1690,7 @@ func _step_rod_and_line(delta: float) -> void:
 	if _rope == null:
 		_rope = VerletRope.new(tip, _end_pos, 18, slack)
 	_rope.set_total_length(dist * slack)
-	_rope.step(delta, tip, _end_pos, Vector2(wind_accel(), 160.0))
+	_rope.step(delta, tip, _end_pos, Vector2(wind_accel(), 160.0), taut)
 
 
 # ------------------------------------------------------------------ frame

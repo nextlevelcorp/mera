@@ -154,7 +154,8 @@ func _build_hud() -> void:
 	reel_pad.gui_input.connect(_on_reel_input)
 	reel_gauge = _skin(reel_pad, Instrument.Kind.REEL, tr("FIGHT_REEL"))
 	drag_slider = _pad(tr("FIGHT_DRAG"))
-	_place_bottom(drag_slider, true, Vector2(120, 300), 230.0)
+	# Beside the reel it belongs to, so the hands and the rod stay in sight.
+	_place_bottom(drag_slider, false, Vector2(120, 300), 288.0)
 	drag_slider.gui_input.connect(_on_drag_input)
 	drag_lever = _skin(drag_slider, Instrument.Kind.LEVER, tr("FIGHT_DRAG"))
 	pull_button = _button(tr("FIGHT_PULL"), 28, Callable())
