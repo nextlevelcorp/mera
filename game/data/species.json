@@ -530,12 +530,12 @@
   "head_shake": 15,
   "venomous": false,
   "length_min_cm": 18.3,
-  "length_max_cm": 40.8,
-  "length_record_cm": 40.8,
-  "weight_record_kg": 0.805,
+  "length_max_cm": 60.0,
+  "length_record_cm": 76.0,
+  "weight_record_kg": 4.89,
   "rarity": 10,
-  "lw_a": 0.0253,
-  "lw_b": 2.764,
+  "lw_a": 0.0103,
+  "lw_b": 3.0047,
   "provenance": {
    "default": {
     "design_fill": true,
@@ -551,24 +551,27 @@
      "accessed": "2026-11-22"
     },
     "length_max_cm": {
-     "source": "Reis (2020), D. labrax n=39, TL 18.3-40.8 cm, W 69.76-805.32 g: https://dergipark.org.tr/en/download/article-file/1174367",
-     "accessed": "2026-11-22"
+     "source": "Silva, J. F., Ellis, J. R. & Ayers, R. A. (2013) Length-weight relationships of marine fish collected from around the British Isles, Science Series Technical Report 150, Cefas, Lowestoft, Annex 2: https://publications-api.cefas.co.uk/api/Attachments/download/1040 (row: Dicentrarchus labrax, British Isles, n=128, LT 30-76 cm, W 267-4890 g, a 0.0103, b 3.0047)",
+     "accessed": "2026-12-24",
+     "note": "Within the sample; the game's usual largest is a design fill (60 cm), so that the named sea bass (76 to 88 cm) stay above it. The lagoon sample of Reis (2020), n=39, ended at 40.8 cm, under the French size of 42 cm."
     },
     "length_record_cm": {
-     "source": "Reis (2020), D. labrax n=39, TL 18.3-40.8 cm, W 69.76-805.32 g: https://dergipark.org.tr/en/download/article-file/1174367 (the largest in the sample, not a world record)",
-     "accessed": "2026-11-22"
+     "source": "Silva, J. F., Ellis, J. R. & Ayers, R. A. (2013) Length-weight relationships of marine fish collected from around the British Isles, Science Series Technical Report 150, Cefas, Lowestoft, Annex 2: https://publications-api.cefas.co.uk/api/Attachments/download/1040 (row: Dicentrarchus labrax, British Isles, n=128, LT 30-76 cm, W 267-4890 g, a 0.0103, b 3.0047)",
+     "accessed": "2026-12-24",
+     "note": "The largest in the sample, not a world record."
     },
     "weight_record_kg": {
-     "source": "Reis (2020), D. labrax n=39, TL 18.3-40.8 cm, W 69.76-805.32 g: https://dergipark.org.tr/en/download/article-file/1174367 (the heaviest in the sample, not a world record)",
-     "accessed": "2026-11-22"
+     "source": "Silva, J. F., Ellis, J. R. & Ayers, R. A. (2013) Length-weight relationships of marine fish collected from around the British Isles, Science Series Technical Report 150, Cefas, Lowestoft, Annex 2: https://publications-api.cefas.co.uk/api/Attachments/download/1040 (row: Dicentrarchus labrax, British Isles, n=128, LT 30-76 cm, W 267-4890 g, a 0.0103, b 3.0047)",
+     "accessed": "2026-12-24",
+     "note": "The heaviest in the sample, not a world record."
     },
     "lw_a": {
-     "source": "Reis (2020) Marine Science and Technology Bulletin 9(2): 136-144, Köyceğiz Lagoon, Table 1: https://dergipark.org.tr/en/download/article-file/1174367: D. labrax W=0.0253 TL^2.764, r2 0.967",
-     "accessed": "2026-11-22"
+     "source": "Silva, J. F., Ellis, J. R. & Ayers, R. A. (2013) Length-weight relationships of marine fish collected from around the British Isles, Science Series Technical Report 150, Cefas, Lowestoft, Annex 2: https://publications-api.cefas.co.uk/api/Attachments/download/1040 (row: Dicentrarchus labrax, British Isles, n=128, LT 30-76 cm, W 267-4890 g, a 0.0103, b 3.0047)",
+     "accessed": "2026-12-24"
     },
     "lw_b": {
-     "source": "Reis (2020) Marine Science and Technology Bulletin 9(2): 136-144, Köyceğiz Lagoon, Table 1: https://dergipark.org.tr/en/download/article-file/1174367: D. labrax W=0.0253 TL^2.764, r2 0.967",
-     "accessed": "2026-11-22"
+     "source": "Silva, J. F., Ellis, J. R. & Ayers, R. A. (2013) Length-weight relationships of marine fish collected from around the British Isles, Science Series Technical Report 150, Cefas, Lowestoft, Annex 2: https://publications-api.cefas.co.uk/api/Attachments/download/1040 (row: Dicentrarchus labrax, British Isles, n=128, LT 30-76 cm, W 267-4890 g, a 0.0103, b 3.0047)",
+     "accessed": "2026-12-24"
     },
     "regulation": {
      "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, Çizelge 7; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm; row 'Levrek (Dicentrarchus labrax)', 25 cm",
@@ -2774,6 +2777,545 @@
     "lw_b": {
      "source": "Soldo, A. (2020) Length-weight relationships for the fifty littoral and coastal marine fish species from the Eastern Adriatic, Acta Adriatica 61(2): 205-210, Table 1: https://hrcak.srce.hr/file/364281 (row: Sarpa salpa, n=171, TL 10.7-39.0 cm, W 16-885 g)",
      "accessed": "2026-12-24"
+    }
+   }
+  }
+ },
+ {
+  "id": "lieu",
+  "name_key": "SPECIES_POLLACK",
+  "scientific_name": "Pollachius pollachius",
+  "strength": 13,
+  "stamina": 10,
+  "speed": 14,
+  "caution": 10,
+  "aggression": 15,
+  "schooling": 7,
+  "feeding_depth_min_m": 1,
+  "feeding_depth_max_m": 30,
+  "temp_min_c": 6,
+  "temp_max_c": 18,
+  "activity_by_slot": {
+   "dawn": 1.0,
+   "day": 0.5,
+   "evening": 1.0,
+   "night": 0.5
+  },
+  "salinity": [
+   "marine"
+  ],
+  "mouth_gape_mm": 30,
+  "diet_tags": [
+   "small_fish",
+   "crustacean"
+  ],
+  "surface_thrash": 4,
+  "teeth": 3,
+  "dive": 18,
+  "head_shake": 7,
+  "venomous": false,
+  "length_min_cm": 28,
+  "length_max_cm": 73,
+  "length_record_cm": 73.0,
+  "weight_record_kg": 4.436,
+  "rarity": 8,
+  "lw_a": 0.0076,
+  "lw_b": 3.0686,
+  "regulation": {
+   "no_minimum": true,
+   "as_of": "2026-09-16",
+   "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Pollachius pollachius is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm"
+  },
+  "provenance": {
+   "default": {
+    "design_fill": true,
+    "note": "Strength, stamina, speed, caution, aggression, schooling, depths, temperatures, activity, mouth, diet tags, thrash, teeth, dive, head shake and rarity are design fills; lengths, weights and the length-weight relation are sourced. It feeds in mid water over rough ground and crash-dives when hooked."
+   },
+   "fields": {
+    "scientific_name": {
+     "source": "WoRMS AphiaID 126440: https://www.marinespecies.org/aphia.php?p=taxdetails&id=126440",
+     "accessed": "2026-12-24"
+    },
+    "regulation": {
+     "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Pollachius pollachius is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm",
+     "accessed": "2026-12-24"
+    },
+    "length_min_cm": {
+     "source": "Silva, J. F., Ellis, J. R. & Ayers, R. A. (2013) Length-weight relationships of marine fish collected from around the British Isles, Science Series Technical Report 150, Cefas, Lowestoft, Annex 2: https://publications-api.cefas.co.uk/api/Attachments/download/1040 (row: Pollachius pollachius, British Isles, n=50, LT 28-73 cm, W 212-4436 g, a 0.0076, b 3.0686)",
+     "accessed": "2026-12-24"
+    },
+    "length_max_cm": {
+     "source": "Silva, J. F., Ellis, J. R. & Ayers, R. A. (2013) Length-weight relationships of marine fish collected from around the British Isles, Science Series Technical Report 150, Cefas, Lowestoft, Annex 2: https://publications-api.cefas.co.uk/api/Attachments/download/1040 (row: Pollachius pollachius, British Isles, n=50, LT 28-73 cm, W 212-4436 g, a 0.0076, b 3.0686)",
+     "accessed": "2026-12-24"
+    },
+    "lw_a": {
+     "source": "Silva, J. F., Ellis, J. R. & Ayers, R. A. (2013) Length-weight relationships of marine fish collected from around the British Isles, Science Series Technical Report 150, Cefas, Lowestoft, Annex 2: https://publications-api.cefas.co.uk/api/Attachments/download/1040 (row: Pollachius pollachius, British Isles, n=50, LT 28-73 cm, W 212-4436 g, a 0.0076, b 3.0686)",
+     "accessed": "2026-12-24"
+    },
+    "lw_b": {
+     "source": "Silva, J. F., Ellis, J. R. & Ayers, R. A. (2013) Length-weight relationships of marine fish collected from around the British Isles, Science Series Technical Report 150, Cefas, Lowestoft, Annex 2: https://publications-api.cefas.co.uk/api/Attachments/download/1040 (row: Pollachius pollachius, British Isles, n=50, LT 28-73 cm, W 212-4436 g, a 0.0076, b 3.0686)",
+     "accessed": "2026-12-24"
+    },
+    "length_record_cm": {
+     "source": "Silva, J. F., Ellis, J. R. & Ayers, R. A. (2013) Length-weight relationships of marine fish collected from around the British Isles, Science Series Technical Report 150, Cefas, Lowestoft, Annex 2: https://publications-api.cefas.co.uk/api/Attachments/download/1040 (row: Pollachius pollachius, British Isles, n=50, LT 28-73 cm, W 212-4436 g, a 0.0076, b 3.0686)",
+     "accessed": "2026-12-24",
+     "note": "The largest in the sample, not a world record."
+    },
+    "weight_record_kg": {
+     "source": "Silva, J. F., Ellis, J. R. & Ayers, R. A. (2013) Length-weight relationships of marine fish collected from around the British Isles, Science Series Technical Report 150, Cefas, Lowestoft, Annex 2: https://publications-api.cefas.co.uk/api/Attachments/download/1040 (row: Pollachius pollachius, British Isles, n=50, LT 28-73 cm, W 212-4436 g, a 0.0076, b 3.0686)",
+     "accessed": "2026-12-24",
+     "note": "The heaviest in the sample, not a world record."
+    }
+   }
+  }
+ },
+ {
+  "id": "vieille",
+  "name_key": "SPECIES_BALLAN_WRASSE",
+  "scientific_name": "Labrus bergylta",
+  "strength": 12,
+  "stamina": 9,
+  "speed": 8,
+  "caution": 11,
+  "aggression": 10,
+  "schooling": 3,
+  "feeding_depth_min_m": 1,
+  "feeding_depth_max_m": 20,
+  "temp_min_c": 7,
+  "temp_max_c": 20,
+  "activity_by_slot": {
+   "dawn": 0.6,
+   "day": 1.0,
+   "evening": 0.6,
+   "night": 0.0
+  },
+  "salinity": [
+   "marine"
+  ],
+  "mouth_gape_mm": 16,
+  "diet_tags": [
+   "crustacean",
+   "mollusc"
+  ],
+  "surface_thrash": 3,
+  "teeth": 8,
+  "dive": 19,
+  "head_shake": 6,
+  "venomous": false,
+  "length_min_cm": 18,
+  "length_max_cm": 46,
+  "length_record_cm": 46.0,
+  "weight_record_kg": 2.108,
+  "rarity": 5,
+  "lw_a": 0.0127,
+  "lw_b": 3.1048,
+  "regulation": {
+   "no_minimum": true,
+   "as_of": "2026-09-16",
+   "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Labrus bergylta is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm"
+  },
+  "provenance": {
+   "default": {
+    "design_fill": true,
+    "note": "Strength, stamina, speed, caution, aggression, schooling, depths, temperatures, activity, mouth, diet tags, thrash, teeth, dive, head shake and rarity are design fills; lengths, weights and the length-weight relation are sourced."
+   },
+   "fields": {
+    "scientific_name": {
+     "source": "WoRMS AphiaID 126965: https://www.marinespecies.org/aphia.php?p=taxdetails&id=126965",
+     "accessed": "2026-12-24"
+    },
+    "regulation": {
+     "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Labrus bergylta is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm",
+     "accessed": "2026-12-24"
+    },
+    "length_min_cm": {
+     "source": "Silva, J. F., Ellis, J. R. & Ayers, R. A. (2013) Length-weight relationships of marine fish collected from around the British Isles, Science Series Technical Report 150, Cefas, Lowestoft, Annex 2: https://publications-api.cefas.co.uk/api/Attachments/download/1040 (row: Labrus bergylta, British Isles, n=93, LT 6-46 cm, W 3-2108 g, a 0.0127, b 3.1048)",
+     "accessed": "2026-12-24",
+     "note": "Within the sample; the game's smallest on a hook is a design fill (18 cm)."
+    },
+    "length_max_cm": {
+     "source": "Silva, J. F., Ellis, J. R. & Ayers, R. A. (2013) Length-weight relationships of marine fish collected from around the British Isles, Science Series Technical Report 150, Cefas, Lowestoft, Annex 2: https://publications-api.cefas.co.uk/api/Attachments/download/1040 (row: Labrus bergylta, British Isles, n=93, LT 6-46 cm, W 3-2108 g, a 0.0127, b 3.1048)",
+     "accessed": "2026-12-24"
+    },
+    "lw_a": {
+     "source": "Silva, J. F., Ellis, J. R. & Ayers, R. A. (2013) Length-weight relationships of marine fish collected from around the British Isles, Science Series Technical Report 150, Cefas, Lowestoft, Annex 2: https://publications-api.cefas.co.uk/api/Attachments/download/1040 (row: Labrus bergylta, British Isles, n=93, LT 6-46 cm, W 3-2108 g, a 0.0127, b 3.1048)",
+     "accessed": "2026-12-24"
+    },
+    "lw_b": {
+     "source": "Silva, J. F., Ellis, J. R. & Ayers, R. A. (2013) Length-weight relationships of marine fish collected from around the British Isles, Science Series Technical Report 150, Cefas, Lowestoft, Annex 2: https://publications-api.cefas.co.uk/api/Attachments/download/1040 (row: Labrus bergylta, British Isles, n=93, LT 6-46 cm, W 3-2108 g, a 0.0127, b 3.1048)",
+     "accessed": "2026-12-24"
+    },
+    "length_record_cm": {
+     "source": "Silva, J. F., Ellis, J. R. & Ayers, R. A. (2013) Length-weight relationships of marine fish collected from around the British Isles, Science Series Technical Report 150, Cefas, Lowestoft, Annex 2: https://publications-api.cefas.co.uk/api/Attachments/download/1040 (row: Labrus bergylta, British Isles, n=93, LT 6-46 cm, W 3-2108 g, a 0.0127, b 3.1048)",
+     "accessed": "2026-12-24",
+     "note": "The largest in the sample, not a world record."
+    },
+    "weight_record_kg": {
+     "source": "Silva, J. F., Ellis, J. R. & Ayers, R. A. (2013) Length-weight relationships of marine fish collected from around the British Isles, Science Series Technical Report 150, Cefas, Lowestoft, Annex 2: https://publications-api.cefas.co.uk/api/Attachments/download/1040 (row: Labrus bergylta, British Isles, n=93, LT 6-46 cm, W 3-2108 g, a 0.0127, b 3.1048)",
+     "accessed": "2026-12-24",
+     "note": "The heaviest in the sample, not a world record."
+    }
+   }
+  }
+ },
+ {
+  "id": "tacaud",
+  "name_key": "SPECIES_POUTING",
+  "scientific_name": "Trisopterus luscus",
+  "strength": 4,
+  "stamina": 4,
+  "speed": 5,
+  "caution": 3,
+  "aggression": 14,
+  "schooling": 17,
+  "feeding_depth_min_m": 2,
+  "feeding_depth_max_m": 35,
+  "temp_min_c": 7,
+  "temp_max_c": 20,
+  "activity_by_slot": {
+   "dawn": 0.8,
+   "day": 0.5,
+   "evening": 1.0,
+   "night": 1.0
+  },
+  "salinity": [
+   "marine"
+  ],
+  "mouth_gape_mm": 18,
+  "diet_tags": [
+   "worm",
+   "crustacean",
+   "mollusc"
+  ],
+  "surface_thrash": 2,
+  "teeth": 2,
+  "dive": 5,
+  "head_shake": 6,
+  "venomous": false,
+  "length_min_cm": 13,
+  "length_max_cm": 36,
+  "length_record_cm": 46.0,
+  "weight_record_kg": 1.224,
+  "rarity": 3,
+  "lw_a": 0.0151,
+  "lw_b": 2.9459,
+  "regulation": {
+   "no_minimum": true,
+   "as_of": "2026-09-16",
+   "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Trisopterus luscus is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm"
+  },
+  "provenance": {
+   "default": {
+    "design_fill": true,
+    "note": "Strength, stamina, speed, caution, aggression, schooling, depths, temperatures, activity, mouth, diet tags, thrash, teeth, dive, head shake and rarity are design fills; lengths, weights and the length-weight relation are sourced."
+   },
+   "fields": {
+    "scientific_name": {
+     "source": "WoRMS AphiaID 126445: https://www.marinespecies.org/aphia.php?p=taxdetails&id=126445",
+     "accessed": "2026-12-24"
+    },
+    "regulation": {
+     "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Trisopterus luscus is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm",
+     "accessed": "2026-12-24"
+    },
+    "length_min_cm": {
+     "source": "Silva, J. F., Ellis, J. R. & Ayers, R. A. (2013) Length-weight relationships of marine fish collected from around the British Isles, Science Series Technical Report 150, Cefas, Lowestoft, Annex 2: https://publications-api.cefas.co.uk/api/Attachments/download/1040 (row: Trisopterus luscus, British Isles, n=1688, LT 3-46 cm, W 1-1224 g, a 0.0151, b 2.9459)",
+     "accessed": "2026-12-24",
+     "note": "Within the sample; the game's smallest on a hook is a design fill (13 cm)."
+    },
+    "length_max_cm": {
+     "source": "Silva, J. F., Ellis, J. R. & Ayers, R. A. (2013) Length-weight relationships of marine fish collected from around the British Isles, Science Series Technical Report 150, Cefas, Lowestoft, Annex 2: https://publications-api.cefas.co.uk/api/Attachments/download/1040 (row: Trisopterus luscus, British Isles, n=1688, LT 3-46 cm, W 1-1224 g, a 0.0151, b 2.9459)",
+     "accessed": "2026-12-24",
+     "note": "Within the sample; the game's usual largest is a design fill (36 cm)."
+    },
+    "lw_a": {
+     "source": "Silva, J. F., Ellis, J. R. & Ayers, R. A. (2013) Length-weight relationships of marine fish collected from around the British Isles, Science Series Technical Report 150, Cefas, Lowestoft, Annex 2: https://publications-api.cefas.co.uk/api/Attachments/download/1040 (row: Trisopterus luscus, British Isles, n=1688, LT 3-46 cm, W 1-1224 g, a 0.0151, b 2.9459)",
+     "accessed": "2026-12-24"
+    },
+    "lw_b": {
+     "source": "Silva, J. F., Ellis, J. R. & Ayers, R. A. (2013) Length-weight relationships of marine fish collected from around the British Isles, Science Series Technical Report 150, Cefas, Lowestoft, Annex 2: https://publications-api.cefas.co.uk/api/Attachments/download/1040 (row: Trisopterus luscus, British Isles, n=1688, LT 3-46 cm, W 1-1224 g, a 0.0151, b 2.9459)",
+     "accessed": "2026-12-24"
+    },
+    "length_record_cm": {
+     "source": "Silva, J. F., Ellis, J. R. & Ayers, R. A. (2013) Length-weight relationships of marine fish collected from around the British Isles, Science Series Technical Report 150, Cefas, Lowestoft, Annex 2: https://publications-api.cefas.co.uk/api/Attachments/download/1040 (row: Trisopterus luscus, British Isles, n=1688, LT 3-46 cm, W 1-1224 g, a 0.0151, b 2.9459)",
+     "accessed": "2026-12-24",
+     "note": "The largest in the sample, not a world record."
+    },
+    "weight_record_kg": {
+     "source": "Silva, J. F., Ellis, J. R. & Ayers, R. A. (2013) Length-weight relationships of marine fish collected from around the British Isles, Science Series Technical Report 150, Cefas, Lowestoft, Annex 2: https://publications-api.cefas.co.uk/api/Attachments/download/1040 (row: Trisopterus luscus, British Isles, n=1688, LT 3-46 cm, W 1-1224 g, a 0.0151, b 2.9459)",
+     "accessed": "2026-12-24",
+     "note": "The heaviest in the sample, not a world record."
+    }
+   }
+  }
+ },
+ {
+  "id": "congre",
+  "name_key": "SPECIES_CONGER",
+  "scientific_name": "Conger conger",
+  "strength": 18,
+  "stamina": 18,
+  "speed": 6,
+  "caution": 6,
+  "aggression": 14,
+  "schooling": 1,
+  "feeding_depth_min_m": 2,
+  "feeding_depth_max_m": 50,
+  "temp_min_c": 7,
+  "temp_max_c": 21,
+  "activity_by_slot": {
+   "dawn": 0.4,
+   "day": 0.1,
+   "evening": 0.7,
+   "night": 1.0
+  },
+  "salinity": [
+   "marine"
+  ],
+  "mouth_gape_mm": 48,
+  "diet_tags": [
+   "small_fish",
+   "crustacean",
+   "squid"
+  ],
+  "surface_thrash": 7,
+  "teeth": 15,
+  "dive": 19,
+  "head_shake": 12,
+  "venomous": false,
+  "length_min_cm": 45,
+  "length_max_cm": 165,
+  "length_record_cm": 165.0,
+  "weight_record_kg": 17.92,
+  "rarity": 14,
+  "lw_a": 0.0002,
+  "lw_b": 3.5789,
+  "regulation": {
+   "no_minimum": true,
+   "as_of": "2026-09-16",
+   "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Conger conger is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm"
+  },
+  "provenance": {
+   "default": {
+    "design_fill": true,
+    "note": "Strength, stamina, speed, caution, aggression, schooling, depths, temperatures, activity, mouth, diet tags, thrash, teeth, dive, head shake and rarity are design fills; lengths, weights and the length-weight relation are sourced. It lies in holes by day and hunts at night."
+   },
+   "fields": {
+    "scientific_name": {
+     "source": "WoRMS AphiaID 126285: https://www.marinespecies.org/aphia.php?p=taxdetails&id=126285",
+     "accessed": "2026-12-24"
+    },
+    "regulation": {
+     "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Conger conger is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm",
+     "accessed": "2026-12-24"
+    },
+    "length_min_cm": {
+     "source": "Silva, J. F., Ellis, J. R. & Ayers, R. A. (2013) Length-weight relationships of marine fish collected from around the British Isles, Science Series Technical Report 150, Cefas, Lowestoft, Annex 2: https://publications-api.cefas.co.uk/api/Attachments/download/1040 (row: Conger conger, British Isles, n=113, LT 34-165 cm, W 46-17920 g, a 0.0002, b 3.5789)",
+     "accessed": "2026-12-24",
+     "note": "Within the sample; the game's smallest on a hook is a design fill (45 cm)."
+    },
+    "length_max_cm": {
+     "source": "Silva, J. F., Ellis, J. R. & Ayers, R. A. (2013) Length-weight relationships of marine fish collected from around the British Isles, Science Series Technical Report 150, Cefas, Lowestoft, Annex 2: https://publications-api.cefas.co.uk/api/Attachments/download/1040 (row: Conger conger, British Isles, n=113, LT 34-165 cm, W 46-17920 g, a 0.0002, b 3.5789)",
+     "accessed": "2026-12-24"
+    },
+    "length_record_cm": {
+     "source": "Silva, J. F., Ellis, J. R. & Ayers, R. A. (2013) Length-weight relationships of marine fish collected from around the British Isles, Science Series Technical Report 150, Cefas, Lowestoft, Annex 2: https://publications-api.cefas.co.uk/api/Attachments/download/1040 (row: Conger conger, British Isles, n=113, LT 34-165 cm, W 46-17920 g, a 0.0002, b 3.5789)",
+     "accessed": "2026-12-24",
+     "note": "The largest in the sample, not a world record."
+    },
+    "weight_record_kg": {
+     "source": "Silva, J. F., Ellis, J. R. & Ayers, R. A. (2013) Length-weight relationships of marine fish collected from around the British Isles, Science Series Technical Report 150, Cefas, Lowestoft, Annex 2: https://publications-api.cefas.co.uk/api/Attachments/download/1040 (row: Conger conger, British Isles, n=113, LT 34-165 cm, W 46-17920 g, a 0.0002, b 3.5789)",
+     "accessed": "2026-12-24",
+     "note": "The heaviest in the sample, not a world record."
+    },
+    "lw_a": {
+     "source": "Silva, J. F., Ellis, J. R. & Ayers, R. A. (2013) Length-weight relationships of marine fish collected from around the British Isles, Science Series Technical Report 150, Cefas, Lowestoft, Annex 2: https://publications-api.cefas.co.uk/api/Attachments/download/1040 (row: Conger conger, British Isles, n=113, LT 34-165 cm, W 46-17920 g, a 0.0002, b 3.5789)",
+     "accessed": "2026-12-24"
+    },
+    "lw_b": {
+     "source": "Silva, J. F., Ellis, J. R. & Ayers, R. A. (2013) Length-weight relationships of marine fish collected from around the British Isles, Science Series Technical Report 150, Cefas, Lowestoft, Annex 2: https://publications-api.cefas.co.uk/api/Attachments/download/1040 (row: Conger conger, British Isles, n=113, LT 34-165 cm, W 46-17920 g, a 0.0002, b 3.5789)",
+     "accessed": "2026-12-24"
+    }
+   }
+  }
+ },
+ {
+  "id": "roussette",
+  "name_key": "SPECIES_CATSHARK",
+  "scientific_name": "Scyliorhinus canicula",
+  "strength": 7,
+  "stamina": 7,
+  "speed": 4,
+  "caution": 3,
+  "aggression": 13,
+  "schooling": 6,
+  "feeding_depth_min_m": 3,
+  "feeding_depth_max_m": 50,
+  "temp_min_c": 7,
+  "temp_max_c": 20,
+  "activity_by_slot": {
+   "dawn": 0.7,
+   "day": 0.4,
+   "evening": 0.9,
+   "night": 1.0
+  },
+  "salinity": [
+   "marine"
+  ],
+  "mouth_gape_mm": 30,
+  "diet_tags": [
+   "crustacean",
+   "worm",
+   "mollusc",
+   "small_fish"
+  ],
+  "surface_thrash": 8,
+  "teeth": 5,
+  "dive": 4,
+  "head_shake": 9,
+  "venomous": false,
+  "length_min_cm": 30,
+  "length_max_cm": 76,
+  "length_record_cm": 76.0,
+  "weight_record_kg": 1.487,
+  "rarity": 5,
+  "lw_a": 0.0022,
+  "lw_b": 3.1194,
+  "regulation": {
+   "no_minimum": true,
+   "as_of": "2026-09-16",
+   "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Scyliorhinus canicula is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm"
+  },
+  "provenance": {
+   "default": {
+    "design_fill": true,
+    "note": "Strength, stamina, speed, caution, aggression, schooling, depths, temperatures, activity, mouth, diet tags, thrash, teeth, dive, head shake and rarity are design fills; lengths, weights and the length-weight relation are sourced."
+   },
+   "fields": {
+    "scientific_name": {
+     "source": "WoRMS AphiaID 105814: https://www.marinespecies.org/aphia.php?p=taxdetails&id=105814",
+     "accessed": "2026-12-24"
+    },
+    "regulation": {
+     "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Scyliorhinus canicula is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm",
+     "accessed": "2026-12-24"
+    },
+    "length_max_cm": {
+     "source": "Silva, J. F., Ellis, J. R. & Ayers, R. A. (2013) Length-weight relationships of marine fish collected from around the British Isles, Science Series Technical Report 150, Cefas, Lowestoft, Annex 2: https://publications-api.cefas.co.uk/api/Attachments/download/1040 (row: Scyliorhinus canicula, British Isles, n=5673, LT 8-76 cm, W 3-1487 g, a 0.0022, b 3.1194)",
+     "accessed": "2026-12-24"
+    },
+    "length_record_cm": {
+     "source": "Silva, J. F., Ellis, J. R. & Ayers, R. A. (2013) Length-weight relationships of marine fish collected from around the British Isles, Science Series Technical Report 150, Cefas, Lowestoft, Annex 2: https://publications-api.cefas.co.uk/api/Attachments/download/1040 (row: Scyliorhinus canicula, British Isles, n=5673, LT 8-76 cm, W 3-1487 g, a 0.0022, b 3.1194)",
+     "accessed": "2026-12-24",
+     "note": "The largest in the sample, not a world record."
+    },
+    "lw_a": {
+     "source": "Silva, J. F., Ellis, J. R. & Ayers, R. A. (2013) Length-weight relationships of marine fish collected from around the British Isles, Science Series Technical Report 150, Cefas, Lowestoft, Annex 2: https://publications-api.cefas.co.uk/api/Attachments/download/1040 (row: Scyliorhinus canicula, British Isles, n=5673, LT 8-76 cm, W 3-1487 g, a 0.0022, b 3.1194)",
+     "accessed": "2026-12-24"
+    },
+    "lw_b": {
+     "source": "Silva, J. F., Ellis, J. R. & Ayers, R. A. (2013) Length-weight relationships of marine fish collected from around the British Isles, Science Series Technical Report 150, Cefas, Lowestoft, Annex 2: https://publications-api.cefas.co.uk/api/Attachments/download/1040 (row: Scyliorhinus canicula, British Isles, n=5673, LT 8-76 cm, W 3-1487 g, a 0.0022, b 3.1194)",
+     "accessed": "2026-12-24"
+    },
+    "length_min_cm": {
+     "source": "Silva, J. F., Ellis, J. R. & Ayers, R. A. (2013) Length-weight relationships of marine fish collected from around the British Isles, Science Series Technical Report 150, Cefas, Lowestoft, Annex 2: https://publications-api.cefas.co.uk/api/Attachments/download/1040 (row: Scyliorhinus canicula, British Isles, n=5673, LT 8-76 cm, W 3-1487 g, a 0.0022, b 3.1194)",
+     "accessed": "2026-12-24",
+     "note": "Within the sample; the game's smallest on a hook is a design fill (30 cm)."
+    },
+    "weight_record_kg": {
+     "source": "Silva, J. F., Ellis, J. R. & Ayers, R. A. (2013) Length-weight relationships of marine fish collected from around the British Isles, Science Series Technical Report 150, Cefas, Lowestoft, Annex 2: https://publications-api.cefas.co.uk/api/Attachments/download/1040 (row: Scyliorhinus canicula, British Isles, n=5673, LT 8-76 cm, W 3-1487 g, a 0.0022, b 3.1194)",
+     "accessed": "2026-12-24",
+     "note": "The heaviest in the sample, not a world record."
+    }
+   }
+  }
+ },
+ {
+  "id": "griset",
+  "name_key": "SPECIES_BLACK_SEABREAM",
+  "scientific_name": "Spondyliosoma cantharus",
+  "strength": 10,
+  "stamina": 9,
+  "speed": 10,
+  "caution": 12,
+  "aggression": 11,
+  "schooling": 13,
+  "feeding_depth_min_m": 2,
+  "feeding_depth_max_m": 30,
+  "temp_min_c": 9,
+  "temp_max_c": 23,
+  "activity_by_slot": {
+   "dawn": 0.8,
+   "day": 0.8,
+   "evening": 1.0,
+   "night": 0.4
+  },
+  "salinity": [
+   "marine"
+  ],
+  "mouth_gape_mm": 13,
+  "diet_tags": [
+   "worm",
+   "crustacean",
+   "mollusc"
+  ],
+  "surface_thrash": 6,
+  "teeth": 3,
+  "dive": 10,
+  "head_shake": 8,
+  "venomous": false,
+  "length_min_cm": 15,
+  "length_max_cm": 42,
+  "length_record_cm": 42.0,
+  "weight_record_kg": 1.265,
+  "rarity": 7,
+  "lw_a": 0.0148,
+  "lw_b": 3.0044,
+  "regulation": {
+   "no_minimum": true,
+   "as_of": "2026-09-16",
+   "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Spondyliosoma cantharus is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm"
+  },
+  "provenance": {
+   "default": {
+    "design_fill": true,
+    "note": "Strength, stamina, speed, caution, aggression, schooling, depths, temperatures, activity, mouth, diet tags, thrash, teeth, dive, head shake and rarity are design fills; lengths, weights and the length-weight relation are sourced."
+   },
+   "fields": {
+    "scientific_name": {
+     "source": "WoRMS AphiaID 127066: https://www.marinespecies.org/aphia.php?p=taxdetails&id=127066",
+     "accessed": "2026-12-24"
+    },
+    "regulation": {
+     "source": "6/2 Amatör Amaçlı Su Ürünleri Avcılığı Tebliği (2024/21), Resmî Gazete 32629, 11.08.2024, Çizelge 7: Spondyliosoma cantharus is not listed, so it falls under 'Diğer türler' with size limit 'Yok' (none) and the 5 kg day limit; not changed by Tebliğ 2026/26 (its Madde 5 amends only the Dil, İstavrit, Lagos and bluefin tuna rows): https://resmigazete.gov.tr/eskiler/2024/08/20240811-4.htm",
+     "accessed": "2026-12-24"
+    },
+    "length_min_cm": {
+     "source": "Silva, J. F., Ellis, J. R. & Ayers, R. A. (2013) Length-weight relationships of marine fish collected from around the British Isles, Science Series Technical Report 150, Cefas, Lowestoft, Annex 2: https://publications-api.cefas.co.uk/api/Attachments/download/1040 (row: Spondyliosoma cantharus, British Isles, n=217, LT 5-42 cm, W 3-1265 g, a 0.0148, b 3.0044)",
+     "accessed": "2026-12-24",
+     "note": "Within the sample; the game's smallest on a hook is a design fill (15 cm)."
+    },
+    "length_max_cm": {
+     "source": "Silva, J. F., Ellis, J. R. & Ayers, R. A. (2013) Length-weight relationships of marine fish collected from around the British Isles, Science Series Technical Report 150, Cefas, Lowestoft, Annex 2: https://publications-api.cefas.co.uk/api/Attachments/download/1040 (row: Spondyliosoma cantharus, British Isles, n=217, LT 5-42 cm, W 3-1265 g, a 0.0148, b 3.0044)",
+     "accessed": "2026-12-24"
+    },
+    "lw_a": {
+     "source": "Silva, J. F., Ellis, J. R. & Ayers, R. A. (2013) Length-weight relationships of marine fish collected from around the British Isles, Science Series Technical Report 150, Cefas, Lowestoft, Annex 2: https://publications-api.cefas.co.uk/api/Attachments/download/1040 (row: Spondyliosoma cantharus, British Isles, n=217, LT 5-42 cm, W 3-1265 g, a 0.0148, b 3.0044)",
+     "accessed": "2026-12-24"
+    },
+    "lw_b": {
+     "source": "Silva, J. F., Ellis, J. R. & Ayers, R. A. (2013) Length-weight relationships of marine fish collected from around the British Isles, Science Series Technical Report 150, Cefas, Lowestoft, Annex 2: https://publications-api.cefas.co.uk/api/Attachments/download/1040 (row: Spondyliosoma cantharus, British Isles, n=217, LT 5-42 cm, W 3-1265 g, a 0.0148, b 3.0044)",
+     "accessed": "2026-12-24"
+    },
+    "length_record_cm": {
+     "source": "Silva, J. F., Ellis, J. R. & Ayers, R. A. (2013) Length-weight relationships of marine fish collected from around the British Isles, Science Series Technical Report 150, Cefas, Lowestoft, Annex 2: https://publications-api.cefas.co.uk/api/Attachments/download/1040 (row: Spondyliosoma cantharus, British Isles, n=217, LT 5-42 cm, W 3-1265 g, a 0.0148, b 3.0044)",
+     "accessed": "2026-12-24",
+     "note": "The largest in the sample, not a world record."
+    },
+    "weight_record_kg": {
+     "source": "Silva, J. F., Ellis, J. R. & Ayers, R. A. (2013) Length-weight relationships of marine fish collected from around the British Isles, Science Series Technical Report 150, Cefas, Lowestoft, Annex 2: https://publications-api.cefas.co.uk/api/Attachments/download/1040 (row: Spondyliosoma cantharus, British Isles, n=217, LT 5-42 cm, W 3-1265 g, a 0.0148, b 3.0044)",
+     "accessed": "2026-12-24",
+     "note": "The heaviest in the sample, not a world record."
     }
    }
   }

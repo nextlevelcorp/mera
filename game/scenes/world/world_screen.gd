@@ -822,7 +822,7 @@ const TILES := {"plaza": "cobble", "walkway": "paving", "road": "asphalt", "buil
 ## Looks with no ground tile of their own: they stand in the sea (the water
 ## shows round them), on the sand (the beach shows round them), on rocks or
 ## on a square.
-const NO_TILE := ["ore_loader", "armour_blocks", "moored_boats", "sea_fort", "striped_lighthouse", "clock_tower", "yali_mosque", "pier_hall", "rhino_statue", "lighthouse", "wind_rose", "lido", "gozzi", "sea_wall", "faros", "white_tower", "hut"]
+const NO_TILE := ["ore_loader", "armour_blocks", "moored_boats", "sea_fort", "striped_lighthouse", "clock_tower", "yali_mosque", "pier_hall", "rhino_statue", "lighthouse", "wind_rose", "lido", "gozzi", "sea_wall", "faros", "white_tower", "hut", "fort_national", "oak_posts"]
 const WATER_SHADER := preload("res://scenes/world/world_water.gdshader")
 const GROUND_SHADER := preload("res://scenes/world/world_ground.gdshader")
 const AIR_SHADER := preload("res://scenes/world/world_air.gdshader")
@@ -1379,6 +1379,16 @@ func _draw_item(ci: Node2D, kind: String, data: Variant) -> void:
 					WorldPainter.wind_rose(ci, fp)
 				"cliff":
 					WorldPainter.cliff(ci, fp, int(data["seed"]))
+				"malo_houses":
+					WorldPainter.malo_houses(ci, fp, int(data["seed"]), lit)
+				"malo_castle":
+					WorldPainter.malo_castle(ci, fp, int(data["seed"]), lit)
+				"malo_walls":
+					WorldPainter.malo_walls(ci, fp, int(data["seed"]), lit)
+				"fort_national":
+					WorldPainter.fort_national(ci, fp, int(data["seed"]))
+				"oak_posts":
+					WorldPainter.oak_posts(ci, fp, int(data["seed"]))
 				"lava_cliff":
 					WorldPainter.cliff(ci, fp, int(data["seed"]), WorldPainter.LAVA)
 				"torre_conde":

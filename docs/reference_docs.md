@@ -50,7 +50,7 @@ Add every data, art, audio and tool source here with its licence before it is us
 | Value | Source | Licence or terms |
 | --- | --- | --- |
 | Names: *Sparus aurata* (AphiaID 151523), *Dicentrarchus labrax* (126975), *Diplodus sargus* (127053) | WoRMS REST API | CC BY 4.0 (WoRMS) |
-| Gilthead TL 12.1-26.5 cm, W=0.0139 TL^3.009; sea bass TL 18.3-40.8 cm, W=0.0253 TL^2.764 | Reis (2020) Marine Science and Technology Bulletin 9(2): 136-144, Köyceğiz Lagoon, Table 1, https://dergipark.org.tr/en/download/article-file/1174367 | Open-access journal article; values cited |
+| Gilthead TL 12.1-26.5 cm, W=0.0139 TL^3.009; sea bass smallest TL 18.3 cm (its largest, 40.8 cm, and W=0.0253 TL^2.764 were used until 2026-12-24; now Cefas report 150, n=128, TL 30-76 cm, W=0.0103 TL^3.0047, see Saint-Malo) | Reis (2020) Marine Science and Technology Bulletin 9(2): 136-144, Köyceğiz Lagoon, Table 1, https://dergipark.org.tr/en/download/article-file/1174367 | Open-access journal article; values cited |
 | White sea bream TL 14.3-36.7 cm, W=0.01989 TL^2.936 (n=322) | Daban, İşmen and Arslan İhsanoğlu (2024) Ege J. Fish. Aquat. Sci. 41(1): 30-36, https://doi.org/10.12714/egejfas.41.1.05 | Open-access journal article; values cited |
 | Turkey: gilthead 20 cm, sea bass 25 cm, white sea bream 21 cm | Tebliğ 6/2 (2024/21) Çizelge 7; Tebliğ 2026/26 Madde 5 does not change these rows | Official gazette |
 | Andalusia: 20, 25, 23 cm | Regulation (EU) 2019/1241 Annex IX Part A, through Decreto 205/2023 Article 8 | Official EU and regional law |
@@ -337,6 +337,28 @@ Files in `.claude/skills/`; licences and copyright lines in `.claude/skills/THIR
 | Boccadasse: an old fishing village at the promenade's eastern end, houses in ochre, coral and sage green round a small pebble beach, gozzi still hauled up on it, a church on a higher level | Wikipedia (English), "Boccadasse"; dolcevia.com and visititaly.eu (search extracts read 2026-12-22) | CC BY-SA 4.0 (facts used, nothing copied); facts only |
 | The layout (the order of the fort and the Lido, sizes), the fort's outline, the lighthouse's look, the sea wall and its steps, the cabins' colours, the bell tower's shape, the people and their quests, the coach stops and the eight and six-hour trips (not a timetable) | Design fill | n/a |
 
+## Saint-Malo (2026-12-24)
+| Value | Source | Licence |
+| --- | --- | --- |
+| Coordinates | Wikidata Q163108, P625 | CC0 |
+| The walled city, the castle, the cathedral of St Vincent, the Fort National (Vauban's plans, 1689) | Wikipedia (English), "Saint-Malo" and "Fort National" (search extracts read 2026-12-24) | CC BY-SA 4.0 (facts used, nothing copied) |
+| The oak trunks of the Sillon beach, early 19th century | tourismebretagne.com (search extract) | Facts only |
+| Which fish live there | GBIF occurrence counts (api.gbif.org, read 2026-12-24); the box and the counts are in `spots.json`; bretagne-peche-et-nature.fr on which fish are caught at which of the three places (search extract) | Counts only; GBIF terms, no record copied; facts only |
+| Legal sizes, Channel and Atlantic: sea bass 42 cm, whiting 27, mackerel 20, garfish 30, conger 60, black seabream 23, gilthead 23, white seabream 25 | Arrêté du 26 octobre 2012, consolidated 22 February 2013, Annex I, https://www.dirm.mediterranee.developpement-durable.gouv.fr/IMG/pdf/20130308143401084.pdf | Official text, etalab-2.0 |
+| Pollack 42 cm; bass 42 and mackerel 20 confirmed for 2026 | https://www.dirm.nord-atlantique-manche-ouest.developpement-durable.gouv.fr/peche-de-loisir-du-bar-du-lieu-jaune-et-du-a585.html (published 16.04.2026, read 2026-12-24); Arrêté du 24 décembre 2024 | Official page of the French State, facts used |
+| Lengths, weights and the length-weight relations of the six | Silva, Ellis and Ayers (2013), Cefas Science Series Technical Report 150, Annex 2, rows "British Isles, this study", https://publications-api.cefas.co.uk/api/Attachments/download/1040, read 2026-12-24 (both hosts allowed by the owner that day) | Crown copyright 2013: the text may be reused for non-commercial ends only. Not copied; six rows of figures cited as facts, as with the other papers |
+| Scientific names | WoRMS AphiaIDs, in `species.json` | CC BY 4.0 |
+| No Turkish size limit for the six: not in Çizelge 7 nor among the forbidden species of Çizelge 1 | 6/2 Tebliğ (2024/21), read in the notice itself | Official text |
+| Monthly sea temperatures, normals 1991-2020 | climatsetvoyages.com (search extract) | Facts cited |
+| Days with rain by month | Météo-France normals 1991-2020 for Dinard-Pleurtuit, as given by Wikipedia (English), "Saint-Malo" | Figures used |
+| The suroît, the south-west wind | figaronautisme.meteoconsult.fr (search extract) | Facts cited |
+| Legal time | IANA time zone database, Europe/Paris | Public domain |
+| Skyline | Natural Earth and SRTM, as the other places; where SRTM gives 0 m it counts as sea here, and the Pointe de la Varde looks from its own point (48.685 N, 1.988 W, read off the SRTM ground) | Public domain |
+| Oak of the 3D trunks | Poly Haven `weathered_brown_planks`, already in the game | CC0 |
+| The Turkish names Polak (pollack) and Tavuk balığı (pouting): no source found, the game's own rendering | Design fill | n/a |
+| The layout, the colours of the houses, the number of the trunks, the people, their quests and Le Corsaire; monthly abundances, depths, days of hard wind and fight values | Design fill | n/a |
+Not in the game: the tide, one of the greatest in Europe (the depths are for its middle); the closed months and daily limits of bass and pollack.
+
 ## San Sebastián de La Gomera (2026-12-24)
 | Value | Source | Licence |
 | --- | --- | --- |
@@ -448,4 +470,4 @@ Not in the game: a limit on the weekdays of recreational fishing that the Canary
 ## Climates (2026-12-23)
 `game/data/legends.json` (2026-12-23) is a game-design fill: the fish, names, stories, hours, places, lengths and fight values are made up, and the album says so. Published upper sizes were read as facts to keep the lengths believable, and no text was copied: European sea bass up to 1 m and 12 kg, European squid mantle up to 40 cm (English Wikipedia, read 2026-12-23), brown meagre 49.2 cm (Chater et al. 2018, *Scientia Marina*, from the search result's summary; the paper itself was not opened). Bluefish and shi drum use the lengths already in `species.json`. For the other species no citable upper size was found.
 
-`game/data/climates.json` holds the days of rain in each month for fourteen climates and the direction of each shore's named wind. The numbers are facts taken from climate tables as Wikipedia lists them (CC BY-SA text; only the figures are used), each table naming its own source: the Turkish State Meteorological Service, AEMET, IPMA, ISPRA, NOAA, Météo Climat, the Hellenic National Meteorological Service and the Kavala Weather Station. Every record carries its page and the date it was read. The winds come from the pages Lodos, Bora (wind), Libeccio, Etesian, Nortada and List of local winds. Two limits: the tables do not count a rainy day alike (0.1 mm or more in some, 1 mm in others), and no table was found for Patras, whose rainy days are a design fill estimated from its monthly rainfall. The days of gale, fog and cloud, and everything the weather does to the fish, are design fills.
+`game/data/climates.json` holds the days of rain in each month for fifteen climates and the direction of each shore's named wind. The numbers are facts taken from climate tables as Wikipedia lists them (CC BY-SA text; only the figures are used), each table naming its own source: the Turkish State Meteorological Service, AEMET, IPMA, ISPRA, NOAA, Météo Climat, the Hellenic National Meteorological Service and the Kavala Weather Station. Every record carries its page and the date it was read. The winds come from the pages Lodos, Bora (wind), Libeccio, Etesian, Nortada and List of local winds. Two limits: the tables do not count a rainy day alike (0.1 mm or more in some, 1 mm in others), and no table was found for Patras, whose rainy days are a design fill estimated from its monthly rainfall. The days of gale, fog and cloud, and everything the weather does to the fish, are design fills.

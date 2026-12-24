@@ -91,6 +91,36 @@ func test_a_volcanic_shore_is_black() -> void:
 		black.free()
 
 
+## Saint-Malo (2026-12-24): rows of oak trunks break the waves on the Sillon.
+func test_oak_posts_stand_on_the_sillon() -> void:
+	assert_eq(Stage3D.look_of("beach", ["fine sand", "oak breakwater posts"]), Stage3D.POSTS, "told by the place's words")
+	assert_eq(Stage3D.look_of("beach", ["beach groyne"]), "", "other beaches have none")
+	assert_eq(Stage3D.look_of("rocks", ["oak breakwater posts"]), "", "nor have rocks")
+	var plain := Beach3D.new()
+	var posts := Stage3D.make("beach", Stage3D.POSTS) as Beach3D
+	assert_eq(plain.posts.size(), 0, "a plain beach is bare")
+	assert_true(posts.posts.size() >= 40, "rows of them: %d" % posts.posts.size())
+	for at: Vector3 in posts.posts:
+		assert_true(absf(at.x) > 3.0, "none stands where the angler casts and lands the fish: %s" % str(at))
+		assert_near(at.y, -Beach3D.SLOPE * at.z, "each has its foot in the sand", 0.02)
+		for x: float in posts.people_at:
+			for side: float in [x, -x]:
+				assert_true(Vector2(at.x - side, at.z + posts.stand_back).length() > 0.7, "none in a neighbour: %s" % str(at))
+	var deepest := 0.0
+	var wood: StandardMaterial3D = null
+	for at: Vector3 in posts.posts:
+		deepest = maxf(deepest, at.z)
+	for c: Node in posts.find_children("*", "MultiMeshInstance3D", true, false):
+		var mat := ((c as MultiMeshInstance3D).multimesh.mesh as PrimitiveMesh).material as StandardMaterial3D
+		if mat != null and mat.albedo_texture != null and mat.albedo_texture.resource_path.contains("planks"):
+			wood = mat
+	assert_true(deepest > posts.waterline_z() + 1.0, "the rows go on into the sea: %.1f m" % deepest)
+	assert_true(wood != null, "of oak")
+	assert_true(wood == null or not wood.normal_enabled or wood.normal_texture != null, "lit: no empty bump map (they drew black)")
+	plain.free()
+	posts.free()
+
+
 func _tint(stage: Stage3D) -> Color:
 	var mat := ((stage as Beach3D)._sand_mat if stage is Beach3D else (stage as Rocks3D)._rock_mat) as ShaderMaterial
 	var set_tint: Variant = mat.get_shader_parameter("tint")

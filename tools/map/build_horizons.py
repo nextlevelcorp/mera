@@ -65,7 +65,13 @@ TOWN = {
     "lagos_pier": {"city_m": 10, "city_km": 1.0},
     "cascais_bay": {"city_m": 12, "city_km": 1.5},
     "gomera_port": {"city_m": 8, "city_km": 0.6},
+    # "dry": where SRTM gives 0 m it is sea, whatever the 1:10m coast says; that
+    # coast fills the bays between the headlands here and a town stood on them.
+    "saint_malo": {"city_m": 15, "city_km": 1.2, "dry": True},
 }
+# A position far from its spot's point: where it looks from (lat, lon). The
+# Pointe de la Varde is read off the SRTM ground, 4.8 km from the old town.
+EYE = {"malo_varde": (48.685, -1.988)}
 DIRS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
 
 
@@ -161,6 +167,8 @@ class Srtm:
 def ground(x, y, inland, town, frame):
     srtm, lat0, lon0, kx, ky = frame
     h = max(srtm.height(lat0 + y / ky, lon0 + x / kx), 0.0)
+    if town.get("dry") and h <= 0.0:
+        return 0.0, False
     city = inland < town["city_km"] * 1000.0 and town["city_m"] > 0
     return h + (town["city_m"] if city else 0.0), city
 
@@ -235,6 +243,8 @@ def main():
         for pos in spot["positions"]:
             f = math.radians(DIRS.index(pos["facing"]) * 45.0)
             ox, oy = water_origin(f, edges)
+            if pos["id"] in EYE:
+                ox, oy = (EYE[pos["id"]][1] - spot["lon"]) * kx, (EYE[pos["id"]][0] - spot["lat"]) * ky
             if pos.get("stage") == "boat":
                 ox, oy = ox + math.sin(f) * BOAT_OUT_M, oy + math.cos(f) * BOAT_OUT_M
             out["profiles"][pos["id"]] = profile(ox, oy, edges, TOWN[sid], frame)

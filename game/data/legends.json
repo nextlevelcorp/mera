@@ -290,6 +290,23 @@
     "money": 380,
     "items": {"shrimp": 15}
    }
+  },
+  {
+   "id": "malo_corsair",
+   "spot": "saint_malo",
+   "species": "congre",
+   "length_cm": 184,
+   "name_key": "LEGEND_MALO_CORSAIR",
+   "story_key": "LEGEND_MALO_CORSAIR_STORY",
+   "position": "malo_noires",
+   "slot": "night",
+   "rig": "bottom",
+   "tellers": {"who": "yann", "where": "maelle", "when": "soizic", "how": "erwan"},
+   "fight": {"strength": 19, "stamina": 18, "teeth": 16},
+   "reward": {
+    "money": 460,
+    "items": {"shrimp": 20}
+   }
   }
  ]
 }

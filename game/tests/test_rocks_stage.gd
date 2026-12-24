@@ -18,7 +18,7 @@ func test_a_shore_position_on_rock_stands_on_the_rocks_stage() -> void:
 				on_rock = on_rock or tag.to_lower().contains("rock")
 			assert_eq(stage == "rocks", on_rock, "%s %s" % [p["id"], "stands on the rocks" if on_rock else "stays a quay"])
 			rocks += 1 if stage == "rocks" else 0
-	assert_eq(rocks, 15, "fifteen places on the rocks")
+	assert_eq(rocks, 16, "sixteen places on the rocks")
 	assert_eq(String(Db.record("spot", "sesimbra_port")["positions"][2].get("stage", "")), "rocks", "Sesimbra's rocks among them")
 
 

@@ -15,6 +15,7 @@ const MIDDLE := {
 	"thessaloniki_paralia": Vector2(83, 29), "kavala_port": Vector2(56, -1.0), "patras_port": Vector2(84, -2.0),
 	"sesimbra_port": Vector2(49, -1.0), "lagos_pier": Vector2(23, 28), "cascais_bay": Vector2(26, 38),
 	"gomera_port": Vector2(33, -1.5),
+	"saint_malo": Vector2(62, -1.5),
 }
 
 
