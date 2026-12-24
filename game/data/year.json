@@ -1,0 +1,20 @@
+{
+  "design_fill": true,
+  "note": "The angler's year: one fish for every month, at a real place where it is found (spots.json, sourced) in a month when it is about there. Which fish stands for which month, the rowing boat and the reward are game-design fills.",
+  "reward_money": 60,
+  "year_money": 500,
+  "lessons": [
+    {"month": 1, "spot_id": "moda", "species_id": "hamsi"},
+    {"month": 2, "spot_id": "sarayburnu", "species_id": "mezgit"},
+    {"month": 3, "spot_id": "maro", "species_id": "sargoz"},
+    {"month": 4, "spot_id": "maro", "species_id": "iskorpit"},
+    {"month": 5, "spot_id": "moda", "species_id": "zargana"},
+    {"month": 6, "spot_id": "almeria_espigon", "species_id": "gunbaligi"},
+    {"month": 7, "spot_id": "genova_corso_italia", "species_id": "melanur"},
+    {"month": 8, "spot_id": "puerto_banus", "species_id": "mirmir"},
+    {"month": 9, "spot_id": "izmir_kordon", "species_id": "cipura"},
+    {"month": 10, "spot_id": "galata_bridge", "species_id": "palamut"},
+    {"month": 11, "spot_id": "galata_bridge", "species_id": "lufer"},
+    {"month": 12, "spot_id": "izmir_kordon", "species_id": "kalamar"}
+  ]
+}

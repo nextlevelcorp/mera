@@ -1179,3 +1179,29 @@ WHY_CARD_TIME,Time,Saat,Hora,Hora
 WHY_CARD_SIZE,Size,Boy,Tamaño,Tamanho
 WHY_CARD_LINE,Line,Misina,Hilo,Linha
 GUIDE_KEY,Guide,Rehber,Guía,Guia
+YEAR_TITLE,The angler's year,Balıkçının yılı,El año del pescador,O ano do pescador
+YEAR_NOTE,"A fish for every month. From the boat, find out when, with what and how deep.","Her aya bir balık. Ne zaman, neyle ve ne derinde tutulur, kayıkta keşfet.","Un pez para cada mes. Descubre desde la barca cuándo, con qué y a qué profundidad.","Um peixe para cada mês. Descobre no barco quando, com quê e a que profundidade."
+YEAR_COUNT,%d of 12 months,%d / 12 ay,%d de 12 meses,%d de 12 meses
+SEASON_WINTER,Winter,Kış,Invierno,Inverno
+SEASON_SPRING,Spring,İlkbahar,Primavera,Primavera
+SEASON_SUMMER,Summer,Yaz,Verano,Verão
+SEASON_AUTUMN,Autumn,Sonbahar,Otoño,Outono
+LESSON_WHEN,When?,Ne zaman?,¿Cuándo?,Quando?
+LESSON_WITH,With what?,Neyle?,¿Con qué?,Com quê?
+LESSON_DEEP,How deep?,Ne derinde?,¿A qué profundidad?,A que profundidade?
+LESSON_PICK_BAIT,Choose what to put on the hook,İğneye ne takacağını seç,Elige qué poner en el anzuelo,Escolhe o que pôr no anzol
+LESSON_LOWER,Touch the water: it goes down to there,"Suya dokun, o derinliğe iner",Toca el agua: baja hasta ahí,Toca na água: desce até aí
+LESSON_WAIT,Watch what the fish do,Balıkların ne yaptığına bak,Mira qué hacen los peces,Repara no que os peixes fazem
+LESSON_HOUR,%s: not hungry at this hour,%s bu saatte aç değil,%s: a esta hora no tiene hambre,%s: a esta hora não tem fome
+LESSON_FOOD,%s: does not eat this,%s bunu yemiyor,%s: no come esto,%s: não come isto
+LESSON_SIZE,%s: this does not fit its mouth,%s: bu ağzına uymuyor,%s: esto no es para su boca,%s: isto não serve para a boca dele
+LESSON_DEEPER,%s: deeper than this,%s daha derinde,%s: está más abajo,%s: está mais fundo
+LESSON_HIGHER,%s: higher up than this,%s daha yukarıda,%s: está más arriba,%s: está mais acima
+LESSON_TAKE,It has taken the bait. Strike!,Yemi aldı. Tak!,Ha picado. ¡Clava!,Picou. Ferra!
+LESSON_FIGHT,Hold to pull. Let go when it jumps or shakes its head.,Çekmek için basılı tut. Sıçrayınca ya da kafa sallayınca bırak.,Mantén para tirar. Suelta cuando salte o sacuda la cabeza.,Mantém para puxar. Larga quando saltar ou abanar a cabeça.
+LESSON_EARLY,Too early. Strike when the key turns orange.,Erken. Tuş turuncu olunca bas.,Pronto. Clava cuando el botón se ponga naranja.,Cedo demais. Ferra quando o botão ficar laranja.
+LESSON_MISSED,Too late: it let go,"Geç kaldın, yemi bıraktı",Tarde: lo ha soltado,Tarde demais: largou
+LESSON_OTHER,%s: back into the sea. You are after: %s,"%s geldi, denize geri. Aradığın: %s",%s: de vuelta al mar. Buscas: %s,%s: de volta ao mar. Procuras: %s
+LESSON_LEARNT,Learnt,Öğrendin,Aprendido,Aprendido
+LESSON_TRY,Try it for real: %s,Gerçekten dene: %s,Pruébalo de verdad: %s,Experimenta a sério: %s
+LESSON_BACK,Back to the year,Yıla dön,Volver al año,Voltar ao ano

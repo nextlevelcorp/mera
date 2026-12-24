@@ -27,6 +27,8 @@ var _music: Music
 var _credits_key: Button
 var _scene: TitleScene
 var _sky_key: Button   # debug build only
+var _year: Button
+var _grid: GridContainer
 var _keys: VBoxContainer   # the keys, bottom right
 var _almanac: Button
 var _hut: Button
@@ -136,7 +138,12 @@ func _ready() -> void:
 	hut.pressed.connect(_open_hut)
 	$Column.add_child(hut)
 	_hut = hut
-	var keys: Array[Button] = [challenge_key, _prototype, _walk, _map_button, almanac, hut]
+	# The angler's year (2026-12-24): which fish when, with what and how deep.
+	_year = Button.new()
+	_year.text = tr("YEAR_TITLE")
+	_year.pressed.connect(_open_year)
+	$Column.add_child(_year)
+	var keys: Array[Button] = [challenge_key, _prototype, _walk, _year, _map_button, almanac, hut]
 	_almanac = almanac
 	_show_newcomer_keys()
 	_lay_out(challenge_key if not Game.challenge.is_empty() else _fishing, keys)
@@ -242,11 +249,8 @@ func _lay_out(primary: Button, keys: Array[Button]) -> void:
 		k.custom_minimum_size = Vector2(0, 64)
 		k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		k.add_theme_font_size_override("font_size", 20)
-	# An odd key out spans the row: the grid's last cell stays empty instead.
-	if grid.get_child_count() % 2 == 1:
-		var last: Button = grid.get_child(grid.get_child_count() - 1)
-		grid.remove_child(last)
-		_keys.add_child(last)
+	_grid = grid
+	_fill_rows()
 	if OS.has_feature("mera_debug"):
 		_add_sky_key()
 
@@ -368,6 +372,44 @@ func _open_almanac(world: WorldScreen = null) -> void:
 			_show_title(true))
 	screen.spot_chosen.connect(func(spot_id: String) -> void: _go_to_spot(spot_id, screen))
 	add_child(screen)
+
+
+## The angler's year over the title: twelve months, and the boat for each.
+func _open_year() -> void:
+	_show_title(false)
+	var year := YearScreen.new()
+	year.closed.connect(func() -> void:
+		year.queue_free()
+		_show_title(true))
+	year.lesson_chosen.connect(func(month: int) -> void: _open_lesson(month, year))
+	add_child(year)
+
+
+func _open_lesson(month: int, year: Control) -> BoatScreen:
+	var lesson := YearLessons.of_month(Db.year(), month)
+	var boat := BoatScreen.new(lesson, "day", hash([month, Time.get_ticks_msec()]))
+	boat.closed.connect(func() -> void:
+		boat.queue_free()
+		_open_year())
+	boat.spot_chosen.connect(func(spot_id: String) -> void: _go_to_spot(spot_id, boat))
+	boat.guide_requested.connect(func() -> void: _open_lesson_guide(boat))
+	year.queue_free()
+	add_child(boat)
+	return boat
+
+
+## The guide during a lesson, at its place and month.
+func _open_lesson_guide(boat: BoatScreen) -> void:
+	var screen := AlmanacScreen.new()
+	screen.save = Profile.save
+	screen.spot_index = Db.database()["spot"].find(boat.water.spot)
+	screen.look_only()
+	boat.pause(true)
+	screen.closed.connect(func() -> void:
+		screen.queue_free()
+		boat.pause(false))
+	add_child(screen)
+	screen.go_to(int(boat.lesson["month"]), boat.water.slot)
 
 
 ## The angler's hut, over the title or over the street before its door.
@@ -590,11 +632,25 @@ func _show_title(on: bool) -> void:
 ## Before the first fish the title offers fishing, today's water and the
 ## walk; the map and the almanac come in once a fish is in the log
 ## (2026-12-12: fewer choices for a newcomer).
+## An odd key out spans its own row: no cell of the grid stays empty.
+func _fill_rows() -> void:
+	var last := _keys.get_child(_keys.get_child_count() - 1)
+	if last != _grid:
+		_keys.remove_child(last)
+		_grid.add_child(last)
+	var shown := _grid.get_children().filter(func(k: Button) -> bool: return k.visible)
+	if shown.size() % 2 == 1:
+		_grid.remove_child(shown[-1])
+		_keys.add_child(shown[-1])
+
+
 func _show_newcomer_keys() -> void:
 	var newcomer := (Profile.save.get("log", {}) as Dictionary).is_empty()
 	_map_button.visible = not newcomer
 	_almanac.visible = not newcomer
 	_hut.visible = not newcomer
+	if _grid != null:
+		_fill_rows()
 
 
 ## The weekly tasks done this week (for announcing new ones after a trip).

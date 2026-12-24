@@ -9,7 +9,7 @@ func _rows(spot_id: String, month: int, slot: String) -> Array:
 
 func test_every_place_has_a_picture_in_every_season() -> void:
 	for spot: Dictionary in Db.database()["spot"]:
-		var where := WaterColumn.deepest(spot)
+		var where := Almanac.deepest(spot)
 		assert_true(not where.is_empty() and not BoatDrift.is_boat(where), "%s has water at its shore" % spot["id"])
 		for month: int in [1, 4, 7, 10]:
 			var c := WaterColumn.new()
@@ -53,7 +53,7 @@ func test_a_tap_finds_the_fish() -> void:
 	var c := WaterColumn.new()
 	c.size = Vector2(1280, 720)
 	var spot := Db.record("spot", "galata_bridge")
-	c.show_place(spot, WaterColumn.deepest(spot), "evening", _rows("galata_bridge", 10, "evening"), 7)
+	c.show_place(spot, Almanac.deepest(spot), "evening", _rows("galata_bridge", 10, "evening"), 7)
 	assert_true(c.fish.size() >= 4, "October has fish")
 	for f: Dictionary in c.fish:
 		assert_eq(c.fish_at((f["at"] as Vector2) * c.size), f["species_id"], "on it")

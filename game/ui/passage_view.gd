@@ -53,7 +53,7 @@ func _init() -> void:
 
 ## The place ahead. position_id: where on it, empty for its deepest place.
 func show_place(spot: Dictionary, position_id: String, conditions: Dictionary) -> void:
-	var where := WaterColumn.deepest(spot)
+	var where := Almanac.deepest(spot)
 	for p: Dictionary in spot["positions"]:
 		if p["id"] == position_id:
 			where = p

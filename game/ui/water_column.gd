@@ -28,6 +28,8 @@ var picked := ""                   ## the species the guide has open
 var names := true
 var progress := -1.0               ## loading: how far the float has come, 0..1 (below 0: no float)
 var bait := ""                     ## the item under the float
+var surface := SURFACE             ## where the water begins in this picture
+var right := 0.0                   ## pixels at the right edge under something else
 var clear_of: Array[Rect2] = []    ## parts of the picture (0..1) kept free of fish: a card lies there
 var _t := 0.0
 var _gone: Array[Dictionary] = []  ## fish swimming out of the picture
@@ -57,19 +59,6 @@ func show_place(spot: Dictionary, position_record: Dictionary, at_slot: String, 
 		was.erase(f["species_id"])
 	_gone.assign(was.values())
 	queue_redraw()
-
-
-## The position with the most water of a place (a boat aside): its picture.
-static func deepest(spot: Dictionary) -> Dictionary:
-	var best: Dictionary = {}
-	var most := -1.0
-	for p: Dictionary in spot["positions"]:
-		var prof: Array = p["depth_profile"]
-		var d := float(prof[prof.size() - 1]["depth_m"])
-		if not BoatDrift.is_boat(p) and d > most:
-			best = p
-			most = d
-	return best
 
 
 ## Places the fish: each at the middle of the water it feeds in, or nearer an
@@ -111,8 +100,8 @@ static func lay_out(rows: Array, database: Dictionary, deep_m: float, area: Vect
 	return out
 
 
-static func depth_y(d: float, deep_m: float, tall: float) -> float:
-	return tall * (SURFACE + (0.90 - SURFACE) * pow(clampf(d / deep_m, 0.0, 1.0), DEEP_CURVE))
+static func depth_y(d: float, deep_m: float, tall: float, from: float = SURFACE) -> float:
+	return tall * (from + (0.90 - from) * pow(clampf(d / deep_m, 0.0, 1.0), DEEP_CURVE))
 
 
 ## The fish under a point of this control, or "".
@@ -146,14 +135,15 @@ func _process(delta: float) -> void:
 
 
 func _wave(x: float) -> float:
-	return size.y * SURFACE + sin(x * 0.012 + _t * 0.9) * 4.0 + sin(x * 0.029 - _t * 1.3) * 2.0
+	return size.y * surface + sin(x * 0.012 + _t * 0.9) * 4.0 + sin(x * 0.029 - _t * 1.3) * 2.0
 
 
 func _draw() -> void:
 	var light: Array = LIGHT[slot]
-	var top := size.y * SURFACE
+	var top := size.y * surface
 	_shade(0.0, top + 8.0, light[0], light[1])
 	_sun(top)
+	_afloat()
 	var line := PackedVector2Array()
 	for i in 65:
 		var x := size.x * i / 64.0
@@ -168,12 +158,27 @@ func _draw() -> void:
 	_rays(light[2])
 	_scale_marks()
 	_floor()
+	_life()
+	draw_polyline(line, Color(1, 1, 1, 0.75 if progress < 0.0 else 0.5), 3.0, true)
+	_front(line)
+
+
+## What floats: drawn before the water, which hides what is under it.
+func _afloat() -> void:
+	pass
+
+
+## What swims.
+func _life() -> void:
 	for f: Dictionary in fish:
 		if f["species_id"] == picked:
 			_range(f)
 	for f: Dictionary in _gone + fish:
 		_fish(f)
-	draw_polyline(line, Color(1, 1, 1, 0.75 if progress < 0.0 else 0.5), 3.0, true)
+
+
+## What is drawn over the water.
+func _front(line: PackedVector2Array) -> void:
 	if progress >= 0.0:
 		_float(line)
 
@@ -185,7 +190,7 @@ func _shade(y0: float, y1: float, a: Color, b: Color) -> void:
 ## The sun or the moon where the hour puts it.
 func _sun(top: float) -> void:
 	var at: Vector2 = {"dawn": Vector2(0.86, 0.92), "day": Vector2(0.72, 0.36), "evening": Vector2(0.90, 0.86), "night": Vector2(0.78, 0.4)}[slot]
-	var c := Vector2(at.x * size.x, at.y * top)
+	var c := Vector2(at.x * (size.x - right), at.y * top)
 	var colour := Color("fff3d6") if slot != "night" else Color("e9eef8")
 	for k in 3:
 		draw_circle(c, 30.0 + 26.0 * k, Color(colour, 0.16 - 0.04 * k))
@@ -209,12 +214,12 @@ func _scale_marks() -> void:
 	var font := ThemeDB.fallback_font
 	var last := -100.0
 	for d: float in [2.0, 5.0, 10.0, 15.0, 20.0, 30.0, 40.0]:
-		var y := depth_y(d, depth_m, size.y)
+		var y := depth_y(d, depth_m, size.y, surface)
 		if d > depth_m + 0.1 or y - last < 40.0:
 			continue
 		last = y
-		draw_line(Vector2(size.x - 22.0, y), Vector2(size.x, y), Color(1, 1, 1, 0.7), 2.0)
-		draw_string(font, Vector2(size.x - 96.0, y + 7.0), "%d m" % int(d), HORIZONTAL_ALIGNMENT_RIGHT, 66.0, 20, Color(1, 1, 1, 0.9))
+		draw_line(Vector2(size.x - right - 22.0, y), Vector2(size.x - right, y), Color(1, 1, 1, 0.7), 2.0)
+		draw_string(font, Vector2(size.x - right - 96.0, y + 7.0), "%d m" % int(d), HORIZONTAL_ALIGNMENT_RIGHT, 66.0, 20, Color(1, 1, 1, 0.9))
 
 
 func _floor() -> void:
