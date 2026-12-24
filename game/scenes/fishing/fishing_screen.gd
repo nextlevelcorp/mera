@@ -529,6 +529,7 @@ func _set_phase(p: int) -> void:
 	_update_boat_button()
 	_ui.distance_label.visible = p in [Phase.WAIT, Phase.FIGHT]
 	_ui.depth_label.visible = p == Phase.WAIT
+	_ui.cast_card.visible = p == Phase.WAIT and not newcomer and challenge.is_empty() and not _ui.cast_card.check.is_empty()
 	_ui.result_panel.visible = p == Phase.RESULT
 	if p != Phase.RESULT:
 		_bucket_view.visible = false
@@ -787,6 +788,7 @@ func _land_lure() -> void:
 	var cast_m: float = _cast["cast_m"]
 	_wait = _session.start_wait(_ctx, cast_m, _aim_x)
 	_wait_state = _wait.snapshot()
+	_ui.cast_card.set_cast(_ctx, save)
 	_last_event_count = 0
 	_give_line = false
 	if is_float() and not in_boat() and not _drift_hint_shown and not first_trip():
@@ -867,6 +869,8 @@ func _step_wait(delta: float) -> void:
 	_strike_queued = false
 	_wait_state = _wait.advance(delta, input, SPEED_UP if _speed_on else 1.0)
 	_reel_idle_s = 0.0 if float(input["reel"]) > 0.0 else _reel_idle_s + delta
+	if _ui.cast_card.visible:
+		_ui.cast_card.follow(float(_wait_state["depth_m"]), float(_wait_state["water_depth_m"]))
 	_work_popper(delta, float(input["reel"]) > 0.0)
 	if not _reel_hint_shown and _toast_s <= 0.0 and needs_reel_hint(first_trip(), float(_wait_state["depth_m"]), float(_wait_state["water_depth_m"]), _reel_idle_s):
 		_reel_hint_shown = true

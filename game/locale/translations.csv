@@ -1205,3 +1205,13 @@ LESSON_OTHER,%s: back into the sea. You are after: %s,"%s geldi, denize geri. Ar
 LESSON_LEARNT,Learnt,Öğrendin,Aprendido,Aprendido
 LESSON_TRY,Try it for real: %s,Gerçekten dene: %s,Pruébalo de verdad: %s,Experimenta a sério: %s
 LESSON_BACK,Back to the year,Yıla dön,Volver al año,Voltar ao ano
+CHECK_HOUR,It feeds little now. Its best hour: %s,Bu saatte az yiyor. En iyi saati: %s,Ahora come poco. Su mejor hora: %s,Agora come pouco. A melhor hora: %s
+CHECK_BAIT,Not with this. Try: %s,Bununla olmaz. Dene: %s,Con esto no. Prueba: %s,Com isto não. Experimenta: %s
+CHECK_FARTHER,The water here is too shallow for it. Cast farther.,Burası ona sığ. Daha uzağa at.,Aquí hay poca agua para él. Lanza más lejos.,Aqui há pouca água para ele. Lança mais longe.
+CHECK_SINK,It lies deeper. Let the bait sink.,Daha derinde. Bırak batsın.,Está más abajo. Deja que baje.,Está mais fundo. Deixa descer.
+CHECK_REEL_UP,It lies higher up. Turn the reel.,Daha yukarıda. Makarayı çevir.,Está más arriba. Gira el carrete.,Está mais acima. Roda o carreto.
+CHECK_FASTER,It lies deeper. Turn the reel faster.,Daha derinde. Makarayı hızlı çevir.,Está más abajo. Gira el carrete más rápido.,Está mais fundo. Roda o carreto mais depressa.
+CHECK_SLOWER,It lies higher up. Turn the reel slower.,Daha yukarıda. Makarayı yavaş çevir.,Está más arriba. Gira el carrete más despacio.,Está mais acima. Roda o carreto mais devagar.
+CHECK_FLOAT_DEEPER,It lies deeper. Reel in and set the float deeper.,"Daha derinde. Topla, şamandırayı derine ayarla.",Está más abajo. Recoge y pon el flotador más hondo.,Está mais fundo. Recolhe e põe a boia mais funda.
+CHECK_FLOAT_HIGHER,It lies higher up. Reel in and set the float higher.,"Daha yukarıda. Topla, şamandırayı sığa ayarla.",Está más arriba. Recoge y pon el flotador menos hondo.,Está mais acima. Recolhe e põe a boia menos funda.
+CHECK_WAIT,"The hour, the bait and the depth are right. Wait.","Saat, yem ve derinlik doğru. Şimdi bekle.",Todo está bien. Espera la picada.,Está tudo certo. Espera pelo toque.
