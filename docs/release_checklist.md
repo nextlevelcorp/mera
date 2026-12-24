@@ -8,7 +8,7 @@ Status words: **Done**, **Partial**, **Open**, **Owner** (needs the owner's appr
 
 | Item | Status | Notes |
 | --- | --- | --- |
-| Unit tests (228) pass in CI on every pull request | Done | The runner counts assertions only; a `SCRIPT ERROR` inside a test does not fail it. **Owner**: approve a CI step that fails the job on `SCRIPT ERROR` (changes CI) |
+| Unit tests pass in CI on every pull request | Done | The runner counts assertions only; since 2026-12-24 the job also fails on a `SCRIPT ERROR` or `Parse Error` line in its output |
 | Web build exports and deploys to GitHub Pages | Done | `.github/workflows/ci.yml`; release preset excludes `tests/*` and `debug/*`; "Web Debug" lives under `/debug/` |
 | Playthrough in the browser at 1280x720 and a phone landscape size | Partial | Every update is played in a software-GL browser; nothing is measured on a phone |
 | Frame rate on the test phones | **Owner** | Last measured after R6 (57 average, 34 worst 1% on the owner's phone). Not measured after the pixel-art world, floats or world audio. Debug menu shows the numbers |
