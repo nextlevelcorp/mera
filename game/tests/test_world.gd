@@ -249,7 +249,7 @@ func test_a_world_request_sets_the_fishing_screen_up() -> void:
 func test_the_world_strings_are_translated() -> void:
 	for locale: String in ["en", "tr", "es", "pt"]:
 		TranslationServer.set_locale(locale)
-		for key: String in ["MAIN_WALK", "WORLD_FISH_HERE", "WORLD_WALK_HINT", "DBG_NEXT_MARKER"]:
+		for key: String in ["DOCK_WALK", "WORLD_FISH_HERE", "WORLD_WALK_HINT", "DBG_NEXT_MARKER"]:
 			assert_true(TranslationServer.translate(key) != key, "%s has a %s translation" % [key, locale])
 	TranslationServer.set_locale("en")
 

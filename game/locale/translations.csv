@@ -1,5 +1,4 @@
 keys,en,tr,es,pt
-TITLE,Mera,Mera,Mera,Mera
 MAIN_TAGLINE,Shore fishing at real places,Gerçek yerlerde kıyı balıkçılığı,Pesca desde la orilla en lugares reales,Pesca de costa em lugares reais
 TURN_PHONE,Turn your phone sideways,Telefonunu yan çevir,Gira el teléfono en horizontal,Vira o telemóvel na horizontal
 PROTO_OPEN,Water prototype,Su prototipi,Prototipo de agua,Protótipo da água
@@ -172,7 +171,6 @@ PICTURE_LOST,"Your phone took the picture away, so the game started again. Your 
 TRIP_SUMMARY,"Last trip: %d casts, %d fish landed","Son sefer: %d atış, %d balık karaya alındı","Última salida: %d lances, %d peces en tierra","Última saída: %d lançamentos, %d peixes capturados"
 BAG_SUMMARY,In the bag: %d fish,Çantada: %d balık,En la bolsa: %d peces,No saco: %d peixes
 BAG_SUMMARY_ONE,In the bag: %d fish,Çantada: %d balık,En la bolsa: %d pez,No saco: %d peixe
-MAIN_WALK,Walk the bridge,Köprüde yürü,Caminar por el puente,Passear pela ponte
 WORLD_FISH_HERE,Fish here,Burada balık tut,Pescar aquí,Pescar aqui
 WORLD_WALK_HINT,Walk to a rope ring by the water,Sudaki halat halkasına yürü,Ve a un aro de cuerda junto al agua,Vai até uma argola de corda na água
 DBG_NEXT_MARKER,Next fishing spot,Sonraki olta yeri,Siguiente puesto de pesca,Próximo pesqueiro
@@ -488,7 +486,6 @@ FISH_FIRST_TAKE_HINT,A fish has it: tap Strike now!,Balık aldı: hemen Tak!'a b
 FISH_FIRST_MISS_HINT,"It let go. When Strike turns red, tap it at once.",Bıraktı. Tak! kırmızıya dönünce hemen bas.,"Lo ha soltado. Cuando Clava se ponga roja, púlsalo enseguida.","Largou. Quando Ferrar ficar vermelho, toca logo."
 CARD_SAVE,Save the catch card,Av kartını kaydet,Guardar la tarjeta de la captura,Guardar o cartão de captura
 CARD_SAVED,Catch card saved,Av kartı kaydedildi,Tarjeta guardada,Cartão de captura guardado
-MAIN_ALMANAC,What is biting now,Şu an ne çıkıyor?,Qué pica ahora,O que está a picar agora
 ALMANAC_TITLE,%s: what is biting,%s: ne çıkıyor?,%s: qué pica,%s: o que está a picar
 ALMANAC_TEMP,sea %.1f °C,deniz %.1f °C,mar %.1f °C,mar %.1f °C
 ALMANAC_LEVEL_GOOD,Likely now,Şu an bol,Probable ahora,Provável agora
@@ -637,7 +634,6 @@ CHALLENGE_SHARE_TEXT,"Mera, %s: in %d casts I landed %d g. Same water, same fish
 CHALLENGE_COPIED,Link copied: paste it to a friend.,Link kopyalandı: arkadaşına yapıştır.,Enlace copiado: pégalo a un amigo.,Link copiado: cola-o para um amigo.
 CHALLENGE_LINK,Challenge code: %s,Meydan okuma kodu: %s,Código del reto: %s,Código do desafio: %s
 DBG_CHALLENGE_END,End challenge,Meydanı bitir,Fin del reto,Terminar desafio
-DAILY_KEY,"Today's water: %s, %s","Günün suyu: %s, %s","El agua de hoy: %s, %s","Água do dia: %s, %s"
 DAILY_DONE,Today's water is fished,Günün suyu bitti,"El agua de hoy, pescada",A água do dia está pescada
 DAILY_SHARE_TEXT,Mera · today's water %s · %s: %s %d g. Same water for everyone: can you beat it?,Mera · günün suyu %s · %s: %s %d g. Herkese aynı su: geçebilir misin?,Mera · el agua de hoy %s · %s: %s %d g. La misma agua para todos: ¿me superas?,Mera · água do dia %s · %s: %s %d g. A mesma água para todos: consegues bater isto?
 SPECIES_MACKEREL,Atlantic mackerel,Uskumru,Caballa,Sarda
@@ -665,7 +661,6 @@ EVENT_OPEN,%s season is open: %s · best at %s,%s sezonu açıldı: %s · en iyi
 EVENT_CLOSED,%s is in its closed season: put it back,%s yasak dönemde: yakalarsan bırak,%s está en veda: devuélvelo al agua,%s está em defeso: devolve-o
 DAILY_NEW_BEST,New best for today!,Bugünün yeni rekoru!,¡Nuevo récord de hoy!,Novo recorde do dia!
 DAILY_BEST,Your best today: %d g,Bugünkü en iyin: %d g,Tu mejor marca de hoy: %d g,O teu melhor hoje: %d g
-DAILY_BEST_SHORT,best %d g,en iyi %d g,mejor %d g,melhor %d g
 CREDITS_KEY,Credits,Katkılar,Créditos,Créditos
 CREDITS_TITLE,Thank you,Teşekkürler,Gracias,Obrigado
 CREDITS_MUSIC,"Music: %s. CC0, from OpenGameArt.","Müzik: %s. CC0, OpenGameArt'tan.","Música: %s. CC0, de OpenGameArt.","Música: %s. CC0, do OpenGameArt."
@@ -724,10 +719,8 @@ STREAK_TITLE_RISK_ONE,%d day in a row · fish today for %d,"%d gün üst üste �
 INTRO_SESIMBRA_1,Sesimbra's harbour wall. The fishing boats come home under the castle on the hill.,Sesimbra'nın liman mendireği. Balıkçı tekneleri tepedeki kalenin altından limana döner.,El espigón del puerto de Sesimbra. Los barcos de pesca vuelven bajo el castillo de la colina.,O molhe do porto de Sesimbra. Os barcos de pesca voltam a casa debaixo do castelo no monte.
 INTRO_SESIMBRA_2,"João has fished this wall since he was a boy. ""Take my old sabiki. Something always bites here.""","João bu mendirekte çocukluğundan beri balık tutar. ""Al şu eski çapariyi. Burada hep bir şey vurur.""",João pesca en este espigón desde niño. «Toma mi viejo sabiki. Aquí siempre pica algo.»,"O João pesca neste molhe desde miúdo. ""Leva o meu çapari velho. Aqui pica sempre alguma coisa."""
 FISH_OPEN_SESIMBRA,Fish at Sesimbra harbour,Sesimbra limanında balık tut,Pescar en el puerto de Sesimbra,Pescar no porto de Sesimbra
-MAIN_WALK_SESIMBRA,Walk the harbour,Limanda yürü,Pasear por el puerto,Passear pelo porto
 HOME_PICK_MORE,"Travel on and %d more real shores open, in %d countries.","Gezdikçe %d gerçek kıyı daha açılır, %d ülkede.","Viaja y se abren %d orillas reales más, en %d países.","Viaja e abrem-se mais %d costas reais, em %d países."
 HOME_PICK_CHANGE,Choose your home shore,Ev kıyını seç,Elige tu orilla,Escolhe a tua costa
-HOME_KEY,Home shore: %s ›,Ev kıyın: %s ›,Tu orilla: %s ›,A tua costa: %s ›
 HOME_ISTANBUL,Istanbul · Galata Bridge,İstanbul · Galata Köprüsü,Estambul · Puente de Gálata,Istambul · Ponte de Gálata
 HOME_ISTANBUL_BLURB,Türkiye. Rods along a city bridge over the Golden Horn.,"Türkiye. Haliç'in üstünde, şehrin ortasında bir köprü ve oltalar.",Turquía. Cañas a lo largo de un puente sobre el Cuerno de Oro.,Turquia. Canas ao longo de uma ponte urbana sobre o Corno de Ouro.
 HOME_SESIMBRA,Sesimbra · harbour wall,Sesimbra · liman mendireği,Sesimbra · espigón del puerto,Sesimbra · molhe do porto
@@ -1096,6 +1089,12 @@ LEGEND_LINE_LOST,It got away %d times,%d kez kaçtı,Se escapó %d veces,Escapou
 XP_PART_LEGENDS,named fish %d,adı olan balık %d,peces con nombre %d,peixes com nome %d
 DBG_LEGEND,The big fish takes now,Dev balık şimdi gelsin,Que pique el pez grande,O peixe grande morde já
 DBG_CLUES,Hear all clues here,Buranın ipuçlarını duy,Oír todas las pistas,Ouvir todas as pistas
+DOCK_TODAY,Today's water,Günün suyu,Agua de hoy,Água do dia
+DOCK_NOW,Biting now,Ne çıkıyor?,Qué pica,O que pica
+DOCK_WALK,Walk,Yürü,Pasear,Passear
+DOCK_HUT,My hut,Kulübem,Mi cabaña,Cabana
+DOCK_YEAR,Seasons,Mevsimler,Temporadas,Épocas
+DOCK_FISH,Fish,Balık tut,Pescar,Pescar
 MAIN_HUT,My hut,Kulübem,Mi cabaña,A minha cabana
 HUT_TITLE,The tank,Akvaryum,El acuario,O aquário
 HUT_LOOK_WALL,Named fish,Adı olan balıklar,Peces con nombre,Peixes com nome
@@ -1206,6 +1205,7 @@ WHY_WIRE,"The wire leader shows in this water, and %s is wary: fewer of them tak
 DBG_GEAR,Rods: grade %d,Kamış sınıfı: %d,Cañas: grado %d,Canas: grau %d
 PASSAGE_TIP,Biting here now: %s. Put on: %s,Şu an burada çıkan: %s. Tak: %s,Ahora pica aquí: %s. Pon: %s,A picar aqui agora: %s. Põe: %s
 PASSAGE_WAIT,"One moment, getting your tackle ready","Bir dakika, takımın hazırlanıyor","Un momento, preparando tu equipo","Um momento, a preparar o teu material"
+PASSAGE_WAIT_HUT,"One moment, lighting the lamp in the hut","Bir dakika, kulübenin lambası yakılıyor","Un momento, encendiendo la lámpara de la cabaña","Um momento, a acender a luz da cabana"
 GUIDE_NOW,Now,Şimdi,Ahora,Agora
 GUIDE_HINT,"Tap a fish. Slide along the months and see who comes and goes.","Bir balığa dokun. Ayların üstünde kaydır, kimin gelip kimin gittiğini gör.","Toca un pez. Desliza por los meses y mira quién llega y quién se va.","Toca num peixe. Desliza pelos meses e vê quem chega e quem parte."
 GUIDE_PUT_ON,What to put on,Ne takmalı,Qué ponerle,O que pôr no anzol

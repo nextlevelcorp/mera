@@ -85,6 +85,15 @@ func show_place(spot: Dictionary, position_id: String, conditions: Dictionary) -
 	_began = Time.get_ticks_msec()
 
 
+## Over the same water, on the way into the angler's hut on its shore
+## (HutScreen): after show_place.
+func show_hut(save: Dictionary, level: int) -> void:
+	_place.text = tr("MAIN_HUT")
+	_tip.text = tr("HUT_EMPTY") if Hut.tank(save).is_empty() else HutScreen.room_text(save, level)
+	_tip.visible = true
+	_wait.text = tr("PASSAGE_WAIT_HUT")
+
+
 ## The best bait the player has, else the best there is.
 static func in_bag(baits: Array[Dictionary], save: Dictionary) -> Dictionary:
 	for b: Dictionary in baits:

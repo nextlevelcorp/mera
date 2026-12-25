@@ -31,6 +31,10 @@ const HUD_KEY := &"HudKey"
 const HUD_TILE := &"HudTile"
 ## A key without a box, for the least of a screen's choices (close, skip).
 const QUIET := &"QuietButton"
+## A key of the title's dock: its glyph on a large disc, and under it a word
+## that stands on the dark water itself (Instrument.dock).
+const DOCK := &"DockButton"
+const DOCK_DISC := 64.0
 const RADIUS := 14
 ## The least size of words: about 11 pixels of a phone 844 wide.
 const LEAST := 20
@@ -65,7 +69,8 @@ static func make() -> Theme:
 	_buttons(t, HUD_KEY, Color(PEARL, 0.93), LINE)
 	_buttons(t, HUD_TILE, Color(PEARL, 0.93), LINE)
 	_buttons(t, QUIET, Color(MIST, 0.0), Color(LINE, 0.0))
-	for v: StringName in [PRIMARY, HUD_KEY, HUD_TILE, QUIET]:
+	_buttons(t, DOCK, Color(PEARL, 0.0), Color(LINE, 0.0))
+	for v: StringName in [PRIMARY, HUD_KEY, HUD_TILE, QUIET, DOCK]:
 		t.set_type_variation(v, &"Button")
 	for state: StringName in [&"normal", &"hover", &"pressed", &"disabled"]:   # hover_pressed is pressed's own box
 		(t.get_stylebox(state, HUD_KEY) as StyleBoxFlat).content_margin_left = 62.0   # room for the glyph
@@ -75,8 +80,20 @@ static func make() -> Theme:
 		tile.content_margin_right = 4.0
 		tile.content_margin_bottom = 4.0
 		(t.get_stylebox(state, QUIET) as StyleBoxFlat).shadow_size = 0
+		var dock := t.get_stylebox(state, DOCK) as StyleBoxFlat
+		dock.shadow_size = 0
+		dock.content_margin_top = DOCK_DISC + 10.0
+		dock.content_margin_left = 8.0
+		dock.content_margin_right = 8.0
+		dock.content_margin_bottom = 4.0
 	(t.get_stylebox(&"hover", QUIET) as StyleBoxFlat).bg_color = MIST
 	(t.get_stylebox(&"pressed", QUIET) as StyleBoxFlat).bg_color = LINE
+	for state: StringName in [&"hover", &"pressed"]:
+		(t.get_stylebox(state, DOCK) as StyleBoxFlat).bg_color = Color(PEARL, 0.14)
+	for id: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:
+		t.set_color(id, DOCK, PEARL)
+	t.set_color(&"font_outline_color", DOCK, Color(INK, 0.55))
+	t.set_constant(&"outline_size", DOCK, 6)
 	for l: StringName in [&"Label", &"RichTextLabel", &"CheckBox", &"CheckButton"]:
 		t.set_color(&"default_color" if l == &"RichTextLabel" else &"font_color", l, INK)
 	# The engine thickens its own bold by so much that ü and İ close up.

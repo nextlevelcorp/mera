@@ -15,7 +15,7 @@ func test_every_home_names_a_real_spot_a_street_and_its_words() -> void:
 		assert_true(String(h["look"]) in ["istanbul", "sesimbra"], "%s: a skyline the title draws" % h["id"])
 		for spot_id: String in h["events"]:
 			assert_true(not MapModel.spot(Db.database(), spot_id).is_empty(), "%s: news from %s" % [h["id"], spot_id])
-		var keys: Array = [h["name_key"], h["blurb_key"], h["fish_key"], h["walk_key"]]
+		var keys: Array = [h["name_key"], h["blurb_key"], h["fish_key"]]
 		keys.append_array(h["intro"])
 		for key: String in keys:
 			assert_true(TranslationServer.translate(key) != key, "%s: %s is translated" % [h["id"], key])

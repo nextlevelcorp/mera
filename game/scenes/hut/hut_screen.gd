@@ -22,7 +22,8 @@ const DOOR_S := 0.7              ## the room is seen whole this long first
 const SWIPE_PX := 90.0
 const TAP_PX := 110.0            ## how near a tap must be to a fish or a board
 
-var room := HutRoom.new()
+var room: HutRoom
+var _things: Array[Node] = []      ## of the room, while it is made in steps
 var species: Array = Db.database()["species"]   ## with the size rules of the home shore
 var look := "tank"
 var picked := -1                 ## the tank's fish that was tapped
@@ -48,9 +49,56 @@ var _voice := AudioStreamPlayer.new()
 var _air := AudioStreamPlayer.new()       ## the tank's bubbles
 
 
-func _init() -> void:
+## in_steps: made by build_steps behind the loading view (Main), not at once.
+func _init(in_steps := false) -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	room = HutRoom.new(in_steps)
+	if in_steps:
+		process_mode = Node.PROCESS_MODE_DISABLED   # until begin
+	else:
+		_make_controls()
+		refresh()
+
+
+func build_steps() -> Array[Callable]:
+	var out := room.build_steps()
+	out.append(_hide_things)
+	out.append(_make_controls)
+	out.append_array(_refresh_steps())
+	return out
+
+
+## Before the room comes in: all at once they froze the picture for seconds,
+## with every shader to compile in one frame.
+func _hide_things() -> void:
+	_things = (room.get_children() + room.tank.get_children()).filter(func(c: Node) -> bool:
+		return c is GeometryInstance3D or c is Node3D and c != room.tank and c.get_child_count() > 0)
+	for c: Node3D in _things:
+		c.visible = false
+
+
+## After build_steps: the room's things are shown a few a frame. Meanwhile the
+## head is at the door with a wide eye, so that both side walls are in view too.
+func unveil_steps() -> Array[Callable]:
+	var a_frame := ceili(_things.size() / 20.0)
+	var out: Array[Callable] = []
+	for i in range(0, _things.size(), a_frame):
+		var some := _things.slice(i, i + a_frame)
+		out.append(func() -> void:
+			for c: Node3D in some:
+				c.visible = true)
+	_cam.fov = 120.0
+	return out
+
+
+## The end of the steps: from here it runs, from the door.
+func begin() -> void:
+	_pose()
+	process_mode = Node.PROCESS_MODE_INHERIT
+
+
+func _make_controls() -> void:
 	add_child(room)
 	room.add_child(_cam)
 	_cam.current = true
@@ -102,7 +150,6 @@ func _init() -> void:
 	_air.autoplay = true
 	add_child(_air)
 	_pose()
-	refresh()
 
 
 ## The hour and weather at the home shore (WorldClock.at) and its picture.
@@ -112,14 +159,23 @@ func set_sky(now: Dictionary, home_look: String) -> void:
 
 ## Everything the room shows, from the save.
 func refresh(dropped := false) -> void:
-	room.tank.set_fish(Hut.tank(Profile.save), dropped)
-	room.set_legends(legends(Profile.save), Db.legends().map(func(l: Dictionary) -> String: return l["species"]))
-	room.set_records(records(Profile.save))
+	for step: Callable in _refresh_steps(dropped):
+		step.call()
+
+
+func _refresh_steps(dropped := false) -> Array[Callable]:
+	return [
+		func() -> void: room.tank.set_fish(Hut.tank(Profile.save), dropped),
+		func() -> void: room.set_legends(legends(Profile.save), Db.legends().map(func(l: Dictionary) -> String: return l["species"])),
+		func() -> void: room.set_records(records(Profile.save)),
+		_refresh_finds, _refresh_words]
+
+
+func _refresh_finds() -> void:
 	var counts := {}
 	for kind in ShoreFinds.KINDS:
 		counts[kind] = ShoreFinds.count(Profile.save, kind)
 	room.set_finds(counts)
-	_refresh_words()
 
 
 ## The boards in the data's order: {} for a fish not landed.

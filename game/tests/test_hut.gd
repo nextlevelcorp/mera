@@ -194,3 +194,48 @@ func test_every_named_fish_has_its_board_on_the_wall() -> void:
 		for j in i:
 			assert_true(absf(at[i].z - at[j].z) >= HutRoom.BOARD.x + 0.03 or absf(at[i].y - at[j].y) >= HutRoom.BOARD.y + 0.03, "boards %d and %d are apart" % [j, i])
 	room.free()
+
+
+## The hut froze the picture while it was made (owner, 2026-12-25): it is made
+## a step a frame behind the loading view, like the fishing view.
+func test_the_hut_is_made_in_steps() -> void:
+	Profile.open("")
+	var whole := HutScreen.new()
+	var made := HutScreen.new(true)
+	assert_eq(made.get_child_count(), 0, "nothing before the first step")
+	var steps := made.build_steps()
+	assert_true(steps.size() >= 12, "many small ones: %d" % steps.size())
+	var in_view := func(c: Node) -> bool: return c is GeometryInstance3D and (c as Node3D).visible
+	for step: Callable in steps:
+		step.call()
+		if made.room.get_parent() != null:
+			assert_eq(made.room.get_children().filter(in_view).size(), 0, "nothing is drawn at once when the room comes in")
+	assert_eq(made.get_child_count(), whole.get_child_count(), "the same screen")
+	assert_eq(made.room.get_child_count(), whole.room.get_child_count(), "and the same room")
+	var show := made.unveil_steps()
+	assert_true(show.size() >= 8 and show.size() <= 30, "drawn a few things a frame: %d" % show.size())
+	var hidden := made.room.get_children().filter(func(c: Node) -> bool: return c is GeometryInstance3D and not (c as Node3D).visible).size()
+	assert_true(hidden > 10, "hidden first: %d" % hidden)
+	for step: Callable in show:
+		step.call()
+	for c: Node in made.room.get_children():
+		assert_true(not c is Node3D or (c as Node3D).visible, "%s is back" % c.name)
+	whole.free()
+	made.free()
+
+
+func test_the_loading_view_speaks_of_the_hut() -> void:
+	Profile.open("")
+	var v := PassageView.new()
+	var now := {"slot": "evening", "month": 10}
+	v.show_place(Db.record("spot", "galata_bridge"), "", now)
+	var fishing := v._wait.text
+	v.show_hut(Profile.save, 1)
+	assert_eq(v._place.text, v.tr("MAIN_HUT"), "where you are going")
+	assert_eq(v._tip.text, v.tr("HUT_EMPTY"), "an empty tank tells what it is for")
+	assert_true(v._wait.text != fishing and v._wait.text != "PASSAGE_WAIT_HUT", "its own words: %s" % v._wait.text)
+	Hut.tank(Profile.save).append({"species_id": "istavrit", "length_cm": 18.0, "weight_kg": 0.05, "date": "2026-12-25"})
+	v.show_hut(Profile.save, 1)
+	assert_eq(v._tip.text, HutScreen.room_text(Profile.save, 1), "else how many live in it")
+	v.free()
+	Profile.open("")

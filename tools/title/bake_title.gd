@@ -10,6 +10,10 @@ extends SceneTree
 ##
 ## xvfb-run godot --path game --rendering-driver opengl3 --script <abs path> -- HOME PART OUTDIR
 ##   HOME istanbul|sesimbra, PART near|far
+## and for the title itself (TitleWater, 2026-12-25), seen from the side at the
+## water's edge, with nothing mirrored:
+##   HOME all, PART jetty|bed    a wooden jetty and its piles; the sea floor
+##   HOME <figure>, PART angler  the player's own figure on it (AnglerLook)
 
 const FRAME := 2.25            ## width over height of the title's picture
 const NEAR_PX := Vector2i(2700, 1200)
@@ -50,10 +54,17 @@ func _bake() -> void:
 	_sun.shadow_enabled = true
 	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	_vp.add_child(_sun)
-	if a[1] == "near":
-		await _near(a[0])
-	else:
-		await _far(a[0])
+	match a[1]:
+		"near":
+			await _near(a[0])
+		"far":
+			await _far(a[0])
+		"jetty":
+			await _jetty()
+		"angler":
+			await _angler(a[0])
+		"bed":
+			await _bed()
 	quit()
 
 
@@ -148,6 +159,349 @@ func _near(home: String) -> void:
 	stage._lamp_mat.emission_enabled = true
 	stage._lamp_mat.emission = Color.WHITE
 	await _shoot("lamp")
+
+
+# ----------------------------------------------------------------- title
+
+## The title looks level at the water's edge from this far, so that a metre
+## at the jetty's front is as big wherever it is on the picture (TitleWater).
+const SIDE_M := 14.0
+const EYE_Y := 0.8
+const DECK_Y := 0.55
+const SEA_FLOOR := -3.15
+const LAMP_AT := Vector3(2.02, DECK_Y + 0.50, -0.45)
+
+var _solids: Node3D
+
+
+## The camera whose picture shows `part` of the plane of the jetty's front, in
+## metres (y up, 0 the water's surface), at px a metre.
+func _side_view(part: Rect2, px: float) -> void:
+	_vp.size = Vector2i(part.size * px)
+	var cam := Camera3D.new()
+	_vp.add_child(cam)
+	var near := 0.5
+	var mid := part.get_center()
+	cam.position = Vector3(mid.x, EYE_Y, SIDE_M)
+	cam.set_frustum(part.size.y * near / SIDE_M, Vector2(0.0, (mid.y - EYE_Y) * near / SIDE_M), near, 80.0)
+	cam.current = true
+	_sun.directional_shadow_max_distance = 40.0
+	_solids = Node3D.new()
+	_vp.add_child(_solids)
+
+
+func _solid(mesh: Mesh, mat: Material, at: Vector3, turn := Basis.IDENTITY) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = mat
+	mi.transform = Transform3D(turn, at)
+	_solids.add_child(mi)
+	return mi
+
+
+func _block(size: Vector3, mat: Material, at: Vector3, turn := Basis.IDENTITY) -> MeshInstance3D:
+	var b := BoxMesh.new()
+	b.size = size
+	return _solid(b, mat, at, turn)
+
+
+func _log(from: Vector3, to: Vector3, r0: float, r1: float, mat: Material, sides := 18) -> MeshInstance3D:
+	var c := CylinderMesh.new()
+	c.bottom_radius = r0
+	c.top_radius = r1
+	c.height = from.distance_to(to)
+	c.radial_segments = sides
+	return _solid(c, mat, (from + to) * 0.5, Basis(Quaternion(Vector3.UP, (to - from).normalized())))
+
+
+func _wood(tint: Color, tile_m: float) -> StandardMaterial3D:
+	var m := _plain(tint, 0.85)
+	m.albedo_texture = load("res://assets/3d/weathered_brown_planks/diff.webp")
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = true
+	m.uv1_scale = Vector3.ONE / tile_m
+	return m
+
+
+func _plain(col: Color, rough := 0.7, metal := 0.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = col
+	m.roughness = rough
+	m.metallic = metal
+	return m
+
+
+## The three lights a picture is relit from, then the lantern's own.
+func _side_lights(lamp: bool) -> void:
+	await _sky_light(20, Vector3(0, 0, 1))
+	_light_from(Vector3(-0.86, 0.20, -0.30))     # low, from the far shore on the left: it draws the edges
+	await _shoot("low")
+	_light_from(Vector3(-0.42, 0.80, 0.42))
+	await _shoot("high")
+	_sun.visible = false
+	if lamp:
+		var l := OmniLight3D.new()
+		l.position = LAMP_AT + Vector3(0.0, 0.0, 0.16)
+		l.omni_range = 5.0
+		l.omni_attenuation = 1.3
+		l.light_energy = 2.2
+		l.shadow_enabled = true
+		_vp.add_child(l)
+	await _shoot("lamp")
+
+
+func _jetty() -> void:
+	_rng.seed = 11
+	_side_view(Rect2(-0.40, -3.35, 4.9, 4.9), 480.0)
+	var grey := _wood(Color(1.0, 0.94, 0.86), 0.9)
+	var worn := _wood(Color(0.78, 0.70, 0.62), 0.9)
+	var pile := Stage3D.pbr_material("rock_face_03", Color(0.62, 0.50, 0.40), 1.0)
+	pile.uv1_scale = Vector3(4.0, 0.45, 4.0)      # drawn out along the pile: old grain
+	var green := Stage3D.pbr_material("rock_face_03", Color(0.42, 0.50, 0.30), 0.5)
+	# The deck: planks across it with their ends to the front, a little uneven.
+	var x := -0.02
+	while x < 7.0:
+		var w := _rng.randf_range(0.125, 0.155)
+		var out := _rng.randf_range(-0.018, 0.022)
+		_block(Vector3(w - 0.010, 0.05, 1.9), grey if _rng.randf() < 0.7 else worn, Vector3(x + w * 0.5, DECK_Y - 0.025 + _rng.randf_range(-0.003, 0.003), -0.95 + out), Basis(Vector3.UP, _rng.randf_range(-0.006, 0.006)))
+		x += w
+	for z: float in [-0.10, -1.75]:
+		_block(Vector3(7.0, 0.19, 0.09), worn, Vector3(3.56, DECK_Y - 0.15, z))
+	# The piles, in pairs, with braces and a belt of mussels and weed.
+	for i in 4:
+		var px := 0.20 + 1.72 * i
+		for z: float in [-0.20, -1.62]:
+			var top := DECK_Y - 0.06
+			if i == 0:
+				top = DECK_Y + (0.62 if z > -1.0 else 0.50)
+			_log(Vector3(px, -0.12, z), Vector3(px + 0.01, top, z), 0.105, 0.098, pile, 22)
+			_log(Vector3(px - 0.02, SEA_FLOOR - 0.2, z), Vector3(px, -0.12, z), 0.122, 0.106, green, 22)
+			_belt(Vector3(px, 0.0, z), 0.11)
+		_block(Vector3(0.10, 0.16, 1.75), worn, Vector3(px, DECK_Y - 0.33, -0.92))
+	for i in 3:
+		var a := Vector3(0.20 + 1.72 * i, -0.75, -0.30)
+		_log(a, a + Vector3(1.72, 0.92, 0.0), 0.045, 0.045, pile, 10)
+	# A rope round the first pile, and its loose end.
+	var hemp := _plain(Color(0.40, 0.30, 0.18), 0.95)
+	for k in 5:
+		var t := TorusMesh.new()
+		t.inner_radius = 0.100
+		t.outer_radius = 0.130
+		t.rings = 30
+		t.ring_segments = 8
+		_solid(t, hemp, Vector3(0.205, DECK_Y + 0.27 + 0.027 * k, -0.20), Basis(Vector3.RIGHT, _rng.randf_range(-0.07, 0.07)) * Basis(Vector3.BACK, _rng.randf_range(-0.07, 0.07)))
+	var hang: Array[Vector3] = []
+	for k in 9:
+		var u := k / 8.0
+		hang.append(Vector3(0.305 + 0.02 * u, DECK_Y + 0.30 - 0.29 * u, -0.17 + 0.03 * sin(u * 7.0)))
+	for k in hang.size() - 1:
+		_log(hang[k], hang[k + 1], 0.013, 0.013, hemp, 8)
+	# What the angler brought: a bucket, a crate with the lantern, a net.
+	var tin := _plain(Color(0.30, 0.43, 0.52), 0.42, 0.25)
+	var bucket := CylinderMesh.new()
+	bucket.top_radius = 0.155
+	bucket.bottom_radius = 0.115
+	bucket.height = 0.29
+	bucket.radial_segments = 30
+	_solid(bucket, tin, Vector3(1.52, DECK_Y + 0.145, -0.50))
+	var rim := TorusMesh.new()
+	rim.inner_radius = 0.148
+	rim.outer_radius = 0.164
+	_solid(rim, _plain(Color(0.62, 0.68, 0.72), 0.35, 0.5), Vector3(1.52, DECK_Y + 0.29, -0.50))
+	for k in 3:
+		_block(Vector3(0.52, 0.095, 0.02), worn, Vector3(2.05, DECK_Y + 0.055 + 0.113 * k, -0.28))
+		_block(Vector3(0.02, 0.095, 0.38), worn, Vector3(1.79, DECK_Y + 0.055 + 0.113 * k, -0.47))
+	for e: float in [1.81, 2.29]:
+		_block(Vector3(0.035, 0.335, 0.03), grey, Vector3(e, DECK_Y + 0.168, -0.265))
+	_block(Vector3(0.54, 0.02, 0.40), grey, Vector3(2.05, DECK_Y + 0.345, -0.47))
+	_lantern(LAMP_AT)
+	_cat(Vector3(2.78, DECK_Y, -0.52))
+	print("LAMP ", LAMP_AT)
+	await _side_lights(true)
+
+
+## A tabby that waits for its share, sitting, looking at the angler.
+func _cat(at: Vector3) -> void:
+	var fur := Stage3D.pbr_material("rock_face_03", Color(0.74, 0.50, 0.31), 0.30)
+	fur.uv1_scale = Vector3(2.2, 14.0, 2.2)       # stripes round it
+	fur.normal_scale = 0.35
+	var pale := _plain(Color(0.86, 0.76, 0.64), 0.9)
+	var part := func(c: Vector3, size: Vector3, mat: Material, turn := 0.0) -> void:
+		var ball := SphereMesh.new()
+		ball.radius = 0.5
+		ball.height = 1.0
+		ball.radial_segments = 28
+		ball.rings = 16
+		_solid(ball, mat, at + c, Basis(Vector3.BACK, turn) * Basis.from_scale(size))
+	part.call(Vector3(0.055, 0.095, 0.0), Vector3(0.23, 0.20, 0.17), fur)               # haunches
+	part.call(Vector3(0.010, 0.185, 0.0), Vector3(0.155, 0.27, 0.135), fur, -0.30)      # back
+	part.call(Vector3(0.060, 0.150, 0.0), Vector3(0.165, 0.20, 0.150), fur, -0.45)      # the small of it
+	part.call(Vector3(-0.040, 0.205, 0.0), Vector3(0.105, 0.20, 0.105), pale, -0.10)    # chest
+	for z: float in [-0.032, 0.032]:
+		_log(at + Vector3(-0.055, 0.19, z), at + Vector3(-0.075, 0.018, z), 0.028, 0.019, fur, 14)
+		part.call(Vector3(-0.088, 0.015, z), Vector3(0.060, 0.032, 0.040), pale)
+	part.call(Vector3(-0.060, 0.350, 0.0), Vector3(0.125, 0.112, 0.122), fur)           # head
+	part.call(Vector3(-0.112, 0.330, 0.0), Vector3(0.052, 0.046, 0.062), pale)          # muzzle
+	part.call(Vector3(-0.137, 0.338, 0.0), Vector3(0.014, 0.012, 0.018), _plain(Color(0.45, 0.20, 0.18)))
+	for z: float in [-1.0, 1.0]:
+		_log(at + Vector3(-0.045, 0.385, 0.038 * z), at + Vector3(-0.040, 0.442, 0.050 * z), 0.027, 0.002, fur, 12)
+		part.call(Vector3(-0.111, 0.362, 0.030 * z), Vector3(0.016, 0.020, 0.018), _plain(Color(0.05, 0.08, 0.04), 0.1))
+	var last := Vector3(0.15, 0.03, 0.03)
+	for k in range(1, 15):
+		var u := k / 14.0
+		var next := Vector3(0.15 + 0.10 * sin(u * 2.4), 0.03 + 0.012 * u, 0.03 + 0.24 * u * (1.0 - 0.45 * u))
+		_log(at + last, at + next, 0.021 - 0.006 * u, 0.0205 - 0.006 * u, fur, 12)
+		last = next
+
+
+func _lantern(at: Vector3) -> void:
+	var iron := _plain(Color(0.13, 0.15, 0.15), 0.5, 0.4)
+	var foot := at + Vector3(0, -0.145, 0)
+	_log(foot, foot + Vector3(0, 0.045, 0), 0.070, 0.062, iron)
+	_log(foot + Vector3(0, 0.205, 0), foot + Vector3(0, 0.245, 0), 0.062, 0.040, iron)
+	_log(foot + Vector3(0, 0.245, 0), foot + Vector3(0, 0.275, 0), 0.026, 0.022, iron)
+	for k in 4:
+		var d := Vector3(cos(TAU * k / 4.0 + 0.5), 0, sin(TAU * k / 4.0 + 0.5)) * 0.060
+		_log(foot + d + Vector3(0, 0.04, 0), foot + d + Vector3(0, 0.21, 0), 0.0045, 0.0045, iron, 6)
+	var glass := _plain(Color(0.92, 0.88, 0.74), 0.12)
+	glass.emission_enabled = true
+	glass.emission = Color(0.02, 0.02, 0.02)
+	_log(foot + Vector3(0, 0.045, 0), foot + Vector3(0, 0.205, 0), 0.046, 0.046, glass)
+	var hoop := TorusMesh.new()
+	hoop.inner_radius = 0.062
+	hoop.outer_radius = 0.069
+	_solid(hoop, iron, foot + Vector3(0, 0.275, 0), Basis(Vector3.RIGHT, PI * 0.5))
+
+
+## Mussels and weed round a pile between low water and high.
+func _belt(at: Vector3, r: float) -> void:
+	var shell := SphereMesh.new()
+	shell.radius = 0.5
+	shell.height = 1.0
+	shell.radial_segments = 10
+	shell.rings = 6
+	for i in 170:
+		var a := _rng.randf() * TAU
+		var h := _rng.randfn(-0.34, 0.20)
+		if h > 0.05 or h < -1.0:
+			continue
+		var out := Vector3(cos(a), 0, sin(a))
+		var turn := Basis(Quaternion(Vector3.UP, out)) * Basis(Vector3.UP, _rng.randf() * TAU) * Basis(Vector3.RIGHT, _rng.randf_range(-0.5, 0.5))
+		_solid(shell, _plain(Color(0.10, 0.12, 0.17).lerp(Color(0.24, 0.22, 0.24), _rng.randf()), 0.35), at + out * r + Vector3(0, h, 0), turn * Basis.from_scale(Vector3(0.026, 0.040, 0.058) * _rng.randf_range(0.7, 1.25)))
+	for i in 26:
+		var a := _rng.randf() * TAU
+		var h := _rng.randf_range(-2.3, -0.5)
+		_blade(at + Vector3(cos(a) * r, h, sin(a) * r), _rng.randf_range(0.10, 0.26), 0.028, Color(0.22, 0.32, 0.14).lerp(Color(0.40, 0.30, 0.13), _rng.randf()))
+
+
+## A leaf of weed: a ribbon that narrows and leans.
+func _blade(at: Vector3, tall: float, wide: float, col: Color, lean := 0.6) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var yaw := Basis(Vector3.UP, _rng.randf() * TAU)
+	var bend := _rng.randf_range(-lean, lean)
+	var n := 7
+	for k in n + 1:
+		var u := float(k) / n
+		var c := Vector3(bend * tall * u * u, tall * u, 0.10 * tall * sin(u * 5.0))
+		var w := wide * 0.5 * (1.0 - 0.8 * u * u)
+		for side: float in [-1.0, 1.0]:
+			st.set_normal((yaw * Vector3(0.4 * side, 0.3, 1.0)).normalized())
+			st.add_vertex(yaw * (c + Vector3(w * side, 0, 0)))
+	for k in n:
+		for idx: int in [0, 1, 2, 1, 3, 2]:
+			st.add_index(k * 2 + idx)
+	var mat := _plain(col, 0.6)
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.backlight_enabled = true
+	mat.backlight = col * 0.5
+	_solid(st.commit(), mat, at)
+
+
+## The figure at the jetty's end, with the rod's handle in its hands; the
+## title draws the rest of the rod, which bends.
+func _angler(figure: String) -> void:
+	var part := Rect2(-0.22, 0.45, 1.6, 2.0)
+	_side_view(part, 600.0)
+	var p := Person3D.make(figure)
+	_solids.add_child(p)
+	p.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(-60.0)), Vector3(0.78, DECK_Y, -0.62))
+	p.pose_body(0.05, 0.0, Vector2(0.05, 0.16), 0.0)
+	var dir := Vector3(0.08, 0.34, 0.94).normalized()
+	var hand := Stage3D.HANDS + Vector3(0.02, 0.05, 0.02)
+	p.pose_hand("R", hand, dir)
+	p.pose_hand("L", hand + dir * Stage3D.FORE_M * 0.80, dir)
+	var held := Node3D.new()
+	p.add_child(held)
+	var keep := _solids
+	_solids = held
+	var cork := _plain(Color(0.70, 0.50, 0.32), 0.85)
+	var dark := _plain(Color(0.08, 0.09, 0.11), 0.3)
+	_log(hand - dir * Stage3D.BUTT_M, hand + dir * 0.07, 0.0145, 0.0140, cork)
+	_log(hand + dir * 0.07, hand + dir * 0.20, 0.0125, 0.0125, dark)
+	_log(hand + dir * 0.20, hand + dir * 0.40, 0.0140, 0.0105, cork)
+	# The reel under the seat: a spool, its foot and the handle.
+	var down := (Vector3.DOWN - dir * Vector3.DOWN.dot(dir)).normalized()
+	var reel := hand + dir * 0.13 + down * 0.085
+	_log(hand + dir * 0.13, reel, 0.007, 0.010, dark)
+	_log(reel - dir * 0.035, reel + dir * 0.045, 0.030, 0.026, _plain(Color(0.72, 0.74, 0.76), 0.25, 0.7))
+	_log(reel - dir * 0.060, reel - dir * 0.035, 0.034, 0.034, dark)
+	_solids = keep
+	var cam := _vp.get_camera_3d()
+	await process_frame
+	for q: Array in [["GRIP", hand + dir * 0.40], ["REEL", reel + dir * 0.05], ["ALONG", hand + dir * 1.40]]:
+		var at := cam.unproject_position(p.transform * (q[1] as Vector3)) / Vector2(_vp.size)
+		print("%s %.4f %.4f m" % [q[0], part.position.x + at.x * part.size.x, part.end.y - at.y * part.size.y])
+	# The deck under the feet, unseen, so that they are shaded by it.
+	var deck := _block(Vector3(6.0, 0.05, 1.9), _plain(Color(0.5, 0.45, 0.4)), Vector3(3.0, DECK_Y - 0.026, -0.95))
+	deck.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	await _side_lights(true)
+
+
+## The sea floor: sand, stones and sea grass, going off into the distance; the
+## last render is how far each point is.
+func _bed() -> void:
+	_rng.seed = 23
+	_side_view(Rect2(-7.2, -3.42, 14.4, 1.92), 284.4)
+	var sand := Stage3D.pbr_material("coast_sand_01", Color(0.92, 0.88, 0.78), 1.7)
+	var stone := Stage3D.pbr_material("rock_face_03", Color(0.78, 0.82, 0.74), 0.8)
+	var noise := FastNoiseLite.new()
+	noise.seed = 4
+	noise.frequency = 0.45
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(60, 34)
+	plane.subdivide_width = 240
+	plane.subdivide_depth = 140
+	var st := SurfaceTool.new()
+	st.create_from(plane, 0)
+	var arrays := st.commit_to_arrays()
+	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	for i in verts.size():
+		verts[i].y = 0.16 * noise.get_noise_2d(verts[i].x, verts[i].z * 1.4) + 0.012 * sin(verts[i].x * 9.0 + 3.0 * noise.get_noise_2d(verts[i].x * 2.0, verts[i].z * 2.0))
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	var bumpy := ArrayMesh.new()
+	bumpy.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	st.create_from(bumpy, 0)
+	st.generate_normals()
+	st.generate_tangents()
+	_solid(st.commit(), sand, Vector3(0, SEA_FLOOR, -15.5))
+	for h: Array in [[-5.9, -1.4, 1.5], [-4.6, -3.4, 1.9], [-1.9, -5.0, 1.7], [0.9, -2.6, 0.9], [2.7, -5.6, 2.3], [5.6, -2.2, 1.4], [6.8, -4.4, 2.2], [-8.5, -6.0, 2.6], [9.5, -7.0, 2.8]]:
+		for k in 7:
+			var size: float = float(h[2]) * _rng.randf_range(0.25, 0.75)
+			_solid(Rocks3D.boulder_mesh(40 + k), stone, Vector3(float(h[0]) + _rng.randfn(0.0, 0.5) * float(h[2]), SEA_FLOOR + size * 0.16, float(h[1]) + _rng.randfn(0.0, 0.35)),
+				Basis(Vector3.UP, _rng.randf() * TAU) * Basis.from_scale(Vector3(size, size * 0.72, size * 0.9)))
+	for c: Array in [[-6.6, -0.7, 0.9], [-3.6, -1.6, 1.1], [-2.6, -4.4, 1.2], [1.7, -3.2, 1.0], [3.9, -1.2, 0.8], [6.2, -1.0, 1.0], [4.8, -5.0, 1.3], [-0.4, -7.0, 1.2], [-5.4, -5.2, 1.2]]:
+		for k in 46:
+			var tall: float = float(c[2]) * _rng.randf_range(0.30, 0.95)
+			_blade(Vector3(float(c[0]) + _rng.randfn(0.0, 0.34), SEA_FLOOR - 0.02, float(c[1]) + _rng.randfn(0.0, 0.25)), tall, 0.045, Color(0.16, 0.30, 0.13).lerp(Color(0.36, 0.42, 0.17), _rng.randf()), 0.35)
+	await _side_lights(false)
+	var far := Shader.new()
+	far.code = "shader_type spatial; render_mode unshaded, cull_disabled; varying float d; void vertex() { d = -(MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).z; } void fragment() { ALBEDO = vec3(clamp((d - 12.0) / 24.0, 0.0, 1.0)); }"
+	var mat := ShaderMaterial.new()
+	mat.shader = far
+	for mi: MeshInstance3D in _solids.get_children():
+		mi.material_override = mat
+	await _shoot("aux")
 
 
 # ------------------------------------------------------------------ far

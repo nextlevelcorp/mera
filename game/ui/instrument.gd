@@ -273,6 +273,24 @@ func _draw_glyph(c: Vector2, r: float) -> void:
 			draw_arc(c, s, 0.0, TAU, 32, g, 2.5, true)
 			draw_line(c, c + Vector2(0, -s * 0.7), g, 3.0, true)
 			draw_line(c, c + Vector2(s * 0.5, 0), g, 3.0, true)
+		"hut":
+			draw_polyline(PackedVector2Array([c + Vector2(-s * 1.1, -s * 0.05), c + Vector2(0, -s), c + Vector2(s * 1.1, -s * 0.05)]), g, 3.0, true)
+			draw_polyline(PackedVector2Array([c + Vector2(-s * 0.75, -s * 0.2), c + Vector2(-s * 0.75, s * 0.9), c + Vector2(s * 0.75, s * 0.9), c + Vector2(s * 0.75, -s * 0.2)]), g, 3.0, true)
+			draw_rect(Rect2(c + Vector2(-s * 0.24, s * 0.2), Vector2(s * 0.48, s * 0.7)), g)
+		"year":
+			# A page of the calendar with its day marked.
+			draw_rect(Rect2(c + Vector2(-s * 0.9, -s * 0.7), Vector2(s * 1.8, s * 1.6)), g, false, 2.5)
+			draw_rect(Rect2(c + Vector2(-s * 0.9, -s * 0.7), Vector2(s * 1.8, s * 0.5)), g)
+			for dx: float in [-0.45, 0.45]:
+				draw_line(c + Vector2(s * dx, -s * 1.05), c + Vector2(s * dx, -s * 0.6), g, 3.0, true)
+			draw_circle(c + Vector2(s * 0.35, s * 0.42), s * 0.2, g)
+		"cup":
+			draw_arc(c + Vector2(0, -s * 0.75), s * 0.7, 0.0, PI, 18, g, 3.0, true)
+			draw_line(c + Vector2(-s * 0.8, -s * 0.8), c + Vector2(s * 0.8, -s * 0.8), g, 3.0, true)
+			for side: float in [-1.0, 1.0]:
+				draw_arc(c + Vector2(s * 0.75 * side, -s * 0.5), s * 0.28, -PI * 0.5 if side > 0.0 else PI * 0.5, PI * 0.5 if side > 0.0 else PI * 1.5, 10, g, 2.5, true)
+			draw_line(c + Vector2(0, -s * 0.05), c + Vector2(0, s * 0.8), g, 3.0, true)
+			draw_line(c + Vector2(-s * 0.55, s * 0.85), c + Vector2(s * 0.55, s * 0.85), g, 3.5, true)
 		"settings":
 			draw_arc(c, s * 0.55, 0.0, TAU, 24, g, 3.0, true)
 			for i in 6:
@@ -294,6 +312,24 @@ static func dress(key: Button, glyph_name: String, own_tint: Color, tile: bool) 
 	g.offset_right = 21.0 if tile else 51.0
 	g.offset_top = 10.0 if tile else -21.0
 	g.offset_bottom = 52.0 if tile else 19.0
+	key.add_child(g)
+	return key
+
+
+## A key of the title's dock (UiTheme.DOCK): the glyph on a large disc over
+## its word.
+static func dock(key: Button, glyph_name: String, own_tint: Color) -> Button:
+	key.theme_type_variation = UiTheme.DOCK
+	key.custom_minimum_size = Vector2(112, UiTheme.DOCK_DISC + 42.0)
+	key.add_theme_font_size_override("font_size", 20)
+	var g := Instrument.new(Kind.GLYPH)
+	g.glyph = glyph_name
+	g.tint = own_tint
+	g.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	g.offset_left = -UiTheme.DOCK_DISC * 0.5
+	g.offset_right = UiTheme.DOCK_DISC * 0.5
+	g.offset_top = 6.0
+	g.offset_bottom = 6.0 + UiTheme.DOCK_DISC
 	key.add_child(g)
 	return key
 

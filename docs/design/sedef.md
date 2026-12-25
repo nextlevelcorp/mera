@@ -34,6 +34,7 @@ At night the whole interface dims to `NIGHT_DIM`, so pearl does not glare over a
 - **Card** (`panel_box`): 22 px corners, a 2 px edge, a soft ink shadow. A sheet's first row is `UiTheme.header`: its title at the left, a close key at the right (88 x 80 px), always in the same place.
 - **Key** (`Button`): pearl, a lip under it that sinks when pressed. `PRIMARY` is the same key in apricot, one per screen. `QUIET` has no box, for the least of the choices.
 - **Tile** (`HUD_TILE`, dressed by `Instrument.dress`): over the picture, a tinted disc with a glyph above one word. The word shrinks to fit (`UiTheme.fit_size`), checked in all four languages.
+- **Dock key** (`DOCK`, made by `Instrument.dock`): the title's round keys, a 64 px disc with a glyph and one word under it on the picture, no box. The whole of it is the key.
 - **Row key** (`HUD_KEY`): the same disc, with words beside it (the clock, the boat).
 - **Tag** (`UiTheme.chip`): one short line over the picture, instead of outlined text.
 - **Instruments** (`Instrument`): the shell dial, the reel, the drag lever with its kilograms on the knob, the pull well.
