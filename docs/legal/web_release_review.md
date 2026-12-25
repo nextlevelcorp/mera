@@ -46,7 +46,7 @@ Developer Portal Terms and Conditions of 18 August 2025, with Maxflow BV, Belgiu
 | --- | --- | --- |
 | 7.4, 7.7 | The developer pays all damages and lawyers' costs of any claim, anywhere in the world, that the game infringes somebody's rights. There is no upper limit. CrazyGames' own liability is at most what it paid in the last twelve months (7.5), which is nothing for a game without ads | **High.** For a private person this is the clause that matters. Ask the lawyer whether to sign as a person at all |
 | 7.1 f, g | The developer warrants that they own all rights in the game or have acquired what is needed, and that it is original work by the developer or by people who assigned it | **High.** Mera's code is written with an AI assistant, and some models, textures and sounds are other people's under CC0 or CC BY. Whether this can be warranted as written is a question for the lawyer |
-| 9.1, 5.3, and the documentation | There are no ads in the first ("basic") launch. CrazyGames alone decides on the full launch, the developer may not hold it back without reason, and a full launch needs their SDK, which serves the ads | **High.** It ends in a choice between "no ads", which the title promises, and leaving. Decide before the first upload |
+| 9.1, 5.3, and the documentation | There are no ads in the first ("basic") launch. CrazyGames alone decides on the full launch, the developer may not hold it back without reason, and a full launch needs their SDK. No page read says that ads inside the game are compulsory then; without them the developer is not paid. Whether they show ads of their own around the game is not said | Medium. The SDK is a new dependency and a script from their servers. Ask them in writing whether a game without ads may have a full launch, as the title promises "no ads" |
 | 4.6 a | Every update reaches CrazyGames no later than anybody else | Medium. Each merge goes live on GitHub Pages at once, so every one would have to go there too |
 | 10.2 b and the gameplay requirements | No promotion of other sites, and no link that leads to a playable web version | Medium. The catch card and "Challenge a friend" carry our page's address; a build for CrazyGames has to leave them out |
 | 9.1, 9.2 | One year from the full launch, then renewed each year unless ended in writing a month before. With the SDK inside, they may keep the game up for one more year | Medium. Put the date in a calendar |
@@ -56,7 +56,7 @@ Developer Portal Terms and Conditions of 18 August 2025, with Maxflow BV, Belgiu
 | Documentation | PEGI 12; good English; readable at 800 x 450; 50 MB in all without the SDK | The size does not fit: Mera is 72 MB |
 | 11.6, 11.7 | Belgian law, courts of Antwerp | Usual, but far away |
 
-**Recommendation:** do not submit until the lawyer has answered questions 11 and 12 of `open_items.md` and the owner has decided about ads.
+**Recommendation:** do not submit until the lawyer has answered questions 11 and 12 of `open_items.md` and CrazyGames has said whether a game without ads may have a full launch.
 
 ## Türkiye's law on digital games
 

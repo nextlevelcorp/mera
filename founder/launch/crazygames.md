@@ -4,14 +4,14 @@
 
 1. **Size.** Without the SDK the whole build may be 50 MB; Mera is 72 MB. With the SDK 250 MB is allowed, of which 50 MB before play starts; the SDK is a new dependency.
 2. **Liability.** The developer pays for any claim of infringement, with no upper limit. A lawyer first.
-3. **Ads.** None in the basic launch, but the full launch is theirs to decide and brings the SDK that serves ads. The title says "no ads".
+3. **Ads.** None in the basic launch. The full launch is theirs to decide and needs their SDK; no page says that ads inside the game are compulsory then, and without them there is no pay. The title says "no ads", so ask them first whether such a game may have a full launch.
 4. **Links.** The catch card and "Challenge a friend" carry our page's address, which their rules do not allow. A build for them has to leave these out.
 
 The second channel in `founder/demand_2026-12.md`. CrazyGames is chosen over Poki for now: CrazyGames takes a first ("basic") launch without its SDK, while Poki asks for its SDK in every release, keeps its developer tools in a closed beta, asks for web exclusivity and, by a third-party guide, an initial download under 8 MB (Mera's is about 48 MB). Sources: docs.crazygames.com (requirements, technical requirements, FAQ), sdk.poki.com (requirements), and the app.cinevva.com guides for both (third party, 2026), read 2026-12-11.
 
 ## What the owner must do
 
-1. Get the lawyer's answers to questions 11 and 12 of `docs/legal/open_items.md`, decide about ads, then make a developer account. Registering accepts the developer terms.
+1. Get the lawyer's answers to questions 11 and 12 of `docs/legal/open_items.md`, ask CrazyGames whether a game without ads may have a full launch, then make a developer account. Registering accepts the developer terms.
 2. Upload `mera_web.zip`: the release web build with the debug folder left out. Rebuild it from the repository root with the commands below.
 3. Answer their question about AI as `itch.md` does, if they ask it.
 4. Fill in the fields below and submit for the basic launch.
@@ -45,5 +45,5 @@ cd build/web && zip -r ../mera_web.zip . -x "debug/*"
 
 ## Open, for the owner
 
-- **The SDK at full launch.** If CrazyGames invites Mera to a full launch, its SDK is required. That is a new dependency and a script loaded from their servers, and the SDK exists for ads. It needs the owner's approval then, and a decision about ads that the title's promise rules out.
+- **The SDK at full launch.** If CrazyGames invites Mera to a full launch, its SDK is required. That is a new dependency and a script loaded from their servers, so it needs the owner's approval then.
 - **The installable app inside a portal.** The release build is an installable web app with a service worker. In the portal's frame it registered and did no harm. Turning it off for a portal build would change the export settings, which needs the owner's approval; it is not needed for the basic launch.
