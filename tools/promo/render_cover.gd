@@ -10,7 +10,7 @@ extends SceneTree
 ##
 ## game/assets/splash.png: sesimbra evening 1200 630 corner, then made small,
 ## as it is the first thing the page loads and the engine writes it out again:
-## python3 -c "from PIL import Image; Image.open('OUT.png').convert('RGB').resize((960, 504), Image.LANCZOS).quantize(160, dither=0).save('game/assets/splash.png', optimize=True)"
+## python3 tools/promo/shrink_splash.py OUT.png game/assets/splash.png
 const TALL := 720.0   ## the title's own pixels
 const MONTH := 7
 
