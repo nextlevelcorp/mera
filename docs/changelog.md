@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- Baiting that explains itself, a first launch with one question, and a way out of the debug build (2026-12-25, three requests of the owner).
+  - Putting on a bait is done with two hands now. The left one holds the hook, the right one pushes the bait onto the point, round the bend and up the shank, and it goes where your finger goes, wherever on the screen that is. Until you touch, a pale hand shows the movement. One sentence says what to do and why, an arrow shows how far. The bait slips off before the barb, tears when it is shoved and bunches up when it is pushed too far, and at the end the game says how it sits and what made it so. Before, you had to trace a dotted line with an offset point, and nobody could tell why.
+  - A finger that turns the bend a little early, or lets go just before the end, still gets it done. Playing it in the browser showed the bait stuck there.
+  - The 3D sea stops while the tackle box, the bait board or the guide covers it. It was drawn behind them all along. In the test browser the board went from 2.2 to 8.4 frames a second and the box to 13.3.
+  - The first launch asks for the language and nothing else. The home shore follows from it (Turkish: Istanbul; English, Spanish and Portuguese: Sesimbra) and the angler is a default one; both can be changed on the title.
+  - The debug build's title has a key that opens the real game. The two addresses serve the right builds, but they look alike, and an icon installed from the debug page keeps opening that one.
 - Ready for a first public page (2026-12-25, the owner: "do all of it", after a review of the texts and the law).
   - The opening picture is the game itself: the title's Galata Bridge at evening, with the name and no other word. It was an old drawing with a Turkish line, and every shared link showed it. `tools/promo/render_cover.gd` makes it, and a store page's cover too.
   - An iPhone's browser may erase the save after seven days without a visit. There the title now says so once there is a save worth keeping, and its sheet tells the three steps: copy the code, add Mera to the home screen, paste the code there, because the home screen's copy starts empty.

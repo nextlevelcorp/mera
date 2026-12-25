@@ -47,8 +47,8 @@ static func draw(ci: CanvasItem, at: Vector2, id: String, k: float, angle: float
 
 
 ## Draws it bent along a line of points (its line end at the first), k pixels
-## per centimetre across.
-static func draw_along(ci: CanvasItem, points: PackedVector2Array, id: String, k: float, flip := false, tint := Color.WHITE) -> void:
+## per centimetre across; from and to are the shares of its length shown.
+static func draw_along(ci: CanvasItem, points: PackedVector2Array, id: String, k: float, flip := false, tint := Color.WHITE, from := 0.0, to := 1.0) -> void:
 	var half := float((FRAME[id] as Vector2).y) * k * (-0.5 if flip else 0.5)
 	var n := points.size()
 	var top := PackedVector2Array()
@@ -65,13 +65,16 @@ static func draw_along(ci: CanvasItem, points: PackedVector2Array, id: String, k
 		var side := (points[mini(i + 1, n - 1)] - points[maxi(i - 1, 0)]).normalized().orthogonal()
 		top.append(points[i] + side * half)
 		low.append(points[i] - side * half)
-		var u := walked / maxf(total, 0.001)
+		var u := lerpf(from, to, walked / maxf(total, 0.001))
 		uv_top.append(Vector2(u, 0.0))
 		uv_low.append(Vector2(u, 1.0))
-	var texture := held_by(ci, id)
+	# One strip of triangles: polygons fail where a tight bend makes it cross itself.
+	var corners := top + low
+	var uvs := uv_top + uv_low
+	var indices := PackedInt32Array()
 	for i in n - 1:
-		ci.draw_polygon(PackedVector2Array([top[i], top[i + 1], low[i + 1], low[i]]), PackedColorArray([tint]),
-			PackedVector2Array([uv_top[i], uv_top[i + 1], uv_low[i + 1], uv_low[i]]), texture)
+		indices.append_array([i, i + 1, n + i, i + 1, n + i + 1, n + i])
+	RenderingServer.canvas_item_add_triangle_array(ci.get_canvas_item(), indices, corners, PackedColorArray([tint]), uvs, PackedInt32Array(), PackedFloat32Array(), held_by(ci, id).get_rid())
 
 
 ## A lure or bait of the bag laid flat in a rectangle, as large as it fits: a

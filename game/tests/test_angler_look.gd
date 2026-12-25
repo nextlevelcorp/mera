@@ -100,35 +100,3 @@ func test_the_picker_offers_all_and_marks_the_one_worn() -> void:
 	var size := await room_of(picker.panel)
 	assert_true(size.x <= 1280.0 and size.y <= 720.0, "it fits the screen: %s" % size)
 	picker.free()
-
-
-## The title without its screen: what it asks a newcomer, in order.
-class Title extends "res://scenes/main.gd":
-	var asked: Array[String] = []
-
-	func _ready() -> void:
-		pass
-
-	func _pick_angler(then: Callable) -> void:
-		asked.append("angler")
-		then.call("male-h")
-
-	func _pick_home(then: Callable, _title_key := "", _first := "") -> void:
-		asked.append("home")
-		then.call("istanbul")
-
-	func _apply_home() -> void:
-		pass
-
-
-func test_a_newcomer_says_who_and_then_where() -> void:
-	Profile.open("")
-	var title := Title.new()
-	title._with_home(func(_home: Dictionary) -> void: title.asked.append("go"))
-	assert_eq(title.asked, ["angler", "home", "go"] as Array[String], "who, where, and off")
-	assert_eq(AnglerLook.of(Profile.save)["figure"], "male-h", "kept")
-	title.asked.clear()
-	title._with_home(func(_home: Dictionary) -> void: title.asked.append("go"))
-	assert_eq(title.asked, ["go"] as Array[String], "asked once")
-	title.free()
-	Profile.open("")
