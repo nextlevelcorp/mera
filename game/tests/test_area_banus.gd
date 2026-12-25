@@ -1,6 +1,6 @@
 extends "res://tests/test_base.gd"
 ## Puerto Banús's walkable quay (2026-12-19): whitewashed houses, the marina,
-## Dalí's rhinoceros, the lighthouse rocks at the harbour mouth, the Benabola
+## the lighthouse rocks at the harbour mouth, the Benabola
 ## breakwater and the T-shaped breakwater on the beach; a coach to Almería.
 
 
@@ -26,11 +26,14 @@ func test_every_position_has_a_marker_and_anglers_reach_each() -> void:
 		assert_true(ids.has(String(p["id"])), "a marker for %s" % p["id"])
 
 
-func test_banus_has_its_white_houses_rhino_people_and_quests() -> void:
+func test_banus_has_its_white_houses_people_and_quests() -> void:
 	var area := _area()
 	var looks: Array = area.rects.map(func(r: Dictionary) -> String: return String(r["look"]))
-	for look: String in ["white_village", "rhino_statue", "lighthouse", "moored_boats"]:
+	for look: String in ["white_village", "lighthouse", "moored_boats"]:
 		assert_true(looks.has(look), "Puerto Banús has its %s" % look)
+	# Dalí's bronze stands on the real quay, but it is still in copyright and
+	# not every country lets a game draw it (docs/legal/web_release_review.md).
+	assert_true(not WorldArea.LOOKS.has("rhino_statue"), "no street draws an artwork still in copyright")
 	var roster := NpcRoster.load_roster(area)
 	assert_true(roster["ok"], str(roster["errors"]))
 	var ids: Array[String] = []

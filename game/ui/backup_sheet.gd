@@ -11,7 +11,9 @@ var question := VBoxContainer.new()
 var take := Button.new()
 var keep := Button.new()
 var answer := Label.new()
+var steps := Label.new()   ## an iPhone's browser: how to keep the save from being erased (HomeScreen)
 var _keys := VBoxContainer.new()
+var _rows := VBoxContainer.new()
 var _here := Label.new()
 var _found := Label.new()
 var _undo: Button
@@ -22,17 +24,17 @@ func _init() -> void:
 	set_anchors_preset(Control.PRESET_CENTER)
 	grow_horizontal = Control.GROW_DIRECTION_BOTH
 	grow_vertical = Control.GROW_DIRECTION_BOTH
-	var rows := VBoxContainer.new()
-	rows.custom_minimum_size = Vector2(720, 0)
-	rows.add_theme_constant_override("separation", 12)
-	add_child(rows)
+	_rows.custom_minimum_size.x = 720.0
+	_rows.add_theme_constant_override("separation", 12)
+	add_child(_rows)
 	var title := _words(Label.new(), 30)
 	title.text = tr("BACKUP_TITLE")
-	rows.add_child(UiTheme.header(title, func() -> void: visible = false))
-	rows.add_child(_words(_here, 22))
-	rows.add_child(_keys)
-	rows.add_child(question)
-	rows.add_child(_words(answer, 22))
+	_rows.add_child(UiTheme.header(title, func() -> void: visible = false))
+	_rows.add_child(_words(steps, 22))
+	_rows.add_child(_words(_here, 22))
+	_rows.add_child(_keys)
+	_rows.add_child(question)
+	_rows.add_child(_words(answer, 22))
 	for box: VBoxContainer in [_keys, question]:
 		box.add_theme_constant_override("separation", 12)
 	_row("BACKUP_TAKE", [_ask_key("BACKUP_COPY", func() -> void: SaveTransfer.copy(SaveCode.encode(Profile.save))), _key("BACKUP_FILE", _download) if SaveTransfer.has_files() else null])
@@ -62,6 +64,10 @@ func _init() -> void:
 
 func open() -> void:
 	answer.text = ""
+	steps.visible = HomeScreen.missing()
+	if steps.visible:
+		steps.text = "\n".join([tr("KEEP_WHY"), "1. " + tr("KEEP_COPY") % tr("BACKUP_COPY"), "2. " + tr("KEEP_ADD"), "3. " + tr("KEEP_PASTE") % [tr("SET_BUTTON"), tr("BACKUP_KEY"), tr("BACKUP_PASTE")]])
+	_rows.custom_minimum_size.x = 1040.0 if steps.visible else 720.0
 	show_question(false)
 	visible = true
 
@@ -89,7 +95,7 @@ func _process(_delta: float) -> void:
 	set_process(false)
 	match got:
 		SaveTransfer.COPIED:
-			answer.text = tr("BACKUP_COPIED")
+			answer.text = tr("KEEP_COPIED" if steps.visible else "BACKUP_COPIED")
 		SaveTransfer.REFUSED:
 			answer.text = tr("BACKUP_REFUSED")
 		_:

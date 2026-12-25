@@ -38,4 +38,4 @@ The game does not ask for age and collects no personal data from anyone in its d
 You can ask us what personal data we hold about you, have it corrected or deleted, restrict or object to its use, and receive it in a portable form (GDPR Articles 15 to 21). Because the save lives only on your device, you exercise most of these yourself by clearing the site's data. For anything else write to [EMAIL]; we answer within one month. You can also complain to your data protection authority. Players in Türkiye: see the KVKK information notice.
 
 ## 10. Changes
-If this notice changes, the game shows the new date on the title screen's Credits page before the change applies.
+If this notice changes, the game shows the new date under Credits, on the Privacy page, before the change applies.

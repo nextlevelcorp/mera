@@ -45,4 +45,8 @@ func test_the_page_and_the_shared_link_speak_of_every_shore() -> void:
 	var said := RegEx.create_from_string("(?:name=\"description\"|property=\"og:description\") content=\"([^\"]*)\"").search_all(head)
 	assert_eq(said.size(), 2, "the page and the link each have their words")
 	for m in said:
-		assert_eq(m.get_string(1), "Fish from %d real shores in six countries, in your browser. Real places, real fish, no ads." % Db.database()["spot"].size(), "the words the owner chose")
+		assert_eq(m.get_string(1), "Free in your browser: fish from %d real shores in six countries. Real places, real fish, no ads." % Db.database()["spot"].size(), "the words the owner chose")
+	# The picture a shared link shows is the opening picture itself.
+	var picture := Image.load_from_file("res://assets/splash.png")
+	for side: Array in [["width", picture.get_width()], ["height", picture.get_height()]]:
+		assert_true(head.contains("og:image:%s\" content=\"%d\"" % side), "the link gives the picture's %s: %d" % side)

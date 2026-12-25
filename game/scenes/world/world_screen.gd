@@ -835,7 +835,7 @@ const TILES := {"plaza": "cobble", "walkway": "paving", "road": "asphalt", "buil
 ## Looks with no ground tile of their own: they stand in the sea (the water
 ## shows round them), on the sand (the beach shows round them), on rocks or
 ## on a square.
-const NO_TILE := ["ore_loader", "armour_blocks", "moored_boats", "sea_fort", "striped_lighthouse", "clock_tower", "yali_mosque", "pier_hall", "rhino_statue", "lighthouse", "wind_rose", "lido", "gozzi", "sea_wall", "faros", "white_tower", "hut", "fort_national", "oak_posts", "coconut_palm", "palm_islet"]
+const NO_TILE := ["ore_loader", "armour_blocks", "moored_boats", "sea_fort", "striped_lighthouse", "clock_tower", "yali_mosque", "pier_hall", "lighthouse", "wind_rose", "lido", "gozzi", "sea_wall", "faros", "white_tower", "hut", "fort_national", "oak_posts", "coconut_palm", "palm_islet"]
 const WATER_SHADER := preload("res://scenes/world/world_water.gdshader")
 const GROUND_SHADER := preload("res://scenes/world/world_ground.gdshader")
 const AIR_SHADER := preload("res://scenes/world/world_air.gdshader")
@@ -1429,8 +1429,6 @@ func _draw_item(ci: Node2D, kind: String, data: Variant) -> void:
 					WorldPainter.canary_town(ci, fp, int(data["seed"]), lit)
 				"white_village":
 					WorldPainter.white_village(ci, fp, int(data["seed"]), lit)
-				"rhino_statue":
-					WorldPainter.rhino_statue(ci, fp)
 				"striped_lighthouse":
 					WorldPainter.lighthouse(ci, fp, lit, true)
 				"citadel":

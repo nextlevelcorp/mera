@@ -1,12 +1,15 @@
 # CrazyGames submission sheet
 
+**Not ready to submit (2026-12-25).** Without its SDK, CrazyGames allows 50 MB in all (its technical requirements, by search extract). Mera is now 72 MB unpacked, 35.5 MB zipped, and which of the two they count is not written there. Either ask them, or shrink the build, or take the SDK (a new dependency, for the owner to decide). itch.io (`itch.md`) comes first.
+
 The second channel in `founder/demand_2026-12.md`. CrazyGames is chosen over Poki for now: CrazyGames takes a first ("basic") launch without its SDK, while Poki asks for its SDK in every release, keeps its developer tools in a closed beta, asks for web exclusivity and, by a third-party guide, an initial download under 8 MB (Mera's is about 48 MB). Sources: docs.crazygames.com (requirements, technical requirements, FAQ), sdk.poki.com (requirements), and the app.cinevva.com guides for both (third party, 2026), read 2026-12-11.
 
 ## What the owner must do
 
 1. Make a developer account on the CrazyGames developer portal and read its developer terms (files.crazygames.com, developer terms of 2025-08-18). Accepting them is the owner's decision: they cover revenue share and rights.
 2. Upload `mera_web.zip`: the release web build with the debug folder left out. Rebuild it from the repository root with the commands below.
-3. Fill in the fields below and submit for the basic launch.
+3. Answer their question about AI as `itch.md` does, if they ask it.
+4. Fill in the fields below and submit for the basic launch.
 
 ```
 mkdir -p build/web && godot --headless --path game --export-release Web
@@ -18,9 +21,9 @@ cd build/web && zip -r ../mera_web.zip . -x "debug/*"
 | Field | Value |
 | --- | --- |
 | Title | Mera |
-| Short description (en) | Realistic shore fishing at real places: the Galata Bridge in Istanbul, Naples, Genoa, Sesimbra and twelve more. No ads, no energy, no paying to catch more. |
-| Description (en) | Fish from real bridges, quays, rocks and beaches in five countries. What bites depends on the place, the month, the time of day, your depth and your tackle; push the line too hard and it breaks. Real legal sizes: release the small ones. Walk the Galata Bridge, sell your catch, buy tackle, fill your log. |
-| Languages | English, Turkish, Spanish (the game follows the browser's language) |
+| Short description (en) | Realistic shore fishing at 19 real places, from the Galata Bridge in Istanbul to a pier in Martinique. No ads, no energy, no paying to catch more. |
+| Description (en) | Fish from real bridges, quays, rocks and beaches in six countries. What bites depends on the place, the month, the time of day, your depth and your tackle; push the line too hard and it breaks. Small fish go back: legal sizes follow each country's rules (for Greece, unofficial guides). Walk the shore, sell your catch, buy tackle, fill your log, and go after the big fish the locals talk about. |
+| Languages | English, Turkish, Spanish, Portuguese (the game follows the browser's language; it can be changed in Settings) |
 | Category | Sports (fishing) or Simulation |
 | Tags | fishing, simulation, realistic, relaxing, 3D |
 | Orientation | Landscape (16:9 design, 1280x720) |
@@ -29,9 +32,9 @@ cd build/web && zip -r ../mera_web.zip . -x "debug/*"
 | Age | Fishing with no violence beyond landing a fish; PEGI 12 is CrazyGames' limit |
 | Monetisation | None in this build (no ads, no purchases) |
 
-## What was checked (2026-12-11)
+## What was checked (2026-12-11; the size again on 2026-12-25)
 
-- **Size.** 15 files, 48.4 MB unpacked (`index.wasm` 43.7 MB, 9.5 MB gzipped; `index.pck` 4.3 MB); the zip is 13.3 MB. CrazyGames' limit for the initial download is 50 MB by a third-party guide, so this is close. Check the portal's own figure.
+- **Size.** 15 files, 72 MB unpacked (`index.wasm` 43.7 MB, 9.5 MB gzipped; `index.pck` 28 MB); the zip is 35.5 MB. Their limits, from search extracts of docs.crazygames.com: 50 MB for the first download, 250 MB in all with the SDK and 50 MB in all without it, 20 MB for the first download to be shown on phones' home page.
 - **Inside another site's frame.** The release build was played in a frame on a different origin, the way a portal shows it. The title, one tap to the rail and a cast all worked, and a reload kept the save. The only console messages were about motion: the frame did not allow the accelerometer, so the phone-motion rod is off and play is by touch. A portal that sets `allow="accelerometer; gyroscope"` on its frame keeps it.
 - **Gameplay rule "land new users in gameplay immediately".** One tap from the title to the rail; the first trip shows only Cast and Strike.
 

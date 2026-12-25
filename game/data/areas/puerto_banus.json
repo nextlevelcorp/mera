@@ -2,7 +2,7 @@
  "id": "puerto_banus",
  "spot_id": "puerto_banus",
  "design_fill": true,
- "note": "Layout is a design fill, not to scale: Puerto Banús unrolled along one shore. The port was built in 1970 to look like a traditional Andalusian village, so the quay is a row of whitewashed houses; a beach on each side of the marina, the lighthouse at the harbour mouth, Dalí's bronze rhinoceros on the quay (placed in 2004), the Benabola breakwater and a T-shaped breakwater on the beach to the east. Placed for recognition, not at their real distance (en.wikipedia.org/wiki/Puerto_Banús, read 2026-12-19).",
+ "note": "Layout is a design fill, not to scale: Puerto Banús unrolled along one shore. The port was built in 1970 to look like a traditional Andalusian village, so the quay is a row of whitewashed houses; a beach on each side of the marina, the lighthouse at the harbour mouth, the Benabola breakwater and a T-shaped breakwater on the beach to the east. Placed for recognition, not at their real distance (en.wikipedia.org/wiki/Puerto_Banús, read 2026-12-19).",
  "size_m": [
   110.0,
   76.0
@@ -157,17 +157,6 @@
    "blocked": true,
    "look": "armour_blocks",
    "seed": 12
-  },
-  {
-   "kind": "building",
-   "rect": [
-    46.0,
-    13.0,
-    4.0,
-    2.4
-   ],
-   "blocked": true,
-   "look": "rhino_statue"
   },
   {
    "kind": "beach",
@@ -353,6 +342,13 @@
    "pos_m": [
     4.0,
     13.4
+   ]
+  },
+  {
+   "kind": "planter",
+   "pos_m": [
+    48.0,
+    13.6
    ]
   },
   {

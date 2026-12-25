@@ -29,6 +29,7 @@ What no computer here can see. Use the /debug/ build for the first two and the p
 6. Leave the game for another app for a few minutes and come back.
 7. Settings: copy the save code, paste it on another phone.
 8. Share a catch card.
+9. iPhone, in Safari: the title shows a yellow key, "Don't lose your save". Follow its three steps and check that the copy on the home screen holds your fish, and that its own title no longer shows the key.
 
 ## Gate 2. Security audit
 
