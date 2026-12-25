@@ -27,7 +27,7 @@ const LIGHTS := {
 }
 const MEDALS := {"bronze": Color(0.72, 0.42, 0.24), "silver": Color(0.74, 0.78, 0.83), "gold": Color(0.95, 0.70, 0.25)}
 
-var tank := Tank3D.new()
+var tank: Tank3D
 var view: TitleScene                  ## what the window shows
 var _view_port := SubViewport.new()
 var _env := Environment.new()
@@ -48,8 +48,22 @@ var _shelf := {}                      ## kind -> {mm, words}
 var _shades: Array[AABB] = []         ## what darkens the walls and floor near it
 
 
-func _init() -> void:
-	_materials()
+func _init(in_steps := false) -> void:
+	if not in_steps:
+		for step: Callable in build_steps():
+			step.call()
+
+
+## The making of the room in parts, so the loading view can show a frame
+## between them (HutScreen.build_steps).
+func build_steps() -> Array[Callable]:
+	return [_materials, _build_air, func() -> void: tank = Tank3D.new(), _build_tank_stand, _build_window, _build_lamp, _build_boards,
+		_build_frames, _build_shelf, _build_corner,
+		_build_shell,     # late: it is shaded by what stands before it
+		_lay_still_parts]
+
+
+func _build_air() -> void:
 	_env.background_mode = Environment.BG_COLOR
 	_env.background_color = Color(0.02, 0.02, 0.03)
 	_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
@@ -67,14 +81,9 @@ func _init() -> void:
 	glow.shader = preload("res://ui/sea/window_light.gdshader")
 	_patch.material_override = glow
 	add_child(_patch)
-	_build_tank_stand()
-	_build_window()
-	_build_lamp()
-	_build_boards()
-	_build_frames()
-	_build_shelf()
-	_build_corner()
-	_build_shell()     # last: it is shaded by what stands before it
+
+
+func _lay_still_parts() -> void:
 	for mat: Material in _batch:
 		_part(self, (_batch[mat] as SurfaceTool).commit(), mat)
 	_batch.clear()

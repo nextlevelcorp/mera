@@ -146,8 +146,9 @@ func _dress() -> void:
 	_dressed = want
 	for i in 2:
 		var part: String = ["far", "near"][i]
-		_mats[i].set_shader_parameter(part + "_tex", load(DIR + "%s_%s.webp" % [part, want]) if want != "" else null)
-		_mats[i].set_shader_parameter(part + "_light", load(DIR + "%s_%s_light.webp" % [part, want]) if want != "" else null)
+		var held := want != "" and not (far_only and part == "near")
+		_mats[i].set_shader_parameter(part + "_tex", load(DIR + "%s_%s.webp" % [part, want]) if held else null)
+		_mats[i].set_shader_parameter(part + "_light", load(DIR + "%s_%s_light.webp" % [part, want]) if held else null)
 	_send_lamps()
 
 
@@ -346,21 +347,27 @@ func _fish(at: Vector2, angle: float, s: float) -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-## Gulls gliding over the water: long bent wings that beat a few times, then
+## Gulls far off over the water: arched wings that beat a few times, then
 ## hold still.
 func _gulls(s: float) -> void:
 	if weather == "fog":
 		return
-	var c: Color = (Color("ffffff") if not is_dark() else Color("aab6cc")).lerp(SLOTS[slot]["sky_mid"], 0.2)
-	var tip := Color(c.lerp(Color("2b3542"), 0.75), 0.95)
+	var c: Color = (Color("3f556b") if not is_dark() else Color("b4c1d8")).lerp(SLOTS[slot]["sky_mid"], 0.28)
 	for i in 3:
 		var u := fposmod(0.31 * i + _t * (0.012 + 0.003 * i), 1.25) - 0.1
 		var at := _at(Vector2(0.98 - u, 0.20 + 0.055 * i + 0.012 * sin(_t * 0.5 + i * 2.0)))
-		var lift := 0.55 + sin(_t * 6.5 + i * 2.0) * smoothstep(0.1, 0.5, sin(_t * 0.55 + i * 1.9))
-		var k := s * (1.9 - 0.4 * i)
+		var lift := 0.85 + 0.75 * sin(_t * 6.5 + i * 2.0) * smoothstep(0.1, 0.5, sin(_t * 0.55 + i * 1.9))
+		var k := s * (0.92 - 0.17 * i)
 		for side: float in [-1.0, 1.0]:
-			var elbow := Vector2(side * 8.0, -8.5 * lift)
-			var hand := Vector2(side * 21.0, -6.5 * lift + 2.5)
-			draw_colored_polygon(PackedVector2Array([at + Vector2(0, -1.4) * k, at + elbow * k, at + hand * k, at + (elbow + Vector2(-side, 3.4)) * k, at + Vector2(0, 2.0) * k]), c)
-			draw_line(at + elbow.lerp(hand, 0.70) * k, at + hand * k, tip, 1.3 * k, true)
-		draw_colored_polygon(PackedVector2Array([at + Vector2(-6.0, 0.6) * k, at + Vector2(-1, -1.8) * k, at + Vector2(5.0, 0.2) * k, at + Vector2(-1, 2.4) * k]), c)
+			var over := PackedVector2Array()
+			var under := PackedVector2Array()
+			for j in 11:
+				var w := j / 10.0
+				var p := Vector2(side * 25.0 * w, -lift * 9.5 * sin(PI * minf(w * 1.12, 1.0) * 0.86) + 3.5 * w * w)
+				over.append(at + p * k)
+				under.append(at + (p + Vector2(0, 0.5 + 3.4 * pow(1.0 - w, 0.7))) * k)
+			under.reverse()
+			draw_colored_polygon(over + under, c)
+		draw_set_transform(at + Vector2(0, 1.6) * k, 0.0, Vector2(1.0, 0.42))
+		draw_circle(Vector2.ZERO, 5.6 * k, c, true, -1.0, true)
+		draw_set_transform(Vector2.ZERO)

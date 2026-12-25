@@ -9,8 +9,10 @@ near_<home>_light.webp  what each light adds, as a share of that: red the low
 far_<home>.webp, far_<home>_light.webp   the same for the far shore; blue is
                         its lit windows, alpha how far off (1 near, 0 far)
 A share r is stored as sqrt(r / RANGE) (RANGE as in title.gdshader).
-Everything is mirrored: the bake looks along the rail with the water on the
-right, the title has it on the left.
+near and far are mirrored: the bake looks along the rail with the water on the
+right, the title has it on the left. The title's own picture (TitleWater) is
+not: jetty.webp, bed.webp and angler_<figure>.webp, each with its _light at half
+the size; the bed's alpha there is how near.
 """
 import glob
 import sys
@@ -21,10 +23,12 @@ from scipy.ndimage import distance_transform_edt
 
 NEAR = (1800, 800)
 FAR = (2048, 410)
+TITLE = {"jetty": (1176, 1176), "bed": (2048, 273), "angler": (480, 600)}
 
 
-def linear(path, size):
-    img = np.asarray(Image.open(path).convert("RGBA").transpose(Image.FLIP_LEFT_RIGHT), dtype=np.float32) / 255.0
+def linear(path, size, mirror=True):
+    img = Image.open(path).convert("RGBA")
+    img = np.asarray(img.transpose(Image.FLIP_LEFT_RIGHT) if mirror else img, dtype=np.float32) / 255.0
     rgb, a = np.where(img[..., :3] <= 0.04045, img[..., :3] / 12.92, ((img[..., :3] + 0.055) / 1.055) ** 2.4), img[..., 3:]
     h, w = a.shape[:2]
     # Shrink premultiplied, in linear light, by area.
@@ -49,8 +53,32 @@ def save(path, img, quality, **kw):
     img.save(path, "WEBP", quality=quality, method=6, exact=True, alpha_quality=95, **kw)
 
 
+def title(raw, out):
+    for name in sorted({p.rsplit("_sky", 1)[0] for p in glob.glob(raw + "/*_sky00.png")}):
+        who, part = name.rsplit("/", 1)[1].rsplit("_", 1)
+        if part not in TITLE:
+            continue
+        size = TITLE[part]
+        skies = [linear(p, size, False) for p in sorted(glob.glob(name + "_sky[0-9][0-9].png"))]
+        a = skies[0][1]
+        sky = spread(sum(rgb for rgb, _ in skies) / len(skies), a)
+        gain = 0.85 / np.percentile(sky[a > 0.6], 99)
+        colour = Image.fromarray((np.clip(sky * gain, 0, 1) ** (1 / 2.2) * 255 + 0.5).astype(np.uint8), "RGB")
+        colour.putalpha(Image.fromarray((a * 255 + 0.5).astype(np.uint8)))
+        file = f"{out}/{part}_{who}" if part == "angler" else f"{out}/{part}"
+        save(file + ".webp", colour, 90)
+        lum = sky.mean(-1) + 0.004
+        chans = [np.sqrt(np.clip(spread(linear(f"{name}_{n}.png", size, False)[0], a).mean(-1) / lum / RANGE, 0, 1)) for n in ("low", "high", "lamp")]
+        light = Image.fromarray((np.stack(chans, -1) * 255 + 0.5).astype(np.uint8), "RGB")
+        if part == "bed":
+            far = linear(f"{name}_aux.png", size, False)[0][..., 0] ** (1 / 2.2)
+            light.putalpha(Image.fromarray(((1 - np.where(a > 0.5, far, 1)).clip(0, 1) * 255 + 0.5).astype(np.uint8)))
+        save(file + "_light.webp", light.resize((size[0] // 2, size[1] // 2), Image.LANCZOS), 88)
+
+
 def main():
     raw, out = sys.argv[1:3]
+    title(raw, out)
     for home in sys.argv[3:] or ("istanbul", "sesimbra"):
         for part, size in (("near", NEAR), ("far", FAR)):
             stem = f"{raw}/{home}_{part}"

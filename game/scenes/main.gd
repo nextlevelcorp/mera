@@ -1,11 +1,11 @@
 extends Control
-## Entry scene: title, note, version, the fishing loop on demo data and the
-## water prototype (temporary, see docs/design_direction.md section 5).
+## Entry scene: the title over the water's edge (TitleWater), and the way
+## into every screen.
 
 const WATER_PROTOTYPE := "res://scenes/water_prototype/water_prototype.tscn"
 const FISHING_SCREEN := "res://scenes/fishing/fishing_screen.tscn"
+const NEWS_WIDE := 540.0   ## the most the week's news takes of the title
 
-@onready var _title: Label = $Column/Title
 @onready var _note: Label = $Column/Note
 @onready var _promise: Label = $Column/Promise
 @onready var _version: Label = $Column/Version
@@ -31,18 +31,23 @@ const ATTRIBUTIONS := """"Crickets" by dklon, https://opengameart.org/content/cr
 "Flap, Splat, Poo (Yo Frankie!)" by the Blender Foundation, https://opengameart.org/content/flap-splat-poo-yo-frankie, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/); cut and levelled.
 Species names: World Register of Marine Species (WoRMS), https://www.marinespecies.org, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)."""
 var _music: Music
-var _credits_key: Button
-var _quiet_keys: Array[Button] = []   ## home, settings, thanks: words on the picture itself
 var _settings: SettingsSheet
 var _backup: BackupSheet
-var _scene: TitleScene
+var _water: TitleWater           # the title's picture
+var _scene: TitleScene           # the shore from near: the opening and the ending play on it
+var _mark: Wordmark
+var _corner: HBoxContainer       # top right: the home shore, the settings
 var _debug_keys: GridContainer   # debug build only
 var _year: Button
-var _grid: GridContainer
-var _keys: VBoxContainer   # the keys, bottom right
+var _primary: Button       # the one main action, bottom right
+var _keys: VBoxContainer   # it, and the week's news over it
+var _dock: HBoxContainer   # everything else, small, along the bottom
+var _low_left: VBoxContainer   # the days in a row over the dock
+var _new_today: Panel      # the dot on today's water while it is not fished
+var _settings_button: Button
 var _almanac: Button
 var _hut: Button
-var _streak_chip: Label   # the days fished in a row, top left
+var _streak_chip: Label   # the days fished in a row
 var _event_key: Button   # this week on the water (CalendarEvents), when there is news
 var _home_key: Button   # the shore the title starts from (Homes), to change it
 var _story_key: Button   # the old hand's three things, and the end (Story)
@@ -108,7 +113,6 @@ func _ready() -> void:
 	if OS.has_feature("web"):
 		JavaScriptBridge.pwa_update_available.connect(_on_pwa_update)
 		_on_pwa_update()
-	_title.text = tr("TITLE")
 	LostPicture.watch()
 	_note.text = tr("PICTURE_LOST" if LostPicture.came_back() else "MAIN_TAGLINE")
 	# What realism players complain of elsewhere is the grind and the money
@@ -118,17 +122,13 @@ func _ready() -> void:
 	_version.text = "v%s" % ProjectSettings.get_setting("application/config/version", "0.0.0")
 	if OS.has_feature("mera_debug"):
 		_version.text += " · Godot %s" % Engine.get_version_info().string
-	# A new player's way in is one tap to the rail (proof sprint, 2026-11-28):
-	# fishing at the Galata Bridge is the primary key, then the walk and the
-	# map; the water prototype is for the debug build only.
 	_prototype.text = tr("PROTO_OPEN")
 	_prototype.pressed.connect(func() -> void: get_tree().change_scene_to_file.call_deferred(WATER_PROTOTYPE))
 	_prototype.visible = OS.has_feature("mera_debug")
-	_fishing.theme_type_variation = UiTheme.PRIMARY
 	_fishing.pressed.connect(_start_fishing)
 	_walk.pressed.connect(_start_walk)
 	# Link challenges (owner, 2026-12-12: multiplayer starts with links). A
-	# link's challenge is the first key; else a key to start one to send.
+	# link's challenge is the first key; else today's water is on the dock.
 	var code := ChallengeLink.code_from_page()
 	if code != "":
 		Game.challenge = Challenge.decode(Db.database(), code)
@@ -136,173 +136,120 @@ func _ready() -> void:
 			_note.text = tr("CHALLENGE_BAD_LINK")
 		elif Challenge.same_water(Game.challenge, _today()):
 			Game.challenge["daily"] = _today()["daily"]   # a friend's link to today's water
-	var challenge_key := Button.new()
-	challenge_key.custom_minimum_size = _walk.custom_minimum_size
-	if not Game.challenge.is_empty():
+	var challenge_key := _new_key(_open_challenge)
+	var invited := not Game.challenge.is_empty()
+	if invited:
 		challenge_key.text = tr("CHALLENGE_ACCEPT") % tr(MapModel.spot(Db.database(), Game.challenge["spot_id"])["name_key"])
-		challenge_key.theme_type_variation = UiTheme.PRIMARY
-		_fishing.theme_type_variation = ""
-	else:
-		var today := _today()
-		challenge_key.text = tr("DAILY_KEY") % [tr(MapModel.spot(Db.database(), today["spot_id"])["name_key"]), tr("SLOT_%s" % String(today["slot"]).to_upper())]
-		var best := SaveGame.daily_best(Profile.save, String(today["daily"]))
-		if not best.is_empty():
-			challenge_key.text += " · " + tr("DAILY_BEST_SHORT") % int(best["score_g"])
-	challenge_key.pressed.connect(_open_challenge)
-	$Column.add_child(challenge_key)
-	# The map (R17): a country, then a spot.
-	_map_button = Button.new()
-	_map_button.text = tr("MAIN_MAP")
-	_map_button.custom_minimum_size = _walk.custom_minimum_size
-	_map_button.pressed.connect(_open_map)
-	$Column.add_child(_map_button)
-	# What is biting now at a real place (proof sprint): a reason to open the
-	# game on a day without fishing, and of use on a day with it.
-	var almanac := Button.new()
-	almanac.text = tr("MAIN_ALMANAC")
-	almanac.custom_minimum_size = _walk.custom_minimum_size
-	almanac.pressed.connect(_open_almanac)
-	$Column.add_child(almanac)
 	# This week on the water (CalendarEvents), over the home's waters.
-	_event_key = Button.new()
-	_event_key.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_event_key = _new_key(func() -> void: _open_fishing(Game.fishing_request(String(_event_key.get_meta("spot_id", "")))))
 	_event_key.custom_minimum_size.y = UiTheme.LEAST_KEY
 	_event_key.add_theme_stylebox_override("normal", UiTheme.chip_box(UiTheme.SKY))
 	_event_key.add_theme_stylebox_override("disabled", UiTheme.chip_box())
 	_event_key.add_theme_color_override("font_disabled_color", UiTheme.INK)
 	_event_key.add_theme_font_size_override("font_size", 20)
-	_event_key.pressed.connect(func() -> void: _open_fishing(Game.fishing_request(String(_event_key.get_meta("spot_id", "")))))
-	$Column.add_child(_event_key)
-	$Column.move_child(_event_key, _promise.get_index() + 1)
-	# The hut (2026-12-23): the tank, the records, the named big fish.
-	var hut := Button.new()
-	hut.text = tr("MAIN_HUT")
-	hut.custom_minimum_size = _walk.custom_minimum_size
-	hut.pressed.connect(_open_hut)
-	$Column.add_child(hut)
-	_hut = hut
-	# The angler's year (2026-12-24): which fish when, with what and how deep.
-	_year = Button.new()
-	_year.text = tr("YEAR_TITLE")
-	_year.pressed.connect(_open_year)
-	$Column.add_child(_year)
-	var keys: Array[Button] = [challenge_key, _prototype, _walk, _year, _map_button, almanac, hut]
-	_almanac = almanac
+	_map_button = _new_key(_open_map)      # a country, then a spot (R17)
+	_almanac = _new_key(_open_almanac)     # what is biting now at a real place
+	_hut = _new_key(_open_hut)             # the tank, the records, the named big fish
+	_year = _new_key(_open_year)           # which fish when, with what and how deep
+	_lay_out(challenge_key if invited else _fishing)
+	_fill_dock(_fishing if invited else challenge_key, invited)
+	_add_sheets()
 	_show_newcomer_keys()
-	_lay_out(challenge_key if not Game.challenge.is_empty() else _fishing, keys)
 	if asks_language(Profile.save):
 		_ask_language()
 	else:
 		_settle_home()
+		_mark_arrives()
 	_apply_home()
 
 
-## The title as a picture (TitleScene, 2026-12-23): the name in the open sky
-## at the left, the keys at the right over the empty ground behind the
-## anglers, one primary key above a grid of the others.
-func _lay_out(primary: Button, keys: Array[Button]) -> void:
+func _new_key(on_press: Callable) -> Button:
+	var key := Button.new()
+	key.pressed.connect(on_press)
+	return key
+
+
+## The title as a picture (TitleWater, 2026-12-25): the name in the open sky
+## at the left, the main key at the bottom right, the others small along the
+## dark sea floor.
+func _lay_out(primary: Button) -> void:
+	_primary = primary
 	_scene = TitleScene.new()
+	_scene.visible = false
 	add_child(_scene)
 	move_child(_scene, $Background.get_index() + 1)
+	_water = TitleWater.new()
+	add_child(_water)
+	move_child(_water, _scene.get_index() + 1)
 	var col: VBoxContainer = $Column
 	col.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	col.offset_left = 48.0
-	col.offset_top = 18.0
-	col.offset_right = 688.0
+	col.offset_left = 44.0
+	col.offset_top = 30.0
+	col.offset_right = 620.0
 	col.offset_bottom = 400.0
 	col.alignment = BoxContainer.ALIGNMENT_BEGIN
-	col.add_theme_constant_override("separation", 8)
-	_title.add_theme_font_size_override("font_size", 104)
-	for l: Label in [_title, _note]:
+	col.add_theme_constant_override("separation", 6)
+	var name_room := Control.new()
+	name_room.custom_minimum_size = Vector2(0, Wordmark.X + 14.0)
+	name_room.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_mark = Wordmark.new()
+	_mark.position = -Wordmark.MARGIN * Wordmark.X
+	name_room.add_child(_mark)
+	col.add_child(name_room)
+	col.move_child(name_room, 0)
+	for l: Label in [_note, _promise]:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		l.add_theme_constant_override("outline_size", 12 if l == _title else 8)
-	_title.add_theme_constant_override("line_spacing", 0)
+		l.add_theme_constant_override("outline_size", 10)
 	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	UiTheme.chip(_promise)
+	col.move_child(_promise, _note.get_index() + 1)
 	_update_key.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	# The version goes to the corner, out of the way.
-	col.remove_child(_version)
-	add_child(_version)
-	_version.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	_version.offset_left = 16.0
-	_version.offset_top = -34.0
-	_version.offset_right = 360.0
-	_version.offset_bottom = -8.0
-	_version.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	# Top right: the home shore, to change it (Homes), and thanks to the
-	# people whose music and sounds the game uses; under them the promise and
-	# the days fished in a row (Streak), once there is one.
-	var corner := VBoxContainer.new()
-	corner.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 14)
-	corner.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	corner.add_theme_constant_override("separation", 6)
-	add_child(corner)
-	var quiet := HBoxContainer.new()
-	quiet.alignment = BoxContainer.ALIGNMENT_END
-	corner.add_child(quiet)
-	_home_key = Button.new()
-	_home_key.pressed.connect(func() -> void: _pick_home(func(home_id: String) -> void:
+	# Top right: the home shore, to change it (Homes), and the settings.
+	_corner = HBoxContainer.new()
+	_corner.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 16)
+	_corner.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_corner.add_theme_constant_override("separation", 8)
+	add_child(_corner)
+	_home_key = Instrument.dress(_new_key(func() -> void: _pick_home(func(home_id: String) -> void:
 		Profile.set_home(home_id)
-		_apply_home()))
-	_credits_key = Button.new()
-	_credits_key.text = tr("CREDITS_KEY")
-	_credits_key.pressed.connect(_open_credits)
-	var settings_key := Button.new()
-	settings_key.text = tr("SET_BUTTON")
-	settings_key.pressed.connect(func() -> void: _settings.open())
-	_quiet_keys = [_home_key, settings_key, _credits_key]
-	for k: Button in _quiet_keys:
-		k.theme_type_variation = UiTheme.QUIET
-		k.custom_minimum_size.y = UiTheme.LEAST_KEY
+		_apply_home())), "map", UiTheme.SKY, false)
+	_settings_button = _new_key(func() -> void: _settings.open())
+	_settings_button.tooltip_text = tr("SET_BUTTON")
+	var gear := Instrument.new(Instrument.Kind.GLYPH)
+	gear.glyph = "settings"
+	_settings_button.add_child(gear)
+	for k: Button in [_home_key, _settings_button]:
+		k.custom_minimum_size = Vector2.ONE * UiTheme.LEAST_KEY
 		k.add_theme_font_size_override("font_size", 20)
-		quiet.add_child(k)
-	col.remove_child(_promise)
-	corner.add_child(_promise)
-	_promise.size_flags_horizontal = Control.SIZE_SHRINK_END
+		_corner.add_child(k)
+	# The days fished in a row (Streak), once there is one: over the dock.
 	_streak_chip = Label.new()
 	_streak_chip.add_theme_stylebox_override("normal", UiTheme.chip_box(UiTheme.BUTTER))
 	_streak_chip.add_theme_font_size_override("font_size", 20)
-	_streak_chip.size_flags_horizontal = Control.SIZE_SHRINK_END
-	corner.add_child(_streak_chip)
-	_update_streak_chip()
-	# Bottom right: the keys.
+	_streak_chip.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	# Bottom right: the main key, and the week's news over it.
 	_keys = VBoxContainer.new()
 	_keys.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	_keys.offset_left = -588.0
-	_keys.offset_top = -420.0
+	_keys.offset_left = -28.0
+	_keys.offset_top = -28.0
 	_keys.offset_right = -28.0
-	_keys.offset_bottom = -24.0
-	_keys.grow_horizontal = Control.GROW_DIRECTION_BEGIN   # long words widen it over the ground, not off the screen
+	_keys.offset_bottom = -28.0
+	_keys.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_keys.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_keys.alignment = BoxContainer.ALIGNMENT_END
-	_keys.add_theme_constant_override("separation", 10)
+	_keys.add_theme_constant_override("separation", 12)
 	add_child(_keys)
-	col.remove_child(_event_key)
 	_event_key.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_keys.add_child(_event_key)
-	primary.get_parent().remove_child(primary)
+	if primary.get_parent() != null:
+		primary.get_parent().remove_child(primary)
 	_keys.add_child(primary)
 	primary.theme_type_variation = UiTheme.PRIMARY
-	primary.custom_minimum_size = Vector2(0, 88)
-	primary.add_theme_font_size_override("font_size", 30)
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 10)
-	_keys.add_child(grid)
-	if primary != _fishing:
-		keys.insert(0, _fishing)
-		_fishing.theme_type_variation = &""
-	for k: Button in keys:
-		if k == primary or (k == _prototype and not k.visible):
-			continue
-		k.get_parent().remove_child(k)
-		grid.add_child(k)
-		k.custom_minimum_size = Vector2(0, 64)
-		k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		k.add_theme_font_size_override("font_size", 20)
-	_grid = grid
-	_fill_rows()
+	primary.custom_minimum_size = Vector2(340, 92)
+	primary.size_flags_horizontal = Control.SIZE_SHRINK_END
+	primary.add_theme_font_size_override("font_size", UiTheme.fit_size(primary.text, 384.0, 30))
+
+
+## What opens over the title's keys, so it comes after them.
+func _add_sheets() -> void:
 	_settings = SettingsSheet.of_profile()
 	_settings.add_languages()
 	_settings.language_chosen.connect(func(_code: String) -> void: get_tree().reload_current_scene.call_deferred())
@@ -320,8 +267,69 @@ func _lay_out(primary: Button, keys: Array[Button]) -> void:
 			_wear(figure))
 		add_child(picker)))
 	more_keys.add_child(_settings_key("BACKUP_KEY", func() -> void: _backup.open()))
+	more_keys.add_child(_settings_key("CREDITS_KEY", _open_credits))
+	$Column.remove_child(_version)
+	_version.add_theme_font_size_override("font_size", 20)
+	_version.add_theme_color_override("font_color", UiTheme.INK_SOFT)
+	_settings.rows.add_child(_version)
 	if OS.has_feature("mera_debug"):
 		_add_debug_keys()
+
+
+## The dock: small keys along the sea floor. second: fishing on one's own
+## when a friend's link is the main key (invited), else today's water.
+func _fill_dock(second: Button, invited: bool) -> void:
+	_low_left = VBoxContainer.new()
+	_low_left.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_low_left.offset_left = 28.0
+	_low_left.offset_top = -16.0
+	_low_left.offset_bottom = -16.0
+	_low_left.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_low_left.add_theme_constant_override("separation", 14)
+	add_child(_low_left)
+	_low_left.add_child(_streak_chip)
+	_update_streak_chip()
+	_dock = HBoxContainer.new()
+	_dock.add_theme_constant_override("separation", 4)
+	_low_left.add_child(_dock)
+	for l: Array in [
+			[second, "DOCK_FISH" if invited else "DOCK_TODAY", "hook" if invited else "cup", UiTheme.BUTTER],
+			[_almanac, "DOCK_NOW", "fish", UiTheme.SEA_GLASS],
+			[_map_button, "MAIN_MAP", "map", UiTheme.SKY],
+			[_walk, "DOCK_WALK", "walk", UiTheme.MIST],
+			[_hut, "DOCK_HUT", "hut", UiTheme.CORAL],
+			[_year, "DOCK_YEAR", "year", UiTheme.LILAC]]:
+		var key: Button = l[0]
+		if key.get_parent() != null:
+			key.get_parent().remove_child(key)
+		key.text = tr(l[1])
+		_dock.add_child(Instrument.dock(key, l[2], l[3]))
+	_new_today = Panel.new()
+	var dot := StyleBoxFlat.new()
+	dot.bg_color = UiTheme.APRICOT
+	dot.border_color = UiTheme.PEARL
+	dot.set_border_width_all(3)
+	dot.set_corner_radius_all(11)
+	_new_today.add_theme_stylebox_override("panel", dot)
+	_new_today.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_new_today.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_new_today.offset_left = UiTheme.DOCK_DISC * 0.5 - 20.0
+	_new_today.offset_right = UiTheme.DOCK_DISC * 0.5 + 2.0
+	_new_today.offset_top = 4.0
+	_new_today.offset_bottom = 26.0
+	second.add_child(_new_today)
+	_new_today.visible = not invited and SaveGame.daily_best(Profile.save, String(_today()["daily"])).is_empty()
+
+
+## The name is written once, the first time the game shows its title.
+static var _mark_written := false
+
+
+func _mark_arrives() -> void:
+	if _mark_written or ViewFeel.asked_for_calm():
+		return
+	_mark_written = true
+	_mark.draw_in()
 
 
 ## A key at the foot of the title's settings: it closes them and opens
@@ -344,10 +352,15 @@ func _add_debug_keys() -> void:
 	_debug_keys = GridContainer.new()
 	_debug_keys.columns = 2
 	_debug_keys.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	_debug_keys.offset_left = 16.0
-	_debug_keys.offset_top = -152.0
-	_debug_keys.offset_bottom = -44.0
+	_debug_keys.offset_left = 28.0
+	_debug_keys.offset_top = -184.0
+	_debug_keys.offset_bottom = -184.0
+	_debug_keys.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	add_child(_debug_keys)
+	$Column.remove_child(_prototype)
+	_prototype.custom_minimum_size = Vector2.ZERO
+	_prototype.add_theme_font_size_override("font_size", 20)
+	_debug_keys.add_child(_prototype)
 	var opening := Button.new()
 	opening.text = "Debug: opening"
 	opening.add_theme_font_size_override("font_size", 20)
@@ -399,7 +412,8 @@ func _add_debug_keys() -> void:
 		var kinds: Array = WaterView.SKIES.keys()
 		var i: int = state["i"]
 		state["i"] = i + 1
-		_scene.set_sky(slots[i % slots.size()], kinds[(i / slots.size()) % kinds.size()])
+		_water.set_sky(slots[i % slots.size()], kinds[(i / slots.size()) % kinds.size()])
+		_fish_of_now(_water.slot, _water.weather)
 		_ink_for_sky())
 
 
@@ -414,25 +428,29 @@ static func sky_now(spot_id: String) -> Dictionary:
 	return WorldClock.at(Db.database(), Db.constants(), Db.record("spot", spot_id), Game.now_utc())
 
 
-static func show_sky(scene: TitleScene, spot_id: String) -> void:
+## scene: a TitleScene or the TitleWater.
+static func show_sky(scene: Control, spot_id: String) -> void:
 	var now := sky_now(spot_id)
-	scene.set_sky(String(now["slot"]), String(now.get("weather", "clear")), clampf(float(now.get("wind_ms", 3.0)) / 14.0, 0.1, 1.0))
+	scene.call(&"set_sky", String(now["slot"]), String(now.get("weather", "clear")), clampf(float(now.get("wind_ms", 3.0)) / 14.0, 0.1, 1.0))
+
+
+## The fish of the home water at this hour, in the title's picture.
+func _fish_of_now(slot: String, weather: String) -> void:
+	var spot := Db.record("spot", String(_home()["spot_id"]))
+	var month: int = Time.get_date_dict_from_system()["month"]
+	_water.set_life(Almanac.today(Db.database(), Db.constants(), spot, month, slot, weather)["species"])
 
 
 ## The words that stand on the picture itself: ink over a light sky, pearl
 ## over a dark one, each with a soft edge of the other.
 func _ink_for_sky() -> void:
-	var dark := _scene.is_dark()
+	var dark := _water.is_dark()
 	var ink := UiTheme.PEARL if dark else UiTheme.INK
-	var edge := Color(UiTheme.INK, 0.45) if dark else Color(UiTheme.PEARL, 0.6)
-	for l: Label in [_title, _note, _version]:
+	var edge := Color(UiTheme.INK, 0.5) if dark else Color(UiTheme.PEARL, 0.75)
+	_mark.set_ink(ink, Color(edge, 0.5))
+	for l: Label in [_note, _promise]:
 		l.add_theme_color_override("font_color", ink)
 		l.add_theme_color_override("font_outline_color", edge)
-	for k: Button in _quiet_keys:
-		for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-			k.add_theme_color_override(state, ink)
-		k.add_theme_color_override("font_outline_color", edge)
-		k.add_theme_constant_override("outline_size", 6)
 
 
 ## One line for a calendar event, in the player's language.
@@ -544,16 +562,18 @@ func _open_lesson_guide(boat: BoatScreen) -> void:
 	screen.go_to(int(boat.lesson["month"]), boat.water.slot)
 
 
-## The angler's hut, over the title or over the street before its door.
+## The angler's hut, over the title or over the street before its door. The
+## room is made a part a frame behind the loading view (owner, 2026-12-25: it
+## froze the picture for seconds).
 func _open_hut(world: WorldScreen = null) -> HutScreen:
 	var home := Homes.chosen(Profile.save, Db.constants())
-	var curtain := _curtain()
-	await get_tree().create_timer(0.25).timeout
+	var still := await _still(get_viewport_rect().size * 0.5)
 	if world != null:
 		world.pause()
 	else:
 		_show_title(false)
-	var hut := HutScreen.new()
+	var view := await _passage(String(home["spot_id"]), "", {}, still, true)
+	var hut := HutScreen.new(true)
 	hut.species = Regulations.species_at(Db.database(), String(Db.record("spot", home["spot_id"]).get("jurisdiction", "")))
 	hut.closed.connect(func() -> void:
 		hut.queue_free()
@@ -562,13 +582,16 @@ func _open_hut(world: WorldScreen = null) -> HutScreen:
 		else:
 			_show_title(true))
 	add_child(hut)
+	var sharp := get_viewport().scaling_3d_scale
+	get_viewport().scaling_3d_scale = 0.25   # what is drawn behind the view only has to be compiled
+	await view.run(hut.build_steps(), 0.05, 0.5)
 	hut.set_sky(sky_now(String(home["spot_id"])), String(home["look"]))
-	move_child(curtain, -1)
-	await get_tree().process_frame
-	await get_tree().process_frame
-	var t := create_tween()
-	t.tween_property(curtain, "modulate:a", 0.0, 0.4)
-	t.tween_callback(curtain.queue_free)
+	await view.run(hut.unveil_steps(), 0.5, 0.95)
+	get_viewport().scaling_3d_scale = sharp
+	hut.begin()
+	for i in 2:
+		await get_tree().process_frame
+	await view.leave()
 	return hut
 
 
@@ -591,14 +614,17 @@ func _open_world(area_id: String = "galata_bridge", arrive_way: String = "") -> 
 
 
 ## The water of the place ahead over everything, while it is made
-## (PassageView). still: the view that is left, which melts into it.
-func _passage(spot_id: String, position_id: String, conditions: Dictionary, still: TextureRect) -> PassageView:
+## (PassageView). still: the view that is left, which melts into it. hut: on
+## the way into the hut there, not to the water.
+func _passage(spot_id: String, position_id: String, conditions: Dictionary, still: TextureRect, hut := false) -> PassageView:
 	var view := PassageView.new()
 	add_child(view)
 	var spot: Dictionary = Db.record("spot", spot_id)
 	if conditions.is_empty():
 		conditions = WorldClock.at(Db.database(), Db.constants(), spot, Game.now_utc())
 	view.show_place(spot, position_id, conditions)
+	if hut:
+		view.show_hut(Profile.save, Profile.level())
 	await get_tree().process_frame
 	_melt(still, 1.0 if ViewFeel.asked_for_calm() else 1.45, 0.35)
 	await get_tree().create_timer(0.36).timeout
@@ -639,7 +665,7 @@ func _open_fishing(request: Dictionary, world: WorldScreen = null, leaving: Cont
 	# angler and melts into the water seen from the side (PassageView,
 	# 2026-12-24), which stays while the 3D view is made behind it a step a
 	# frame; then the camera comes down to the angler (Arrival).
-	var focus := world.player_on_screen() if world != null else _scene.angler_on_screen()
+	var focus := world.player_on_screen() if world != null else _water.angler_on_screen()
 	if leaving != null:
 		focus = get_viewport_rect().size * 0.5
 	if world != null:
@@ -735,17 +761,11 @@ func _on_pwa_update() -> void:
 func _show_words(on: bool) -> void:
 	if on:
 		_update_streak_chip()
-	if _streak_chip != null:
-		_streak_chip.visible = on and _streak_chip.text != ""
-	$Column.visible = on
-	_keys.visible = on
-	_promise.visible = on
-	for k: Button in _quiet_keys:
-		k.visible = on
-	_home_key.visible = on
+	for c: Control in [$Column, _keys, _low_left, _corner]:
+		if c != null:
+			c.visible = on
 	_settings.visible = false
 	_backup.visible = false
-	_version.visible = on
 	if _debug_keys != null:
 		_debug_keys.visible = on
 	if on:
@@ -756,32 +776,31 @@ func _show_words(on: bool) -> void:
 func _show_title(on: bool) -> void:
 	_show_words(on)
 	$Background.visible = on
-	_scene.visible = on
+	_water.visible = on
+	_scene.visible = false
 	if on:
 		_scene.nearer = 1.0   # the opening may have come closer
 		_music.play("town")
 		_show_newcomer_keys()
-		show_sky(_scene, String(_home()["spot_id"]))   # the hour has moved on
-		_ink_for_sky()
+		_apply_home()   # the hour has moved on
+		_new_today.visible = _new_today.get_parent() != _fishing and SaveGame.daily_best(Profile.save, String(_today()["daily"])).is_empty()
 	if on and OS.has_feature("web"):
 		_on_pwa_update()
 
 
-## Before the first fish the title offers fishing, today's water and the
-## walk; the map and the almanac come in once a fish is in the log
+## The shore from near in place of the water's edge, as the home has it now:
+## the opening and the ending move over it.
+func _show_shore() -> TitleScene:
+	_show_words(false)
+	show_sky(_scene, String(_home()["spot_id"]))
+	_scene.visible = true
+	_water.visible = false
+	return _scene
+
+
+## Before the first fish the title offers fishing, today's water, the walk
+## and the year; the map and the rest come in once a fish is in the log
 ## (2026-12-12: fewer choices for a newcomer).
-## An odd key out spans its own row: no cell of the grid stays empty.
-func _fill_rows() -> void:
-	var last := _keys.get_child(_keys.get_child_count() - 1)
-	if last != _grid:
-		_keys.remove_child(last)
-		_grid.add_child(last)
-	var shown := _grid.get_children().filter(func(k: Button) -> bool: return k.visible)
-	if shown.size() % 2 == 1:
-		_grid.remove_child(shown[-1])
-		_keys.add_child(shown[-1])
-
-
 func _show_newcomer_keys() -> void:
 	var newcomer := (Profile.save.get("log", {}) as Dictionary).is_empty()
 	_map_button.visible = not newcomer
@@ -789,8 +808,6 @@ func _show_newcomer_keys() -> void:
 	_hut.visible = not newcomer
 	_show_story_key(not newcomer)
 	_show_keep_key()
-	if _grid != null:
-		_fill_rows()
 
 
 ## The weekly tasks done this week (for announcing new ones after a trip).
@@ -852,6 +869,9 @@ static func asks_language(save: Dictionary) -> bool:
 ## The question over the title's picture, its words and keys away till then.
 func _ask_language() -> void:
 	_show_words(false)
+	$Column.visible = true
+	for c: Control in $Column.get_children():
+		c.visible = c == _mark.get_parent()   # only the game's name
 	var picker := LanguagePicker.new()
 	picker.picked.connect(func(code: String) -> void:
 		SaveGame.set_setting(Profile.save, "language", code)
@@ -886,22 +906,40 @@ func _home() -> Dictionary:
 func _apply_home() -> void:
 	var k := Db.constants()
 	var home := _home()
-	_fishing.text = tr(String(home["fish_key"]))
-	_walk.text = tr(String(home["walk_key"]))
+	if _primary == _fishing:
+		_fishing.text = tr(String(home["fish_key"]))
+		_fishing.add_theme_font_size_override("font_size", UiTheme.fit_size(_fishing.text, 384.0, 30))
 	_scene.look = String(home["look"])
-	show_sky(_scene, String(home["spot_id"]))
+	_water.look = String(home["look"])
+	show_sky(_water, String(home["spot_id"]))
+	_fish_of_now(_water.slot, _water.weather)
 	_ink_for_sky()
-	_home_key.text = tr("HOME_KEY") % tr(String(home["name_key"]))
+	_home_key.text = tr(String(home["name_key"]))
 	var events := CalendarEvents.current(Db.database(), k, home["events"], Time.get_date_dict_from_system())
 	_event_key.visible = not events.is_empty()
 	if events.is_empty():
 		return
 	var e: Dictionary = events[0]
-	_event_key.text = event_text(e)
 	_event_key.disabled = String(e["kind"]) == "closed"
-	if not _event_key.disabled:
-		_event_key.text += "  ›"   # it goes there
+	_say_news(event_text(e) + ("" if _event_key.disabled else "  ›"))   # it goes there
 	_event_key.set_meta("spot_id", String(e["spot_id"]))
+
+
+## The week's news on its key: long news takes two lines, not more width, and
+## breaks before its last part.
+func _say_news(words: String) -> void:
+	var wide := _news_width(words)
+	if wide > NEWS_WIDE and words.contains(" · "):
+		var at := words.rfind(" · ")
+		words = words.left(at) + "\n" + words.substr(at + 3)
+		wide = maxf(_news_width(words.get_slice("\n", 0)), _news_width(words.get_slice("\n", 1)))
+	_event_key.text = words
+	_event_key.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wide > NEWS_WIDE else TextServer.AUTOWRAP_OFF
+	_event_key.custom_minimum_size = Vector2(minf(wide, NEWS_WIDE), 68.0 if words.contains("\n") or wide > NEWS_WIDE else UiTheme.LEAST_KEY)
+
+
+func _news_width(line: String) -> float:
+	return ThemeDB.fallback_font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x + 34.0
 
 
 ## Another home shore: a card per home with its skyline, the current one
@@ -988,8 +1026,7 @@ func _home_card(home: Dictionary, suggested: bool, chosen: Callable) -> Button:
 ## The opening over the title's picture (OpeningView); Skip or the last page
 ## goes to the rail.
 func _play_intro(home: Dictionary, then: Callable) -> void:
-	_show_words(false)
-	var opening := OpeningView.new(home, _scene)
+	var opening := OpeningView.new(home, _show_shore())
 	add_child(opening)
 	opening.ended.connect(func() -> void:
 		opening.queue_free()
@@ -1034,8 +1071,7 @@ func _open_story() -> void:
 ## The end (EndingView) at dawn; the first time it is kept, and the thanks
 ## follow. save: the game's own, or one made up to look at it (debug).
 func _play_ending(home: Dictionary, save: Dictionary) -> void:
-	_show_words(false)
-	_scene.set_sky("dawn", "clear")
+	_show_shore().set_sky("dawn", "clear")
 	var ending := EndingView.new(home, _scene, save)
 	add_child(ending)
 	ending.ended.connect(func() -> void:
@@ -1161,17 +1197,3 @@ func privacy_card() -> PanelContainer:
 	body.add_theme_font_size_override("font_size", 22)
 	box.add_child(body)
 	return panel
-
-
-## A dark curtain over everything, fading in. (A place name on it drew in
-## the desktop build but not in the web build, 2026-12-13; the fishing view
-## names the place in its status line.)
-func _curtain() -> Control:
-	var c := ColorRect.new()
-	c.color = Color(0.06, 0.1, 0.14)
-	c.mouse_filter = Control.MOUSE_FILTER_STOP
-	c.modulate.a = 0.0
-	add_child(c)
-	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	create_tween().tween_property(c, "modulate:a", 1.0, 0.25)
-	return c

@@ -36,11 +36,6 @@ grow_horizontal = 2
 grow_vertical = 2
 alignment = 1
 
-[node name="Title" type="Label" parent="Column"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 72
-horizontal_alignment = 1
-
 [node name="Note" type="Label" parent="Column"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
