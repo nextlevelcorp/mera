@@ -6,7 +6,7 @@ Scope: a free, unfinished build on GitHub Pages and itch.io, later CrazyGames. S
 
 ## In short
 
-Nothing found forbids a free preview on itch.io. Three things were put right in the game and its texts, and four stay open: the platforms' own terms still have to be read in full, the name has to be searched in the official registers, the new Turkish law on digital games needs a lawyer's word, and the notices need the name of who is responsible.
+Nothing found forbids a free preview on itch.io. CrazyGames is another matter: its developer terms put a risk without an upper limit on the owner, so a lawyer reads them before anybody accepts. Three things were put right in the game and its texts, and four stay open: itch.io's own terms still have to be read in full by the owner, the name has to be searched in the official registers, the new Turkish law on digital games needs a lawyer's word, and the notices need the name of who is responsible.
 
 ## What was put right
 
@@ -28,14 +28,35 @@ Nothing found forbids a free preview on itch.io. Three things were put right in 
 
 ## The platforms
 
-Their pages could not be opened from the build session, so this rests on search extracts. **The owner reads the terms before accepting them**, and the table is what to look for.
+GitHub's and CrazyGames' pages were read in full on 2026-12-25. itch.io turns automatic readers away, so that part rests on search extracts, some of them old. **The owner reads the terms before accepting them.**
 
 | Platform | What was found | What it means for Mera |
 | --- | --- | --- |
-| GitHub Pages | Soft limit of 100 GB a month; not meant for running an online business | Fine for a preview: about 2,700 first visits a month. Do not sell from it. itch.io takes the load off |
+| GitHub Pages | Meant as a showcase for personal and organizational projects; soft limit of 100 GB a month; not allowed for running an online business or a shop, though a donation button is | Fine for a preview: about 2,700 first visits a month. Do not sell from it. itch.io takes the load off |
 | itch.io | A form asks whether the project holds results of generative AI, also when edited by hand | Answer yes, as in `founder/launch/itch.md`. A false answer is the likeliest way to lose the page |
+| itch.io | The publisher is over 18 or has a parent's consent, owns or may use everything uploaded, keeps the rights and gives itch.io a non-exclusive licence that ends soon after the game is taken down. A player who has downloaded it may keep it | Nothing here stands against Mera's plan. Look for the clause on damages to third parties when reading |
 | itch.io | Hosts the game inside its own page and counts views and plays | Its privacy policy covers its page, not ours. Our description says what the game itself keeps |
-| CrazyGames | A developer agreement with a review; ads are theirs, 50 MB in all without their SDK | Read three clauses before signing: exclusivity and its length, whether they may show ads around or inside the game ("no ads" is one of our promises), and who may change or keep the build after a removal |
+| CrazyGames | See the next section | Not now. itch.io first |
+
+### CrazyGames' developer terms, clause by clause
+
+Developer Portal Terms and Conditions of 18 August 2025, with Maxflow BV, Belgium. Accepted by a click at registration.
+
+| Clause | What it says | Weight for Mera |
+| --- | --- | --- |
+| 7.4, 7.7 | The developer pays all damages and lawyers' costs of any claim, anywhere in the world, that the game infringes somebody's rights. There is no upper limit. CrazyGames' own liability is at most what it paid in the last twelve months (7.5), which is nothing for a game without ads | **High.** For a private person this is the clause that matters. Ask the lawyer whether to sign as a person at all |
+| 7.1 f, g | The developer warrants that they own all rights in the game or have acquired what is needed, and that it is original work by the developer or by people who assigned it | **High.** Mera's code is written with an AI assistant, and some models, textures and sounds are other people's under CC0 or CC BY. Whether this can be warranted as written is a question for the lawyer |
+| 9.1, 5.3, and the documentation | There are no ads in the first ("basic") launch. CrazyGames alone decides on the full launch, the developer may not hold it back without reason, and a full launch needs their SDK. No page read says that ads inside the game are compulsory then; without them the developer is not paid. Whether they show ads of their own around the game is not said | Medium. The SDK is a new dependency and a script from their servers. Ask them in writing whether a game without ads may have a full launch, as the title promises "no ads" |
+| 4.6 a | Every update reaches CrazyGames no later than anybody else | Medium. Each merge goes live on GitHub Pages at once, so every one would have to go there too |
+| 10.2 b and the gameplay requirements | No promotion of other sites, and no link that leads to a playable web version | Medium. The catch card and "Challenge a friend" carry our page's address; a build for CrazyGames has to leave them out |
+| 9.1, 9.2 | One year from the full launch, then renewed each year unless ended in writing a month before. With the SDK inside, they may keep the game up for one more year | Medium. Put the date in a calendar |
+| 3.1, 5.5 | Not exclusive. Two months of exclusivity against other browser portals is a choice, for half as much pay again | Low. Do not choose it; it would close itch.io |
+| 3.4 | They may use the game in their marketing without asking | Low |
+| 3.8 | No software under terms that would bind them, such as the GPL | Fine: Godot is under the MIT licence |
+| Documentation | PEGI 12; good English; readable at 800 x 450; 50 MB in all without the SDK | The size does not fit: Mera is 72 MB |
+| 11.6, 11.7 | Belgian law, courts of Antwerp | Usual, but far away |
+
+**Recommendation:** do not submit until the lawyer has answered questions 11 and 12 of `open_items.md` and CrazyGames has said whether a game without ads may have a full launch.
 
 ## Türkiye's law on digital games
 
@@ -54,7 +75,8 @@ These are added to section 5 of `open_items.md`:
 1. Does a person who serves only their own free game from their own page count as a "game platform" under Law no. 5651 as amended by Law no. 7578? If yes, what is owed today, before the regulation is out?
 2. Is an age rating needed for a free browser game, and which one should be sought (IARC's is free, but reached through the stores)?
 3. The name: a search of web sources found no game called "Mera", but "Moka Mera" (EU trade mark no. 018142691, classes 9 and 41, educational games) is near. Is a search in TÜRKPATENT and EUIPO enough before a free preview, or should the name be filed first?
-4. Who is the controller while the game processes nothing itself? The full notices stay drafts until that name, an address and an e-mail are there.
+4. CrazyGames: should a private person accept a duty to pay without an upper limit (7.4), and can code written with an AI assistant, with CC0 and CC BY material, be warranted as clause 7.1 f and g asks?
+5. Who is the controller while the game processes nothing itself? The full notices stay drafts until that name, an address and an e-mail are there.
 
 ## What only the owner can do
 
@@ -67,5 +89,7 @@ These are added to section 5 of `open_items.md`:
 
 - Law no. 7578, articles 21 to 23 and 27: https://www.resmigazete.gov.tr/eskiler/2026/05/20260501-1.htm (read 2026-12-25). Commentary: https://www.erdem-erdem.av.tr/bilgi-bankasi/5651-sayili-kanun-kapsaminda-oyun-sirketlerine-getirilen-yeni-yukumlulukler and https://www.mondaq.com/turkey/gaming/1802102/turkey-digital-game-regulation (search extracts).
 - Pictures of works in public places, by country: https://meta.wikimedia.org/wiki/EU_policy/Studies/FoP2/ , https://epthinktank.eu/2016/07/21/freedom-of-panorama/ and https://legalblogs.wolterskluwer.com/copyright-blog/freedom-of-panorama-what-copyright-for-public-art-and-architectural-works/ (search extracts; they disagree on Spain and France, which is one more reason to leave the statue out).
-- GitHub Pages limits: https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits . itch.io: https://itch.io/docs/creators/html5 and https://itch.io/docs/creators/quality-guidelines#ai-disclosure . CrazyGames: https://docs.crazygames.com/requirements/technical/ (search extracts).
+- GitHub Pages (read 2026-12-25): https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits and https://docs.github.com/en/site-policy/github-terms/github-terms-for-additional-products-and-features
+- CrazyGames (read 2026-12-25): https://files.crazygames.com/documents/developer_terms_20250818.pdf , https://docs.crazygames.com/requirements/intro/ , https://docs.crazygames.com/requirements/technical/ , https://docs.crazygames.com/requirements/gameplay/ , https://docs.crazygames.com/requirements/ads/ and https://docs.crazygames.com/faq/
+- itch.io (search extracts only): https://itch.io/docs/legal/terms , https://itch.io/docs/creators/html5 and https://itch.io/docs/creators/quality-guidelines#ai-disclosure
 - Trade marks: web aggregators only, not a register.
