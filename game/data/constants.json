@@ -236,8 +236,8 @@
   "CHALLENGE_CASTS": 10,
   "DAILY_SPOTS": ["galata_bridge", "sarayburnu", "moda", "sesimbra_port"],
   "HOMES": [
-   {"id": "istanbul", "spot_id": "galata_bridge", "area_id": "galata_bridge", "look": "istanbul", "languages": ["tr"], "events": ["galata_bridge", "sarayburnu", "moda"], "name_key": "HOME_ISTANBUL", "blurb_key": "HOME_ISTANBUL_BLURB", "fish_key": "FISH_OPEN", "walk_key": "MAIN_WALK", "intro": ["INTRO_1", "INTRO_2", "INTRO_3"]},
-   {"id": "sesimbra", "spot_id": "sesimbra_port", "area_id": "sesimbra_port", "look": "sesimbra", "languages": ["pt"], "events": ["sesimbra_port", "cascais_bay", "lagos_pier"], "name_key": "HOME_SESIMBRA", "blurb_key": "HOME_SESIMBRA_BLURB", "fish_key": "FISH_OPEN_SESIMBRA", "walk_key": "MAIN_WALK_SESIMBRA", "intro": ["INTRO_SESIMBRA_1", "INTRO_SESIMBRA_2", "INTRO_3"]}
+   {"id": "istanbul", "spot_id": "galata_bridge", "area_id": "galata_bridge", "look": "istanbul", "languages": ["tr"], "events": ["galata_bridge", "sarayburnu", "moda"], "name_key": "HOME_ISTANBUL", "blurb_key": "HOME_ISTANBUL_BLURB", "fish_key": "FISH_OPEN", "walk_key": "MAIN_WALK", "intro": ["INTRO_1", "INTRO_2", "INTRO_3"], "story": {"legend": "galata_sultan", "key": "STORY_HASAN", "ask": "STORY_HASAN_ASK", "wait": "STORY_HASAN_WAIT", "pages": ["STORY_HASAN_1", "STORY_HASAN_2", "STORY_3", "STORY_4"]}},
+   {"id": "sesimbra", "spot_id": "sesimbra_port", "area_id": "sesimbra_port", "look": "sesimbra", "languages": ["pt"], "events": ["sesimbra_port", "cascais_bay", "lagos_pier"], "name_key": "HOME_SESIMBRA", "blurb_key": "HOME_SESIMBRA_BLURB", "fish_key": "FISH_OPEN_SESIMBRA", "walk_key": "MAIN_WALK_SESIMBRA", "intro": ["INTRO_SESIMBRA_1", "INTRO_SESIMBRA_2", "INTRO_3"], "story": {"legend": "sesimbra_master", "key": "STORY_JOAO", "ask": "STORY_JOAO_ASK", "wait": "STORY_JOAO_WAIT", "pages": ["STORY_JOAO_1", "STORY_JOAO_2", "STORY_3", "STORY_4"]}}
   ],
   "DAILY_RIG": "capari",
   "DAILY_SLOT_HOURS": {"dawn": 7, "day": 13, "evening": 18, "night": 22},
@@ -294,6 +294,7 @@
   "UNHOOK_BITE_S": 3.0,
   "UNHOOK_FUMBLE_S": 1.2,
   "LEGEND_HERE_SHARE": 0.67,
+  "STORY_SHORES": 4,
   "LEGEND_OUT_M": 6.0,
   "LEGEND_TAKE_S": 45.0,
   "LEGEND_TAKES": 2,

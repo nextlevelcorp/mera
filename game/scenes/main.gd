@@ -22,7 +22,14 @@ const CREDITS := [
 	["CREDITS_TEXTURES", "Poly Haven"],
 	["CREDITS_CHARACTERS", "MakeHuman (makehumancommunity.org)"],
 	["CREDITS_DATA", "WoRMS, GBIF"],
+	["CREDITS_MAPS", "Natural Earth, NASA SRTM"],
+	["CREDITS_ENGINE", "Godot Engine"],
 ]
+## What CC BY asks to be told in full: the title, the author, where it is
+## from and the licence (docs/reference_docs.md).
+const ATTRIBUTIONS := """"Crickets" by dklon, https://opengameart.org/content/crickets, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/); cut, filtered and levelled.
+"Flap, Splat, Poo (Yo Frankie!)" by the Blender Foundation, https://opengameart.org/content/flap-splat-poo-yo-frankie, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/); cut and levelled.
+Species names: World Register of Marine Species (WoRMS), https://www.marinespecies.org, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)."""
 var _music: Music
 var _credits_key: Button
 var _quiet_keys: Array[Button] = []   ## home, settings, thanks: words on the picture itself
@@ -38,6 +45,7 @@ var _hut: Button
 var _streak_chip: Label   # the days fished in a row, top left
 var _event_key: Button   # this week on the water (CalendarEvents), when there is news
 var _home_key: Button   # the shore the title starts from (Homes), to change it
+var _story_key: Button   # the old hand's three things, and the end (Story)
 var _update_key: Button   # a newer version is waiting: the player chooses when to reload
 ## The save the title reads and writes (the screens open the same one); ""
 ## keeps it in memory (tests).
@@ -75,6 +83,13 @@ func _ready() -> void:
 	_update_key.pressed.connect(func() -> void: JavaScriptBridge.pwa_update())
 	$Column.add_child(_update_key)
 	$Column.move_child(_update_key, _promise.get_index() + 1)
+	_story_key = Button.new()
+	_story_key.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_story_key.custom_minimum_size.y = UiTheme.LEAST_KEY
+	_story_key.add_theme_font_size_override("font_size", 22)
+	_story_key.pressed.connect(_open_story)
+	$Column.add_child(_story_key)
+	$Column.move_child(_story_key, _note.get_index() + 1)
 	if OS.has_feature("web"):
 		JavaScriptBridge.pwa_update_available.connect(_on_pwa_update)
 		_on_pwa_update()
@@ -321,6 +336,16 @@ func _add_debug_keys() -> void:
 	key.add_theme_font_size_override("font_size", 20)
 	_debug_keys.add_child(key)
 	_debug_keys.add_child(opening)
+	var ending := Button.new()
+	ending.text = "Debug: ending"
+	ending.add_theme_font_size_override("font_size", 20)
+	ending.pressed.connect(func() -> void:   # a made-up save: the player's own is left alone
+		var made := Profile.save.duplicate(true)
+		for l: Dictionary in Db.legends():
+			if not Legends.is_caught(made, l["id"]):
+				Legends.land(made, l, 4.0, "2026-12-24")
+		_play_ending(_home(), made))
+	_debug_keys.add_child(ending)
 	var state := {"i": 0}
 	key.pressed.connect(func() -> void:
 		var slots: Array = TitleScene.SLOTS.keys()
@@ -671,6 +696,8 @@ func _show_words(on: bool) -> void:
 	_version.visible = on
 	if _debug_keys != null:
 		_debug_keys.visible = on
+	if on:
+		_show_story_key(not (Profile.save.get("log", {}) as Dictionary).is_empty())
 
 
 ## The title's column and background are canvas items and would cover a 3D scene.
@@ -708,6 +735,7 @@ func _show_newcomer_keys() -> void:
 	_map_button.visible = not newcomer
 	_almanac.visible = not newcomer
 	_hut.visible = not newcomer
+	_show_story_key(not newcomer)
 	if _grid != null:
 		_fill_rows()
 
@@ -923,11 +951,104 @@ func _play_intro(home: Dictionary, then: Callable) -> void:
 	opening.show_page(0)
 
 
+## The old hand's three things (Story) under the name: how many are done, or
+## that they wait to be told of it.
+func _show_story_key(on: bool) -> void:
+	_story_key.visible = on
+	if not on:
+		return
+	var k := Db.constants()
+	var story: Dictionary = Story.home_of(Profile.save, k)["story"]
+	var waits := Story.is_ready(Profile.save, k) and not Story.is_told(Profile.save)
+	_story_key.text = tr(story["wait"]) if waits else "%s · %d / 3" % [tr(story["key"]), 3 if Story.is_told(Profile.save) else Story.done_count(Profile.save, k)]
+	_story_key.add_theme_stylebox_override("normal", UiTheme.chip_box(UiTheme.APRICOT if waits else UiTheme.PEARL))
+
+
+func _open_story() -> void:
+	if Story.is_ready(Profile.save, Db.constants()) or Story.is_told(Profile.save):
+		_play_ending(Story.home_of(Profile.save, Db.constants()), Profile.save)
+		return
+	_show_words(false)
+	var road := RoadCard.new(_home(), Profile.save)
+	road.closed.connect(func() -> void:
+		road.queue_free()
+		_show_title(true))
+	var ways := {"year": _open_year, "shores": _open_map, "own": _start_walk}
+	road.go.connect(func(step: String) -> void:
+		road.queue_free()
+		(ways[step] as Callable).call())
+	add_child(road)
+
+
+## The end (EndingView) at dawn; the first time it is kept, and the thanks
+## follow. save: the game's own, or one made up to look at it (debug).
+func _play_ending(home: Dictionary, save: Dictionary) -> void:
+	_show_words(false)
+	_scene.set_sky("dawn", "clear")
+	var ending := EndingView.new(home, _scene, save)
+	add_child(ending)
+	ending.ended.connect(func() -> void:
+		ending.queue_free()
+		var first := is_same(save, Profile.save) and not Story.is_told(save)
+		if first:
+			Profile.tell_story()
+		_show_title(true)
+		if first:
+			_open_credits())
+	ending.show_page(0)
+
+
 ## Who made the music, sounds and textures (docs/reference_docs.md).
+func credits_text() -> String:
+	var lines: Array[String] = []
+	for c: Array in CREDITS:
+		lines.append(tr(c[0]) % c[1])
+	return "\n\n".join(lines)
+
+
+## The licence texts the game has to carry: what CC BY asks for, the
+## engine's, and those of the libraries and fonts it is built from.
+func licence_text() -> String:
+	var parts: Array[String] = [ATTRIBUTIONS, "Godot Engine\n\n" + Engine.get_license_text()]
+	for c: Dictionary in Engine.get_copyright_info():
+		var lines: Array[String] = [String(c["name"])]
+		for p: Dictionary in c["parts"]:
+			for owner_line: String in p["copyright"]:
+				lines.append("© " + owner_line)
+			lines.append(String(p["license"]))
+		parts.append("\n".join(lines))
+	var full := Engine.get_license_info()
+	for id: String in full:
+		parts.append(id + "\n\n" + String(full[id]))
+	return "\n\n".join(parts)
+
+
+func _open_licences() -> void:
+	var panel := PanelContainer.new()
+	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 30)
+	var box := VBoxContainer.new()
+	panel.add_child(box)
+	var head := Label.new()
+	head.text = tr("CREDITS_LICENCES")
+	head.add_theme_font_size_override("font_size", 30)
+	box.add_child(UiTheme.header(head, panel.queue_free))
+	var text := RichTextLabel.new()
+	text.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	text.add_theme_font_size_override("normal_font_size", 20)
+	text.add_theme_color_override("default_color", UiTheme.INK)
+	text.text = licence_text()
+	box.add_child(text)
+	add_child(panel)
+
+
 func _open_credits() -> void:
+	add_child(credits_card())
+
+
+func credits_card() -> PanelContainer:
 	var panel := PanelContainer.new()
 	panel.set_anchors_preset(Control.PRESET_CENTER)
-	panel.custom_minimum_size = Vector2(760, 0)
+	panel.custom_minimum_size = Vector2(1080, 0)
 	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
 	var box := VBoxContainer.new()
@@ -938,14 +1059,23 @@ func _open_credits() -> void:
 	head.add_theme_font_size_override("font_size", 30)
 	box.add_child(UiTheme.header(head, panel.queue_free))
 	var body := Label.new()
-	var lines: Array[String] = []
-	for c: Array in CREDITS:
-		lines.append(tr(c[0]) % c[1])
-	body.text = "\n\n".join(lines)
+	body.text = credits_text()
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.custom_minimum_size.x = 1040.0
 	body.add_theme_font_size_override("font_size", 20)
-	box.add_child(body)
-	add_child(panel)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(1064, 440)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.add_child(body)
+	box.add_child(scroll)
+	var licences := Button.new()
+	licences.text = tr("CREDITS_LICENCES")
+	licences.custom_minimum_size.y = UiTheme.LEAST_KEY
+	licences.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	licences.add_theme_font_size_override("font_size", 20)
+	licences.pressed.connect(_open_licences)
+	box.add_child(licences)
+	return panel
 
 
 ## A dark curtain over everything, fading in. (A place name on it drew in

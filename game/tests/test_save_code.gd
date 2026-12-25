@@ -110,7 +110,7 @@ func test_the_sheet_fits_the_screen_in_every_language() -> void:
 		sheet.offer(SaveCode.encode(_played()))
 		for asked: bool in [true, false]:
 			sheet.show_question(asked)
-			var least := sheet.get_combined_minimum_size()
+			var least := await room_of(sheet)
 			assert_true(least.x <= 1240.0 and least.y <= 700.0, "%s, asked %s: %s" % [locale, asked, least])
 		sheet.free()
 	TranslationServer.set_locale("en")

@@ -377,6 +377,8 @@ func resume(result: Dictionary, earned: Array = [], up: Dictionary = {}) -> void
 					text += "\n" + tr("WEEK_DONE") % tr(t["title_key"])
 		else:
 			text += "\n" + tr("BADGE_EARNED") % BadgeTile.title(_goal(id))
+			if id == Story.ID:
+				text += "\n" + tr(Homes.chosen(Profile.save, Db.constants())["story"]["wait"])
 	for entry: Dictionary in up.get("quests", []):
 		text += "\n" + TalkPanel.done_text(entry)
 	var day: Dictionary = up.get("day", {})

@@ -104,6 +104,14 @@ static func finish_lesson(month: int) -> Dictionary:
 	return up
 
 
+## The story's end told (Story): kept, and paid as a quest is.
+static func tell_story() -> void:
+	var from := level()
+	Story.tell(save)
+	pay_levels(from)
+	flush()
+
+
 ## A finished fishing session goes into the save and is written, with the
 ## rewards of any level it reached. from_level and parts_before: the level
 ## and experience when the trip began (the trip already saved some of its

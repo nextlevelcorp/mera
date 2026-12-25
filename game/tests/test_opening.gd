@@ -84,8 +84,8 @@ func test_the_words_fit_in_every_language() -> void:
 			var o := _opening(h)
 			for i in OpeningView.SHOTS.size():
 				o.show_page(i)
-				var need := o.card.get_combined_minimum_size()
-				var over := o.places.get_combined_minimum_size() if o.places.visible else Vector2.ZERO
+				var need := await room_of(o.card)
+				var over := await room_of(o.places) if o.places.visible else Vector2.ZERO
 				assert_true(need.x <= 1240.0 and over.x <= 1240.0, "%s %s page %d: %s and %s wide" % [lang, h["id"], i + 1, need.x, over.x])
 				assert_true(need.y + over.y + 60.0 <= 720.0, "%s %s page %d: %s high" % [lang, h["id"], i + 1, need.y + over.y])
 				assert_true(o.words.text.length() > 10 and not o.words.text.begins_with("INTRO"), "%s %s page %d is told" % [lang, h["id"], i + 1])

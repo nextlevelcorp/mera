@@ -97,7 +97,7 @@ func test_the_picker_offers_all_and_marks_the_one_worn() -> void:
 		assert_true(card.custom_minimum_size.y >= UiTheme.LEAST_KEY, "a finger finds it")
 	(picker.cards["female-h"] as Button).pressed.emit()
 	assert_eq(picked, ["female-h"] as Array[String], "a tap says who")
-	var size := picker.panel.get_combined_minimum_size()
+	var size := await room_of(picker.panel)
 	assert_true(size.x <= 1280.0 and size.y <= 720.0, "it fits the screen: %s" % size)
 	picker.free()
 

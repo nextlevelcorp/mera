@@ -12,8 +12,8 @@ signal ended
 ## point in the middle (TitleScene.nearer, focus).
 const SHOTS: Array[Dictionary] = [
 	{"nearer": 1.5, "focus": Vector2(0.64, 0.46)},
-	{"nearer": 2.0, "focus": Vector2(0.37, 0.56)},
-	{"nearer": 1.0, "focus": Vector2(0.38, 0.5)},
+	{"nearer": 2.0, "focus": Vector2(0.37, 0.56), "shows": "lure"},
+	{"nearer": 1.0, "focus": Vector2(0.38, 0.5), "shows": "places"},
 ]
 const MOVE_S := 1.6
 const WORDS_W := 700.0
@@ -39,9 +39,35 @@ var _move: Tween
 
 func _init(home: Dictionary, a_scene: TitleScene) -> void:
 	scene = a_scene
-	_pages = home["intro"]
+	_pages = _story_of(home)
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	_lay_places(home)
+	places.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	places.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	places.offset_top = 150.0
+	places.add_theme_constant_override("separation", int(GAP))
+	places.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(places)
+	_lay_card()
+
+
+## The pages' texts, and where the picture stands on each (EndingView has
+## its own).
+func _story_of(home: Dictionary) -> Array:
+	return home["intro"]
+
+
+func _shots() -> Array[Dictionary]:
+	return SHOTS
+
+
+func _go_word() -> String:
+	return tr("INTRO_GO")
+
+
+## A shore of every country, the home first.
+func _lay_places(home: Dictionary) -> void:
 	var countries := MapModel.countries(Db.database()).filter(func(c: Dictionary) -> bool: return not (c["spots"] as Array).is_empty())
 	var tile := TILE * minf(1.0, (ROW_W - GAP * (countries.size() - 1)) / (TILE.x * countries.size()))
 	for c: Dictionary in countries:
@@ -53,13 +79,6 @@ func _init(home: Dictionary, a_scene: TitleScene) -> void:
 		else:
 			shores.append(ids[0])
 			places.add_child(_tile(ids[0], MapScreen.country_name(c), tile))
-	places.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	places.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	places.offset_top = 150.0
-	places.add_theme_constant_override("separation", int(GAP))
-	places.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(places)
-	_lay_card()
 
 
 ## At the bottom: the rig on the page that lends it, the words, and under
@@ -108,8 +127,8 @@ func _lay_card() -> void:
 	keys.add_child(next)
 
 
-## A shore with its country's name under it.
-func _tile(spot_id: String, country: String, px: Vector2) -> Control:
+## A shore with a name under it.
+func _tile(spot_id: String, under: String, px: Vector2) -> Control:
 	var tile := VBoxContainer.new()
 	tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tile.add_theme_constant_override("separation", 8)
@@ -124,8 +143,8 @@ func _tile(spot_id: String, country: String, px: Vector2) -> Control:
 	picture.material = round_off
 	tile.add_child(picture)
 	var place := Label.new()
-	place.text = country
-	place.add_theme_font_size_override("font_size", 21)
+	place.text = under
+	place.add_theme_font_size_override("font_size", UiTheme.LEAST)
 	tile.add_child(UiTheme.chip(place))
 	return tile
 
@@ -134,11 +153,11 @@ func show_page(i: int) -> void:
 	_page = i
 	words.text = tr(String(_pages[i]))
 	words.size.x = WORDS_W
-	next.text = tr("INTRO_GO") if i == _pages.size() - 1 else tr("INTRO_NEXT")
-	lure.visible = i == 1
-	places.visible = i == SHOTS.size() - 1
+	next.text = _go_word() if i == _pages.size() - 1 else tr("INTRO_NEXT")
+	var shot := _shots()[i]
+	lure.visible = shot.get("shows", "") == "lure"
+	places.visible = shot.get("shows", "") == "places"
 	_dots.queue_redraw()
-	var shot := SHOTS[i]
 	if _move != null:
 		_move.kill()
 	if calm or not is_inside_tree():
