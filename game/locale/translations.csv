@@ -285,18 +285,17 @@ BAIT_RESULT_FAIR,it will do,idare eder,pasable,serve
 BAIT_RESULT_POOR,"badly, it may come off","kötü, düşebilir","mal, puede soltarse","mal, pode soltar-se"
 BAIT_FLEW_OFF,The bait flew off the hook,Yem iğneden uçtu,El cebo salió volando del anzuelo,O isco voou do anzol
 BAIT_STOLEN,The fish stole the bait,Balık yemi çaldı,El pez robó el cebo,O peixe roubou o isco
-BAIT_STEP_LIVE_HOLD,Hold the fish still with your thumb,Balığı başparmağınla sabit tut,Sujeta el pez quieto con el pulgar,Segura o peixe quieto com o polegar
-BAIT_STEP_LIVE_HOOK,"Hook it just behind the back fin, not into the spine","Sırt yüzgecinin hemen arkasından tak, omurgaya değil","Engánchalo tras la aleta dorsal, no en la espina","Espeta-o atrás da barbatana dorsal, sem tocar na espinha"
-BAIT_STEP_SHRIMP_PEEL,Swipe the shell off the tail,Kuyruktaki kabuğu sıyır,Quita la cáscara de la cola,Desliza para tirar a casca da cauda
-BAIT_STEP_SHRIMP_THREAD,Thread the hook from the tail along the body,İğneyi kuyruktan gövde boyunca geçir,Ensarta el anzuelo desde la cola por el cuerpo,Enfia o anzol pela cauda ao longo do corpo
-BAIT_STEP_SHRIMP_HIDE,Bring the point out and hide it,Ucu çıkar ve gizle,Saca la punta y escóndela,Tira a ponta para fora e esconde-a
-BAIT_STEP_SOFT_LINE_UP,Push the point into the nose,Ucu burnundan sok,Clava la punta en el morro,Espeta a ponta no nariz
-BAIT_STEP_SOFT_THREAD,Thread it straight along the body,Gövde boyunca düz geçir,Ensártalo recto por el cuerpo,Enfia-o direito ao longo do corpo
-BAIT_STEP_SOFT_STRAIGHT,Bring the point out on top,Ucu üstten çıkar,Saca la punta por arriba,Tira a ponta por cima
-BAIT_STEP_SNAP_OPEN,Open the snap,Klipsi aç,Abre el imperdible,Abre o snap
-BAIT_STEP_SNAP_CLIP,Clip the snap to the lure's eye,Klipsi yemin halkasına tak,Engancha el imperdible a la anilla,Prende o snap ao olhal da amostra
-BAIT_STEP_SABIKI_UNWIND,Unwind the tangled feathers,Dolaşmış tüyleri çöz,Desenreda las plumas,Desenrola as penas emaranhadas
-BAIT_STEP_SABIKI_WEIGHT,Clip the weight to the end,Kurşunu uca tak,Engancha el plomo al final,Prende o chumbo na ponta
+BAIT_STEP_LIVE_HOLD,Press and hold: keep the fish still until it calms down,Basılı tut: balık sakinleşene kadar elini oynatma,Mantén pulsado: sujeta el pez hasta que se calme,Mantém premido: segura o peixe até acalmar
+BAIT_STEP_LIVE_HOOK,"Take the hook through its back behind the fin. Above the spine, so it swims on","İğneyi sırtından, yüzgecin arkasından geçir. Omurganın üstünden, balık yüzmeyi sürdürsün","Pasa el anzuelo por el lomo, tras la aleta. Sobre la espina, para que siga nadando","Passa o anzol pelo dorso, atrás da barbatana. Acima da espinha, para continuar a nadar"
+BAIT_STEP_SHRIMP_PEEL,Pull the shell off its tail,Kuyruğundaki kabuğu çekip çıkar,Quita la cáscara de la cola,Tira a casca da cauda
+BAIT_STEP_SHRIMP_THREAD,"Push the shrimp round the hook, tail first, up to the arrow. Slowly, or it tears","Karidesi kuyruğundan iğneye geçir, oka kadar it. Yavaş, yoksa yırtılır","Mete la gamba en el anzuelo por la cola, hasta la flecha. Despacio o se rompe","Enfia o camarão no anzol pela cauda, até à seta. Devagar, senão rasga-se"
+BAIT_STEP_SHRIMP_HIDE,Fold the rest aside so the point stays free,"Kalanını yana al, iğnenin ucu açıkta kalsın",Aparta el resto para que la punta quede libre,Afasta o resto para a ponta ficar livre
+BAIT_STEP_SOFT_THREAD,"Push the body round the hook up to the lead head, no further","Gövdeyi iğneye geçir, kurşun başa dayanana kadar it","Mete el cuerpo en el anzuelo hasta la cabeza de plomo, no más","Enfia o corpo no anzol até à cabeça de chumbo, não mais"
+BAIT_STEP_SOFT_STRAIGHT,Swing the tail down: the point comes out of its back and it hangs straight,"Kuyruğu aşağı indir: uç sırtından çıkar, yem düz durur",Baja la cola: la punta sale por el lomo y queda recto,Baixa a cauda: a ponta sai pelo dorso e fica direito
+BAIT_STEP_SNAP_OPEN,Pull the snap open,Klipsi çekip aç,Abre el imperdible,Abre o snap
+BAIT_STEP_SNAP_CLIP,Bring the lure's ring onto the snap,Yemin halkasını klipse geçir,Lleva la anilla del señuelo al imperdible,Leva o olhal da amostra ao snap
+BAIT_STEP_SABIKI_UNWIND,Pull the end: the feathered hooks come off their card,Ucundan çek: tüylü iğneler karttan çıksın,Tira del extremo: los anzuelos con plumas salen del cartón,Puxa a ponta: os anzóis com penas saem do cartão
+BAIT_STEP_SABIKI_WEIGHT,Hang the lead on the end: it takes the hooks down,Kurşunu uca tak: iğneleri dibe o indirir,Cuelga el plomo en el extremo: lleva los anzuelos al fondo,Prende o chumbo na ponta: leva os anzóis para o fundo
 DBG_NEXT_SHOP,Next shop,Sonraki dükkân,Siguiente tienda,Próxima loja
 DBG_NEXT_PERSON,Next person,Sonraki kişi,Siguiente persona,Próxima pessoa
 GOAL_FIRST_FISH,Land your first fish,İlk balığını tut,Saca tu primer pez,Captura o teu primeiro peixe
@@ -354,7 +353,6 @@ FISH_AIM_RIGHT,Aim: %d° right,Nişan: %d° sağ,Puntería: %d° derecha,Pontari
 BAIT_CHOOSE_TITLE,What goes on the hook?,İğneye ne takacaksın?,¿Qué pones en el anzuelo?,O que vai no anzol?
 BAIT_CHOOSE_HINT,Pick a bait or lure from your bag; the rig changes with it,Çantandan bir yem seç; takım da ona göre değişir,Elige un cebo o señuelo de la bolsa; el aparejo cambia con él,Escolhe um isco ou uma amostra do saco; a montagem muda com ele
 BAIT_IN_BAG,In your bag: %d,Çantada: %d,En la bolsa: %d,No teu saco: %d
-BAIT_START_HERE,Start at the ring,Halkadan başla,Empieza en el aro,Começa na argola
 FISH_BAIT,Bait,Yem,Cebo,Isco
 WEEK_TITLE,This week (%s),Bu hafta (%s),Esta semana (%s),Esta semana (%s)
 WEEK_CLAIM,Claim,Al,Recoger,Receber
@@ -382,7 +380,6 @@ FISH_SABIKI_EXTRA,"+%d more on the other hooks, %d empty (%s)","Diğer iğnelerd
 DBG_FORCE_WEED,Force weed,Yosun zorla,Forzar algas,Forçar algas
 DBG_FORCE_SNAG,Force a snag,Dibe takılma zorla,Forzar enganche,Forçar uma prisão
 FISH_RELEASE_SMALL,Put the undersize back (%d),Küçükleri denize bırak (%d),Devolver los pequeños (%d),Devolver os pequenos (%d)
-BAIT_RESUME,Carry on from the ring,Halkadan devam et,Sigue desde el aro,Continuar a partir da argola
 BAIT_GOOD_FOR,Good for: %s,Uygun: %s,Bueno para: %s,Bom para: %s
 SPECIES_SQUID,European squid,Kalamar,Calamar,Lula-vulgar
 TACKLE_ROD_EGI,Squid rod,Kalamar oltası,Caña de calamar,Cana de lula
@@ -726,11 +723,8 @@ STREAK_TITLE_RISK,%d days in a row · fish today for %d,"%d gün üst üste · b
 STREAK_TITLE_RISK_ONE,%d day in a row · fish today for %d,"%d gün üst üste · bugün tut, %d olsun",%d día seguido · pesca hoy para llegar a %d,%d dia seguido · pesca hoje para chegar a %d
 INTRO_SESIMBRA_1,Sesimbra's harbour wall. The fishing boats come home under the castle on the hill.,Sesimbra'nın liman mendireği. Balıkçı tekneleri tepedeki kalenin altından limana döner.,El espigón del puerto de Sesimbra. Los barcos de pesca vuelven bajo el castillo de la colina.,O molhe do porto de Sesimbra. Os barcos de pesca voltam a casa debaixo do castelo no monte.
 INTRO_SESIMBRA_2,"João has fished this wall since he was a boy. ""Take my old sabiki. Something always bites here.""","João bu mendirekte çocukluğundan beri balık tutar. ""Al şu eski çapariyi. Burada hep bir şey vurur.""",João pesca en este espigón desde niño. «Toma mi viejo sabiki. Aquí siempre pica algo.»,"O João pesca neste molhe desde miúdo. ""Leva o meu çapari velho. Aqui pica sempre alguma coisa."""
-FISH_START,Start fishing,Balığa başla,Empieza a pescar,Começar a pescar
-MAIN_WALK_START,Walk the shore,Kıyıda yürü,Pasea por la orilla,Passear pela costa
 FISH_OPEN_SESIMBRA,Fish at Sesimbra harbour,Sesimbra limanında balık tut,Pescar en el puerto de Sesimbra,Pescar no porto de Sesimbra
 MAIN_WALK_SESIMBRA,Walk the harbour,Limanda yürü,Pasear por el puerto,Passear pelo porto
-HOME_PICK_TITLE,Where do you cast first?,İlk oltanı nereye atıyorsun?,¿Dónde lanzas primero?,Onde lanças primeiro?
 HOME_PICK_MORE,"Travel on and %d more real shores open, in %d countries.","Gezdikçe %d gerçek kıyı daha açılır, %d ülkede.","Viaja y se abren %d orillas reales más, en %d países.","Viaja e abrem-se mais %d costas reais, em %d países."
 HOME_PICK_CHANGE,Choose your home shore,Ev kıyını seç,Elige tu orilla,Escolhe a tua costa
 HOME_KEY,Home shore: %s ›,Ev kıyın: %s ›,Tu orilla: %s ›,A tua costa: %s ›
@@ -1167,12 +1161,12 @@ TACKLE_TIP_MUSSEL,"The bream's own food, but soft: it comes off easily.","Çipur
 TACKLE_TIP_LIVE_ISTAVRIT,A live fish for the big hunters. It tires with every cast.,Büyük avcılar için canlı balık. Her atışta yorulur.,Un pez vivo para los grandes cazadores. Se cansa con cada lance.,Um peixe vivo para os grandes caçadores. Cansa-se a cada lançamento.
 TACKLE_TIP_EGI_JIG,"A cloth prawn with a crown of pins, for squid only.","İğne taçlı kumaş karides, yalnız kalamar için.","Una gamba de tela con corona de agujas, solo para calamar.","Um camarão de pano com coroa de agulhas, só para lula."
 TACKLE_TIP_EGI_GLOW,"Glows in the dark, for squid at night.","Karanlıkta parlar, gece kalamarı için.","Brilla en la oscuridad, para el calamar de noche.","Brilha no escuro, para a lula de noite."
-BAIT_STEP_WORM_HOLD,Hold the worm behind its head until it calms down,"Kurdu başının arkasından tut, sakinleşsin",Sujeta el gusano tras la cabeza hasta que se calme,Segura a minhoca atrás da cabeça até acalmar
-BAIT_STEP_WORM_THREAD,Slide the hook in at the head and along the body,"İğneyi baştan sok, gövde boyunca kaydır",Mete el anzuelo por la cabeza y a lo largo del cuerpo,Enfia o anzol pela cabeça e ao longo do corpo
-BAIT_STEP_WORM_TAIL,Bring the point out and leave the tail to wriggle,"Ucu çıkar, kuyruk serbest kıvransın",Saca la punta y deja la cola suelta,Tira a ponta e deixa a cauda solta
-BAIT_STEP_MUSSEL_OPEN,Run the knife along the edge to open it,"Bıçağı kenar boyunca gezdir, aç",Pasa el cuchillo por el borde para abrirlo,Passa a faca pela borda para o abrir
-BAIT_STEP_MUSSEL_HOOK,Push the hook through the firm dark foot,"İğneyi koyu, sert ayağından geçir",Clava el anzuelo por el pie oscuro y firme,Espeta o anzol pelo pé escuro e firme
-BAIT_STEP_MUSSEL_TIE,Wind the thread round the meat so it stays on,"İpliği etin çevresine sar, düşmesin",Enrolla el hilo en la carne para que aguante,Enrola a linha à volta da carne para segurar
+BAIT_STEP_WORM_HOLD,Press and hold: keep the worm still until it calms down,Basılı tut: kurt sakinleşene kadar elini oynatma,Mantén pulsado: sujeta el gusano hasta que se calme,Mantém premido: segura a minhoca até acalmar
+BAIT_STEP_WORM_THREAD,"Push the worm round the hook, head first, up to the arrow. Slowly, or it tears","Kurdu başından iğneye geçir, oka kadar it. Yavaş, yoksa yırtılır","Mete el gusano en el anzuelo por la cabeza, hasta la flecha. Despacio o se rompe","Enfia a minhoca no anzol pela cabeça, até à seta. Devagar, senão rasga-se"
+BAIT_STEP_WORM_TAIL,Pull the tail aside: the point stays free and the tail wriggles,"Kuyruğu yana çek: uç açıkta kalır, kuyruk kıvranır",Aparta la cola: la punta queda libre y la cola se mueve,Afasta a cauda: a ponta fica livre e a cauda mexe-se
+BAIT_STEP_MUSSEL_OPEN,Run the knife along the edge to open the mussel,"Bıçağı kenarı boyunca gezdir, midyeyi aç",Pasa el cuchillo por el borde para abrir el mejillón,Passa a faca pela borda para abrir o mexilhão
+BAIT_STEP_MUSSEL_HOOK,"Push the meat round the hook up to the arrow. Slowly, or it tears","Eti iğneye geçir, oka kadar it. Yavaş, yoksa yırtılır",Mete la carne en el anzuelo hasta la flecha. Despacio o se rompe,"Enfia a carne no anzol até à seta. Devagar, senão rasga-se"
+BAIT_STEP_MUSSEL_TIE,Draw circles: the thread goes round and the soft meat stays on,"Daire çiz: iplik sarılır, yumuşak et düşmez",Dibuja círculos: el hilo da vueltas y la carne no se cae,Desenha círculos: a linha enrola-se e a carne não cai
 WHY_BRIGHT,Bright daylight: %s stays deeper than at dawn or in the evening.,"Parlak gündüz: %s, şafaktaki ve akşamki hâline göre daha derinde duruyor.",Plena luz: %s se queda más hondo que al alba o al anochecer.,Luz forte: %s fica mais fundo do que ao amanhecer ou ao fim do dia.
 WHY_FOOD,Food: %s eats mostly %s; your bait passes for %s. Fit: %s.,Yem: %s en çok şunu yiyor: %s; senin yemin şunun yerine geçiyor: %s. Uyum: %s.,Comida: %s come sobre todo %s; tu cebo pasa por %s. Ajuste: %s.,Comida: %s come sobretudo %s; o teu isco passa por %s. Adequação: %s.
 WHY_GLARE,"Bright metal in clear daylight puts a wary %s off; try it at dawn, or take a duller lure.",Berrak gündüzde parlak metal ürkek balığı (%s) kaçırıyor; şafakta dene ya da daha mat bir sahte seç.,El metal brillante a plena luz espanta a un pez desconfiado (%s); pruébalo al alba o usa un señuelo más mate.,O metal brilhante em plena luz afasta um peixe desconfiado (%s); experimenta ao amanhecer ou usa uma amostra mais baça.
@@ -1262,7 +1256,6 @@ CHECK_FLOAT_HIGHER,It lies higher up. Reel in and set the float higher.,"Daha yu
 CHECK_WAIT,"The hour, the bait and the depth are right. Wait.","Saat, yem ve derinlik doğru. Şimdi bekle.",Todo está bien. Espera la picada.,Está tudo certo. Espera pelo toque.
 ANGLER_KEY,Change your angler,Balıkçını değiştir,Cambia de pescador,Mudar de pescador
 ANGLER_PICK_TITLE,Who is going fishing?,Balığa kim çıkıyor?,¿Quién sale a pescar?,Quem vai à pesca?
-ANGLER_PICK_LATER,You can change this later in the settings.,Bunu sonra ayarlardan değiştirebilirsin.,Puedes cambiarlo luego en los ajustes.,Podes mudar isto mais tarde nas definições.
 BACKUP_KEY,Back up or move your save,Kaydını yedekle ya da taşı,Guarda o traslada tu partida,Guardar ou mudar a tua partida
 BACKUP_TITLE,Your save as a code,Kaydın kod olarak,Tu partida en un código,A tua partida num código
 BACKUP_HOLDS,Level %d · %d fish · %d species,Seviye %d · %d balık · %d tür,Nivel %d · %d peces · %d especies,Nível %d · %d peixes · %d espécies
@@ -1432,3 +1425,16 @@ PRIVACY_ASKS,"Mera does not ask who you are. No account, no name, no e-mail, no 
 PRIVACY_SAVE,"Your save (your fish, coins, tackle, home shore and settings) stays on this device. The game sends it nowhere. It leaves only when you copy it, or share a card, a photo or a challenge yourself.","Kaydın (balıkların, jetonların, takımların, ev kıyın ve ayarların) bu cihazda durur. Oyun onu hiçbir yere göndermez. Yalnızca sen kopyalarsan ya da bir kart, fotoğraf veya meydan okuma paylaşırsan dışarı çıkar.","Tu partida (tus peces, monedas, equipo, orilla y ajustes) se queda en este dispositivo. El juego no la envía a ningún sitio. Solo sale si tú la copias o compartes una tarjeta, una foto o un reto.","A tua partida (os teus peixes, moedas, material, costa e opções) fica neste dispositivo. O jogo não a envia para lado nenhum. Só sai se tu a copiares ou partilhares um cartão, uma fotografia ou um desafio."
 PRIVACY_SITE,"The site you opened Mera on sees your IP address, as every website does.","Mera'yı açtığın site, her web sitesi gibi, IP adresini görür.","El sitio en el que abriste Mera ve tu dirección IP, como cualquier página web.","O site onde abriste o Mera vê o teu endereço IP, como qualquer página web."
 PRIVACY_ERASE,"To erase everything, clear this site's data in your browser.",Her şeyi silmek için tarayıcında bu sitenin verilerini temizle.,"Para borrarlo todo, elimina los datos de este sitio en tu navegador.","Para apagar tudo, limpa os dados deste site no teu navegador."
+LANGUAGE_PICK,Choose your language,Dilini seç,Elige tu idioma,Escolhe a tua língua
+DBG_RELEASE,This is the debug build. Open the real game  ›,Bu debug sürümü. Gerçek oyunu aç  ›,Esta es la versión de pruebas. Abre el juego real  ›,Esta é a versão de testes. Abre o jogo real  ›
+BAIT_STEP_SNAP_SHUT,Press the snap shut,Klipsi bastırıp kapat,Cierra el imperdible,Fecha o snap
+BAIT_SLIPPED,It slipped off: push it past the barb,Kaydı: çentiği geçene kadar it,Se salió: pásalo del arponcillo,Soltou-se: empurra para lá da farpa
+BAIT_SHORT,The barb holds it. On up to the arrow,Çentik tutuyor. Oka kadar devam et,El arponcillo lo sujeta. Sigue hasta la flecha,A farpa segura. Continua até à seta
+BAIT_TEARING,"Slower, it is tearing","Yavaş, yırtılıyor","Más despacio, se rompe","Mais devagar, está a rasgar"
+BAIT_BUNCHING,"Enough, it is bunching up","Yeter, sıkışıyor","Basta, se amontona","Chega, está a amontoar-se"
+BAIT_WHY_GOOD,It sits well with the point free: it holds on the cast,"Düzgün oturdu, uç açıkta: atışta tutunur",Queda bien y con la punta libre: aguanta el lance,Ficou bem e com a ponta livre: aguenta o lançamento
+BAIT_WHY_TORN,It tore and may come off. Push more slowly next time,"Yırtıldı, düşebilir. Bir dahaki sefere daha yavaş it","Se rompió y puede soltarse. La próxima vez, más despacio","Rasgou-se e pode soltar-se. Para a próxima, mais devagar"
+BAIT_WHY_OVER,"Pushed past the arrow, it is bunched up. Stop at the arrow next time","Oku geçtin, yem sıkıştı. Bir dahaki sefere okta dur","Pasó de la flecha y se amontonó. La próxima vez, para en ella","Passou da seta e amontoou-se. Para a próxima, para na seta"
+BAIT_WHY_SHAKEN,It was shaken and tires sooner. Keep your hand still next time,"Çok sarsıldı, çabuk yorulur. Bir dahaki sefere elini sabit tut","Se agitó y se cansa antes. La próxima vez, mano quieta","Foi sacudido e cansa-se mais cedo. Para a próxima, mão quieta"
+BAIT_WHY_LURE,It is on and moves freely,"Takıldı, serbestçe oynuyor",Está puesto y se mueve libre,Está preso e mexe-se livremente
+BAIT_WHY_LIVE,Well hooked: it swims on and tires slowly,"İyi takıldı: yüzmeyi sürdürür, geç yorulur",Bien enganchado: sigue nadando y tarda en cansarse,Bem preso: continua a nadar e cansa-se devagar

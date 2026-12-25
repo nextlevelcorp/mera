@@ -126,6 +126,16 @@ var _rain: MultiMeshInstance3D
 var _rain_mat: ShaderMaterial
 
 
+## Hidden, it rests. Hiding a Control leaves the 3D scene under it on screen,
+## so the viewport's 3D is what stops; it comes back when the sea does, or
+## when this view goes.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and is_inside_tree():
+		get_viewport().disable_3d = not visible
+	elif what == NOTIFICATION_EXIT_TREE:
+		get_viewport().disable_3d = false
+
+
 func _init() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE

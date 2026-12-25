@@ -314,6 +314,8 @@ func _make_controls() -> void:
 	_bait_screen.chosen.connect(_on_bait_chosen)
 	_bait_screen.leader_pressed.connect(switch_leader)
 	_bait_screen.done.connect(_on_baited)
+	# It covers everything, so the 3D water behind it rests meanwhile.
+	_bait_screen.visibility_changed.connect(func() -> void: _water.visible = not _bait_screen.visible)
 	_ui.add_child(_bait_screen)
 
 

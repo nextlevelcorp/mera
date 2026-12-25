@@ -121,6 +121,15 @@
   "BAIT_FLYOFF": 0.35,
   "BAIT_STEAL": 0.5,
   "BAIT_TOUGH": 4,
+  "BAIT_BARB": 0.05,
+  "BAIT_LEAD": 0.13,
+  "BAIT_NEAR": 0.85,
+  "BAIT_MARK_TOL": 0.035,
+  "BAIT_BUNCH": 0.12,
+  "BAIT_TEAR_SPEED": 1.0,
+  "BAIT_TEAR": 1.5,
+  "BAIT_STEADY": 0.004,
+  "BAIT_SHAKE": 0.25,
   "WEED_RATE_PER_S": 0.003,
   "SNAG_RATE_PER_S": 0.012,
   "SNAG_NEAR_BOTTOM_M": 0.5,
@@ -244,7 +253,7 @@
   "DAILY_SPOTS": ["galata_bridge", "sarayburnu", "moda", "sesimbra_port"],
   "HOMES": [
    {"id": "istanbul", "spot_id": "galata_bridge", "area_id": "galata_bridge", "look": "istanbul", "languages": ["tr"], "events": ["galata_bridge", "sarayburnu", "moda"], "name_key": "HOME_ISTANBUL", "blurb_key": "HOME_ISTANBUL_BLURB", "fish_key": "FISH_OPEN", "walk_key": "MAIN_WALK", "intro": ["INTRO_1", "INTRO_2", "INTRO_3"], "story": {"legend": "galata_sultan", "key": "STORY_HASAN", "ask": "STORY_HASAN_ASK", "wait": "STORY_HASAN_WAIT", "pages": ["STORY_HASAN_1", "STORY_HASAN_2", "STORY_3", "STORY_4"]}},
-   {"id": "sesimbra", "spot_id": "sesimbra_port", "area_id": "sesimbra_port", "look": "sesimbra", "languages": ["pt"], "events": ["sesimbra_port", "cascais_bay", "lagos_pier"], "name_key": "HOME_SESIMBRA", "blurb_key": "HOME_SESIMBRA_BLURB", "fish_key": "FISH_OPEN_SESIMBRA", "walk_key": "MAIN_WALK_SESIMBRA", "intro": ["INTRO_SESIMBRA_1", "INTRO_SESIMBRA_2", "INTRO_3"], "story": {"legend": "sesimbra_master", "key": "STORY_JOAO", "ask": "STORY_JOAO_ASK", "wait": "STORY_JOAO_WAIT", "pages": ["STORY_JOAO_1", "STORY_JOAO_2", "STORY_3", "STORY_4"]}}
+   {"id": "sesimbra", "spot_id": "sesimbra_port", "area_id": "sesimbra_port", "look": "sesimbra", "languages": ["pt", "en", "es"], "events": ["sesimbra_port", "cascais_bay", "lagos_pier"], "name_key": "HOME_SESIMBRA", "blurb_key": "HOME_SESIMBRA_BLURB", "fish_key": "FISH_OPEN_SESIMBRA", "walk_key": "MAIN_WALK_SESIMBRA", "intro": ["INTRO_SESIMBRA_1", "INTRO_SESIMBRA_2", "INTRO_3"], "story": {"legend": "sesimbra_master", "key": "STORY_JOAO", "ask": "STORY_JOAO_ASK", "wait": "STORY_JOAO_WAIT", "pages": ["STORY_JOAO_1", "STORY_JOAO_2", "STORY_3", "STORY_4"]}}
   ],
   "DAILY_RIG": "capari",
   "DAILY_SLOT_HOURS": {"dawn": 7, "day": 13, "evening": 18, "night": 22},

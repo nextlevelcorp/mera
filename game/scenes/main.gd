@@ -190,6 +190,10 @@ func _ready() -> void:
 	_almanac = almanac
 	_show_newcomer_keys()
 	_lay_out(challenge_key if not Game.challenge.is_empty() else _fishing, keys)
+	if asks_language(Profile.save):
+		_ask_language()
+	else:
+		_settle_home()
 	_apply_home()
 
 
@@ -239,7 +243,7 @@ func _lay_out(primary: Button, keys: Array[Button]) -> void:
 	_home_key = Button.new()
 	_home_key.pressed.connect(func() -> void: _pick_home(func(home_id: String) -> void:
 		Profile.set_home(home_id)
-		_apply_home(), "HOME_PICK_CHANGE", String(_home()["id"])))
+		_apply_home()))
 	_credits_key = Button.new()
 	_credits_key.text = tr("CREDITS_KEY")
 	_credits_key.pressed.connect(_open_credits)
@@ -310,7 +314,7 @@ func _lay_out(primary: Button, keys: Array[Button]) -> void:
 	more_keys.add_theme_constant_override("separation", 12)
 	_settings.rows.add_child(more_keys)
 	more_keys.add_child(_settings_key("ANGLER_KEY", func() -> void:
-		var picker := AnglerPicker.new(AnglerLook.mine()["figure"], true)
+		var picker := AnglerPicker.new(AnglerLook.mine()["figure"])
 		picker.picked.connect(func(figure: String) -> void:
 			picker.queue_free()
 			_wear(figure))
@@ -371,6 +375,24 @@ func _add_debug_keys() -> void:
 		_show_keep_key()
 		_keep_key.visible = HomeScreen.pretend)   # with no fish in the log too
 	_debug_keys.add_child(keep)
+	var language := Button.new()
+	language.text = "Debug: language"
+	language.add_theme_font_size_override("font_size", 20)
+	language.pressed.connect(_ask_language)
+	_debug_keys.add_child(language)
+	# Both builds look alike and an installed app may keep this one open, so
+	# the way into the real game stands on the title (owner, 2026-12-25).
+	var real := Button.new()
+	real.text = tr("DBG_RELEASE")
+	real.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	real.custom_minimum_size.y = UiTheme.LEAST_KEY
+	real.add_theme_stylebox_override("normal", UiTheme.chip_box(UiTheme.CORAL))
+	real.add_theme_font_size_override("font_size", 22)
+	real.pressed.connect(func() -> void:
+		if OS.has_feature("web"):
+			JavaScriptBridge.eval("window.location.href = '%s'" % release_page(str(JavaScriptBridge.eval("window.location.origin + window.location.pathname", true)))))
+	$Column.add_child(real)
+	$Column.move_child(real, _note.get_index() + 1)
 	var state := {"i": 0}
 	key.pressed.connect(func() -> void:
 		var slots: Array = TitleScene.SLOTS.keys()
@@ -379,6 +401,11 @@ func _add_debug_keys() -> void:
 		state["i"] = i + 1
 		_scene.set_sky(slots[i % slots.size()], kinds[(i / slots.size()) % kinds.size()])
 		_ink_for_sky())
+
+
+## The real game's page, from the debug build's own in the folder under it.
+static func release_page(page: String) -> String:
+	return page.get_slice("?", 0).get_slice("#", 0).get_base_dir().trim_suffix("/debug").trim_suffix("/") + "/"
 
 
 ## The home shore's sky as it is there now: the hour and the weather
@@ -496,7 +523,7 @@ func _open_lesson(month: int, year: Control) -> BoatScreen:
 		boat.queue_free()
 		_open_year())
 	boat.spot_chosen.connect(func(spot_id: String) -> void:
-		_with_home(func(_home_now: Dictionary) -> void: _go_to_spot(spot_id, boat)))
+		_go_to_spot(spot_id, boat))
 	boat.guide_requested.connect(func() -> void: _open_lesson_guide(boat))
 	year.queue_free()
 	add_child(boat)
@@ -715,7 +742,7 @@ func _show_words(on: bool) -> void:
 	_promise.visible = on
 	for k: Button in _quiet_keys:
 		k.visible = on
-	_home_key.visible = on and not Homes.needs_choice(Profile.save, Db.constants())
+	_home_key.visible = on
 	_settings.visible = false
 	_backup.visible = false
 	_version.visible = on
@@ -803,44 +830,42 @@ static func needs_intro(save: Dictionary, seen: bool) -> bool:
 
 
 func _start_fishing() -> void:
-	_with_home(func(home: Dictionary) -> void:
-		var go := func() -> void: _open_fishing(Game.fishing_request(String(home["spot_id"])))
-		if needs_intro(Profile.save, _intro_seen):
-			_intro_seen = true
-			_play_intro(home, go)
-		else:
-			go.call())
+	var home := _home()
+	var go := func() -> void: _open_fishing(Game.fishing_request(String(home["spot_id"])))
+	if needs_intro(Profile.save, _intro_seen):
+		_intro_seen = true
+		_play_intro(home, go)
+	else:
+		go.call()
 
 
 func _start_walk() -> void:
-	_with_home(func(home: Dictionary) -> void: _enter_street(String(home["area_id"]), null))
+	_enter_street(String(_home()["area_id"]), null)
 
 
-## A newcomer says who they are (AnglerPicker) and chooses a first shore
-## (Homes) before anything else; everyone else goes on as they are.
-func _with_home(then: Callable) -> void:
-	var k := Db.constants()
-	if not Homes.needs_choice(Profile.save, k):
-		then.call(Homes.chosen(Profile.save, k))
-		return
-	var where := func() -> void: _pick_home(func(home_id: String) -> void:
-		Profile.set_home(home_id)
-		_apply_home()
-		then.call(Homes.of(k, home_id)))
-	if SaveGame.settings_of(Profile.save)["angler"] != "":
-		where.call()
-		return
-	_pick_angler(func(figure: String) -> void:
-		_wear(figure)
-		where.call())
+## Whether this is a first launch, which asks for the language and nothing
+## else (owner, 2026-12-25). Who has fished in the phone's language goes on.
+static func asks_language(save: Dictionary) -> bool:
+	return SaveGame.settings_of(save)["language"] == "" and (save.get("log", {}) as Dictionary).is_empty()
 
 
-func _pick_angler(then: Callable) -> void:
-	var picker := AnglerPicker.new()
-	picker.picked.connect(func(figure: String) -> void:
-		picker.queue_free()
-		then.call(figure))
+## The question over the title's picture, its words and keys away till then.
+func _ask_language() -> void:
+	_show_words(false)
+	var picker := LanguagePicker.new()
+	picker.picked.connect(func(code: String) -> void:
+		SaveGame.set_setting(Profile.save, "language", code)
+		Profile.flush()
+		get_tree().reload_current_scene.call_deferred())
 	add_child(picker)
+
+
+## A newcomer starts on the shore their language suggests (Homes); the
+## corner key changes it.
+func _settle_home() -> void:
+	var k := Db.constants()
+	if Homes.needs_choice(Profile.save, k):
+		Profile.set_home(Homes.suggested(k, TranslationServer.get_locale().get_slice("_", 0)))
 
 
 func _wear(figure: String) -> void:
@@ -848,7 +873,7 @@ func _wear(figure: String) -> void:
 	Profile.flush()
 
 
-## The chosen home, or before a choice the one the phone's language suggests.
+## The home shore, or until one is settled the one the phone's language suggests.
 func _home() -> Dictionary:
 	var k := Db.constants()
 	if Homes.needs_choice(Profile.save, k):
@@ -858,18 +883,15 @@ func _home() -> Dictionary:
 
 ## The title as the home shore shows it (Homes): the primary key, the walk,
 ## the skyline, this week's news there and the corner key to change it.
-## Before a choice: neutral keys over the suggested home's skyline.
 func _apply_home() -> void:
 	var k := Db.constants()
-	var choosing := Homes.needs_choice(Profile.save, k)
 	var home := _home()
-	_fishing.text = tr("FISH_START") if choosing else tr(String(home["fish_key"]))
-	_walk.text = tr("MAIN_WALK_START") if choosing else tr(String(home["walk_key"]))
+	_fishing.text = tr(String(home["fish_key"]))
+	_walk.text = tr(String(home["walk_key"]))
 	_scene.look = String(home["look"])
 	show_sky(_scene, String(home["spot_id"]))
 	_ink_for_sky()
 	_home_key.text = tr("HOME_KEY") % tr(String(home["name_key"]))
-	_home_key.visible = $Column.visible and not choosing
 	var events := CalendarEvents.current(Db.database(), k, home["events"], Time.get_date_dict_from_system())
 	_event_key.visible = not events.is_empty()
 	if events.is_empty():
@@ -882,13 +904,11 @@ func _apply_home() -> void:
 	_event_key.set_meta("spot_id", String(e["spot_id"]))
 
 
-## The first shore: a card per home with its skyline, the one the phone's
-## language suggests (or, when changing, the current one) first and
-## primary, and a line on what opens later.
-func _pick_home(then: Callable, title_key := "HOME_PICK_TITLE", first := "") -> void:
+## Another home shore: a card per home with its skyline, the current one
+## first and primary, and a line on what opens by travelling.
+func _pick_home(then: Callable) -> void:
 	var k := Db.constants()
-	if first == "":
-		first = Homes.suggested(k, TranslationServer.get_locale().get_slice("_", 0))
+	var first := String(_home()["id"])
 	var shade := ColorRect.new()
 	shade.color = UiTheme.SHADE
 	shade.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -903,7 +923,7 @@ func _pick_home(then: Callable, title_key := "HOME_PICK_TITLE", first := "") -> 
 	box.add_theme_constant_override("separation", 16)
 	panel.add_child(box)
 	var head := Label.new()
-	head.text = tr(title_key)
+	head.text = tr("HOME_PICK_CHANGE")
 	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	head.add_theme_font_size_override("font_size", 34)
 	box.add_child(head)

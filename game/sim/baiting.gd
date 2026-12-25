@@ -1,61 +1,74 @@
 class_name Baiting
 extends RefCounted
-## Baiting the hook by hand (roadmap R20, owner decisions D9 and 2026-11-20:
-## "really put the bait on: choose it first, then put it on by hand, with
-## realistic mechanics"). The angler first picks a bait or lure from the bag
-## (which also picks the rig it goes on), then makes the real movements on a
-## close-up of the hook: each kind has two or three strokes. A trace stroke
-## is a path the hook point must follow (threading a shrimp from the tail,
-## a soft plastic along its centre, a snap onto a lure's eye); a hold stroke
-## asks for a steady thumb on a wriggling live fish. Each stroke scores 0..1;
-## the baiting quality is their mean, which the session uses (a well-baited
-## hook holds on the cast and against a nibbling fish and looks natural; a
-## live fish tires more slowly). Pure: the screen draws and sends the finger
-## positions in the work area's own 0..1 coordinates. Paths are design fills.
+## Baiting the hook by hand (roadmap R20; made again 2026-12-25, owner: "the
+## logic of it is hard to see; more realistic and logical"). One idea for
+## every bait: the hook lies still in one hand and the other pushes the bait
+## onto its wire. The rules are the real ones and can be seen:
+##   thread  the bait slips off again until it is past the barb, tears when it
+##           is shoved, and sits right with its head at the mark; pushed past
+##           it, it bunches up
+##   hold    a live thing calms down in a still hand
+##   slide   a movement that only has to be made: a shell off, a snap shut
+##   wind    a thread goes round as often as the finger does
+## Only a thread and a hold can go wrong and are scored, 0..1; the baiting
+## quality is their mean, which the session uses (a well-baited hook holds on
+## the cast and against a nibbling fish and looks natural; a live fish tires
+## more slowly). Pure: the bench draws and sends how far the finger moved, in
+## board widths. Shapes are design fills; the numbers are in constants.json.
 
-## The work area is 1 wide and ASPECT high (a landscape close-up).
+## The board is 1 wide and ASPECT high (a landscape close-up).
 const ASPECT := 0.56
-## A trace counts as finished when the point got this far along its path.
-const FINISH := 0.92
-## A steady hand (2026-11-21): the point ignores finger tremble smaller than
-## this (work units), so a shaking thumb does not shake the hook.
-const STEADY := 0.006
+## How far before the hook's point a bait lies at first.
+const GAP := 0.08
 ## How well a bait must fit a species to be named as good for it.
 const GOOD_FOR_FIT := 0.3
 
-## Strokes per kind: {key, type "trace" (path, tol) or "hold" (at, hold_s, tol)}.
+## The hook on the board, its eye up and its point to the right of the shank:
+## the shank's x, the bend's radius and where it starts, the arm from the bend
+## up to the point, and how high the eye is.
+const HOOK := {"x": 0.39, "r": 0.09, "y": 0.43, "arm": 0.12, "eye": 0.12}
+const JIG_HOOK := {"x": 0.42, "r": 0.06, "y": 0.38, "arm": 0.08, "eye": 0.12}
+## How a bait trails from the point it is pushed onto, as steps from there:
+## behind the hand along the board, and hanging free once the point is out.
+const TRAIL := [Vector2(0.0, -0.05), Vector2(0.015, -0.10), Vector2(0.06, -0.135), Vector2(0.13, -0.14), Vector2(0.21, -0.12), Vector2(0.29, -0.08),
+	Vector2(0.35, -0.02), Vector2(0.38, 0.06), Vector2(0.38, 0.14), Vector2(0.33, 0.20), Vector2(0.23, 0.205)]
+const TRAIL_OUT := [Vector2(0.03, 0.012), Vector2(0.08, 0.025), Vector2(0.13, 0.015), Vector2(0.18, 0.03), Vector2(0.23, 0.06), Vector2(0.30, 0.07), Vector2(0.38, 0.05)]
+const TAIL_OUT_AT := 0.07   ## where on the wire the tail leaves it, behind the barb
+
+## Strokes per kind. "mark" is where a bait's head belongs, in board widths of
+## wire from the point; "soft" is how easily it tears.
 const STROKES := {
 	"shrimp": [
-		{"key": "BAIT_STEP_SHRIMP_PEEL", "type": "trace", "tol": 0.06, "path": [Vector2(0.80, 0.36), Vector2(0.88, 0.30)]},
-		{"key": "BAIT_STEP_SHRIMP_THREAD", "type": "trace", "tol": 0.045, "path": [Vector2(0.78, 0.33), Vector2(0.68, 0.37), Vector2(0.56, 0.38), Vector2(0.45, 0.35), Vector2(0.37, 0.29)]},
-		{"key": "BAIT_STEP_SHRIMP_HIDE", "type": "trace", "tol": 0.035, "path": [Vector2(0.37, 0.29), Vector2(0.33, 0.22)]},
+		{"key": "BAIT_STEP_SHRIMP_PEEL", "type": "slide", "path": [Vector2(0.565, 0.23), Vector2(0.51, 0.25), Vector2(0.47, 0.32)]},
+		{"key": "BAIT_STEP_SHRIMP_THREAD", "type": "thread", "mark": 0.50, "soft": 0.7},
+		{"key": "BAIT_STEP_SHRIMP_HIDE", "type": "slide", "path": [Vector2(0.57, 0.29), Vector2(0.65, 0.38)]},
 	],
 	"live": [
-		{"key": "BAIT_STEP_LIVE_HOLD", "type": "hold", "at": Vector2(0.40, 0.33), "hold_s": 1.2, "tol": 0.08},
-		{"key": "BAIT_STEP_LIVE_HOOK", "type": "trace", "tol": 0.03, "path": [Vector2(0.56, 0.17), Vector2(0.56, 0.29)]},
+		{"key": "BAIT_STEP_LIVE_HOLD", "type": "hold", "at": Vector2(0.33, 0.30), "hold_s": 1.2},
+		{"key": "BAIT_STEP_LIVE_HOOK", "type": "slide", "path": [Vector2(0.60, 0.13), Vector2(0.565, 0.30)]},
 	],
 	"soft_plastic": [
-		{"key": "BAIT_STEP_SOFT_LINE_UP", "type": "trace", "tol": 0.05, "path": [Vector2(0.20, 0.16), Vector2(0.27, 0.28)]},
-		{"key": "BAIT_STEP_SOFT_THREAD", "type": "trace", "tol": 0.028, "path": [Vector2(0.27, 0.28), Vector2(0.46, 0.28)]},
-		{"key": "BAIT_STEP_SOFT_STRAIGHT", "type": "trace", "tol": 0.03, "path": [Vector2(0.46, 0.28), Vector2(0.50, 0.20)]},
+		{"key": "BAIT_STEP_SOFT_THREAD", "type": "thread", "mark": 0.448, "soft": 0.3},
+		{"key": "BAIT_STEP_SOFT_STRAIGHT", "type": "slide", "path": [Vector2(0.60, 0.20), Vector2(0.56, 0.40), Vector2(0.44, 0.50)]},
 	],
 	"ragworm": [
-		{"key": "BAIT_STEP_WORM_HOLD", "type": "hold", "at": Vector2(0.33, 0.30), "hold_s": 0.9, "tol": 0.08},
-		{"key": "BAIT_STEP_WORM_THREAD", "type": "trace", "tol": 0.035, "path": [Vector2(0.27, 0.30), Vector2(0.36, 0.31), Vector2(0.46, 0.33), Vector2(0.56, 0.32)]},
-		{"key": "BAIT_STEP_WORM_TAIL", "type": "trace", "tol": 0.035, "path": [Vector2(0.56, 0.32), Vector2(0.60, 0.23)]},
+		{"key": "BAIT_STEP_WORM_HOLD", "type": "hold", "at": Vector2(0.60, 0.18), "hold_s": 0.9},
+		{"key": "BAIT_STEP_WORM_THREAD", "type": "thread", "mark": 0.57, "soft": 1.0},
+		{"key": "BAIT_STEP_WORM_TAIL", "type": "slide", "path": [Vector2(0.57, 0.28), Vector2(0.66, 0.38)]},
 	],
 	"mussel": [
-		{"key": "BAIT_STEP_MUSSEL_OPEN", "type": "trace", "tol": 0.05, "path": [Vector2(0.80, 0.34), Vector2(0.72, 0.41), Vector2(0.60, 0.43), Vector2(0.48, 0.41), Vector2(0.32, 0.35)]},
-		{"key": "BAIT_STEP_MUSSEL_HOOK", "type": "trace", "tol": 0.03, "path": [Vector2(0.31, 0.36), Vector2(0.39, 0.38), Vector2(0.48, 0.40), Vector2(0.55, 0.42)]},
-		{"key": "BAIT_STEP_MUSSEL_TIE", "type": "trace", "tol": 0.05, "path": [Vector2(0.36, 0.20), Vector2(0.41, 0.38), Vector2(0.47, 0.20), Vector2(0.53, 0.38), Vector2(0.59, 0.20)]},
+		{"key": "BAIT_STEP_MUSSEL_OPEN", "type": "slide", "path": [Vector2(0.84, 0.35), Vector2(0.76, 0.41), Vector2(0.62, 0.43), Vector2(0.48, 0.41), Vector2(0.36, 0.36)]},
+		{"key": "BAIT_STEP_MUSSEL_HOOK", "type": "thread", "mark": 0.37, "soft": 0.8},
+		{"key": "BAIT_STEP_MUSSEL_TIE", "type": "wind", "at": Vector2(0.48, 0.44), "turns": 3},
 	],
 	"minnow": [
-		{"key": "BAIT_STEP_SNAP_OPEN", "type": "trace", "tol": 0.04, "path": [Vector2(0.30, 0.30), Vector2(0.33, 0.20)]},
-		{"key": "BAIT_STEP_SNAP_CLIP", "type": "trace", "tol": 0.03, "path": [Vector2(0.33, 0.20), Vector2(0.43, 0.25), Vector2(0.49, 0.29)]},
+		{"key": "BAIT_STEP_SNAP_OPEN", "type": "slide", "path": [Vector2(0.42, 0.27), Vector2(0.39, 0.36)]},
+		{"key": "BAIT_STEP_SNAP_CLIP", "type": "slide", "path": [Vector2(0.56, 0.37), Vector2(0.47, 0.32), Vector2(0.395, 0.262)]},
+		{"key": "BAIT_STEP_SNAP_SHUT", "type": "slide", "path": [Vector2(0.39, 0.36), Vector2(0.42, 0.27)]},
 	],
 	"sabiki": [
-		{"key": "BAIT_STEP_SABIKI_UNWIND", "type": "trace", "tol": 0.05, "path": [Vector2(0.62, 0.28), Vector2(0.56, 0.16), Vector2(0.44, 0.13), Vector2(0.36, 0.22), Vector2(0.38, 0.36), Vector2(0.50, 0.42), Vector2(0.62, 0.36)]},
-		{"key": "BAIT_STEP_SABIKI_WEIGHT", "type": "trace", "tol": 0.035, "path": [Vector2(0.50, 0.42), Vector2(0.50, 0.52)]},
+		{"key": "BAIT_STEP_SABIKI_UNWIND", "type": "slide", "path": [Vector2(0.42, 0.42), Vector2(0.88, 0.42)]},
+		{"key": "BAIT_STEP_SABIKI_WEIGHT", "type": "slide", "path": [Vector2(0.70, 0.20), Vector2(0.88, 0.42)]},
 	],
 }
 
@@ -178,59 +191,54 @@ static func fit_of(k: Dictionary, item: Dictionary, sp: Dictionary) -> float:
 	return fit
 
 
-## Distance from a point to a polyline, and how far along it (0..1) the
-## nearest point lies.
-static func nearest_on(path: Array, p: Vector2) -> Dictionary:
+# ------------------------------------------------------------------ the shapes
+
+## The hook's wire from its point round the bend and up the shank to the eye.
+static func wire(kind: String) -> Array:
+	var h: Dictionary = JIG_HOOK if kind == "soft_plastic" else HOOK
+	var r := float(h["r"])
+	var mid := Vector2(float(h["x"]) + r, h["y"])
+	var out: Array = [mid + Vector2(r - 0.012, -float(h["arm"]))]
+	for i in 17:
+		out.append(mid + Vector2.from_angle(PI * float(i) / 16.0) * r)
+	out.append(Vector2(h["x"], h["eye"]))
+	return out
+
+
+## The way of a stroke: a slide's path; for a thread the bait's trail up to the
+## point and then the wire; the place of a hold or a winding.
+static func rail(kind: String, stroke: Dictionary) -> Array:
+	match String(stroke["type"]):
+		"slide":
+			return stroke["path"]
+		"thread":
+			var on := wire(kind)
+			var out: Array = []
+			for i in range(TRAIL.size() - 1, -1, -1):
+				out.append((on[0] as Vector2) + TRAIL[i])
+			out.append_array(on)
+			return out
+	return [stroke["at"]]
+
+
+static func length_of(path: Array) -> float:
 	var total := 0.0
 	for i in range(1, path.size()):
 		total += (path[i] as Vector2).distance_to(path[i - 1])
-	var best := INF
-	var best_s := 0.0
-	var walked := 0.0
-	for i in range(1, path.size()):
-		var a: Vector2 = path[i - 1]
-		var b: Vector2 = path[i]
-		var seg := b - a
-		var t := clampf((p - a).dot(seg) / maxf(seg.length_squared(), 1e-9), 0.0, 1.0)
-		var d := p.distance_to(a + seg * t)
-		if d < best:
-			best = d
-			best_s = (walked + seg.length() * t) / maxf(total, 1e-9)
-		walked += seg.length()
-	return {"distance": best, "along": best_s}
+	return total
 
 
-## True when a touch at p may start this trace (close to its start).
-static func starts_trace(stroke: Dictionary, p: Vector2) -> bool:
-	return p.distance_to(stroke["path"][0]) <= float(stroke["tol"]) * 2.5
+## The point `at` board widths along a line, and its direction there.
+static func point_at(path: Array, at: float) -> Vector2:
+	return _walk(path, at)[0]
 
 
-## Where a paused trace picks up again: the point on the path as far as the
-## samples got (the thumb may lift and come back, 2026-11-21).
-static func resume_point(stroke: Dictionary, samples: Array) -> Vector2:
-	var progress := float(trace_score(stroke, samples)["progress"]) if not samples.is_empty() else 0.0
-	return point_at(stroke["path"], progress)
+static func tangent_at(path: Array, at: float) -> Vector2:
+	return _walk(path, at)[1]
 
 
-## True when a touch at p may carry on a paused trace.
-static func resumes_trace(stroke: Dictionary, samples: Array, p: Vector2) -> bool:
-	return p.distance_to(resume_point(stroke, samples)) <= float(stroke["tol"]) * 2.5
-
-
-## The point a share s (0..1) along a polyline, and its direction there.
-static func point_at(path: Array, s: float) -> Vector2:
-	return _walk(path, s)[0]
-
-
-static func tangent_at(path: Array, s: float) -> Vector2:
-	return _walk(path, s)[1]
-
-
-static func _walk(path: Array, s: float) -> Array:
-	var total := 0.0
-	for i in range(1, path.size()):
-		total += (path[i] as Vector2).distance_to(path[i - 1])
-	var want := clampf(s, 0.0, 1.0) * total
+static func _walk(path: Array, at: float) -> Array:
+	var want := maxf(at, 0.0)
 	for i in range(1, path.size()):
 		var a: Vector2 = path[i - 1]
 		var b: Vector2 = path[i]
@@ -238,50 +246,157 @@ static func _walk(path: Array, s: float) -> Array:
 		if want <= seg or i == path.size() - 1:
 			return [a.lerp(b, clampf(want / maxf(seg, 1e-9), 0.0, 1.0)), (b - a).normalized()]
 		want -= seg
-	return [path[0], Vector2.RIGHT]
+	return [path[0], Vector2.ZERO]
 
 
-## The hook's point after a new finger sample: still for a tremble, on the
-## finger for a real move (no lag, so the point never trails the thumb).
-static func steady(point: Vector2, finger: Vector2) -> Vector2:
-	return point if point.distance_to(finger) < STEADY else finger
+## Where a bait's body lies `s` board widths of wire from the point (negative:
+## not on it yet), the tail trailing along the board or, by `out` 0..1,
+## hanging free behind the barb with the point out.
+static func body_at(kind: String, s: float, out: float) -> Vector2:
+	var on := wire(kind)
+	var lying := point_at(on, s) if s >= 0.0 else _off(on[0], TRAIL, -s)
+	if out <= 0.0:
+		return lying
+	var free := point_at(on, s) if s >= TAIL_OUT_AT else _off(point_at(on, TAIL_OUT_AT), TRAIL_OUT, TAIL_OUT_AT - s)
+	return lying.lerp(free, out)
 
 
-## A trace's score from the finger's samples: accuracy (1 on the path, 0 at
-## the tolerance and beyond, averaged) times how far along it got (full
-## marks at FINISH). {score, accuracy, progress, finished}.
-static func trace_score(stroke: Dictionary, samples: Array) -> Dictionary:
-	if samples.is_empty():
-		return {"score": 0.0, "accuracy": 0.0, "progress": 0.0, "finished": false}
-	var tol := float(stroke["tol"])
-	var acc := 0.0
-	var progress := 0.0
-	for p: Vector2 in samples:
-		var n := nearest_on(stroke["path"], p)
-		acc += clampf(1.0 - float(n["distance"]) / tol, 0.0, 1.0)
-		# Progress only counts while the point is on the path.
-		if float(n["distance"]) <= tol * 1.5:
-			progress = maxf(progress, float(n["along"]))
-	acc /= samples.size()
-	return {"score": acc * clampf(progress / FINISH, 0.0, 1.0), "accuracy": acc, "progress": progress, "finished": progress >= FINISH}
+static func _off(from: Vector2, steps: Array, at: float) -> Vector2:
+	var line: Array = [from]
+	for v: Vector2 in steps:
+		line.append(from + v)
+	return point_at(line, at)
 
 
-## A hold's score: how long the thumb stayed on the fish (full at hold_s)
-## times how steady it was (the mean distance from where it should hold).
-static func hold_score(stroke: Dictionary, held_s: float, samples: Array) -> Dictionary:
-	var tol := float(stroke["tol"])
-	var steady := 0.0
-	for p: Vector2 in samples:
-		steady += clampf(1.0 - p.distance_to(stroke["at"]) / tol, 0.0, 1.0)
-	steady = steady / samples.size() if not samples.is_empty() else 0.0
-	var time := clampf(held_s / float(stroke["hold_s"]), 0.0, 1.0)
-	return {"score": time * steady, "finished": time >= 1.0}
+# ------------------------------------------------------------------ the rules
+
+## A stroke before the hand has done anything: how far it is, how torn the
+## bait, how long it was held and how much it was shaken.
+static func begin(stroke: Dictionary) -> Dictionary:
+	return {"at": -GAP if stroke["type"] == "thread" else 0.0, "tear": 0.0, "shake": 0.0, "gone": Vector2.ZERO, "last": Vector2.ZERO}
 
 
-## The baiting quality from the strokes' scores.
+## Where a stroke ends: a mark on the wire, a path's end, seconds, turns.
+static func goal(stroke: Dictionary) -> float:
+	match String(stroke["type"]):
+		"thread":
+			return float(stroke["mark"])
+		"hold":
+			return float(stroke["hold_s"])
+		"wind":
+			return float(stroke["turns"])
+	return length_of(stroke["path"])
+
+
+## The direction the hand has to move in now.
+static func way(kind: String, stroke: Dictionary, state: Dictionary) -> Vector2:
+	return tangent_at(rail(kind, stroke), _from_start(kind, stroke, float(state["at"])))
+
+
+static func _from_start(kind: String, stroke: Dictionary, at: float) -> float:
+	return at + length_of(rail(kind, stroke)) - length_of(wire(kind)) if stroke["type"] == "thread" else at
+
+
+## The finger is down and moved `by` (board widths) in dt seconds.
+static func step(k: Dictionary, kind: String, stroke: Dictionary, state: Dictionary, by: Vector2, dt: float) -> void:
+	match String(stroke["type"]):
+		"hold":
+			state["at"] += dt
+			state["shake"] += maxf(by.length() - float(k["BAIT_STEADY"]), 0.0)
+		"wind":
+			state["gone"] += by
+			if (state["gone"] as Vector2).length() > float(k["BAIT_STEADY"]):
+				if state["last"] != Vector2.ZERO:
+					state["at"] += absf((state["last"] as Vector2).angle_to(state["gone"])) / TAU
+				state["last"] = state["gone"]
+				state["gone"] = Vector2.ZERO
+		_:
+			_push(k, kind, stroke, state, by, dt)
+
+
+## The bait or part goes along its way as far as the finger does; short steps,
+## so it follows the bend.
+static func _push(k: Dictionary, kind: String, stroke: Dictionary, state: Dictionary, by: Vector2, dt: float) -> void:
+	var thread: bool = stroke["type"] == "thread"
+	var line := rail(kind, stroke)
+	var from := _from_start(kind, stroke, 0.0)
+	var was := float(state["at"])
+	var at := was
+	var least := -GAP if thread else 0.0
+	var most := goal(stroke) + (float(k["BAIT_MARK_TOL"]) + float(k["BAIT_BUNCH"]) if thread else 0.0)
+	var n := ceili(by.length() / 0.02)
+	for i in n:
+		# It also follows a finger that turns a little before the bait does.
+		var go := -INF
+		for ahead in 5:
+			go = maxf(go, (by / n).dot(tangent_at(line, from + at + float(k["BAIT_LEAD"]) * ahead / 4.0)))
+		if thread and go < 0.0 and at >= float(k["BAIT_BARB"]):
+			go = 0.0   # the barb holds it
+		at = clampf(at + go, least, most)
+	state["at"] = at
+	if thread and at > 0.0:
+		state["tear"] += maxf((at - was) / maxf(dt, 1e-4) - float(k["BAIT_TEAR_SPEED"]), 0.0) * dt * float(k["BAIT_TEAR"]) * float(stroke["soft"])
+
+
+## The finger lifts. A bait not yet past the barb slips off ("slip"), one
+## short of its mark waits there ("short"), a held one must be held again.
+static func let_go(k: Dictionary, stroke: Dictionary, state: Dictionary) -> String:
+	if stroke["type"] == "hold":
+		state.merge(begin(stroke), true)
+	elif stroke["type"] == "thread":
+		var at := float(state["at"])
+		if at < float(k["BAIT_BARB"]):
+			state["at"] = -GAP
+			return "slip" if at > 0.0 else ""
+		if at < goal(stroke) - float(k["BAIT_MARK_TOL"]):
+			return "short"
+	return ""
+
+
+## Whether the stroke is over. A bait is on when the finger lets go of it at
+## its mark or past it, or when it cannot go on; a slide is made at its end, or
+## when the finger lets go near it.
+static func done(k: Dictionary, _kind: String, stroke: Dictionary, state: Dictionary, touching: bool) -> bool:
+	var at := float(state["at"])
+	if stroke["type"] == "thread":
+		return at >= goal(stroke) - float(k["BAIT_MARK_TOL"]) and not touching or at >= goal(stroke) + float(k["BAIT_MARK_TOL"]) + float(k["BAIT_BUNCH"]) - 1e-4
+	return at >= goal(stroke) - 0.002 or not touching and stroke["type"] == "slide" and at >= goal(stroke) * float(k["BAIT_NEAR"])
+
+
+## Whether a stroke can go wrong; the others only have to be made.
+static func can_go_wrong(stroke: Dictionary) -> bool:
+	return stroke["type"] in ["thread", "hold"]
+
+
+## How well it went, 0..1.
+static func score(k: Dictionary, stroke: Dictionary, state: Dictionary) -> float:
+	match String(stroke["type"]):
+		"thread":
+			return (1.0 - bunched(k, stroke, state)) * (1.0 - clampf(float(state["tear"]), 0.0, 1.0))
+		"hold":
+			return 1.0 - clampf(float(state["shake"]) / float(k["BAIT_SHAKE"]), 0.0, 1.0)
+	return 1.0
+
+
+## How far a bait was pushed past its mark, 0..1.
+static func bunched(k: Dictionary, stroke: Dictionary, state: Dictionary) -> float:
+	return clampf((float(state["at"]) - goal(stroke) - float(k["BAIT_MARK_TOL"])) / float(k["BAIT_BUNCH"]), 0.0, 1.0)
+
+
+## What went wrong with a stroke: "torn", "over", "shaken", or "" for nothing.
+static func fault(k: Dictionary, stroke: Dictionary, state: Dictionary) -> String:
+	if score(k, stroke, state) >= 0.75:
+		return ""
+	if stroke["type"] == "hold":
+		return "shaken"
+	return "torn" if float(state["tear"]) > bunched(k, stroke, state) else "over"
+
+
+## The baiting quality from the scores of the strokes that can go wrong; a
+## lure that only had to be clipped on is on.
 static func quality(scores: Array) -> float:
 	if scores.is_empty():
-		return 0.0
+		return 1.0
 	var total := 0.0
 	for s: float in scores:
 		total += s

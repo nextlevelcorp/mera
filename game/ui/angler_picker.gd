@@ -1,8 +1,7 @@
 class_name AnglerPicker
 extends ColorRect
 ## Who goes fishing (owner, 2026-12-24): six portraits over the title, the
-## one worn now standing out. A newcomer picks before the first shore; later
-## it is a key in the title's settings, with a way out. Portraits are made by
+## one worn now standing out, opened from the title's settings. Portraits are made by
 ## tools/people/render_portraits.gd.
 
 signal picked(figure: String)
@@ -13,7 +12,7 @@ var panel := PanelContainer.new()
 var cards := {}   ## figure -> its card
 
 
-func _init(worn: String = "", can_leave: bool = false) -> void:
+func _init(worn: String) -> void:
 	color = UiTheme.SHADE
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -27,11 +26,7 @@ func _init(worn: String = "", can_leave: bool = false) -> void:
 	var head := Label.new()
 	head.text = tr("ANGLER_PICK_TITLE")
 	head.add_theme_font_size_override("font_size", 34)
-	if can_leave:
-		box.add_child(UiTheme.header(head, queue_free))
-	else:
-		head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		box.add_child(head)
+	box.add_child(UiTheme.header(head, queue_free))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	box.add_child(row)
@@ -41,13 +36,6 @@ func _init(worn: String = "", can_leave: bool = false) -> void:
 			card.theme_type_variation = UiTheme.PRIMARY
 		cards[look["figure"]] = card
 		row.add_child(card)
-	if not can_leave:
-		var later := Label.new()
-		later.text = tr("ANGLER_PICK_LATER")
-		later.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		later.add_theme_color_override("font_color", UiTheme.INK_SOFT)
-		later.add_theme_font_size_override("font_size", 20)
-		box.add_child(later)
 
 
 func _card(figure: String) -> Button:
