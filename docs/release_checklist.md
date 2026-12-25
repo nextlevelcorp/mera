@@ -56,7 +56,7 @@ Scan of the repository and the release build on 2026-12-25 (first one 2026-11-19
 | Data-safety forms (Play) and privacy labels (App Store) | Open | "No data collected" while the game has no network code |
 | Attribution and licence notices | Done | The thanks name every source, and "Licence texts" holds the engine's notice, its libraries' and fonts' and the CC BY 3.0 text (2026-12-24) |
 | Legal reading of the Tebliğ 6/2 text (article 31 of Law 5846) and of the open fishing rules | **Owner** | Four questions in `spot_research.md` (R17, second pass): Spain's inner waters, Italy and the EU sizes, the picarel, Greece. The Canary Islands' day limits could not be read. The game says where its text is not the official one |
-| Names, brand, store text and art | Open | The name "Mera" has not been checked for trademark or store collisions. The page's description and link preview still speak of Istanbul only (`export_presets.cfg`, an export setting: the owner's approval) |
+| Names, brand, store text and art | Open | The name "Mera" has not been checked for trademark or store collisions. The page's description and the shared link name all the shores (2026-12-25) |
 | Game content labelled | Done | Every record carries a source or `design_fill`; fictional people say so in `data/npcs.json` |
 
 ## Gate 4. Owner sign-off

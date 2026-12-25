@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- What a search result or a shared link says of the game (2026-12-25, the owner's approval, an export setting): "Fish from 19 real shores in six countries, in your browser. Real places, real fish, no ads." It spoke of Istanbul only. A test compares the number with the places in the data.
 - Release gates (2026-12-25): the checklist was gone through again now that the game's own work is finished. A scan found no network call, no secret and no debug menu in the release. What is left is written down for the owner, with a ten-minute check on a phone. The status page no longer calls finished things "designed".
 - A closed page loses nothing (2026-12-25, found by a check of the whole game's stability). A phone's page is mostly closed at the water, not after walking home, and then the fish kept on that trip, the day fished and the quests' progress were lost; only the catch log stayed. Now the phone's file always holds the trip as if it had ended just then, and a trip that does end still counts once.
   - When the phone takes the picture from a page in the background, the game starts again by itself and the title says why. Before, an English box asked for a reload over a black view, which felt like being thrown out.
