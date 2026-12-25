@@ -1408,3 +1408,15 @@ STORY_STEP_DONE,Done,Tamam,Hecho,Feito
 CREDITS_ENGINE,Made with %s (MIT licence).,%s ile yapıldı (MIT lisansı).,Hecho con %s (licencia MIT).,Feito com %s (licença MIT).
 CREDITS_MAPS,Maps and heights: %s. Public domain.,Harita ve yükseklikler: %s. Kamu malı.,Mapas y alturas: %s. Dominio público.,Mapas e alturas: %s. Domínio público.
 CREDITS_LICENCES,Licence texts,Lisans metinleri,Textos de las licencias,Textos das licenças
+TIDE_RISING,Tide rising,Deniz yükseliyor,Marea subiendo,Maré a encher
+TIDE_FALLING,Tide falling,Deniz çekiliyor,Marea bajando,Maré a vazar
+TIDE_HIGH,High water,Deniz yüksek,Marea alta,Maré cheia
+TIDE_LOW,Low water,Deniz alçak,Marea baja,Maré vazia
+TIDE_HIGH_AT,high water %s,en yüksek %s,pleamar %s,preia-mar %s
+TIDE_LOW_AT,low water %s,en alçak %s,bajamar %s,baixa-mar %s
+TIDE_NOTE,"Tide: fish feed most while the water runs and rest at high and low water. The times are the game's own estimate and can be most of an hour off. On a real shore, use an official tide table.","Gelgit: balık en çok su akarken yemlenir, en yüksek ve en alçak suda dinlenir. Saatler oyunun kendi tahmini, bir saate yakın şaşabilir. Gerçek kıyıda resmî gelgit tablosuna bak.","Marea: los peces comen más mientras el agua corre y descansan en pleamar y bajamar. Las horas son una estimación del juego y pueden fallar casi una hora. En una costa real, usa una tabla de mareas oficial.","Maré: os peixes comem mais enquanto a água corre e descansam na preia-mar e na baixa-mar. As horas são uma estimativa do jogo e podem falhar quase uma hora. Numa costa real, usa uma tabela de marés oficial."
+SLOT_TIDE,Strong tide,Güçlü akıntı,Marea fuerte,Maré forte
+CLOCK_NOW_TIDE,The tide is running hard,Deniz güçlü akıyor,La marea corre con fuerza,A maré corre com força
+WHY_TIDE_RUNS,Tide: the water was running. It changed the appetite of %s by %+.0f%%.,Gelgit: su akıyordu. %s için iştah etkisi: %+.0f%%.,Marea: el agua corría. Cambió el apetito de %s un %+.0f%%.,Maré: a água corria. Mudou o apetite de %s em %+.0f%%.
+WHY_TIDE_SLACK,Tide: the water was almost still. It changed the appetite of %s by %+.0f%%.,Gelgit: su neredeyse duruyordu. %s için iştah etkisi: %+.0f%%.,Marea: el agua apenas se movía. Cambió el apetito de %s un %+.0f%%.,Maré: a água quase não se mexia. Mudou o apetite de %s em %+.0f%%.
+DBG_TIDE,Tide,Gelgit,Marea,Maré

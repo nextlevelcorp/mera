@@ -280,6 +280,26 @@
      ],
      "required": false
     },
+    "tide": {
+     "type": "object",
+     "fields": {
+      "moon_m": {
+       "type": "number",
+       "min": 0.05,
+       "max": 6
+      },
+      "sun_m": {
+       "type": "number",
+       "min": 0,
+       "max": 3
+      },
+      "spring_high_utc": {
+       "type": "string",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"
+      }
+     },
+     "required": false
+    },
     "typical_clarity": {
      "type": "int",
      "min": 1,
@@ -443,6 +463,12 @@
      "type": "int",
      "min": 1,
      "max": 20
+    },
+    "tide_share": {
+     "type": "number",
+     "min": 0,
+     "max": 1,
+     "required": false
     },
     "landing_difficulty": {
      "type": "number",

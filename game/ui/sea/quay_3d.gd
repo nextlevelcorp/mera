@@ -49,7 +49,7 @@ func _build_surface() -> void:
 	# The apron, the coping and the wall below the waterline.
 	_box(Vector3(LENGTH, 0.6, 16.0), Vector3(LENGTH * 0.5 + back, -0.3, -8.0), cobbles)
 	_box(Vector3(LENGTH, 0.22, 0.7), Vector3(LENGTH * 0.5 + back, 0.11, 0.2), stone)
-	_box(Vector3(LENGTH, 3.2, 0.5), Vector3(LENGTH * 0.5 + back, -2.2, 0.35), wet)
+	_box(Vector3(LENGTH, 5.2, 0.5), Vector3(LENGTH * 0.5 + back, -3.2, 0.35), wet)   # down past low water (Tide)
 	# Bollards every 8 m, with a cap.
 	var x := 3.0
 	while x < LENGTH - 6.0:

@@ -348,7 +348,7 @@ static func lift_height(k: Dictionary, position: Dictionary) -> float:
 		"beach":
 			return float(k["LIFT_HEIGHT_BEACH_M"])
 		"quay", "rocks":
-			return float(k["LIFT_HEIGHT_QUAY_M"])
+			return float(k["LIFT_HEIGHT_QUAY_M"]) + float(position.get("drop_m", 0.0))   # higher over low water (Tide)
 		"boat":
 			return float(k["LIFT_HEIGHT_BOAT_M"])   # over the gunwale (R23)
 	return float(k["LIFT_HEIGHT_BRIDGE_M"])

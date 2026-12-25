@@ -387,6 +387,8 @@ func sky_text() -> String:
 	var weather := String(conditions.get("weather", "clear"))
 	if weather != "clear":
 		now += " · " + tr(Weather.name_key(weather, Weather.climate(_db, spot())))
+	if conditions.has("tide"):
+		now += " · " + Tide.words(conditions)
 	return tr("FISH_STATUS") % [now, conditions["wind_dir"], int(conditions["wind_ms"])]
 
 
@@ -399,6 +401,7 @@ func apply_conditions() -> void:
 	# Neighbours get bites about as often as a bite comes here and now.
 	_neighbours.set_pace(WaitSim.new(_ctx, _k, _db["species"], 15.0, 1).median_wait_s() * 1.3)
 	if _water:
+		_water.set_drop(float(_ctx["position"].get("drop_m", 0.0)))
 		_water.sea_look = String(_ctx["spot"].get("sea_look", ""))
 		if _sound:
 			_sound.set_conditions(float(conditions["wind_ms"]), float(_env["chop"]), String(conditions.get("weather", "clear")))
@@ -2043,10 +2046,11 @@ func follow_clock() -> void:
 	var now := WorldClock.at(_db, _k, spot(), Game.now_utc())
 	conditions["hour"] = now["hour"]
 	conditions["minute"] = now["minute"]
-	if phase == Phase.READY and (now["slot"] != _clock_applied.get("slot") or now["hour"] != _clock_applied.get("hour")):
+	if phase == Phase.READY and (now["slot"] != _clock_applied.get("slot") or now["hour"] != _clock_applied.get("hour") or Tide.moved(_k, _clock_applied, now) or now.has("tide") != conditions.has("tide")):
 		var new_slot: bool = now["slot"] != _clock_applied.get("slot")
 		var new_weather: bool = now["weather"] != _clock_applied.get("weather", "clear")
 		_clock_applied = now
+		conditions.erase("tide")   # another place may have none
 		conditions.merge(now, true)
 		apply_conditions()
 		if new_weather:

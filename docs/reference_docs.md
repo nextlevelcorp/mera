@@ -391,7 +391,7 @@ Not in the game: the cut in the tail fin that marks an amateur's catch, hurrican
 | Oak of the 3D trunks | Poly Haven `weathered_brown_planks`, already in the game | CC0 |
 | The Turkish names Polak (pollack) and Tavuk balığı (pouting): no source found, the game's own rendering | Design fill | n/a |
 | The layout, the colours of the houses, the number of the trunks, the people, their quests and Le Corsaire; monthly abundances, depths, days of hard wind and fight values | Design fill | n/a |
-Not in the game: the tide, one of the greatest in Europe (the depths are for its middle).
+| The tide (2026-12-25): two waves fitted by the game to a mean level of 6.76 m, ranges of about 12 m at coefficient 108 and 7 m at 65, one high water (26 September 2026, 8:20, 12.15 m) and the days of the great tides of 2026 | maree.info 52 (predictions from SHOM), cparici.com, marine.meteoconsult.fr, st-malo.com (search extracts, accessed 2026-12-25; addresses in the spot's provenance) | Facts cited; no tide table copied |
 
 ## San Sebastián de La Gomera (2026-12-24)
 | Value | Source | Licence |

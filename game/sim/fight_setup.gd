@@ -17,12 +17,14 @@ const BOTTOM_ON_BED := 0.97
 ## spin), position_id; u is a 0..1 draw for the fish size. play_overrides
 ## replaces play values (cast_m, hook_distance_m, timing_quality) with what
 ## happened in the cast and the strike.
-static func build(database: Dictionary, species_id: String, tackle: String, position_id: String, u: float, conditions: Dictionary, play_overrides: Dictionary = {}) -> Dictionary:
+static func build(database: Dictionary, species_id: String, tackle: String, position_id: String, u: float, conditions: Dictionary, play_overrides: Dictionary = {}, k: Dictionary = {}) -> Dictionary:
 	var spot: Dictionary = spot_of(database, position_id)
 	var position: Dictionary = {}
 	for p: Dictionary in spot["positions"]:
 		if p["id"] == position_id:
 			position = p
+	if spot.has("tide") and conditions.has("tide") and not k.is_empty():
+		position = Tide.water(k, position, conditions["tide"])
 	var species := _by_id(database["species"], species_id)
 	var grade := int(play_overrides.get("gear", 1))
 	var rod := Gear.part(database, "rod", tackle, grade)

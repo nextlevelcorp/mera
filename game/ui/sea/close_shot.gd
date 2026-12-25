@@ -115,7 +115,7 @@ func step(delta: float) -> void:
 	if water == null:
 		return
 	var k := smoothstep(0.0, 1.0, share)
-	var eye := Transform3D(Basis(Vector3.UP, WaterView.view_yaw), Vector3(0.0, WaterView.CAM_HEIGHT, 0.0))
+	var eye := Transform3D(Basis(Vector3.UP, WaterView.view_yaw), Vector3(0.0, WaterView.eye_height(), 0.0))
 	_light_from(_cam * Vector3(-0.35, 0.30, 0.05), k)
 	water.set_shot(eye.interpolate_with(_cam, k) if share > 0.0 else eye, lerpf(1.0, _zoom, k), k, _raise)
 
@@ -196,7 +196,7 @@ func _pose_hanging(v: LandingView, stage: Stage3D, edge: float) -> void:
 	pull = Vector3(-v.swing * 0.25, 1.0, 0.12).normalized()
 	var low := maxf(1.0 - v.lift * 5.0, 0.0)
 	ring = Vector4(mouth.x, mouth.z, 0.15 + fmod(v.clock() * 0.5, 0.7), low * 0.8)
-	var standing := Stage3D.DECK_Y + (stage.rail_h if stage != null else 0.0)
+	var standing := Stage3D.DECK_Y + WaterView.drop + (stage.rail_h if stage != null else 0.0)
 	_raise = maxf(v.height_m - standing, 0.0) * smoothstep(0.0, 0.7, v.lift)
 	var centre := Vector3(foot.x, maxf(mouth.y, _length * 0.6) - _length * 0.42, z)
 	_cam = look(centre + Vector3(-0.10 * dist, maxf(0.24 * dist, 0.62 - centre.y), dist), centre + Vector3(0.0, 0.05 * dist, 0.0))
@@ -256,8 +256,8 @@ func _pose_over(v: LandingView) -> void:
 ## Where the fish is laid down, in the scene, square to the ground.
 func _ground(raise: float) -> Transform3D:
 	if water == null or water.stage == null:
-		return Transform3D(Basis.IDENTITY, Vector3(0.0, Stage3D.DECK_Y + raise, -0.3))
-	return Transform3D(water.stage.transform.basis, Vector3(0.0, Stage3D.DECK_Y + raise, -water.stage.edge_z)) * water.stage.landing_spot()
+		return Transform3D(Basis.IDENTITY, Vector3(0.0, Stage3D.DECK_Y + WaterView.drop + raise, -0.3))
+	return Transform3D(water.stage.transform.basis, Vector3(0.0, Stage3D.DECK_Y + WaterView.drop + raise, -water.stage.edge_z)) * water.stage.landing_spot()
 
 
 ## The mouth of the fish on its side, from there; room is left at its head

@@ -153,6 +153,23 @@ All tackle records carry `id`, `name_key` and `provenance`. Tackle is fictional 
 - **Choosing the time of day** (PRD F3): the player waits for one of the other three slots; the wait is the time until it next begins at the place (`WorldClock.until`, which takes the offset at the start itself, so a night when the clocks change is right), added to the clock. A slot it already is there takes no wait (a panel opened a moment before the slot changed, or a slot set by hand in a debug menu): the screen goes back to the clock.
 - **Wind**: drawn from one design-fill distribution (`SessionConditions.WIND_WEIGHTS`, Istanbul's poyraz and lodos) with a random generator seeded by the place's local date and hour, so it is the same for everyone at that hour and reproducible in tests.
 
+### 3.6 The tide (2026-12-25; `Tide`, only where the spot has the field `tide`: Saint-Malo)
+
+`tide` is `{moon_m, sun_m, spring_high_utc}`; a position may carry `tide_share` (0 to 1, default 1). With s the seconds since `spring_high_utc`, the sea's level over its middle is
+
+level = moon_m x cos(2π s / 44,714.16) + sun_m x cos(2π s / 43,200) metres,
+
+the moon's half day (12.4206 h) and the sun's (12 h). flow is its rate of change over the fastest it can be, -1 to 1. Saint-Malo's 3.89 m, 1.39 m and 2026-09-28 07:35 UTC are fitted to published figures (the spot's provenance): 10.55 m at a mean spring, 5.0 m at a mean neap. On 26 September 2026 the curve gives 08:21 and 11.66 m where the table gives 8:20 and 12.15 m. The hours of low water are not checked, and the real sea rises and falls in unequal times, which two waves cannot show. The guide says it is an estimate and not a tide table.
+
+`conditions.tide` is `{level_m, flow}` (`WorldClock.at`). It changes, all design fills (`TIDE_*`):
+- **Depth**: every point of the position's profile becomes max(depth + level x `tide_share`, `TIDE_DEPTH_MIN` (0.3) x depth). The share is 1 on the mole, 0.5 on the rocks and 0.2 on the sand, where the angler moves with the water's edge.
+- **Current**: the position's `current` x lerp(`TIDE_SLACK` (0.3), 1, |flow|).
+- **Appetite**: presence (5.1) x lerp(0.7, 1.35, |flow|) (`TIDE_FEED`): fish feed while the water runs and rest at high and low water. The "why" panel says so.
+- **A wall**: on a `quay` the deck stands `drop_m` = clamp(-level x share x `TIDE_WALL` (0.55), `TIDE_WALL_M` (-0.3 to 2.8 m)) higher over the sea than usual; the 3D view and the height a fish is lifted (`FightSim.lift_height`) follow it.
+- **Waiting**: besides the times of day the player can wait until the tide runs hard: |flow| at `TIDE_RUNS` (0.7) or more of what it is halfway between this high and low water.
+
+Between casts the conditions follow the tide when the level has moved `TIDE_STEP_M` (0.25 m). A link challenge carries no tide: both anglers fish the middle of it.
+
 ## 4. Validation rules (start-up and tests)
 
 1. Every required field present, of the right type and inside its range; integer fields are whole numbers.

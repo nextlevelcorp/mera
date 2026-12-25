@@ -233,7 +233,7 @@ func _draw_aim_marker(size: Vector2) -> void:
 		draw_line(a, b, Color(UiTheme.PEARL, 0.75 - 0.35 * t0), lerpf(4.0, 2.0, t0), true)
 	var aspect := size.x / maxf(size.y, 1.0)
 	var rx := maxf(1.2 / (world.y * aspect * WaterView.FOV) * size.x, 22.0)
-	var ry := maxf(WaterView.CAM_HEIGHT * 1.2 / (world.y * world.y * WaterView.FOV) * size.y, 7.0)
+	var ry := maxf(WaterView.eye_height() * 1.2 / (world.y * world.y * WaterView.FOV) * size.y, 7.0)
 	var pulse := 1.0 + 0.08 * sin(scr._time * 6.0)
 	_ellipse(centre, rx * pulse + 2.0, ry * pulse + 1.0, Color(UiTheme.INK, 0.55))
 	_ellipse(centre, rx * pulse, ry * pulse, UiTheme.APRICOT)
