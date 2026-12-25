@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Release gates (2026-12-25): the checklist was gone through again now that the game's own work is finished. A scan found no network call, no secret and no debug menu in the release. What is left is written down for the owner, with a ten-minute check on a phone. The status page no longer calls finished things "designed".
 - A closed page loses nothing (2026-12-25, found by a check of the whole game's stability). A phone's page is mostly closed at the water, not after walking home, and then the fish kept on that trip, the day fished and the quests' progress were lost; only the catch log stayed. Now the phone's file always holds the trip as if it had ended just then, and a trip that does end still counts once.
   - When the phone takes the picture from a page in the background, the game starts again by itself and the title says why. Before, an English box asked for a reload over a black view, which felt like being thrown out.
   - The save reaches the browser's storage sooner: the engine kept 27 empty folders there that the browser went through on every write.
