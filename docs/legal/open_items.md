@@ -34,6 +34,8 @@ On Cloudflare's Workers Free plan (per the summary of the official pricing pages
 8. **Law no. 7578 (Türkiye, digital games, in force 1 November 2026).** Does the owner's own page, which serves one free game, make the owner a "game platform"? If yes, what is owed before the rating regulation is out? (`web_release_review.md`)
 9. **Age rating.** Is one needed for a free browser game, and which?
 10. **The name.** "Mera" next to "Moka Mera" (EU trade mark no. 018142691, classes 9 and 41): is a search enough before a free preview, or should the name be filed first?
+11. **CrazyGames, the duty to pay.** Its terms (7.4, 7.7) make the developer pay for any claim of infringement in the world, with no upper limit. Should a private person accept that, or only a company, or nobody? (`web_release_review.md`)
+12. **CrazyGames, ownership.** Can the warranties of clause 7.1 f and g be given for code written with an AI coding assistant and for CC0 and CC BY material?
 
 ## 6. The owner's steps, in order
 1. Decide who the controller is; give an address and an e-mail for privacy requests.

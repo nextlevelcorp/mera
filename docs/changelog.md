@@ -8,7 +8,7 @@
   - Dalí's rhinoceros is gone from the street of Puerto Banús. The bronze stands there in life, but it is in copyright and not every country lets a game draw it. A palm stands in its place.
   - The page and the shared link say that the game is free.
   - The launch texts match today's game (19 places, six countries, four languages, 72 MB), there is a page ready for itch.io with its AI disclosure, and the promo clip is made again in Turkish and English. The clip's script knows the unhooking screen now.
-  - The legal review of the free release is `legal/web_release_review.md`, with three new questions for the lawyer.
+  - The legal review of the free release is `legal/web_release_review.md`, with five new questions for the lawyer. CrazyGames' developer terms were read clause by clause: not before a lawyer has, as the developer's duty to pay has no upper limit.
   - Two functions of the hand that nothing used are deleted.
 - What a search result or a shared link says of the game (2026-12-25, the owner's approval, an export setting): "Fish from 19 real shores in six countries, in your browser. Real places, real fish, no ads." It spoke of Istanbul only. A test compares the number with the places in the data.
 - Release gates (2026-12-25): the checklist was gone through again now that the game's own work is finished. A scan found no network call, no secret and no debug menu in the release. What is left is written down for the owner, with a ten-minute check on a phone. The status page no longer calls finished things "designed".

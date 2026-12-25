@@ -1,6 +1,6 @@
 # Launch kit (owner decision 2026-12-11, brought up to date 2026-12-25)
 
-The owner approved the recommendations in `founder/demand_2026-12.md`: reach players first through Turkish angling groups, then through a web game portal, and say on the title what Mera is not. On 2026-12-25 the order became: the owner's ten minutes with a phone (`docs/release_checklist.md`), five anglers and five others (`docs/tester_kit.md`), then itch.io and the groups in the same week, CrazyGames after that. This folder holds what the owner needs to do it. Nothing here is posted or submitted by Claude: both need the owner's own accounts.
+The owner approved the recommendations in `founder/demand_2026-12.md`: reach players first through Turkish angling groups, then through a web game portal, and say on the title what Mera is not. On 2026-12-25 the order became: the owner's ten minutes with a phone (`docs/release_checklist.md`), five anglers and five others (`docs/tester_kit.md`), then itch.io and the groups in the same week. CrazyGames waits for a lawyer and a decision about ads (`crazygames.md`). This folder holds what the owner needs to do it. Nothing here is posted or submitted by Claude: both need the owner's own accounts.
 
 | File | For |
 | --- | --- |
