@@ -2444,38 +2444,6 @@ static func palm_islet(ci: CanvasItem, footprint: Rect2, seed_value: int) -> voi
 		coconut_palm(ci, Vector2(x0 + w * (0.3 + 0.2 * k), front - 2.9 - 0.3 * float(k % 2)), 3.4 + 0.5 * float((k * 2) % 3), seed_value + k)
 
 
-## Dalí's "Rhinoceros dressed in lace" (1956), a bronze cast placed in the
-## port in 2004: a rhinoceros of dark bronze, its flanks pierced like lace,
-## standing on a low stone plinth. Drawn small, for recognition.
-static func rhino_statue(ci: CanvasItem, footprint: Rect2) -> void:
-	var base := Vector2(footprint.get_center().x, footprint.end.y)
-	var bronze := Color(0.45, 0.33, 0.21)
-	shadow(ci, base, 3.6)
-	block(ci, base.x - 1.8, base.y - 0.9, 3.6, 0.9, Color(0.8, 0.78, 0.74))
-	box(ci, base.x - 1.7, base.y - 0.85, 3.4, 0.12, Color(0.9, 0.88, 0.84))
-	# Four short, thick legs under a heavy barrel of a body.
-	for lx: float in [-1.2, -0.7, 0.35, 0.8]:
-		block(ci, base.x + lx - 0.22, base.y - 1.5, 0.44, 0.62, bronze.darkened(0.2))
-	block(ci, base.x - 1.5, base.y - 2.55, 2.6, 1.15, bronze)
-	box(ci, base.x - 1.4, base.y - 1.65, 2.4, 0.2, bronze.darkened(0.25))
-	# The shoulder hump, catching the light.
-	block(ci, base.x + 0.1, base.y - 2.8, 0.9, 0.35, bronze)
-	box(ci, base.x - 1.3, base.y - 2.5, 2.3, 0.12, bronze.lightened(0.3))
-	# The lace: rows of small openings along the flank.
-	for k in 4:
-		box(ci, base.x - 1.25 + float(k) * 0.55, base.y - 2.25, 0.2, 0.2, bronze.darkened(0.55))
-		box(ci, base.x - 1.0 + float(k) * 0.55, base.y - 1.95, 0.16, 0.16, bronze.darkened(0.55))
-	# The head hangs low and forward; the big horn rises off the snout, a
-	# small one behind it, and the ear stands up behind the eye.
-	block(ci, base.x + 0.95, base.y - 2.35, 1.25, 0.75, bronze)
-	box(ci, base.x + 1.25, base.y - 2.15, 0.1, 0.1, INK)
-	block(ci, base.x + 1.9, base.y - 2.85, 0.3, 0.55, bronze.lightened(0.15))
-	box(ci, base.x + 2.0, base.y - 3.15, 0.14, 0.32, bronze.lightened(0.2))
-	block(ci, base.x + 1.55, base.y - 2.6, 0.22, 0.3, bronze.lightened(0.15))
-	block(ci, base.x + 0.98, base.y - 2.65, 0.18, 0.32, bronze.darkened(0.1))
-	box(ci, base.x - 1.65, base.y - 2.4, 0.16, 0.45, bronze.darkened(0.2))
-
-
 ## Cascais's citadel behind the coast road (2026-12-18): a low wall of dark
 ## basalt with three bastions, a domed sentry box on each, and the pale
 ## palace with its red roof standing up behind; the name on the wall. Placed

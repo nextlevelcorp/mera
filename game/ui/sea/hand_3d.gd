@@ -82,10 +82,6 @@ static func bones_of(c: int) -> PackedInt32Array:
 	return PackedInt32Array([b, b + 1, b + 2])
 
 
-static func bone_count() -> int:
-	return 16
-
-
 ## Where chain c starts, in hand space: a finger's knuckle or the thumb's base.
 func base_of(c: int) -> Vector3:
 	return _rest[bones_of(c)[0]].origin
@@ -93,10 +89,6 @@ func base_of(c: int) -> Vector3:
 
 func lengths_of(c: int) -> Array:
 	return _lengths[c]
-
-
-func radii_of(c: int) -> Array:
-	return _radii[c]
 
 
 func _thumb_basis() -> Basis:

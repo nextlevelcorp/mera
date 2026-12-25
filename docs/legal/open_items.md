@@ -31,10 +31,13 @@ On Cloudflare's Workers Free plan (per the summary of the official pricing pages
 5. **VERBİS.** Is registration needed, or does the Board's exemption for small controllers apply?
 6. **Children.** The game suits children. For the live mode, which minimum age (GDPR Art. 8 sets 13 to 16 by country), and how is it applied without asking for a birth date?
 7. **Browser storage.** The save in the browser is strictly necessary for the game, so no consent banner: confirm.
+8. **Law no. 7578 (Türkiye, digital games, in force 1 November 2026).** Does the owner's own page, which serves one free game, make the owner a "game platform"? If yes, what is owed before the rating regulation is out? (`web_release_review.md`)
+9. **Age rating.** Is one needed for a free browser game, and which?
+10. **The name.** "Mera" next to "Moka Mera" (EU trade mark no. 018142691, classes 9 and 41): is a search enough before a free preview, or should the name be filed first?
 
 ## 6. The owner's steps, in order
 1. Decide who the controller is; give an address and an e-mail for privacy requests.
 2. A lawyer reads `kvkk_aydinlatma_metni.md`, `privacy_notice.md` and `supporter_pack_terms.md` and answers section 5.
 3. Apply to Paddle (or Creem); set the price; keep the API keys out of chat and out of the repository (they go into Cloudflare secrets).
 4. Open a free Cloudflare account.
-5. Then Claude writes, each as a draft pull request until approved: the privacy link in Credits and Settings, the unlock code check and the Worker that signs codes, the live mode's Worker and client.
+5. Then Claude writes, each as a draft pull request until approved: the link to the full notice (a short page of facts is in Credits since 2026-12-25), the unlock code check and the Worker that signs codes, the live mode's Worker and client.

@@ -305,8 +305,8 @@ Files in `.claude/skills/`; licences and copyright lines in `.claude/skills/THIR
 ## Puerto Banús (2026-12-19)
 | Value | Source | Licence |
 | --- | --- | --- |
-| The walkable area's landmarks: the port built by José Banús, opened in May 1970, its design inspired by a traditional Andalusian village; a beach on each side of the marina; a lighthouse by the beach; Dalí's bronze "Rhinoceros dressed in lace" (1956) placed in the port in 2004 | Wikipedia (English), "Puerto Banús" (read 2026-12-19); facts only, no text or images copied | CC BY-SA 4.0 (facts used, nothing copied) |
-| The layout (the order along the shore, sizes, the breakwaters' shapes), the houses, the rhinoceros and the lighthouse drawn for recognition (colours and sizes not measured), the people and their quests, the coach stops and the five-hour trip (not a timetable) | Design fill | n/a |
+| The walkable area's landmarks: the port built by José Banús, opened in May 1970, its design inspired by a traditional Andalusian village; a beach on each side of the marina; a lighthouse by the beach; Dalí's bronze "Rhinoceros dressed in lace" (1956) placed in the port in 2004 (drawn until 2026-12-25; taken out, as the work is still in copyright) | Wikipedia (English), "Puerto Banús" (read 2026-12-19); facts only, no text or images copied | CC BY-SA 4.0 (facts used, nothing copied) |
+| The layout (the order along the shore, sizes, the breakwaters' shapes), the houses and the lighthouse drawn for recognition (colours and sizes not measured), the people and their quests, the coach stops and the five-hour trip (not a timetable) | Design fill | n/a |
 
 ## Kavala (2026-12-20)
 | Value | Source | Licence |

@@ -1,6 +1,15 @@
 # Changelog
 
 ## Unreleased
+- Ready for a first public page (2026-12-25, the owner: "do all of it", after a review of the texts and the law).
+  - The opening picture is the game itself: the title's Galata Bridge at evening, with the name and no other word. It was an old drawing with a Turkish line, and every shared link showed it. `tools/promo/render_cover.gd` makes it, and a store page's cover too.
+  - An iPhone's browser may erase the save after seven days without a visit. There the title now says so once there is a save worth keeping, and its sheet tells the three steps: copy the code, add Mera to the home screen, paste the code there, because the home screen's copy starts empty.
+  - Credits have a Privacy page in four languages: what is kept and where, who sees the IP address, how to erase it.
+  - Dalí's rhinoceros is gone from the street of Puerto Banús. The bronze stands there in life, but it is in copyright and not every country lets a game draw it. A palm stands in its place.
+  - The page and the shared link say that the game is free.
+  - The launch texts match today's game (19 places, six countries, four languages, 72 MB), there is a page ready for itch.io with its AI disclosure, and the promo clip is made again in Turkish and English. The clip's script knows the unhooking screen now.
+  - The legal review of the free release is `legal/web_release_review.md`, with three new questions for the lawyer.
+  - Two functions of the hand that nothing used are deleted.
 - What a search result or a shared link says of the game (2026-12-25, the owner's approval, an export setting): "Fish from 19 real shores in six countries, in your browser. Real places, real fish, no ads." It spoke of Istanbul only. A test compares the number with the places in the data.
 - Release gates (2026-12-25): the checklist was gone through again now that the game's own work is finished. A scan found no network call, no secret and no debug menu in the release. What is left is written down for the owner, with a ten-minute check on a phone. The status page no longer calls finished things "designed".
 - A closed page loses nothing (2026-12-25, found by a check of the whole game's stability). A phone's page is mostly closed at the water, not after walking home, and then the fish kept on that trip, the day fished and the quests' progress were lost; only the catch log stayed. Now the phone's file always holds the trip as if it had ended just then, and a trip that does end still counts once.

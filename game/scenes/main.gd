@@ -36,7 +36,7 @@ var _quiet_keys: Array[Button] = []   ## home, settings, thanks: words on the pi
 var _settings: SettingsSheet
 var _backup: BackupSheet
 var _scene: TitleScene
-var _debug_keys: HBoxContainer   # debug build only
+var _debug_keys: GridContainer   # debug build only
 var _year: Button
 var _grid: GridContainer
 var _keys: VBoxContainer   # the keys, bottom right
@@ -46,6 +46,7 @@ var _streak_chip: Label   # the days fished in a row, top left
 var _event_key: Button   # this week on the water (CalendarEvents), when there is news
 var _home_key: Button   # the shore the title starts from (Homes), to change it
 var _story_key: Button   # the old hand's three things, and the end (Story)
+var _keep_key: Button   # an iPhone's browser may erase the save (HomeScreen)
 var _update_key: Button   # a newer version is waiting: the player chooses when to reload
 ## The save the title reads and writes (the screens open the same one); ""
 ## keeps it in memory (tests).
@@ -95,6 +96,15 @@ func _ready() -> void:
 	_story_key.pressed.connect(_open_story)
 	$Column.add_child(_story_key)
 	$Column.move_child(_story_key, _note.get_index() + 1)
+	_keep_key = Button.new()
+	_keep_key.text = tr("KEEP_KEY")
+	_keep_key.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_keep_key.custom_minimum_size.y = UiTheme.LEAST_KEY
+	_keep_key.add_theme_stylebox_override("normal", UiTheme.chip_box(UiTheme.BUTTER))
+	_keep_key.add_theme_font_size_override("font_size", 20)
+	_keep_key.pressed.connect(func() -> void: _backup.open())
+	$Column.add_child(_keep_key)
+	$Column.move_child(_keep_key, _story_key.get_index() + 1)
 	if OS.has_feature("web"):
 		JavaScriptBridge.pwa_update_available.connect(_on_pwa_update)
 		_on_pwa_update()
@@ -327,10 +337,11 @@ func _settings_key(words: String, open: Callable) -> Button:
 ## Debug build only: one key steps the picture through every hour and
 ## weather, one shows the opening again.
 func _add_debug_keys() -> void:
-	_debug_keys = HBoxContainer.new()
+	_debug_keys = GridContainer.new()
+	_debug_keys.columns = 2
 	_debug_keys.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	_debug_keys.offset_left = 16.0
-	_debug_keys.offset_top = -96.0
+	_debug_keys.offset_top = -152.0
 	_debug_keys.offset_bottom = -44.0
 	add_child(_debug_keys)
 	var opening := Button.new()
@@ -352,6 +363,14 @@ func _add_debug_keys() -> void:
 				Legends.land(made, l, 4.0, "2026-12-24")
 		_play_ending(_home(), made))
 	_debug_keys.add_child(ending)
+	var keep := Button.new()
+	keep.text = "Debug: iPhone"
+	keep.add_theme_font_size_override("font_size", 20)
+	keep.pressed.connect(func() -> void:
+		HomeScreen.pretend = not HomeScreen.pretend
+		_show_keep_key()
+		_keep_key.visible = HomeScreen.pretend)   # with no fish in the log too
+	_debug_keys.add_child(keep)
 	var state := {"i": 0}
 	key.pressed.connect(func() -> void:
 		var slots: Array = TitleScene.SLOTS.keys()
@@ -742,6 +761,7 @@ func _show_newcomer_keys() -> void:
 	_almanac.visible = not newcomer
 	_hut.visible = not newcomer
 	_show_story_key(not newcomer)
+	_show_keep_key()
 	if _grid != null:
 		_fill_rows()
 
@@ -957,6 +977,11 @@ func _play_intro(home: Dictionary, then: Callable) -> void:
 	opening.show_page(0)
 
 
+## Shown once there is a save worth keeping.
+func _show_keep_key() -> void:
+	_keep_key.visible = HomeScreen.missing() and not (Profile.save.get("log", {}) as Dictionary).is_empty()
+
+
 ## The old hand's three things (Story) under the name: how many are done, or
 ## that they wait to be told of it.
 func _show_story_key(on: bool) -> void:
@@ -1080,7 +1105,41 @@ func credits_card() -> PanelContainer:
 	licences.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	licences.add_theme_font_size_override("font_size", 20)
 	licences.pressed.connect(_open_licences)
-	box.add_child(licences)
+	var privacy := licences.duplicate(0) as Button
+	privacy.text = tr("PRIVACY_KEY")
+	privacy.pressed.connect(func() -> void: add_child(privacy_card()))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	row.add_child(licences)
+	row.add_child(privacy)
+	box.add_child(row)
+	return panel
+
+
+## What the game keeps and who sees what, in plain words. The full notice
+## (docs/legal/) waits for the owner's name and address and a lawyer.
+func privacy_text() -> String:
+	return "\n\n".join([tr("PRIVACY_ASKS"), tr("PRIVACY_SAVE"), tr("PRIVACY_SITE"), tr("PRIVACY_ERASE")])
+
+
+func privacy_card() -> PanelContainer:
+	var panel := PanelContainer.new()
+	panel.set_anchors_preset(Control.PRESET_CENTER)
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 12)
+	panel.add_child(box)
+	var head := Label.new()
+	head.text = tr("PRIVACY_KEY")
+	head.add_theme_font_size_override("font_size", 30)
+	box.add_child(UiTheme.header(head, panel.queue_free))
+	var body := Label.new()
+	body.text = privacy_text()
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.custom_minimum_size.x = 860.0
+	body.add_theme_font_size_override("font_size", 22)
+	box.add_child(body)
 	return panel
 
 
