@@ -35,4 +35,5 @@ locale/fallback="en"
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+shader_compiler/shader_cache/enabled.web=false
 textures/vram_compression/import_etc2_astc=true

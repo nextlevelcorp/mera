@@ -54,6 +54,11 @@ var profile_path := SaveFile.DEFAULT_PATH
 
 ## Reads the save, and sets the volume it holds before the first note.
 func _open_save() -> void:
+	if OS.has_feature("web"):
+		# The browser goes through every entry on each write of the save; the
+		# engine's folders for compiled shaders are of no use there (project
+		# setting shader_cache/enabled.web) and only slowed it (2026-12-25).
+		SaveFile.drop_folder("user://shader_cache")
 	if Db.ok():
 		Profile.open(profile_path)
 		AudioBuses.set_volume(float(SaveGame.settings_of(Profile.save)["volume"]))
@@ -94,7 +99,8 @@ func _ready() -> void:
 		JavaScriptBridge.pwa_update_available.connect(_on_pwa_update)
 		_on_pwa_update()
 	_title.text = tr("TITLE")
-	_note.text = tr("MAIN_TAGLINE")
+	LostPicture.watch()
+	_note.text = tr("PICTURE_LOST" if LostPicture.came_back() else "MAIN_TAGLINE")
 	# What realism players complain of elsewhere is the grind and the money
 	# (founder/demand_2026-12.md); Mera has neither, and says so (owner, 2026-12-11).
 	_promise.text = tr("MAIN_PROMISE")

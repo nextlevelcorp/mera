@@ -32,3 +32,14 @@ static func store(save: Dictionary, path: String = DEFAULT_PATH) -> bool:
 		push_warning("Save not renamed: %s" % error_string(err))
 		return false
 	return true
+
+
+## Removes a folder with what is in it; nothing when there is none.
+static func drop_folder(path: String) -> void:
+	if not DirAccess.dir_exists_absolute(path):
+		return
+	for f: String in DirAccess.get_files_at(path):
+		DirAccess.remove_absolute(path.path_join(f))
+	for d: String in DirAccess.get_directories_at(path):
+		drop_folder(path.path_join(d))
+	DirAccess.remove_absolute(path)

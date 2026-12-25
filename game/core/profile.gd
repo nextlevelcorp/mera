@@ -46,6 +46,20 @@ static func flush() -> void:
 		SaveFile.store(save, path)
 
 
+## The write of a trip under way: the file gets the save as it would be if the
+## trip ended now, so a page closed at the water loses nothing. The save in
+## the game stays without the trip, which is counted once, when it ends
+## (apply, which also explains from_level and parts_before).
+static func flush_trip(trip: Dictionary, from_level: int, parts_before: Dictionary) -> void:
+	if not persistent():
+		return
+	var here := save
+	save = here.duplicate(true)
+	apply(trip, from_level, parts_before)
+	here["revision"] = save["revision"]
+	save = here
+
+
 ## Puts another save in this one's place (SaveCode) and writes it. The old
 ## one is written beside it first, so that the player can go back.
 static func replace(other: Dictionary) -> void:

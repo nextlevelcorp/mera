@@ -10,6 +10,7 @@ Mera kim olduğunu sormaz. İlerlemen (tuttuğun balıklar, ayarların, jetonlar
 
 ## 2. Hangi veriler, hangi amaçla, hangi hukuki sebeple
 - **Oyun kaydı** (av kaydı ve rekorlar, çantadaki balıklar ve bugün tutulanlar, jetonlar, takımlar, beceriler ve seviye, rozetler, görevler, balık tutulan günler, günün suyundaki en iyi sonucun, ayarların, dilin ve ev kıyın): yalnızca senin tarayıcında, cihazında tutulur; bize ulaşmaz. Bu kayıt seni tanımlamaz; oyun ad, e-posta, telefon, hesap, reklam kimliği ya da takip çerezi istemez ve kullanmaz.
+- **Açık sekme için bir not:** telefonun görüntüyü kapattığı için oyunun yeniden başladığı zaman. Yalnızca bir saat bilgisidir; sekme kapanınca tarayıcın onu siler.
 - **Paylaşım**: Av kartında ya da meydan okumada Paylaş'a dokunduğunda resim ya da bağlantı, cihazının paylaşım menüsünde seçtiğin uygulamaya gider. Meydan okuma bağlantısı yer, günün saati, atış sayısı ve skoru taşır; seninle ilgili bir bilgi taşımaz.
 - **Yedek kodu**: Başlıktaki ayarlardan kaydını kod olarak kopyalayabilir ya da dosya olarak saklayabilirsin (yedek ya da başka telefon için). Kod yalnızca yukarıdaki oyun kaydını taşır ve yalnızca senin koyduğun yere gider; kodu verdiğin kişi senin kaydınla oynayabilir.
 - **Barındırma**: Oyun GitHub Pages (GitHub, Inc., ABD) üzerinden sunulur. Tarayıcın oyunu indirirken GitHub IP adresini görür ve güvenlik amacıyla kendi gizlilik bildirimine göre kaydeder (https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). Bu kayıtlar bize gelmez.

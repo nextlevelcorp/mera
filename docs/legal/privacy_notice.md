@@ -10,6 +10,7 @@ Mera does not ask who you are. Your progress (your catches, settings, coins and 
 
 ## 2. What the game stores, and where
 - **Your save**, in your browser's storage for this site (Godot's `user://` folder, which the browser keeps in IndexedDB): your catch log and records, the fish in your bag and those kept today, coins, tackle, skills and level, badges, quests, days fished, your best result in today's water, your settings (volume, motion controls, home shore, language). It leaves your device only if you copy it yourself (section 3); we cannot see it.
+- **A note for the open tab** (`sessionStorage`): when your phone took the picture away and the game had to start again, and that it did. It holds a time and nothing else, and the browser deletes it when the tab is closed.
 - **No account, no name, no e-mail, no cookie for tracking, no advertising identifier, no analytics.**
 - Storing the save is needed for the game to work, the service you ask for (the ePrivacy Directive's exemption for what is strictly necessary).
 
