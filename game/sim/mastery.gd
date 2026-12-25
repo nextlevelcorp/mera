@@ -9,7 +9,7 @@ extends RefCounted
 ## design fills in game/data/goals.json, the unlocks in game/data/unlocks.json.
 
 const FILE := "res://data/goals.json"
-const KINDS: Array[String] = ["fish_landed", "species_caught", "species_count", "record_length", "skill_level", "quests_done", "casts", "spot_species", "days_fished", "lessons_done", "legends_landed"]
+const KINDS: Array[String] = ["fish_landed", "species_caught", "species_count", "record_length", "skill_level", "quests_done", "casts", "spot_species", "days_fished", "lessons_done", "legends_landed", "story_steps"]
 
 
 ## Reads and checks the goals. Returns {"ok", "errors", "goals"}.
@@ -85,6 +85,8 @@ static func progress(goal: Dictionary, save: Dictionary, k: Dictionary) -> Dicti
 			value = float(YearLessons.done_count(save))
 		"legends_landed":
 			value = float(AnglerLevel.legends_landed(save))
+		"story_steps":
+			value = float(Story.done_count(save, k))
 	var target := float(goal["target"])
 	return {"value": value, "target": target, "done": value >= target}
 

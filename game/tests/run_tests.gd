@@ -6,7 +6,12 @@ extends SceneTree
 const TEST_DIR := "res://tests"
 
 
-func _init() -> void:
+## Not in _init, and after a frame: only then is the root in the tree, which a
+## panel has to be in to know its size (test_base's room_of). Unscaled:
+## headless has a 64x64 window, and texts would be measured blurred for it.
+func _initialize() -> void:
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
+	await process_frame
 	var total := 0
 	var failed := 0
 	for file_name in _test_files():
@@ -22,7 +27,7 @@ func _init() -> void:
 			if not method_name.begins_with("test_"):
 				continue
 			var instance = script.new()
-			instance.call(method_name)
+			await instance.call(method_name)   # one that lays a panel out takes a few frames
 			total += 1
 			if instance.failures.is_empty():
 				print("PASS  %s::%s" % [file_name, method_name])

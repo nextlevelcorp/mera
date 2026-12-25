@@ -317,6 +317,7 @@ func test_every_countrys_key_fits_on_the_screen() -> void:
 		var m := MapScreen.new()
 		m.size = Vector2(1280, 720)
 		m.open_countries()
-		assert_true(m._tabs.get_combined_minimum_size().x <= 1240.0, "%s: %d keys take %.0f px" % [lang, m._tabs.get_child_count(), m._tabs.get_combined_minimum_size().x])
+		var room := await room_of(m._tabs)
+		assert_true(room.x <= 1240.0, "%s: %d keys take %.0f px" % [lang, m._tabs.get_child_count(), room.x])
 		m.free()
 	TranslationServer.set_locale(before)
