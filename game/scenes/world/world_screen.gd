@@ -249,6 +249,9 @@ func clock_text() -> String:
 	var weather := String(conditions.get("weather", "clear"))
 	if weather != "clear":
 		slot += "\n" + tr(Weather.name_key(weather, climate()))   # its own line: together they outgrow the key
+	var sea := conditions if _clock_now.is_empty() else _clock_now
+	if sea.has("tide"):
+		slot += (" · " if weather != "clear" else "\n") + Tide.words(sea)
 	if _clock_now.is_empty():
 		return slot
 	return "%02d:%02d · %s" % [int(_clock_now["hour"]), int(_clock_now["minute"]), slot]

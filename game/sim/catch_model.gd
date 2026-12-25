@@ -37,7 +37,7 @@ static func depth_at(profile: Array, distance_m: float) -> float:
 
 ## ctx keys:
 ##   species, spot, position, rod, reel, line, leader, lure, angler (records)
-##   conditions {slot, month, wind_dir, wind_ms, weather (clear if absent)}
+##   conditions {slot, month, wind_dir, wind_ms, weather (clear if absent), tide (where there is one)}
 ##   play {cast_m, lure_depth_m, retrieve_speed, timing_quality, fish_length_cm, drag_kg, hook_distance_m}
 ## k: the constants block of data/constants.json.
 static func resolve(ctx: Dictionary, k: Dictionary) -> Dictionary:
@@ -154,11 +154,12 @@ static func presence(k: Dictionary, sp: Dictionary, spot: Dictionary, position: 
 	var water_temp: float = float(spot["water_temp_by_month_c"][int(cond["month"]) - 1])
 	var temp_fit := band(water_temp, float(sp["temp_min_c"]), float(sp["temp_max_c"]), float(k["TEMP_M"]))
 	var structure: float = float(k["STRUCT_BASE"]) + (1.0 - float(k["STRUCT_BASE"])) * n(float(position["structure"]))
+	var tide := Tide.appetite(k, cond)
 	return {
-		"inputs": {"abundance": abundance, "activity": activity, "water_depth_m": water_depth, "water_temp_c": water_temp, "structure": float(position["structure"]),
+		"inputs": {"tide_k": tide, "abundance": abundance, "activity": activity, "water_depth_m": water_depth, "water_temp_c": water_temp, "structure": float(position["structure"]),
 			"weather": String(cond.get("weather", "clear")), "weather_k": rough * activity / in_clear if in_clear > 0.0 else 1.0},
 		"D": depth_fit, "Theta": temp_fit, "S": structure,
-		"presence": abundance * activity * depth_fit * temp_fit * structure * rough,
+		"presence": abundance * activity * depth_fit * temp_fit * structure * rough * tide,
 	}
 
 

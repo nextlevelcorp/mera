@@ -11,6 +11,7 @@ extends RefCounted
 
 const SLOTS: Array[String] = ["dawn", "day", "evening", "night"]
 const DAY_S := 86400.0
+const TIDE := "tide"   ## what can be waited for besides a slot, where the sea has a tide
 
 
 ## The place's offset from UTC in hours at that moment: the standard offset,
@@ -93,6 +94,8 @@ static func at(db: Dictionary, k: Dictionary, spot: Dictionary, utc_s: float) ->
 	c["minute"] = int(t["minute"])
 	c["rise_min"] = float(s["rise_min"])
 	c["set_min"] = float(s["set_min"])
+	if spot.has("tide"):
+		c["tide"] = Tide.at(spot["tide"], utc_s)
 	return c
 
 
@@ -106,8 +109,11 @@ static func same_day(db: Dictionary, spot: Dictionary, a_s: float, b_s: float) -
 ## Seconds from utc_s until it is that slot at the place: none when it already
 ## is (a wait panel opened a moment before, or conditions set by hand), else
 ## until it next begins, later today or else tomorrow (a second into it, so it
-## has begun). What the player waits when they pick a time of day.
+## has begun). What the player waits when they pick a time of day. TIDE: until
+## the tide runs hard, where there is one.
 static func until(db: Dictionary, k: Dictionary, spot: Dictionary, utc_s: float, slot: String) -> float:
+	if slot == TIDE:
+		return Tide.until_runs(k, spot["tide"], utc_s)
 	if String(at(db, k, spot, utc_s)["slot"]) == slot:
 		return 0.0
 	var jur := Regulations.jurisdiction(db, String(spot.get("jurisdiction", "")))
@@ -127,10 +133,13 @@ static func until(db: Dictionary, k: Dictionary, spot: Dictionary, utc_s: float,
 
 ## The times of day to wait for at a place, all but now_slot, in the order
 ## they come: [{slot, at: "HH:MM" there, in_s: the seconds to wait, weather:
-## the weather then}].
+## the weather then}]; with TIDE where there is a tide and it does not run hard now.
 static func choices(db: Dictionary, k: Dictionary, spot: Dictionary, utc_s: float, now_slot: String) -> Array:
 	var out: Array = []
-	for slot: String in SLOTS:
+	var all: Array[String] = SLOTS.duplicate()
+	if spot.has("tide") and not Tide.runs(k, spot["tide"], utc_s):
+		all.append(TIDE)
+	for slot: String in all:
 		if slot != now_slot:
 			var wait_s := until(db, k, spot, utc_s, slot)
 			var t := _local(db, spot, utc_s + wait_s)

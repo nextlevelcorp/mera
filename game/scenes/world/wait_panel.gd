@@ -8,7 +8,7 @@ extends PanelContainer
 signal chosen(slot: String)
 
 ## The light of each time of day, on its key.
-const SLOT_TINT := {"dawn": UiTheme.CORAL, "day": UiTheme.BUTTER, "evening": UiTheme.APRICOT, "night": UiTheme.LILAC}
+const SLOT_TINT := {"dawn": UiTheme.CORAL, "day": UiTheme.BUTTER, "evening": UiTheme.APRICOT, "night": UiTheme.LILAC, "tide": UiTheme.SKY}
 
 var _title: Label
 var _keys: VBoxContainer

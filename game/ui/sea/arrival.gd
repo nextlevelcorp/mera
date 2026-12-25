@@ -76,7 +76,7 @@ func _place() -> void:
 
 
 static func eye(yaw: float) -> Transform3D:
-	return Transform3D(Basis(Vector3.UP, yaw), Vector3(0.0, WaterView.CAM_HEIGHT, 0.0))
+	return Transform3D(Basis(Vector3.UP, yaw), Vector3(0.0, WaterView.eye_height(), 0.0))
 
 
 ## The camera at a share of the way: a bent path that starts and ends gently.

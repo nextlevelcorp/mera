@@ -90,6 +90,9 @@ const BRIDGE_YAW := 0.9856
 ## view both along the bridge and facing the water.
 const SUN_YAW := 0.49
 static var view_yaw := 0.0
+## How many metres more the place stands over the sea than usual: a quay at
+## low water (Tide.water's drop_m). The eye and the stage rise by it.
+static var drop := 0.0
 
 var detail := true
 ## Quality switches the debug menu flips to find what costs frame time on a
@@ -126,6 +129,7 @@ var _rain_mat: ShaderMaterial
 func _init() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	drop = 0.0   # what the last place left
 	var root := Node3D.new()
 	root.name = "Sea3D"
 	add_child(root)
@@ -193,7 +197,7 @@ func _init() -> void:
 ## level along -z, with the frustum shifted so the horizon sits at HORIZON.
 static func make_camera() -> Camera3D:
 	var cam := Camera3D.new()
-	cam.position = Vector3(0.0, CAM_HEIGHT, 0.0)
+	cam.position = Vector3(0.0, eye_height(), 0.0)
 	cam.near = CAM_NEAR
 	cam.far = 9000.0
 	cam.keep_aspect = Camera3D.KEEP_HEIGHT
@@ -324,6 +328,7 @@ func set_stage(kind: String, look: String = "") -> void:
 		_sea.set_shader_parameter("shore_plane", (stage as Beach3D).shore_plane())
 	if stage != null:
 		_root.add_child(stage)
+		stage.position.y = Stage3D.DECK_Y + drop
 		stage.lights_enabled = lamp_lights
 		stage.set_light(_light)
 		stage.set_sea(_chop)
@@ -405,6 +410,18 @@ func set_view_yaw(yaw: float) -> void:
 		camera.rotation.y = yaw
 
 
+## The angler's eye over the sea.
+static func eye_height() -> float:
+	return CAM_HEIGHT + drop
+
+
+func set_drop(m: float) -> void:
+	camera.position.y += m - drop
+	drop = m
+	if stage != null:
+		stage.position.y = Stage3D.DECK_Y + drop
+
+
 ## The camera away from the angler's eye (CloseShot): its place, its field of
 ## view as a share of FOV, how far the picture's middle has moved from the
 ## horizon to the lens (0..1), and how far the standing place is lifted. The
@@ -417,7 +434,7 @@ func set_shot(xf: Transform3D, zoom: float, centred: float, raise: float) -> voi
 	rig3d.transform = Transform3D(xf.basis.inverse() * Basis(Vector3.UP, view_yaw), Vector3.ZERO)
 	rig3d.visible = centred < 0.5
 	if stage != null:
-		stage.position.y = Stage3D.DECK_Y + raise
+		stage.position.y = Stage3D.DECK_Y + drop + raise
 	# Up close the sun's shadows need the whole of their map near the camera.
 	_sun.directional_shadow_max_distance = lerpf(40.0, 3.0, centred)
 
@@ -498,7 +515,7 @@ static func project(world: Vector2, h: float, view_size: Vector2) -> Vector2:
 	var x := world.x * c + world.y * sn
 	var z := maxf(world.y * c - world.x * sn, 0.5)
 	var u := 0.5 + x / (z * aspect * FOV)
-	var v := HORIZON + (CAM_HEIGHT - h) / (z * FOV)
+	var v := HORIZON + (eye_height() - h) / (z * FOV)
 	return Vector2(u * view_size.x, v * view_size.y)
 
 

@@ -85,7 +85,7 @@ func context(species_id: String, overrides: Dictionary = {}) -> Dictionary:
 		if o == overrides:
 			o = overrides.duplicate()
 		o["rig_quality"] = rig_quality
-	var ctx := FightSetup.build(db, species_id, rig, position_id, 0.5, conditions, o)
+	var ctx := FightSetup.build(db, species_id, rig, position_id, 0.5, conditions, o, k)
 	ctx["anchored"] = anchored and BoatDrift.is_boat(ctx["position"])
 	if not save.is_empty():
 		ctx["angler"] = Progress.angler(ctx["angler"], save, k)

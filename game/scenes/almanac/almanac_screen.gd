@@ -203,6 +203,9 @@ func refresh() -> void:
 	var a := today()
 	_title.text = tr(String(spot()["name_key"]))
 	_sub.text = _moment(a)
+	# Three lines, where the sea has a tide, begin higher to stay out of the water.
+	_title.position.y = 14.0 if _sub.text.count("\n") < 2 else 4.0
+	_sub.position.y = _title.position.y + (42.0 if _sub.text.count("\n") < 2 else 38.0)
 	for l: Label in [_title, _sub]:
 		l.add_theme_color_override("font_color", UiTheme.PEARL if slot == "night" else UiTheme.INK)
 	_now_key.visible = not at_now()
@@ -246,6 +249,8 @@ func _fill_list(a: Dictionary) -> void:
 		for f: Dictionary in Almanac.forecast(Db.database(), Db.constants(), spot(), Game.now_utc()):
 			sky.append("%s %s" % [tr("SLOT_%s" % String(f["slot"]).to_upper()), tr(Weather.name_key(String(f["weather"]), clim))])
 		notes.append(tr("ALMANAC_WEATHER") % ", ".join(sky))
+	if spot().has("tide"):
+		notes.append(tr("TIDE_NOTE"))
 	notes.append(tr("ALMANAC_NOTE" if bool(a["official"]) else "ALMANAC_NOTE_GUIDES"))
 	_notes.text = "\n\n".join(notes)
 
@@ -259,6 +264,8 @@ func _moment(a: Dictionary) -> String:
 		when += ", " + tr("ALMANAC_TEMP") % float(a["temp_c"])
 	if at_now() and not is_nan(float(clock["rise_min"])):
 		when += "\n" + tr("ALMANAC_SUN") % [WorldClock.hhmm(float(clock["rise_min"])), WorldClock.hhmm(float(clock["set_min"]))]
+	if at_now() and clock.has("tide"):
+		when += "\n%s: %s" % [Tide.words(clock), Tide.times(Db.database(), spot(), Game.now_utc())]
 	return when
 
 

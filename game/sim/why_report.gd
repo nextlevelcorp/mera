@@ -54,6 +54,9 @@ static func lines(resolved: Dictionary, ctx: Dictionary, species_name: String, s
 	var weather_pct := 100.0 * (float(pres["inputs"]["weather_k"]) - 1.0)
 	if absf(weather_pct) >= 1.0:
 		out.append({"key": "WHY_WEATHER", "args": [Weather.name_key(weather, clim), species_name, weather_pct]})
+	var tide_pct := 100.0 * (float(pres["inputs"]["tide_k"]) - 1.0)
+	if absf(tide_pct) >= 1.0:
+		out.append({"key": "WHY_TIDE_RUNS" if tide_pct > 0.0 else "WHY_TIDE_SLACK", "args": [species_name, tide_pct]})
 	out.append({"key": "WHY_TACKLE", "args": [
 		float(lure["length_cm"]), float(sp["mouth_gape_mm"]), grade_key(float(attr["Z"])),
 		float(lure["hook_gape_mm"]), grade_key(float(hk["H1"]))]})

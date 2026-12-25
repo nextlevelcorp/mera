@@ -5963,6 +5963,11 @@
   "lon": -2.0261,
   "shore_type": "rock",
   "water_class": "marine",
+  "tide": {
+   "moon_m": 3.89,
+   "sun_m": 1.39,
+   "spring_high_utc": "2026-09-28T07:35:00"
+  },
   "typical_clarity": 7,
   "pressure": 11,
   "access_difficulty": 2,
@@ -6235,6 +6240,7 @@
      "NW": 0.9
     },
     "current": 8,
+    "tide_share": 0.5,
     "landing_difficulty": 0.7,
     "stage": "rocks",
     "provenance": {
@@ -6280,6 +6286,7 @@
      "NW": 0.9
     },
     "current": 6,
+    "tide_share": 0.2,
     "landing_difficulty": 0.35,
     "stage": "beach",
     "provenance": {
@@ -6292,9 +6299,13 @@
   "provenance": {
    "default": {
     "design_fill": true,
-    "note": "The tide of Saint-Malo, one of the greatest in Europe, is not in the game: the depths are a design fill for the middle of the tide."
+    "note": "The depths are a design fill for the middle of the tide; the tide itself (the field tide) raises and lowers them."
    },
    "fields": {
+    "tide": {
+     "source": "Two waves (12 h 25 min and 12 h) fitted by the game to published figures, all search extracts: mean level 6.76 m over the chart datum (https://maree.info/52/ports-rattaches, predictions from SHOM); a range of about 12 m at coefficient 108 and about 7 m at coefficient 65 (https://cparici.com/en/saint-malo-tide-times/); high water of 12.15 m at 8:20 on 26 September 2026 (https://marine.meteoconsult.fr/meteo-marine/horaires-des-marees/saint-malo-62/septembre-2026); the great tides of 2026 on 19-22 March, 13-15 August and 27-29 September (https://www.st-malo.com/tourisme/activites-de-plein-air/les-grandes-marees/). No tide table was copied. An estimate: on the day checked the high water comes within a minute of the published hour and half a metre under its height; the low waters are not checked. Not for navigation.",
+     "accessed": "2026-12-25"
+    },
     "lat": {
      "source": "Wikidata Q163108 (Saint-Malo), P625, CC0; https://en.wikipedia.org/wiki/Saint-Malo",
      "accessed": "2026-12-24"

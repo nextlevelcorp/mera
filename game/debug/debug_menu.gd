@@ -8,6 +8,7 @@ extends Control
 
 const SLOTS: Array[String] = ["dawn", "day", "evening", "night"]
 const WINDS: Array[int] = [0, 3, 6, 10]
+const TIDES: Array[Vector2] = [Vector2(5.2, 0.0), Vector2(0.0, -1.0), Vector2(-5.2, 0.0), Vector2(0.0, 1.0)]   ## level in m, flow
 const CLARITIES: Array[float] = [-1.0, 2.0, 5.0, 10.0, 20.0]
 const SIZES: Array[float] = [-1.0, 0.1, 0.5, 0.95]
 const SIZE_KEYS: Array[String] = ["DBG_SIZE_RANDOM", "DBG_SIZE_SMALL", "DBG_SIZE_MEDIUM", "DBG_SIZE_LARGE"]
@@ -19,6 +20,7 @@ var _species_ids: Array[String] = []
 var _species_i := 0
 var _size_i := 0
 var _clarity_i := 0
+var _tide_i := -1
 var _buttons := {}
 var _info_clock := 0.0
 
@@ -87,6 +89,12 @@ func _ready() -> void:
 		c["month"] = int(c["month"]) % 12 + 1
 		_screen.stop_clock()
 		_screen.apply_conditions())
+	_add(grid, "tide", func() -> void:
+		if _screen.spot().has("tide"):
+			_tide_i = (_tide_i + 1) % TIDES.size()
+			_screen.conditions["tide"] = {"level_m": TIDES[_tide_i].x, "flow": TIDES[_tide_i].y}
+			_screen.stop_clock()
+			_screen.apply_conditions())
 	_add(grid, "wind", func() -> void:
 		var c: Dictionary = _screen.conditions
 		c["wind_ms"] = WINDS[(WINDS.find(int(c["wind_ms"])) + 1) % WINDS.size()]
@@ -286,6 +294,7 @@ func _refresh() -> void:
 	var c: Dictionary = _screen.conditions
 	_buttons["slot"].text = "%s: %s" % [tr("DBG_SLOT"), tr("SLOT_%s" % String(c["slot"]).to_upper())]
 	_buttons["month"].text = "%s: %d" % [tr("DBG_MONTH"), int(c["month"])]
+	_buttons["tide"].text = "%s: %s" % [tr("DBG_TIDE"), Tide.words(c) if c.has("tide") else "–"]
 	_buttons["wind"].text = "%s: %d m/s" % [tr("DBG_WIND"), int(c["wind_ms"])]
 	_buttons["dir"].text = "%s: %s" % [tr("DBG_WIND_DIR"), c["wind_dir"]]
 	_buttons["weather"].text = "%s: %s" % [tr("DBG_WEATHER"), tr(Weather.name_key(String(c.get("weather", "clear")), Weather.climate(Db.database(), _screen.spot())))]
