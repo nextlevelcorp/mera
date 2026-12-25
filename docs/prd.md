@@ -156,6 +156,8 @@ Scope: one real spot with 3-4 standing positions, lure spinning/LRF only, 3 spec
 
 ### 7.2 Version 0.5 (the MVP, scope from spec 4.6; criteria detailed after the slice passes)
 
+State on 2026-12-25: M1 to M5 are built and go beyond their scope (nineteen places in six countries, forty-six species). M6: old saves migrate; the native reading of the Spanish, and of the Portuguese added since, is open. M3's frame rate on a phone and the tester round of section 9 are open (`release_checklist.md`).
+
 | Feature | Acceptance criteria (summary) |
 | --- | --- |
 | M1. 3-5 Turkey spots | Each has 3-4 positions, sources or design-fill labels, owner-visit notes; the data test passes |
