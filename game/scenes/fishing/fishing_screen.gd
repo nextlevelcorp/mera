@@ -125,6 +125,8 @@ var _boil_clock := 0.0
 var _shoal_hint_shown := false
 ## A trip that began with an empty log; its first landed fish is the
 ## game's first moment of joy, said louder than any later one (2026-12-13).
+var _level_from := 1           ## the level and experience the trip began with (_store)
+var _parts_from := {}
 var _began_newcomer := false
 var _first_fish_shown := false
 var _view_yaw := WaterView.BRIDGE_YAW
@@ -241,6 +243,8 @@ func _set_rules(save_path: String) -> void:
 	_k = Db.constants()
 	Profile.open(save_path)
 	save = Profile.save
+	_level_from = Profile.level()
+	_parts_from = Profile.level_parts()
 	_began_newcomer = first_trip()
 	save_status = Profile.status
 	save_enabled = Profile.persistent()
@@ -1218,6 +1222,7 @@ func _on_unhooked() -> void:
 	if phase == Phase.LIFT:
 		_result["unhook"] = _unhook.result()
 		_session.note_unhook(_result["unhook"])
+		_store()
 	_unhooked = true
 
 
@@ -2007,8 +2012,9 @@ func _snd(name_id: String, volume_db: float) -> void:
 		_sound.play(name_id, volume_db)
 
 
+## Writes the save with the trip so far in it (Profile.flush_trip).
 func _store() -> void:
-	Profile.flush()
+	Profile.flush_trip(result(), _level_from, _parts_from)
 
 
 ## The size the 3D view is drawn at, by how fast this device draws it.
@@ -2123,6 +2129,7 @@ func release_landed() -> void:
 	var before := _limit_text()
 	if _session.release_undersize(_landed_count()) == 0:
 		_session.release_landing(_landed_count())
+	_store()
 	_offer_release()
 	_ui.result_detail.text = _ui.result_detail.text.replace(before, _limit_text())
 	_snd("splash", -6.0)
