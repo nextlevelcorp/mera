@@ -34,3 +34,15 @@ func test_web_preset_is_single_threaded() -> void:
 			assert_eq(cfg.get_value(options, "variant/thread_support"), false, "web export is single-threaded")
 			assert_eq(cfg.get_value(options, "variant/extensions_support"), false, "web export has no GDExtension")
 	assert_true(found, "a Web export preset exists")
+
+
+## What a search or a shared link says of the game: the same sentence in
+## both, with as many shores as there are (owner, 2026-12-25).
+func test_the_page_and_the_shared_link_speak_of_every_shore() -> void:
+	var cfg := ConfigFile.new()
+	cfg.load("res://export_presets.cfg")
+	var head := String(cfg.get_value("preset.0.options", "html/head_include", ""))
+	var said := RegEx.create_from_string("(?:name=\"description\"|property=\"og:description\") content=\"([^\"]*)\"").search_all(head)
+	assert_eq(said.size(), 2, "the page and the link each have their words")
+	for m in said:
+		assert_eq(m.get_string(1), "Fish from %d real shores in six countries, in your browser. Real places, real fish, no ads." % Db.database()["spot"].size(), "the words the owner chose")
