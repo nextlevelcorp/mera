@@ -143,7 +143,7 @@ func test_a_squid_has_fins_and_arms_not_a_tail() -> void:
 
 func test_the_gull_flock_is_written_into_a_multimesh() -> void:
 	var field := ShoalField.new(Db.constants(), 5)
-	var flock := GullFlock.new(field.shoals.size())
+	var flock := GullFlock.new()
 	for i in 300:
 		flock.update(1.0 / 30.0, field)
 	var mm := MultiMesh.new()

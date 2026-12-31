@@ -7,6 +7,8 @@ extends RefCounted
 ## phases, which follow the view's timing (lure flight, the lift), and asks
 ## this for every rule-bearing step.
 
+const NEAR_M := 4.6   ## the angler's feet to the nearest water on the screen; the lure lands beyond it
+
 var db: Dictionary
 var k: Dictionary
 var rig: String
@@ -198,6 +200,7 @@ func start_wait(ctx: Dictionary, cast_m: float, aim_rad: float) -> WaitSim:
 	var wait := WaitSim.new(ctx, k, db["species"], cast_m, seed_counter * 7919)
 	wait.shoals = shoals
 	wait.lure_x0 = -0.3
+	wait.lure_z0 = NEAR_M
 	wait.lure_x_per_m = tan(aim_rad)
 	if date != "":
 		var spot_id := String((ctx["spot"] as Dictionary)["id"])

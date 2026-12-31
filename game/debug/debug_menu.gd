@@ -14,6 +14,7 @@ const SIZES: Array[float] = [-1.0, 0.1, 0.5, 0.95]
 const SIZE_KEYS: Array[String] = ["DBG_SIZE_RANDOM", "DBG_SIZE_SMALL", "DBG_SIZE_MEDIUM", "DBG_SIZE_LARGE"]
 
 var _screen: Control
+var _food_view := Control.new()   ## bait fish, hunters and boils of the ShoalField, drawn on the water
 var _panel: PanelContainer
 var _info: Label
 var _species_ids: Array[String] = []
@@ -29,6 +30,22 @@ func _init(screen: Control) -> void:
 	_screen = screen
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_food_view.visible = false
+	_food_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_food_view.draw.connect(_draw_food)
+	add_child(_food_view)
+
+
+## What nobody sees in the game: white bait fish, red hunters (filled on the
+## hunt) and yellow boils.
+func _draw_food() -> void:
+	var f: ShoalField = _screen._shoals
+	for p in f.bait:
+		_food_view.draw_circle(WaterView.project(p, 0.0, size), 3.0, Color.WHITE)
+	for i in f.hunters.size():
+		_food_view.draw_circle(WaterView.project(f.hunters[i], 0.0, size), 6.0, Color.RED, f._hunting[i], -1.0 if f._hunting[i] else 2.0)
+	for b in f.boils:
+		_food_view.draw_arc(WaterView.project(Vector2(b.x, b.y), 0.0, size), 10.0, 0.0, TAU, 16, Color.YELLOW, 2.0)
 
 
 ## The species of the spot being fished, for the species button.
@@ -141,6 +158,7 @@ func _ready() -> void:
 	_add(grid, "shadows", func() -> void: _screen._water.set_shadows(not _screen._water.shadows))
 	_add(grid, "glow", func() -> void: _screen._water.set_glow(not _screen._water.glow))
 	_add(grid, "lamps", func() -> void: _screen._water.set_lamp_lights(not _screen._water.lamp_lights))
+	_add(grid, "food", func() -> void: _food_view.visible = not _food_view.visible)
 	# The boat without level or rent (owner, 2026-11-24: "I cannot test the boat").
 	_add(grid, "boat", func() -> void:
 		_screen.debug_boat()
@@ -223,6 +241,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if _food_view.visible:
+		_food_view.queue_redraw()
 	_info_clock -= delta
 	if _panel.visible and _info_clock <= 0.0:
 		_info_clock = 0.5
@@ -310,6 +330,7 @@ func _refresh() -> void:
 	_buttons["shadows"].text = "%s: %s" % [tr("DBG_SHADOWS"), tr("DBG_ON") if _screen._water.shadows else tr("DBG_OFF")]
 	_buttons["glow"].text = "%s: %s" % [tr("DBG_GLOW"), tr("DBG_ON") if _screen._water.glow else tr("DBG_OFF")]
 	_buttons["lamps"].text = "%s: %s" % [tr("DBG_LAMPS"), tr("DBG_ON") if _screen._water.lamp_lights else tr("DBG_OFF")]
+	_buttons["food"].text = "%s: %s" % [tr("DBG_FOOD"), tr("DBG_ON") if _food_view.visible else tr("DBG_OFF")]
 	_buttons["water"].text = "%s: %s" % [tr("DBG_WATER_DETAIL"), tr("DBG_ON") if _screen._water.detail else tr("DBG_OFF")]
 	_buttons["challenge"].text = tr("DBG_CHALLENGE_END")
 	_buttons["unhook"].text = tr("DBG_UNHOOK")
