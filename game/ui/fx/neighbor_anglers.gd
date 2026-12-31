@@ -5,7 +5,8 @@ extends RefCounted
 ## fight, lift their fish over the rail and recast, at a pace tied to how
 ## often a bite comes at this place and hour. Visual only; seeded and
 ## deterministic for the same updates. The screen reads take_events() for the
-## fish they lift (a distant splash).
+## fish they lift (a distant splash). One who sees the water boil within
+## reach (see_boil) casts to it, soon, and a bite comes sooner there.
 
 enum S { IDLE, NIBBLE, FIGHT, LIFT, RECAST, BAIT, REST }
 
@@ -17,6 +18,9 @@ const CAST_AT := 0.62                   ## the share of a cast at which the line
 const NIBBLE_S := 0.7
 const BAIT_S := Vector2(4.0, 9.0)       ## rod up, putting a new bait on
 const REST_S := Vector2(8.0, 25.0)      ## rod laid on the rail, a break
+const FAR_CAST_M := 20.0                ## the farthest and the most aslant they cast to a boil
+const SIDE_MAX := 0.7
+const BOIL_SEEN_S := 20.0               ## how long they remember one
 const MIN_GAP_M := 1.6                  ## how close two anglers stand along the rail
 
 var people: Array[Dictionary] = []
@@ -39,7 +43,7 @@ func _init(seed_value: int = 5) -> void:
 			"x": xs[i], "scale": scales[i], "reach": reach[i], "rig": rig[i],
 			"state": S.IDLE, "t": 0.0, "wait": _draw_wait(), "bend": 0.0, "bob": _rng.randf() * TAU,
 			"cast_m": 5.0 + _rng.randf() * 9.0, "side": _rng.randf_range(-0.2, 0.2),
-			"fish": 1, "tint": _rng.randf(), "jig": 0.0, "kick": 0.0, "raise": 0.0, "lay": 0.0, "swing": 0.0,
+			"fish": 1, "tint": _rng.randf(), "jig": 0.0, "kick": 0.0, "raise": 0.0, "lay": 0.0, "swing": 0.0, "boil": Vector2.ZERO, "boil_s": 0.0,
 		})
 	# Each session finds them in the middle of something different (owner,
 	# 2026-11-21: "not robots in a row"): waiting, baiting, resting or into a fish.
@@ -89,6 +93,7 @@ func update(dt: float) -> void:
 	for p: Dictionary in people:
 		p["t"] = float(p["t"]) + dt
 		p["bob"] = float(p["bob"]) + dt
+		p["boil_s"] = maxf(float(p["boil_s"]) - dt, 0.0)
 		p["kick"] = float(p["kick"]) * exp(-dt * 6.0)
 		var st := int(p["state"])
 		p["raise"] = lerpf(float(p["raise"]), 1.0 if st == S.BAIT else 0.0, minf(dt * 3.0, 1.0))
@@ -105,6 +110,8 @@ func update(dt: float) -> void:
 				p["bend"] = lerpf(float(p["bend"]), 0.05, minf(dt * 4.0, 1.0))
 				if float(p["wait"]) <= 0.0:
 					_to(p, S.NIBBLE)
+				elif _off_the_boil(p) and _rng.randf() < dt * 0.15:
+					_recast(p)
 				elif _rng.randf() < dt * 0.01:
 					p["dur"] = _rng.randf_range(REST_S.x, REST_S.y)
 					_to(p, S.REST)
@@ -130,18 +137,40 @@ func update(dt: float) -> void:
 						p["dur"] = _rng.randf_range(BAIT_S.x, BAIT_S.y)
 						_to(p, S.BAIT)
 					else:
-						_to(p, S.RECAST)
+						_recast(p)
 			S.BAIT, S.REST:
 				p["bend"] = lerpf(float(p["bend"]), 0.0, minf(dt * 4.0, 1.0))
 				if float(p["t"]) >= float(p["dur"]):
-					_to(p, S.RECAST)
+					_recast(p)
 			S.RECAST:
 				p["bend"] = lerpf(float(p["bend"]), 0.0, minf(dt * 5.0, 1.0))
 				if float(p["t"]) >= RECAST_S:
-					p["cast_m"] = 5.0 + _rng.randf() * 9.0
-					p["side"] = _rng.randf_range(-0.2, 0.2)
-					p["wait"] = _draw_wait()
+					p["wait"] = _draw_wait() * (0.5 if float(p["boil_s"]) > 0.0 else 1.0)
 					_to(p, S.IDLE)
+
+
+## Neighbour i sees the water boil at aim: how far out and how far along
+## (Stage3D.aim_for). Out of their reach it is nothing to them.
+func see_boil(i: int, aim: Vector2) -> void:
+	if aim.x >= 5.0 and aim.x <= FAR_CAST_M and absf(aim.y) <= SIDE_MAX:
+		people[i]["boil"] = aim
+		people[i]["boil_s"] = BOIL_SEEN_S
+
+
+func _off_the_boil(p: Dictionary) -> bool:
+	var boil: Vector2 = p["boil"]
+	return float(p["boil_s"]) > 0.0 and Vector2(float(p["cast_m"]), float(p["side"]) * float(p["cast_m"])).distance_to(Vector2(boil.x, boil.y * boil.x)) > 5.0
+
+
+## The next cast: to the boil they have seen, else anywhere in front.
+func _recast(p: Dictionary) -> void:
+	if float(p["boil_s"]) > 0.0:
+		p["cast_m"] = clampf(float(p["boil"].x) + _rng.randf_range(-1.5, 1.5), 5.0, FAR_CAST_M)
+		p["side"] = clampf(float(p["boil"].y) + _rng.randf_range(-0.08, 0.08), -SIDE_MAX, SIDE_MAX)
+	else:
+		p["cast_m"] = 5.0 + _rng.randf() * 9.0
+		p["side"] = _rng.randf_range(-0.2, 0.2)
+	_to(p, S.RECAST)
 
 
 ## The rod through a cast, u from 0 to 1: back over the shoulder (+1),

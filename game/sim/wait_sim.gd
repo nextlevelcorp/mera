@@ -55,10 +55,12 @@ var _reel := 0.0          # 0..1, the player's retrieve effort (controlled mode)
 ## neighbours' pace).
 var controlled := false
 ## Bait shoals (ShoalField) and where the lure is sideways: x = lure_x0 +
-## lure_x_per_m * distance. Without a field nothing changes.
+## lure_x_per_m * distance; and out: z = lure_z0 + distance. Without a field
+## nothing changes.
 var shoals: ShoalField
 var lure_x0 := 0.0
 var lure_x_per_m := 0.0
+var lure_z0 := 0.0
 var depth_m := 0.0
 var retrieve_ms := 0.0
 ## From a drifting boat (R23, BoatDrift): the drift speed and how far the
@@ -276,8 +278,13 @@ func lure_x() -> float:
 	return lure_x0 + lure_x_per_m * lure_distance_m + float_drift_m
 
 
+## Where the lure is out from the edge (m), the same point the screen draws.
+func lure_z() -> float:
+	return lure_z0 + lure_distance_m
+
+
 func shoal_boost() -> float:
-	return shoals.boost_at(lure_x(), lure_distance_m) if shoals else 1.0
+	return shoals.boost_at(lure_x(), lure_z()) if shoals else 1.0
 
 
 ## Median wait for any take at the current lure distance, for the "why" view.

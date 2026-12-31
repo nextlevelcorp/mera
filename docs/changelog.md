@@ -1,6 +1,15 @@
 # Changelog
 
 ## Unreleased
+- Living water at every fishing place (2026-12-31, the owner: emergence, and not for the Galata Bridge only but for the whole game). Until now a bait shoal was a patch that appeared, drifted and vanished on a timer, and each gull was assigned to one.
+  - Bait fish keep together by themselves and drift with the place's own current. Hunting fish get hungry, find them and strike; one strike sets off the others. The water boils where that happens, for as long as it lasts, and nobody scripted when.
+  - Gulls come to a boil they can see. The rest follow the gulls that saw it.
+  - The other anglers see it too, reel in and cast there.
+  - What you do counts: a lure dropped on the heads of the shoal scatters it, and so does a fish that gets away.
+  - It goes on at night, when the gulls sleep: listen for the splashes.
+  - The first-trip hint about the gulls waits until there is a boil to point at.
+  - Fixed: the rule placed the lure 4.6 m nearer than the picture did, so a cast right under the gulls earned only part of its reward.
+  - On average the fish bite as often as before. Debug menu: "Fish under water" shows the bait, the hunters and the boils.
 - A title that looks like a game, and a hut that opens at once (2026-12-25, the owner: the opening screen looks like a simple amateur game, and the hut takes long to open with nothing on the screen).
   - The title shows both halves of the game in one picture: an angler on a jetty above, and under the surface the bait and the fish, with the light falling in, weed, stones and sand. It follows the home shore's own hour and weather. The angler is the one you chose, and the fish are kinds that bite there at this hour of this month.
   - The game has a name of its own drawing: "mera", written stroke by stroke when the title opens, with a float as its full stop.

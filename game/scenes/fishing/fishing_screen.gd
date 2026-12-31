@@ -15,7 +15,8 @@ extends Control
 
 const MAIN_SCENE := "res://scenes/main.tscn"
 const DEBUG_MENU := "res://debug/debug_menu.gd"
-const NEAR_DRAW_M := 4.6  ## drawing depth of the angler's feet; the camera cannot see nearer
+const BOIL_SHOWS_S := 6.0  ## how long the water is seen to boil after a strike
+const NEAR_DRAW_M := FishingSession.NEAR_M  ## drawing depth of the angler's feet; the camera cannot see nearer
 ## The fish body is drawn this many times its size: at true scale a 20 cm fish
 ## seen head-on from the shore is a few pixels across and cannot be read.
 const JUMP_VIEW_SHARE := 0.17   ## how much of the picture's width a jumping fish takes
@@ -284,7 +285,7 @@ func _set_rules(save_path: String) -> void:
 	_rng.seed = 7
 	# Shoals of the hour: the same for everyone at the same place and time.
 	_shoals = ShoalField.new(_k, int(conditions["month"]) * 1000 + int(conditions.get("hour", 0)) if save_enabled else 77)
-	_gulls = GullFlock.new(_shoals.shoals.size())
+	_gulls = GullFlock.new()
 	if request.has("neighbours"):
 		# The anglers beside this spot in the world, and no one else.
 		_neighbours.people.resize(mini((request["neighbours"] as Array).size(), NeighborAnglers.COUNT))
@@ -361,28 +362,38 @@ func _set_ready() -> void:
 
 # ------------------------------------------------------------------ state
 
-## Shoals drift, gulls work over them, and the water boils where they feed.
+## The living water: bait fish dimple the surface, hunters strike among them,
+## the neighbours who see it cast there and the gulls come. At night the birds
+## roost and the splashes tell.
 func _step_shoals(delta: float) -> void:
 	_shoals.advance(delta)
+	for at: Vector2 in _shoals.take_strikes():
+		_fx.add_ring(at, 0.5, 1.8, 0.9)
+		_splash(at, 0.7)
+		_snd("splash", -16.0 - 0.25 * at.length())
+		if _has_stage():
+			for i in mini(_neighbours.people.size(), _water.stage.people_at.size()):
+				_neighbours.see_boil(i, _water.stage.aim_for(i, at))
+	_boil_clock -= delta
+	if _boil_clock <= 0.0:
+		_boil_clock = 0.12
+		_fx.add_ring(_shoals.bait[_rng.randi() % _shoals.bait.size()], 0.1, 0.35 + 0.35 * _rng.randf(), 0.45)
+		# The water goes on boiling for a while where they struck: bait fish skipping.
+		var fresh := _shoals.boils.filter(func(b: Vector3) -> bool: return b.z < BOIL_SHOWS_S)
+		if not fresh.is_empty() and _rng.randf() < 0.4:
+			var b: Vector3 = fresh[_rng.randi() % fresh.size()]
+			_splash(Vector2(b.x, b.y) + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(0.3, 1.8), _rng.randf_range(0.25, 0.45))
 	if not GullFlock.flies_at(String(conditions.get("slot", "day"))):
 		return   # gulls roost at night: no birds and no dives (owner, 2026-11-21)
 	_gulls.update(delta, _shoals)
 	for hit: Vector2 in _gulls.take_dives():
 		_fx.add_ring(hit, 0.3, 1.2, 0.7)
 		_splash(hit, 0.25)
-	_boil_clock -= delta
-	if _boil_clock <= 0.0:
-		_boil_clock = 0.22
-		for s: Dictionary in _shoals.shoals:
-			var power := ShoalField.strength(s)
-			if _rng.randf() < power:
-				var at: Vector2 = (s["pos"] as Vector2) + Vector2.from_angle(_rng.randf() * TAU) * float(s["radius"]) * sqrt(_rng.randf()) * 0.8
-				_fx.add_ring(at, 0.15, 0.5 + 0.5 * _rng.randf(), 0.5)
 	# The first trip's hints only (2026-12-12): after the first fish the screen stays quiet.
 	if phase == Phase.READY and first_trip() and not _aim_hint_shown and _time > 1.0 and _toast_s <= 0.0 and not challenge_over():   # never over an outcome
 		_aim_hint_shown = true
 		_toast(tr("FISH_AIM_HINT"), 4.0)
-	if phase == Phase.READY and first_trip() and not _shoal_hint_shown and _time > 6.0 and _toast_s <= 0.0 and not challenge_over():
+	if phase == Phase.READY and first_trip() and not _shoal_hint_shown and not _shoals.boils.is_empty() and _time > 6.0 and _toast_s <= 0.0 and not challenge_over():
 		_shoal_hint_shown = true
 		_toast(tr("FISH_SHOAL_HINT"), 5.0)
 
@@ -404,6 +415,7 @@ func apply_conditions() -> void:
 	apply_stage()
 	apply_rig_look()
 	_env = CatchModel.environment(_k, _ctx["spot"], _ctx["position"], conditions)
+	_shoals.flow_ms = FloatDrift.speed_ms(_k, _ctx["position"])
 	# Neighbours get bites about as often as a bite comes here and now.
 	_neighbours.set_pace(WaitSim.new(_ctx, _k, _db["species"], 15.0, 1).median_wait_s() * 1.3)
 	if _water:
@@ -807,6 +819,7 @@ func _land_lure() -> void:
 		_toast(tr("FISH_DRIFT_HINT"), 4.0)
 	var world := Vector2(_lure_x(cast_m), NEAR_DRAW_M + cast_m)
 	_splash(world, 0.4)
+	_shoals.scare(world, float(_k["SHOAL_FIELD_LURE_SCARE_M"]))   # on their heads they scatter: better just past them
 	_fx.add_ring(world, 0.6, 1.4, 0.6)
 	_snd("lure_drop", -4.0)
 	_snd("drag_click", -18.0)   # the bail snaps shut
@@ -1112,6 +1125,8 @@ func _finish_fight() -> void:
 	if _sound:
 		_sound.set_reel(0.0, false)
 	var outcome: String = _hud["outcome"]
+	if outcome != FightSim.OUTCOME_LANDED:
+		_shoals.scare(_fish_world(), float(_k["SHOAL_FIELD_LOST_SCARE_M"]))   # a fish that gets away takes fright with it
 	var sp: Dictionary = _fight_ctx["species"]
 	_result = {"outcome": outcome, "species_id": sp["id"], "length_cm": float(_fight_ctx["play"]["fish_length_cm"]), "weight_kg": _controller.sim.weight_kg}
 	# What the catch adds to the angler's level (AnglerLevel): the fish count
@@ -2446,7 +2461,7 @@ func debug_info() -> String:
 	if not _cast.is_empty():
 		lines.append("cast %.1f m of %.1f max (fit %.2f, headwind %.2f)" % [_cast["cast_m"], _cast["cast_max_m"], _cast["weight_fit"], _cast["headwind"]])
 	if _wait:
-		lines.append("median wait here %.0f s; shoal boost x%.2f (nearest shoal %.0f m from the lure)" % [_wait.median_wait_s(), _wait.shoal_boost(), _shoals.nearest_m(_wait.lure_x(), _wait.lure_distance_m)])
+		lines.append("median wait here %.0f s; shoal boost x%.2f (nearest bait fish %.0f m from the lure, water boiling %.0f%% there)" % [_wait.median_wait_s(), _wait.shoal_boost(), _shoals.nearest_m(_wait.lure_x(), _wait.lure_z()), 100.0 * _shoals.feeding_at(_wait.lure_x(), _wait.lure_z())])
 		for e: Dictionary in _wait.events.slice(maxi(_wait.events.size() - 4, 0)):
 			lines.append("%.1fs %s %s" % [e["time_s"], e["event"], e.get("species_id", "")])
 		var last_take := {}

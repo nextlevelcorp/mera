@@ -181,6 +181,7 @@ DBG_STAGE_QUAY,quay,rıhtım,muelle,cais
 DBG_SHADOWS,Shadows,Gölgeler,Sombras,Sombras
 DBG_GLOW,Glow,Parlama,Resplandor,Brilho
 DBG_LAMPS,Lamp lights,Lamba ışıkları,Luces de farolas,Luzes dos candeeiros
+DBG_FOOD,Fish under water,Su altındaki balıklar,Peces bajo el agua,Peixes debaixo de água
 NO_LURES,No lures for this rig: buy more at the tackle shop,Bu takım için yem kalmadı: olta dükkânından al,No te quedan señuelos para este equipo: compra más en la tienda,Sem amostras para esta montagem: compra mais na loja de pesca
 LURE_LOST,The lure is gone. %d left.,Yem gitti. %d kaldı.,Se perdió el señuelo. Quedan %d.,A amostra perdeu-se. Restam %d.
 RIG_STOCK,In your bag: %d,Çantanda: %d,En tu bolsa: %d,No teu saco: %d

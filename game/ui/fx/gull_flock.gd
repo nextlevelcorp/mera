@@ -1,12 +1,17 @@
 class_name GullFlock
 extends RefCounted
-## Gulls working over the bait shoals (pillar 3: steering). Each gull steers
-## towards a point circling its shoal, with a limited turn rate, glides and
-## flaps, and now and then drops to the water and climbs again. Visual only,
-## seeded; the shoals come from ShoalField. Positions in water metres plus a
-## height: Vector3(x right, height, z out). Drawn as 3D instances (pose).
+## Gulls looking for food (pillar 3: steering). A gull that sees a boil goes to
+## it and works over it; one that sees none goes where a gull at work is; with
+## neither it soars about over the water. So a boil gathers birds from beyond
+## where it can be seen, and nobody tells them where the shoal is. Each steers
+## with a limited turn rate, glides and flaps, and drops to the water while it
+## boils. Visual only, seeded; the boils come from ShoalField. Positions in
+## water metres plus a height: Vector3(x right, height, z out). Drawn as 3D
+## instances (pose).
 
-const PER_SHOAL := 4
+const COUNT := 8
+const SEES_M := 35.0          ## how far off a gull makes out a boil
+const SEES_GULLS_M := 80.0    ## and a white bird at work
 const SPEED := 7.0
 const TURN := 1.6
 const SPAN := 0.55   ## the mesh is 2 m across, so a 1.1 m wingspan
@@ -17,38 +22,37 @@ var dives: Array[Vector2] = []   ## water points hit since the last take_dives()
 var _rng := RandomNumberGenerator.new()
 
 
-func _init(shoal_count: int, seed_value: int = 3) -> void:
+func _init(seed_value: int = 3) -> void:
 	_rng.seed = seed_value
-	for s in shoal_count:
-		for i in PER_SHOAL:
-			gulls.append({
-				"shoal": s, "pos": Vector3(_rng.randf_range(-20, 20), _rng.randf_range(8, 16), _rng.randf_range(20, 60)),
-				"dir": Vector2.from_angle(_rng.randf() * TAU), "phase": _rng.randf() * TAU,
-				"orbit": _rng.randf() * TAU, "orbit_r": _rng.randf_range(2.0, 6.0), "high": _rng.randf_range(5.0, 11.0),
-				"dive": 0.0, "wait": _rng.randf_range(3.0, 12.0),
-			})
+	for i in COUNT:
+		gulls.append({
+			"mark": Vector2(0.0, 30.0), "at_work": false, "pos": Vector3(_rng.randf_range(-20, 20), _rng.randf_range(8, 16), _rng.randf_range(20, 60)),
+			"dir": Vector2.from_angle(_rng.randf() * TAU), "phase": _rng.randf() * TAU,
+			"orbit": _rng.randf() * TAU, "orbit_r": _rng.randf_range(2.0, 6.0), "high": _rng.randf_range(5.0, 11.0),
+			"dive": 0.0, "wait": _rng.randf_range(1.0, 5.0),
+		})
 
 
 func update(dt: float, field: ShoalField) -> void:
 	dt = clampf(dt, 0.0, 0.1)
 	for g: Dictionary in gulls:
-		var s: Dictionary = field.shoals[int(g["shoal"]) % field.shoals.size()]
-		var power := ShoalField.strength(s)
-		var centre: Vector2 = s["pos"]
-		g["orbit"] = float(g["orbit"]) + dt * 0.5
-		var target := centre + Vector2.from_angle(float(g["orbit"])) * float(g["orbit_r"]) * (1.0 + 2.0 * (1.0 - power))
 		var pos: Vector3 = g["pos"]
 		var flat := Vector2(pos.x, pos.z)
+		var drawn := _look(g, flat, field)
+		var mark: Vector2 = g["mark"]
+		g["orbit"] = float(g["orbit"]) + dt * 0.5
+		var target := mark + Vector2.from_angle(float(g["orbit"])) * float(g["orbit_r"]) * (1.0 if drawn else 3.0)
 		var dir: Vector2 = g["dir"]
 		var want := (target - flat).normalized()
 		dir = dir.rotated(clampf(dir.angle_to(want), -TURN * dt, TURN * dt)).normalized()
 		flat += dir * SPEED * dt
 		# Height: cruising, or a dive to the water and back up.
-		var height := float(g["high"]) + 6.0 * (1.0 - power)
-		g["wait"] = float(g["wait"]) - dt * power
-		if float(g["dive"]) <= 0.0 and float(g["wait"]) <= 0.0 and flat.distance_to(centre) < float(s["radius"]):
+		var height := float(g["high"]) + (0.0 if drawn else 2.0)
+		if g["at_work"]:
+			g["wait"] = float(g["wait"]) - dt
+		if float(g["dive"]) <= 0.0 and float(g["wait"]) <= 0.0 and g["at_work"] and flat.distance_to(mark) < 6.0:
 			g["dive"] = 1.6
-			g["wait"] = _rng.randf_range(5.0, 14.0)
+			g["wait"] = _rng.randf_range(4.0, 10.0)
 		if float(g["dive"]) > 0.0:
 			var before := float(g["dive"])
 			g["dive"] = before - dt
@@ -59,6 +63,32 @@ func update(dt: float, field: ShoalField) -> void:
 		g["pos"] = pos
 		g["dir"] = dir
 		g["phase"] = float(g["phase"]) + dt * (9.0 if float(g["dive"]) > 0.0 else 5.0)
+
+
+## What a gull makes for: the nearest boil it sees, else the nearest gull at
+## work, else the open water in front. True when something draws it.
+func _look(g: Dictionary, flat: Vector2, field: ShoalField) -> bool:
+	g["at_work"] = false
+	var best := SEES_M
+	for b in field.boils:
+		var d := flat.distance_to(Vector2(b.x, b.y))
+		if d < best:
+			best = d
+			g["mark"] = Vector2(b.x, b.y)
+			g["at_work"] = true
+	if g["at_work"]:
+		return true
+	best = SEES_GULLS_M
+	var drawn := false
+	for other: Dictionary in gulls:
+		var d := flat.distance_to(Vector2(other["pos"].x, other["pos"].z))
+		if other["at_work"] and d < best:
+			best = d
+			g["mark"] = other["mark"]
+			drawn = true
+	if not drawn:
+		g["mark"] = (g["mark"] as Vector2).lerp(Vector2(0.0, 30.0), 0.002)
+	return drawn
 
 
 func take_dives() -> Array[Vector2]:

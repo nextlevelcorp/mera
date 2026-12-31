@@ -303,6 +303,15 @@ func lure_water(i: int, cast_m: float, side: float) -> Vector2:
 	return Vector2(t.x, t.z) + NORMAL * cast_m * 0.85 + ALONG * side * cast_m
 
 
+## The cast that puts neighbour i's lure at a point on the water, the inverse
+## of lure_water: Vector2(cast_m, side).
+func aim_for(i: int, at: Vector2) -> Vector2:
+	var t := tip_water(i)
+	var to := at - Vector2(t.x, t.z)
+	var cast_m := maxf(to.dot(NORMAL) / 0.85, 0.1)
+	return Vector2(cast_m, to.dot(ALONG) / cast_m)
+
+
 # ------------------------------------------------------------------ building
 
 func _build_lamps(steel: StandardMaterial3D) -> void:
