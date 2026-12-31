@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- Advice that does not contradict itself, and neighbours who fish (2026-12-31, the owner: "it says turn the reel for the depth, then it says stop, and the lure comes up again"; "the others should catch fish too, they do not move").
+  - A diving lure (minnow, popper) swims only while the reel turns. The card beside the water told the player to wait once it was deep enough, so it floated up and the card asked to turn again: a player who obeyed heard 607 changes of mind in one 61 s cast. Now it says to turn, then "right depth, keep turning just like this", and it judges the depth the lure is heading for, not the one it passes.
+  - A sinking lure that fell too deep is wound well back into the fish's layer before the card says to let go, and the card tells beforehand that it will sink out of the green band.
+  - The other anglers are always at work: they jig in bouts, wind, reel in and cast again. They follow how well the fish bite, but no longer stop where the player's own rig would wait ten minutes: each gets a bite every 20 to 75 s on average.
+  - They catch the fish of the place that bite at that hour and may be kept. It is a real 3D fish now, on their own line, then in the hand that takes it off the hook. While your bait is out a line tells what was caught beside you.
 - Living water at every fishing place (2026-12-31, the owner: emergence, and not for the Galata Bridge only but for the whole game). Until now a bait shoal was a patch that appeared, drifted and vanished on a timer, and each gull was assigned to one.
   - Bait fish keep together by themselves and drift with the place's own current. Hunting fish get hungry, find them and strike; one strike sets off the others. The water boils where that happens, for as long as it lasts, and nobody scripted when.
   - Gulls come to a boil they can see. The rest follow the gulls that saw it.

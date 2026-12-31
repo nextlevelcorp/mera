@@ -123,8 +123,7 @@ func _draw_fight(size: Vector2) -> void:
 		draw_colored_polygon(PackedVector2Array([at + Vector2(hd * 16.0, 0.0), at + Vector2(-hd * 6.0, -9.0), at + Vector2(-hd * 6.0, 9.0)]), Color(1, 1, 1, 0.85))
 
 
-## The standing place is 3D (Stage3D); the overlay adds the neighbours' lines
-## and the fish they lift.
+## The standing place is 3D (Stage3D); the overlay adds the neighbours' lines.
 func _draw_stage(size: Vector2) -> void:
 	var bridge := scr._water.stage
 	bridge.pose(scr._neighbours.people, scr._time)
@@ -134,7 +133,11 @@ func _draw_stage(size: Vector2) -> void:
 		var p: Dictionary = scr._neighbours.people[i]
 		var t := bridge.tip_water(i)
 		tips.append(WaterView.project(Vector2(t.x, t.z), t.y, size))
-		lures.append(WaterView.project(bridge.lure_water(i, float(p["cast_m"]), float(p["side"])), 0.0, size))
+		var fish := bridge.fish_water(i)
+		if fish != Vector3.INF:
+			lures.append(WaterView.project(Vector2(fish.x, fish.z), fish.y, size))
+		else:
+			lures.append(WaterView.project(bridge.lure_water(i, float(p["cast_m"]) * float(p["out"]), float(p["side"])), 0.0, size))
 	scr._neighbours.draw_lines(self, size, float(scr._env.get("light", 0.6)), tips, lures)
 
 

@@ -11,6 +11,7 @@ extends RefCounted
 ## What the bait must reach of the depth the fish feeds at (CatchModel.attraction's G).
 const REACHES := 0.5
 const LAYER_STEPS := 40
+const LAYER_EDGE_M := 0.5   ## the layer is sampled, so its edge is not exact
 
 
 ## The fish to talk about, for a CatchModel context: the likeliest one here
@@ -70,6 +71,41 @@ static func depth(k: Dictionary, ctx: Dictionary, sp: Dictionary, depth_m: float
 	return "deeper" if depth_m < float(at["inputs"]["feeding_from_m"]) else "higher"
 
 
+## Whether this is a lure that dives only while the reel turns: it floats up
+## when the reel stops, so "wait" is never the right word for it.
+static func dives(lure: Dictionary) -> bool:
+	return not Presentation.is_bait(lure) and float(lure["sink_rate_m_per_s"]) <= 0.0
+
+
+## depth() for a bait that is being fished: was is the last answer, layer
+## what layer() gives. A diving lure is judged by the depth it is heading for
+## at this reel speed, and is "still" when the reel is; a sinking one that
+## was called too deep is "lifting" (right, but not yet to be let go) until it
+## is well back up in its layer. So following the advice never turns it round
+## at once (owner, 2026-12-31).
+static func fished(k: Dictionary, ctx: Dictionary, sp: Dictionary, depth_m: float, water_m: float, reel: float, was: String, layer_m: Vector2) -> String:
+	var lure: Dictionary = ctx["lure"]
+	if dives(lure):
+		depth_m = minf(WaitSim.dive_depth(lure, maxf(reel, WaitSim.REEL_STILL + 0.01)), water_m * 0.9)
+		var at := depth(k, ctx, sp, depth_m, water_m)
+		return "still" if reel <= WaitSim.REEL_STILL and at != "farther" else at
+	var now := depth(k, ctx, sp, depth_m, water_m)
+	if now == "right" and (was == "higher" or was == "lifting") and not Presentation.is_bait(lure) and depth_m > layer_m.y - clampf((layer_m.y - layer_m.x) * 0.3, 0.5, 3.0):
+		return "lifting"
+	return now
+
+
+## Whether an answer of fished() means the fish can take it now.
+static func is_right(where: String) -> bool:
+	return where == "right" or where == "lifting"
+
+
+## Whether a sinking lure left alone falls out of the fish's layer.
+static func falls_through(ctx: Dictionary, water_m: float, layer_m: Vector2) -> bool:
+	var lure: Dictionary = ctx["lure"]
+	return not Presentation.is_bait(lure) and not dives(lure) and layer_m.y + LAYER_EDGE_M < minf(float(lure["run_depth_max_m"]), water_m * 0.9)
+
+
 ## From where to where (m) the bait is right in this much water; INF, 0 for
 ## nowhere. What the card draws as the fish's layer, so it cannot disagree
 ## with the answer.
@@ -84,13 +120,18 @@ static func layer(k: Dictionary, ctx: Dictionary, sp: Dictionary, water_m: float
 
 ## The one thing to do now, as a translation key: the hour first, then the
 ## bait, then the depth, each in the words of the tackle in hand.
-static func say(check: Dictionary, lure: Dictionary, where: String) -> String:
+## falls: the lure will sink out of the layer it is in (falls_through).
+static func say(check: Dictionary, lure: Dictionary, where: String, falls := false) -> String:
 	if not check["hour"]:
 		return "CHECK_HOUR"
 	if not check["bait"]:
 		return "CHECK_BAIT"
 	if where == "right":
-		return "CHECK_WAIT"
+		return "CHECK_KEEP" if dives(lure) else ("CHECK_FALLS" if falls else "CHECK_WAIT")
+	if where == "lifting":
+		return "CHECK_LIFT"
+	if where == "still":
+		return "CHECK_TURN"
 	if where == "farther":
 		return "CHECK_FARTHER"
 	if Presentation.is_float(lure):

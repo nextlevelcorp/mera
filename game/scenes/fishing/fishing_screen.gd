@@ -124,6 +124,8 @@ var _shoals: ShoalField
 var _gulls: GullFlock
 var _boil_clock := 0.0
 var _shoal_hint_shown := false
+const TOLD_EVERY_S := 25.0   ## between two lines about a neighbour's fish
+var _told_s := 0.0
 ## A trip that began with an empty log; its first landed fish is the
 ## game's first moment of joy, said louder than any later one (2026-12-13).
 var _level_from := 1           ## the level and experience the trip began with (_store)
@@ -416,8 +418,11 @@ func apply_conditions() -> void:
 	apply_rig_look()
 	_env = CatchModel.environment(_k, _ctx["spot"], _ctx["position"], conditions)
 	_shoals.flow_ms = FloatDrift.speed_ms(_k, _ctx["position"])
-	# Neighbours get bites about as often as a bite comes here and now.
-	_neighbours.set_pace(WaitSim.new(_ctx, _k, _db["species"], 15.0, 1).median_wait_s() * 1.3)
+	# Neighbours get bites by how often a bite comes here and now.
+	_neighbours.set_pace(WaitSim.new(_ctx, _k, _db["species"], 15.0, 1).median_wait_s())
+	_neighbours.local = NeighborAnglers.catches(_db, _k, _ctx["spot"], conditions)
+	if _has_stage():
+		_water.stage.stock(_neighbours.local.map(func(f: Dictionary) -> String: return f["id"]))
 	if _water:
 		_water.set_drop(float(_ctx["position"].get("drop_m", 0.0)))
 		_water.sea_look = String(_ctx["spot"].get("sea_look", ""))
@@ -894,7 +899,7 @@ func _step_wait(delta: float) -> void:
 	_wait_state = _wait.advance(delta, input, SPEED_UP if _speed_on else 1.0)
 	_reel_idle_s = 0.0 if float(input["reel"]) > 0.0 else _reel_idle_s + delta
 	if _ui.cast_card.visible:
-		_ui.cast_card.follow(float(_wait_state["depth_m"]), float(_wait_state["water_depth_m"]))
+		_ui.cast_card.follow(float(_wait_state["depth_m"]), float(_wait_state["water_depth_m"]), float(input["reel"]))
 	_work_popper(delta, float(input["reel"]) > 0.0)
 	if not _reel_hint_shown and _toast_s <= 0.0 and needs_reel_hint(first_trip(), float(_wait_state["depth_m"]), float(_wait_state["water_depth_m"]), _reel_idle_s):
 		_reel_hint_shown = true
@@ -1841,8 +1846,14 @@ func _process(delta: float) -> void:
 	_step_shoals(delta)
 	if _has_stage():
 		_neighbours.update(delta)
+		_told_s = maxf(_told_s - delta, 0.0)
 		for e: Dictionary in _neighbours.take_events():
 			_snd("splash", -24.0)   # a neighbour lifts a fish: a distant splash
+			# The eyes are on the water while the bait is out, so it is said
+			# too: it tells what bites here now.
+			if phase == Phase.WAIT and _told_s <= 0.0 and _toast_s <= 0.0 and e["species"] != "" and _wait_state.get("phase", "") != WaitSim.PHASE_TAKE:
+				_told_s = TOLD_EVERY_S
+				_toast(tr("NEIGHBOUR_CAUGHT") % [tr(Db.record("species", e["species"])["name_key"]), roundi(float(e["length_m"]) * 100.0)], 2.5)
 	_toast_s = maxf(_toast_s - delta, 0.0)
 	# Nothing but the jump's own call while a fish is in the air.
 	_ui.toast_label.visible = _toast_s > 0.0 and not (phase == Phase.FIGHT and bool(_hud.get("jumping", false)))

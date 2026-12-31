@@ -26,7 +26,7 @@ func test_neighbours_catch_fish_over_time() -> void:
 func test_a_slower_place_means_fewer_neighbour_catches() -> void:
 	var fast := int(_run(3, 30.0, 900.0)["lifts"])
 	var slow := int(_run(3, 240.0, 900.0)["lifts"])
-	assert_true(fast > slow * 2, "the pace follows the bite rate (%d against %d)" % [fast, slow])
+	assert_true(fast > slow * 1.4, "the pace follows the bite rate (%d against %d)" % [fast, slow])
 
 
 func test_same_seed_same_neighbours() -> void:
@@ -48,12 +48,68 @@ func test_a_hitch_does_not_skip_the_whole_bite() -> void:
 	assert_eq(ticks, NeighborAnglers.COUNT, "one frame never advances more than 0.25 s")
 
 
-func test_a_caught_fish_is_drawn_as_a_fish_on_the_line() -> void:
-	var mouth := Vector2(100.0, 50.0)
-	for length: float in [7.0, 14.0, 22.0]:
-		for beat: float in [-1.0, 0.0, 1.0]:
-			for back: bool in [false, true]:
-				var shape := NeighborAnglers.fish_shape(mouth, length, beat, back)
-				assert_true(not Geometry2D.triangulate_polygon(shape).is_empty(), "a polygon the renderer can fill (%.0f px, beat %.0f)" % [length, beat])
-				for q: Vector2 in shape:
-					assert_true(q.y >= mouth.y - 0.01 and q.y <= mouth.y + length + 0.01, "it hangs below the mouth, no longer than itself")
+## The owner, 2026-12-31: "the others should catch fish too, they do not move".
+func test_they_catch_even_where_the_player_would_not() -> void:
+	for bite_s: float in [425.0, INF]:
+		var r := _run(4, bite_s, 180.0)
+		assert_true(int(r["lifts"]) >= 4, "someone lifts a fish about every half minute (%s s): %d in 3 min" % [bite_s, r["lifts"]])
+
+
+## Nobody stands like a doll: in any ten seconds every angler does something.
+func test_nobody_stands_still() -> void:
+	var n := NeighborAnglers.new(6)
+	n.set_pace(INF)
+	var idle: Array[float] = [0.0, 0.0, 0.0, 0.0]
+	var worst := 0.0
+	for i in 9000:
+		n.update(1.0 / 30.0)
+		for j in n.people.size():
+			var p: Dictionary = n.people[j]
+			var works: bool = p["lift"] > 0.3 or p["wind"] > 0.3 or not int(p["state"]) in [NeighborAnglers.S.IDLE, NeighborAnglers.S.REST]
+			idle[j] = 0.0 if works or int(p["state"]) == NeighborAnglers.S.REST else idle[j] + 1.0 / 30.0
+			worst = maxf(worst, idle[j])
+	assert_true(worst < 10.0, "the longest anyone fishing stands idle: %.1f s" % worst)
+
+
+## What they lift lives here, bites now and may be kept.
+func test_they_catch_the_fish_of_the_place() -> void:
+	var db := Db.database()
+	for spot: Dictionary in db["spot"]:
+		for month: int in [1, 7, 10]:
+			var fish := NeighborAnglers.catches(db, Db.constants(), spot, {"slot": "day", "month": month})
+			assert_true(not fish.is_empty(), "%s in month %d has a fish for them" % [spot["id"], month])
+			for f: Dictionary in fish:
+				assert_true(spot["species"].any(func(e: Dictionary) -> bool: return e["species_id"] == f["id"]), "%s lives at %s" % [f["id"], spot["id"]])
+				assert_true(float(f["from_cm"]) <= float(f["to_cm"]), "%s has a length" % f["id"])
+	var n := NeighborAnglers.new(5)
+	n.local = NeighborAnglers.catches(db, Db.constants(), db["spot"][0], {"slot": "day", "month": 10})
+	n.set_pace(20.0)
+	var named := 0
+	for i in 9000:
+		n.update(1.0 / 30.0)
+		for e: Dictionary in n.take_events():
+			named += 1 if e["species"] != "" and float(e["length_m"]) > 0.05 else 0
+	assert_true(named > 5, "their fish have a name and a size: %d" % named)
+
+
+func test_the_lifted_fish_is_seen_and_then_put_away() -> void:
+	var stage := Stage3D.make("quay")
+	stage.build()
+	var n := NeighborAnglers.new(5)
+	n.local = [{"id": "istavrit", "from_cm": 14.0, "to_cm": 18.0}]
+	n.set_pace(20.0)
+	var seen := 0
+	for i in 3000:
+		n.update(1.0 / 15.0)
+		stage.pose(n.people, i / 15.0)
+		for j in n.people.size():
+			var p: Dictionary = n.people[j]
+			var up: bool = stage.fish_water(j) != Vector3.INF
+			if int(p["state"]) in [NeighborAnglers.S.IDLE, NeighborAnglers.S.RECAST, NeighborAnglers.S.REST]:
+				assert_true(not up, "no fish while fishing")
+			if up:
+				seen += 1
+				var away := stage.fish_water(j).distance_to(stage.tip_water(j))
+				assert_true(away < 6.0, "the fish hangs from its own angler's rod: %.1f m off" % away)
+	assert_true(seen > 50, "fish are seen: %d" % seen)
+	stage.free()
