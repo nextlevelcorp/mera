@@ -13,6 +13,7 @@ extends RefCounted
 ## retrieved slowly; when it is back at the shore the cast is over.
 
 const TICK_HZ := 30
+const REEL_STILL := 0.05   ## a reel turned slower than this is still
 const DT := 1.0 / TICK_HZ
 const MAX_FRAME_S := 0.25
 const RATE_REFRESH_S := 1.0
@@ -425,10 +426,15 @@ func _update_depth() -> void:
 		depth_m += (sink * (1.0 - _reel) - float(_k["RISE_PER_M"]) * retrieve_ms) * DT
 	else:
 		# A diving lure: heads for a depth that grows with reel speed.
-		var lo := float(lure["run_depth_min_m"])
-		var target := lo + (float(lure["run_depth_max_m"]) - lo) * _reel if _reel > 0.05 else 0.0
-		depth_m = move_toward(depth_m, target, float(_k["DIVE_M_PER_S"]) * DT)
+		depth_m = move_toward(depth_m, dive_depth(lure, _reel), float(_k["DIVE_M_PER_S"]) * DT)
 	depth_m = clampf(depth_m, 0.0, maxf(ceiling, 0.0))
+
+
+## Where a diving lure runs while the reel turns at this share of its speed;
+## with the reel still it floats up to the surface.
+static func dive_depth(lure: Dictionary, reel: float) -> float:
+	var lo := float(lure["run_depth_min_m"])
+	return lo + (float(lure["run_depth_max_m"]) - lo) * reel if reel > REEL_STILL else 0.0
 
 
 func _refresh_rates() -> void:

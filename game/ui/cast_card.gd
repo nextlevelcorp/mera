@@ -12,12 +12,13 @@ const FOLDED := Vector2(104, 60)
 static var folded := false   ## for this session; the save has no field for it
 
 var check := {}              ## CastCheck.pick
-var where := ""              ## CastCheck.depth
+var where := ""              ## CastCheck.fished
 var _ctx := {}
 var _sp := {}
 var _depth_m := 0.0
 var _water_m := 1.0
 var _drawn_m := -1.0
+var _reel := 0.0
 var _layer := Vector2(INF, 0.0)   ## from where to where the bait is right (m)
 
 
@@ -44,16 +45,19 @@ func set_cast(ctx: Dictionary, save: Dictionary) -> void:
 	queue_redraw()
 
 
-## Where the bait is now; draws again only when it has moved to be seen.
-func follow(depth_m: float, water_m: float) -> void:
-	if check.is_empty() or absf(depth_m - _drawn_m) < 0.012 * maxf(water_m, 4.0) and absf(water_m - _water_m) < 0.5:
+## Where the bait is now and how fast the reel turns (0 to 1); draws again
+## only when something has changed to be seen.
+func follow(depth_m: float, water_m: float, reel := 0.0) -> void:
+	if check.is_empty() or absf(depth_m - _drawn_m) < 0.012 * maxf(water_m, 4.0) and absf(water_m - _water_m) < 0.5 \
+			and absf(reel - _reel) < 0.04 and (reel > WaitSim.REEL_STILL) == (_reel > WaitSim.REEL_STILL):
 		return
+	_reel = reel
 	_depth_m = depth_m
 	if _drawn_m < 0.0 or absf(water_m - _water_m) >= 0.5:
 		_layer = CastCheck.layer(Db.constants(), _ctx, _sp, water_m)
 	_water_m = maxf(water_m, 0.5)
 	_drawn_m = depth_m
-	where = CastCheck.depth(Db.constants(), _ctx, _sp, depth_m, water_m)
+	where = CastCheck.fished(Db.constants(), _ctx, _sp, depth_m, water_m, reel, where, _layer)
 	queue_redraw()
 
 
@@ -70,7 +74,7 @@ func _draw() -> void:
 	var font := ThemeDB.fallback_font
 	draw_style_box(UiTheme.chip_box(), Rect2(Vector2.ZERO, size))
 	var pic := FishPicture.held_by(self, _sp["id"])
-	var right: bool = check["hour"] and check["bait"] and where == "right"
+	var right: bool = check["hour"] and check["bait"] and CastCheck.is_right(where)
 	if folded:
 		draw_texture_rect(pic, Rect2(8, 12, 60, 30), false)
 		_mark(Vector2(84, 30), right)
@@ -99,7 +103,7 @@ func _draw() -> void:
 
 ## What to do now, in words.
 func line() -> String:
-	var key := CastCheck.say(check, _ctx["lure"], where if where != "" else "right")
+	var key := CastCheck.say(check, _ctx["lure"], where if where != "" else "right", CastCheck.falls_through(_ctx, _water_m, _layer))
 	match key:
 		"CHECK_HOUR":
 			return tr(key) % tr("SLOT_%s" % String(check["best_slot"]).to_upper())
@@ -137,7 +141,7 @@ func _draw_water(r: Rect2, slot: String) -> void:
 	draw_circle(at, 8.0, UiTheme.PEARL, true, -1.0, true)
 	draw_circle(at, 5.5, UiTheme.APRICOT_EDGE, true, -1.0, true)
 	if check["bait"] and check["hour"]:
-		_mark(r.end - Vector2(10, 10), where == "right")
+		_mark(r.end - Vector2(10, 10), CastCheck.is_right(where))
 
 
 func _mark(c: Vector2, good: bool) -> void:

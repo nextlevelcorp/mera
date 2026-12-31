@@ -35,7 +35,7 @@ func test_every_place_and_rig_has_an_answer() -> void:
 					assert_true(not (check["better"] as Dictionary).is_empty(), "%s has a bait to try" % check["species_id"])
 					for d: float in [0.3, 3.0, 11.5]:
 						said[CastCheck.say(check, ctx["lure"], CastCheck.depth(_k, ctx, _species(check["species_id"]), d, 12.0))] = true
-	for key: String in ["CHECK_HOUR", "CHECK_BAIT", "CHECK_WAIT", "CHECK_SINK", "CHECK_REEL_UP"]:
+	for key: String in ["CHECK_HOUR", "CHECK_BAIT", "CHECK_WAIT", "CHECK_KEEP", "CHECK_SINK", "CHECK_REEL_UP"]:
 		assert_true(said.has(key), "%s is said somewhere" % key)
 
 
@@ -137,8 +137,68 @@ func test_the_advice_fits_the_card() -> void:
 			for o: Dictionary in baits:
 				card.check = {"hour": true, "bait": right, "best_slot": "dawn", "better": o}
 				card.where = "higher"
-				var words := card.line()
-				var tall := ThemeDB.fallback_font.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_CENTER, CastCard.OPEN.x - 32.0, 15).y
-				assert_true(tall <= CastCard.OPEN.y - 300.0, "%s: %s (%.0f px)" % [locale, words, tall])
+				_fits(card.line(), locale)
+		for key: String in ["CHECK_KEEP", "CHECK_TURN", "CHECK_FALLS", "CHECK_LIFT"]:
+			_fits(tr(key), locale)
 	TranslationServer.set_locale(was)
 	card.free()
+
+
+func _fits(words: String, locale: String) -> void:
+	var tall := ThemeDB.fallback_font.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_CENTER, CastCard.OPEN.x - 32.0, 15).y
+	assert_true(tall <= CastCard.OPEN.y - 300.0, "%s: %s (%.0f px)" % [locale, words, tall])
+
+
+## The owner, 2026-12-31: the card said turn the reel, then stop, and the
+## lure came up again, over and over. A player who does exactly what the card
+## says, with every lure at every place, must bring the bait to the fish and
+## keep it there, and hear only a few different things in a minute.
+func test_obeying_the_card_keeps_the_bait_right() -> void:
+	var does := {"CHECK_REEL_UP": 0.6, "CHECK_LIFT": 0.6, "CHECK_FASTER": 1.0, "CHECK_SLOWER": 0.3, "CHECK_TURN": 0.6}
+	var ran := 0
+	for spot: Dictionary in _db["spot"]:
+		var pos: Dictionary = spot["positions"][0]
+		for l: Dictionary in _db["lure"]:
+			var ctx := FightSetup.build(_db, spot["species"][0]["species_id"], "spin", pos["id"], 0.5, {"slot": "dawn", "month": 10, "wind_dir": "N", "wind_ms": 3})
+			ctx["lure"] = l
+			var card := CastCard.new()
+			card.set_cast(ctx, SaveGame.fresh())
+			if not card.check.is_empty() and card.check["hour"] and card.check["bait"]:
+				ran += 1
+				var sim := WaitSim.new(ctx, _k, [], 40.0, 5)
+				var last := ""
+				var reel := 0.0
+				var turns := 0
+				var right := 0
+				var ticks := 0
+				while ticks < 600 and not sim.is_over():
+					ticks += 1
+					card.follow(sim.depth_m, sim.water_depth(), reel)
+					var key := CastCheck.say(card.check, l, card.where, CastCheck.falls_through(ctx, sim.water_depth(), card._layer))
+					if key == "CHECK_FARTHER":
+						break   # reeled in to the shallows: the next cast
+					turns += 1 if key != last else 0
+					last = key
+					# Keep turning means exactly that; anything else with no number is hands off.
+					reel = reel if key == "CHECK_KEEP" else float(does.get(key, 0.0))
+					right += 1 if CastCheck.is_right(card.where) else 0
+					sim.advance(0.1, {"reel": reel})
+				assert_true(turns <= 12, "%s at %s: the card changes its mind %d times in %d s" % [l["id"], spot["id"], turns, ticks / 10])
+				assert_true(right > ticks * 0.5, "%s at %s: right %d of %d" % [l["id"], spot["id"], right, ticks])
+			card.free()
+	assert_true(ran > 30, "it ran over many casts: %d" % ran)
+
+
+## A lure that has to be wound is worth winding: the bite says so too.
+func test_a_diving_lure_pays_only_while_it_is_wound() -> void:
+	var ctx := _ctx("karakoy_east", "spin", "dawn", 11, {"cast_m": 40.0})
+	for l: Dictionary in _db["lure"]:
+		if l["id"] == "spin_minnow":
+			ctx["lure"] = l
+	var pull := {}
+	for reel: float in [0.0, 0.6]:
+		var w := WaitSim.new(ctx, _k, _db["species"], 40.0, 5)
+		for i in 60:
+			w.advance(0.05, {"reel": reel})
+		pull[reel] = 1.0 / w.median_wait_s()
+	assert_true(pull[0.6] > 1.3 * pull[0.0], "wound %s against still" % pull)

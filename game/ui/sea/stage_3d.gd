@@ -33,6 +33,7 @@ const NAMED: Array[String] = ["male-k", "female-i"]
 const HANDS := Vector3(-0.04, 1.02, 0.30)
 const BUTT_M := 0.34                ## how far the rod runs on behind that hand
 const FORE_M := 0.30                ## the left hand on the foregrip, ahead of it
+const UNHOOK_AT := Vector3(0.27, 1.30, 0.44)   ## the left hand holding a fish up, clear of the rod
 const BLANK := 5                    ## the pieces a bending rod is drawn with
 const REEL := Vector3(0.05, -0.08, 0.10)   ## the reel under the rod: aside, below, ahead of the hand
 
@@ -69,6 +70,7 @@ var _people: Array[Node3D] = []
 var _figures: Array[int] = []   # which of FIGURES each neighbour wears
 var _rods: Array = []          # per person: the blank's BLANK pieces, the handle and the reel (MeshInstance3D)
 var _tips: Array[Vector3] = [] # local tip of each rod
+var _catches: Array[Fish3D] = []   # the fish each neighbour lifts
 var _lamp_mat: StandardMaterial3D
 var _lights: Array[OmniLight3D] = []
 var _steel: StandardMaterial3D
@@ -243,6 +245,7 @@ func pose(people: Array[Dictionary], time: float) -> void:
 		var dir := ROD_DIR.normalized()
 		dir = dir.lerp(Vector3(0.04, 0.72, 0.69), work * 0.45)
 		dir = dir.lerp(Vector3(0.05, 1.0, 0.16).normalized(), bait)
+		dir = dir.lerp(Vector3(0.06, 0.86, 0.50), 0.75 * float(p.get("lift", 0.0)))
 		dir = dir.lerp(Vector3(-0.10, 0.62, -0.78), maxf(swing, 0.0)).lerp(Vector3(0.05, 0.05, 1.0), maxf(-swing, 0.0)).normalized()
 		var at := HANDS + Vector3(0.0, 0.05 * work, -0.05 * work)
 		at = at.lerp(Vector3(-0.20, 1.44, 0.14), maxf(swing, 0.0)).lerp(Vector3(-0.06, 1.22, 0.42), maxf(-swing, 0.0))
@@ -278,15 +281,63 @@ func pose(people: Array[Dictionary], time: float) -> void:
 		var gaze := Vector2(wander * (0.25 + 0.6 * rest), 0.10 + 0.42 * bait - 0.1 * absf(swing))
 		person.pose_body(0.05 - 0.17 * work + 0.05 * bait - 0.10 * maxf(swing, 0.0) + 0.14 * maxf(-swing, 0.0),
 			-0.42 * maxf(swing, 0.0) + 0.05 * wander, gaze, sin(time * 1.5 + i))
-		var crank := time * 9.0 * signf(work)
+		var crank := time * 9.0 * signf(maxf(work, float(p.get("wind", 0.0)) - 0.2))
 		var knob := reel - side * REEL.x * 1.6 + (dir * cos(crank) + under * sin(crank)) * 0.05
 		var left := knob.lerp(rod_at + dir * FORE_M * 0.9, bait).lerp(rod_at - dir * (BUTT_M - 0.06), absf(swing))
 		# Baiting: the left hand works at the hook, which hangs before the chest.
 		left = left.lerp(Vector3(0.10 + 0.02 * sin(time * 5.0 + i), 1.16, 0.34), bait)
+		if float(p.get("in_hand", 0.0)) > 0.0:
+			left = left.lerp(UNHOOK_AT, bait)
 		var forward := Vector3(0.0, 0.1, 1.0)
 		person.pose_hand("R", right.lerp(Person3D.hang("R"), rest), dir.lerp(forward, rest))
 		person.pose_hand("L", left.lerp(Person3D.hang("L"), rest), dir.lerp(forward, maxf(rest, bait * 0.7)))
 		_people[i].rotation.z = sin(time * 0.7 + i * 1.9) * 0.006
+		_pose_catch(i, p, time)
+
+
+## Loads what the neighbours catch before it is needed, so that the first
+## fish does not stop the picture.
+func stock(ids: Array) -> void:
+	for fish: Fish3D in _catches:
+		for id: String in ids:
+			fish.set_species(id)
+
+
+## Neighbour i's fish: up out of the water below the rod tip, then in the
+## hand that takes it off the hook. Hidden the rest of the time.
+func _pose_catch(i: int, p: Dictionary, time: float) -> void:
+	var fish := _catches[i]
+	var held := float(p.get("in_hand", 0.0))
+	var lifting := int(p.get("state", 0)) == NeighborAnglers.S.LIFT
+	if String(p.get("species", "")) == "" or (held <= 0.0 and not lifting):
+		fish.hide_fish()
+		return
+	fish.set_species(String(p["species"]))
+	var long := float(p["length_m"])
+	var mouth := UNHOOK_AT
+	if lifting:
+		var u := smoothstep(0.0, NeighborAnglers.LIFT_S, float(p["t"]))
+		var under := lure_water(i, float(p["cast_m"]) * 0.35, float(p["side"]))
+		var water := (transform * _people[i].transform).affine_inverse() * Vector3(under.x, 0.0, -under.y)
+		mouth = water.lerp(_tips[i] + Vector3(0.0, -1.3, 0.0), minf(u * 1.6, 1.0)).lerp(mouth, smoothstep(0.55, 1.0, u))
+	# It hangs by the mouth and beats its tail, less in the hand.
+	var beat := sin(time * 15.0 + i * 2.1) * (0.30 if lifting else 0.12)
+	var spine := PackedVector3Array()
+	for k in 6:
+		var s := k / 5.0
+		spine.append(mouth + Vector3(beat * s * s, -s, 0.0) * long)
+	fish.show_along(spine, Vector3(0.0, 0.0, 1.0), long, 0.25)
+	fish.set_meta("mouth", mouth)
+
+
+## Where the mouth of neighbour i's fish is, in water metres like tip_water;
+## INF when no fish is up.
+func fish_water(i: int) -> Vector3:
+	var fish := _catches[i]
+	if not fish.visible:
+		return Vector3.INF
+	var g: Vector3 = transform * _people[i].transform * fish.get_meta("mouth")
+	return Vector3(g.x, g.y, -g.z)
 
 
 ## Rod tip of neighbour i in water metres: Vector3(x right, height, z out).
@@ -405,6 +456,9 @@ func _build_person(i: int) -> void:
 	parts.append(reel)
 	_rods.append(parts)
 	_tips.append(HANDS + ROD_DIR.normalized() * ROD_LEN)
+	var fish := Fish3D.new()
+	person.add_child(fish)
+	_catches.append(fish)
 	if rail_h <= 0.0:
 		# The rod holder beside the feet, where the rod stands at rest.
 		var tube := CylinderMesh.new()
