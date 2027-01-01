@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, skip_vertex_transform;
 // The sea as a real surface (owner, 2026-11-15: photorealistic graphics).
 // Gerstner waves move the vertices near the angler (crests sharpen and lean),
-// wind waves of a baked spectrum (tools/water/bake_water.py) ripple it at four
+// wind waves of a baked spectrum (tools/water/bake_water.py) ripple it at three
 // sizes, and the colour comes from Fresnel reflection of the same sky the
 // background draws and of what is over the water (mirror_tex, a planar reflection),
 // light scattered back by the water, the bed seen through it with its
@@ -32,6 +32,7 @@ uniform vec4 rings[MAX_RINGS];
 uniform int shadow_count = 0;
 uniform vec4 fish_shadow[MAX_SHADOWS];
 uniform sampler2D waves_tex : filter_linear_mipmap_anisotropic, repeat_enable;   // bake_water.py: slopes, caustics, foam
+uniform sampler2D waves_near : filter_linear_mipmap, repeat_enable;              // the same picture, read the cheap way
 
 // The water as a medium: clear_m is how far down a white disc is seen (the
 // place's clarity), so how fast red, green and blue are lost in it (per metre).
@@ -106,15 +107,15 @@ void vertex() {
 }
 
 // Slopes of the small waves at p, in the wind's own directions (x downwind),
-// each about 1 in standard deviation; `far` is the share of the finest two
-// that is still drawn. Four sizes of one texture, each at its own speed
+// each about 1 in standard deviation; `far` is the share of the finest
+// that is still drawn. Three sizes of one texture, each at its own speed
 // (waves a metre long run at 1.2 m/s) and a little across the others.
-vec2 wind_waves(vec2 w, float far) {
+vec2 wind_waves(vec2 w, float far, float lod) {
 	vec2 a = texture(waves_tex, w / 8.3 - vec2(TIME * 0.17, 0.0)).rg;
 	vec2 b = texture(waves_tex, vec2(w.x * 0.94 + w.y * 0.34, w.y * 0.94 - w.x * 0.34) / 23.0 - vec2(TIME * 0.11, 0.3)).rg;
 	vec2 g = (a - 0.5) * 0.8 + (b - 0.5) * 0.9;
 	if (detail > 0.5 && far > 0.0) {
-		g += (texture(waves_tex, vec2(w.x * 0.91 - w.y * 0.42, w.y * 0.91 + w.x * 0.42) / 2.9 - vec2(TIME * 0.30, 0.6)).rg - 0.5) * 0.75 * far;
+		g += (textureLod(waves_near, vec2(w.x * 0.91 - w.y * 0.42, w.y * 0.91 + w.x * 0.42) / 2.9 - vec2(TIME * 0.30, 0.6), lod).rg - 0.5) * 0.75 * far;
 	}
 	return g * 8.0;
 }
@@ -128,8 +129,8 @@ float bed_at_m(float out_m) {
 // Sunlight gathered by the waves on something deep metres down: two drifting
 // nets, bright only where both are, 1 on average.
 float caustic(vec2 p, float blur_by) {
-	float a = textureLod(waves_tex, p / 3.1 + vec2(TIME * 0.021, TIME * 0.013), blur_by).b;
-	float b = textureLod(waves_tex, vec2(p.y, -p.x) / 3.7 - vec2(TIME * 0.017, -TIME * 0.019), blur_by).b;
+	float a = textureLod(waves_near, p / 3.1 + vec2(TIME * 0.021, TIME * 0.013), blur_by).b;
+	float b = textureLod(waves_near, vec2(p.y, -p.x) / 3.7 - vec2(TIME * 0.017, -TIME * 0.019), blur_by).b;
 	return min(a, b) * 5.5;
 }
 
@@ -158,6 +159,7 @@ void fragment() {
 	float dist = length(to_cam.xz);
 	vec3 v = normalize(to_cam);
 	vec2 p = v_world.xz;
+	float pixel_m = sqrt(length(dFdx(p)) * length(dFdy(p)));   // the water under one pixel
 
 	// Wind slicks: long smooth patches where films damp the ripples.
 	vec2 wd = normalize(wind);
@@ -170,8 +172,8 @@ void fragment() {
 	// and Munk: a light air 0.1, a strong wind 0.2). What is too small to draw
 	// out there is not dropped but blurs the reflection (rough).
 	float steep = (0.060 + 0.11 * chop) * (1.0 - 0.75 * slick) * (1.0 + 0.25 * rain);
-	float drawn = 1.0 - smoothstep(6.0, 60.0, dist);
-	vec2 g_w = wind_waves(vec2(dot(p, wd), dot(p, across)), drawn) * steep;
+	float drawn = 1.0 - smoothstep(5.0, 32.0, dist);
+	vec2 g_w = wind_waves(vec2(dot(p, wd), dot(p, across)), drawn, log2(max(pixel_m * 177.0, 1.0))) * steep;
 	float rough = steep * mix(1.35, 0.35, 1.0 / (1.0 + dist * 0.035));
 	// Rings: a narrow raised band pushing the normal outwards, so it catches
 	// the sky and the sun like a real ripple, and hides behind whatever is nearer.
@@ -210,10 +212,13 @@ void fragment() {
 	// waves too small to draw tip them. The shore lights get their own streaks
 	// below.
 	// The shore's hard edges in every wave would read as stripes, so its
-	// mirror image is only a soft darkening, as wide as the waves are rough.
+	// mirror image is only a soft darkening, as wide as the waves are rough,
+	// and none for a low strip of land, whose ends would draw a box.
 	vec3 refl = sky_radiance_k(normalize(vec3(r.x, max(r.y, 0.045) + rough * 0.9, r.z)), 0.0);
-	float top = land_top(r);
-	refl = mix(refl, mix(sky_top, sky_horizon, 0.55) * 0.5, step(0.0005, top) * (1.0 - smoothstep(top * 0.5, top + 0.04 + rough, r.y)) * 0.6);
+	if (r.y < 0.3) {
+		float top = land_top(r);
+		refl = mix(refl, mix(sky_top, sky_horizon, 0.55) * 0.5, smoothstep(0.004, 0.06, top) * (1.0 - smoothstep(top * 0.5, top + 0.04 + rough, r.y)) * 0.6);
+	}
 	if (mirror_on > 0.0) {
 		// The picture of the camera under the water, pushed about by the waves.
 		vec2 push = (VIEW_MATRIX * vec4(n.x, 0.0, n.z, 0.0)).xz * vec2(1.0, 1.6) / (1.0 + dist * 0.12);
@@ -229,13 +234,7 @@ void fragment() {
 	vec2 drift = into.xz / max(-into.y, 0.2);                 // sideways for each metre down
 	vec2 sun_in = -sun.xz * 0.75 / sqrt(1.0 - 0.5625 * (1.0 - sun.y * sun.y));
 	float sunny = sun_power * light * smoothstep(0.0, 0.35, sun.y);
-	float seen = exp(-dist * 0.05);
-	if (sunny > 0.0 && detail > 0.5 && seen > 0.1) {
-		// Shafts of sun in the water: the light gathered at the surface where
-		// the sun entered, seen at two depths, so they slide over each other.
-		float shaft = caustic((p + (drift - sun_in) * 0.7) * 0.8, 2.5) + caustic((p + (drift - sun_in) * 2.2) * 0.8, 3.0);
-		body *= 1.0 + (shaft * 0.5 - 0.8) * 0.45 * sunny * seen;
-	}
+	float seen = exp(-dist * 0.05) - 0.25;
 	float out_m = -p.y - edge_out;
 #ifdef SHORE
 	float depth = v_world.y - dot(vec3(p, 1.0), shore_plane);
@@ -245,13 +244,19 @@ void fragment() {
 #endif
 	float path = bed_m * length(vec3(drift.x, 1.0, drift.y));
 	vec3 through = exp(-absorb * (path + bed_m));
-	if (through.g > 0.004) {
+	through *= smoothstep(0.015, 0.05, through.g);   // the last glimmer of a deep bed is not worth its price
+	if (through.g > 0.0) {
 		vec2 q = p + drift * bed_m;
 		float patch_ = texture(cloud_tex, q * 0.043).r;
 		float grain = texture(cloud_tex, q * 0.61).r;
 		vec3 bed = bed_color * (0.55 + 0.9 * grain) * mix(1.0, 0.34, smoothstep(0.50, 0.62, patch_) * bed_weed);
 		float lit = mix(1.0, 0.45 + 0.75 * caustic(q, clamp(bed_m * 0.35 - 0.5, 0.0, 4.0)), sunny);
 		body = mix(body, vec3(0.0), through) + bed * through * lit * day * mix(vec3(1.0), sun_color, 0.5);
+	} else if (sunny > 0.0 && detail > 0.5 && seen > 0.0) {
+		// Shafts of sun in deep water: the light gathered at the surface where
+		// the sun entered, seen a metre and a half down.
+		float shaft = textureLod(waves_near, (p + (drift - sun_in) * 1.5) / 3.9 + TIME * vec2(0.021, 0.013), 3.6).b * 3.0;
+		body *= 1.0 + (shaft - 0.7) * 0.4 * sunny * seen;
 	}
 	// A fish under the surface: a soft dark body along its spine.
 	float shade = 0.0;
@@ -290,18 +295,23 @@ void fragment() {
 
 	// Foam: whitecaps that form on the crests when it blows and trail down the
 	// back of the wave as a lace, and a seam where the sea laps the edge.
-	float lace = texture(waves_tex, p / 5.3 + wd * TIME * 0.02).a;
-	float crest = v_crest + (texture(cloud_tex, p * 0.05 + TIME * 0.006).r - 0.5) * 1.6;
-	float foam = smoothstep(0.45, 1.3, crest) * smoothstep(0.3, 0.8, chop);
-	foam = max(foam, smoothstep(0.0, 0.9, crest) * smoothstep(0.55, 1.0, chop) * 0.4);
-	foam = smoothstep(0.85 - foam, 1.45 - foam, lace) * step(0.01, foam);
-	if (lap > 0.0) {
-		float seam = (1.0 - smoothstep(0.05, 0.35 + 0.5 * chop + 0.3 * v_crest, abs(out_m - 0.1))) * lap;
-		foam = max(foam, seam * smoothstep(0.75 - 0.5 * seam, 1.0, lace + 0.35 * seam));
+	// Read only where there can be any, so its detail is chosen by the size
+	// of a pixel out there instead of by the neighbouring pixels.
+	float foam = 0.0;
+	if (chop > 0.3) {
+		float crest = v_crest + (textureLod(cloud_tex, p * 0.05 + TIME * 0.006, 0.0).r - 0.5) * 1.6;
+		foam = smoothstep(0.45, 1.3, crest) * smoothstep(0.3, 0.8, chop);
+		foam = max(foam, smoothstep(0.0, 0.9, crest) * smoothstep(0.55, 1.0, chop) * 0.4);
 	}
-	// Thick foam is a heap of bubbles, shaded by the finer lace in it.
-	float heap = texture(waves_tex, p / 1.3 + 0.37).a;
-	col = mix(col, mix(water_shallow, vec3(0.92, 0.95, 1.0), 0.55 + 0.45 * smoothstep(0.0, 0.5, heap)) * (0.2 + 0.8 * light), foam * 0.85);
+	float seam = lap > 0.0 ? (1.0 - smoothstep(0.05, 0.35 + 0.5 * chop + 0.3 * v_crest, abs(out_m - 0.1))) * lap : 0.0;
+	if (max(foam, seam) > 0.01) {
+		float lace = textureLod(waves_near, p / 5.3 + wd * TIME * 0.02, log2(max(pixel_m * 97.0, 1.0))).a;
+		foam = smoothstep(0.85 - foam, 1.45 - foam, lace) * step(0.01, foam);
+		foam = max(foam, seam * smoothstep(0.75 - 0.5 * seam, 1.0, lace + 0.35 * seam));
+		// Thick foam is a heap of bubbles, shaded by the finer lace in it.
+		float heap = textureLod(waves_near, p / 1.3 + 0.37, log2(max(pixel_m * 394.0, 1.0))).a;
+		col = mix(col, mix(water_shallow, vec3(0.92, 0.95, 1.0), 0.55 + 0.45 * smoothstep(0.0, 0.5, heap)) * (0.2 + 0.8 * light), foam * 0.85);
+	}
 
 	// Shore lights as trembling columns: each facet shows the lamp its mirrored
 	// ray points at. The wave normal's x throws the ray sideways and breaks the

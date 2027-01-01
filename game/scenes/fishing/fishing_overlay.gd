@@ -92,12 +92,13 @@ func _draw() -> void:
 	scr._water.rig3d.pose(scr._rig, scr._rod.points(), size)
 
 
-## The rod's trace since the last picture, or as much of it as the shutter
+## In the cast only: the rod's trace since the last picture, or as much of it as the shutter
 ## sees, and the flying bait's: clear where they were, faint where they are.
 func _draw_smear(dt: float) -> void:
 	var rod := scr._rod.points()
 	var share := clampf(SHUTTER_S / maxf(dt, 0.001), 0.0, 1.0)
-	if _rod_was.size() == rod.size() and not rod.is_empty():
+	var flies := scr.phase == FishingScreen.Phase.FLIGHT
+	if flies and _rod_was.size() == rod.size() and not rod.is_empty():
 		var tip := rod.size() - 1
 		var strong := smear_at(rod[tip].distance_to(_rod_was[tip]))
 		for i in tip if strong > 0.0 else 0:
@@ -106,7 +107,6 @@ func _draw_smear(dt: float) -> void:
 			if absf((rod[i + 1] - rod[i]).cross(back[1] - rod[i])) > 1.0:   # a quad with no area cannot be drawn
 				draw_primitive(PackedVector2Array([rod[i], rod[i + 1], back[1], back[0]]), PackedColorArray([near, near, Color(near, 0.0), Color(near, 0.0)]), PackedVector2Array())
 	_rod_was = rod.duplicate()
-	var flies := scr.phase == FishingScreen.Phase.FLIGHT
 	if flies and _bait_was.is_finite():
 		var moved := scr._end_pos.distance_to(_bait_was)
 		if smear_at(moved) > 0.0:

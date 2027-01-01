@@ -95,6 +95,7 @@ const PURE := Vector3(0.28, 0.03, 0.005)
 ## ray would have to bounce on the ground.
 const MIRROR_LAYER := 1 << 18
 const MIRROR_SHARE := 0.5        ## its picture's size against the view's
+const MIRROR_YAW := 0.2          ## turned this far the view has the neighbours' rods over the water
 
 ## Streaks of rain in view at once.
 const RAIN_STREAKS := 620
@@ -173,6 +174,7 @@ func _init() -> void:
 	for m: ShaderMaterial in [_sky, _sea]:
 		m.set_shader_parameter("cloud_tex", SeaMaps.cloud())
 	_sea.set_shader_parameter("waves_tex", WAVES)
+	_sea.set_shader_parameter("waves_near", WAVES)
 	var sky := Sky.new()
 	sky.sky_material = _sky
 	sky.radiance_size = Sky.RADIANCE_SIZE_32
@@ -256,8 +258,14 @@ func _make_mirror() -> void:
 	_sea.set_shader_parameter("mirror_tex", _mirror.get_texture())
 
 
+## Is there something near to mirror? Straight out there is mostly only sky,
+## which the sea's shader mirrors by itself, and the second camera rests.
+func has_mirror() -> bool:
+	return mirrors and not lean and (fish_world.visible or splash.live() > 0 or (stage != null and absf(camera.rotation.y) > MIRROR_YAW))
+
+
 func _process(_delta: float) -> void:
-	var on := mirrors and not lean and is_visible_in_tree()
+	var on := has_mirror() and is_visible_in_tree()
 	_sea.set_shader_parameter("mirror_on", 1.0 if on else 0.0)
 	_mirror.render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
 	if not on:

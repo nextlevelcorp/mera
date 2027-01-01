@@ -53,6 +53,20 @@ func test_the_mirror_sees_only_what_is_over_the_water() -> void:
 	w.free()
 
 
+func test_the_mirror_rests_when_there_is_only_sky() -> void:
+	var w := WaterView.new()
+	w.set_stage("quay")
+	assert_true(not w.has_mirror(), "nothing over the water straight out")
+	w.set_view_yaw(0.8)
+	assert_true(w.has_mirror(), "the neighbours' rods beside")
+	w.set_view_yaw(0.0)
+	w.splash.burst(Vector3(0.0, 0.0, -6.0), 1.0)
+	assert_true(w.has_mirror(), "a splash")
+	w.mirrors = false
+	assert_true(not w.has_mirror(), "and its switch")
+	w.free()
+
+
 func test_the_wave_picture_is_packed_small() -> void:
 	var cfg := ConfigFile.new()
 	assert_eq(cfg.load("res://assets/water/waves.webp.import"), OK, "it has import settings")
