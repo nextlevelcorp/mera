@@ -72,6 +72,7 @@ var lift := 0.0            ## landing: 0 at the water, 1 over the rail
 var kicking := false       ## landing: the fish is kicking on the line
 var lift_height_m := 1.0   ## landing: from the water to the rail or the quay edge (up the sand on a beach)
 var weight_share := 1.0    ## landing: the share of the fish's weight on the line (less when dragged up a beach)
+var kick_risk_min := 0.0   ## landing: the least risk of a kick reeled through
 var _kick_left_s := 0.0
 var diving := false        ## this run is a dive for the bottom or the rocks
 var dive_reach := 0.0      ## 0..1: how close the diving fish is to the cover
@@ -107,11 +108,14 @@ func _init(ctx: Dictionary, k: Dictionary, hook_hold_value: float, seed_value: i
 	cut_rate = est["cut_rate_per_s"]
 	lift_height_m = lift_height(k, ctx["position"])
 	weight_share = float(k["BEACH_WEIGHT_SHARE"]) if String(ctx["position"].get("stage", "")) == "beach" else 1.0
+	kick_risk_min = float(k["LAND_KICK_RISK_MIN"]) if String(ctx["position"].get("stage", "")) != "beach" else 0.0
 	# A named big fish comes up in the net a neighbour lowers: the line
 	# carries a share of it only (Legends, 2026-12-23).
 	var netted := bool(ctx["play"].get("net", false))
 	if netted:
-		weight_share = float(k["NET_WEIGHT_SHARE"])
+		# A heavier fish lies heavier in the net: never more than NET_LINE_SHARE
+		# of the line's strength hangs on the line.
+		weight_share = minf(float(k["NET_WEIGHT_SHARE"]), float(k["NET_LINE_SHARE"]) * b_eff / weight_kg)
 	landing_q = CatchModel.landing(k, ctx["position"], env, weight_kg * (weight_share if netted else 1.0), b_eff)["landing_q"]
 	hook_hold = hook_hold_value
 	run_speed = float(k["RUN_SPEED_BASE"]) + float(k["RUN_SPEED_RANGE"]) * CatchModel.n(float(sp["speed"]))
@@ -236,8 +240,11 @@ func step(input: Dictionary) -> Dictionary:
 	var side_max := float(_k["SIDE_MAX_SHARE"]) * distance_m
 	side_m = clampf(side_m, -side_max, side_max)
 
-	# Line out or line in.
-	if slipping:
+	# Line out or line in. Only the fish can take line, and only when it pulls
+	# harder than the drag; the angler's own pull makes the spool slip, which
+	# wastes part of the effort (drag / demand) but gives no line. Until
+	# 2027-01-01 it did, and the Pull pad lost every fish on the preset drag.
+	if fish_pull > drag:
 		distance_m += run_speed * effort * sqrt(energy_share) * (demand - drag) / demand * DT
 	elif (reel > 0.0 or rod > 0.0) and drag > 0.0:
 		# Line comes in whenever the drag holds; the harder the fish pulls
@@ -245,7 +252,7 @@ func step(input: Dictionary) -> Dictionary:
 		# (pumping) brings the fish in too, at LIFT_M_PER_S (owner feedback
 		# 2026-11-15: pulling felt useless); it only works while the drag holds.
 		var held := 1.0 - fish_pull / drag
-		distance_m -= (reel * retrieve_m_per_s + rod * float(_k["LIFT_M_PER_S"])) * held * DT
+		distance_m -= (reel * retrieve_m_per_s + rod * float(_k["LIFT_M_PER_S"])) * held * minf(drag / demand, 1.0) * DT
 	distance_m = maxf(distance_m, 0.0)
 
 	# Tiring.
@@ -330,9 +337,12 @@ func _step_landing(reel: float) -> void:
 		return
 	var risk := 1.0 - landing_q
 	var hazard := float(_k["LAND_HANG_HAZARD"])
+	hazard *= risk
+	# Even a small fish flaps off the hook if it is lifted through a kick; on a
+	# beach it lies on the sand.
 	if kicking and reeling:
-		hazard += float(_k["LAND_KICK_HAZARD"])
-	if _rng_b.randf() < hazard * risk * DT:
+		hazard += float(_k["LAND_KICK_HAZARD"]) * maxf(risk, kick_risk_min)
+	if _rng_b.randf() < hazard * DT:
 		_finish(OUTCOME_LOST_AT_EDGE)
 		return
 	lift = minf(lift + reel * float(_k["LAND_LIFT_M_PER_S"]) * DT / lift_height_m, 1.0)

@@ -224,6 +224,23 @@ func _ready() -> void:
 		_screen.force_legend()
 		_panel.visible = false)
 	box.add_child(legend)
+	# A fish that swims after the lure (2027-01-01): a chaser and a stalker.
+	var follows := HBoxContainer.new()
+	for kind: String in ["chase", "stalk"]:
+		var f := Button.new()
+		f.text = tr("DBG_FOLLOW_%s" % kind.to_upper())
+		f.add_theme_font_size_override("font_size", 18)
+		f.custom_minimum_size = Vector2(240, 52)
+		f.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		f.pressed.connect(func() -> void:
+			for s: Dictionary in _screen.spot()["species"]:
+				var id := String(s["species_id"])
+				if (WaitSim.follow_want(Db.constants(), Db.record("species", id), 1.0) == "faster") == (kind == "chase"):
+					_screen.force_follow(id)
+					break
+			_panel.visible = false)
+		follows.add_child(f)
+	box.add_child(follows)
 	# Pulls that are not fish (2026-11-21): weed, or the bottom.
 	var fouls := HBoxContainer.new()
 	for kind: String in ["weed", "snag"]:

@@ -63,7 +63,7 @@ func test_same_seed_same_fight() -> void:
 
 func test_small_fish_on_matched_tackle_is_always_landed() -> void:
 	_setup()
-	var r := _survey("A", _steady)
+	var r := _survey("A", _careful)   # waits while it kicks, as the screen asks
 	assert_eq(r["landed"], SEEDS, "example A: every fight is landed, got %s" % str(r["counts"]))
 	var est: float = r["est"]["fight"]["t_fight"]
 	assert_true(absf(r["mean_landed_s"] - est) <= 0.25 * est, "example A: mean fight %s s is within 25%% of the estimate %s s" % [str(r["mean_landed_s"]), str(est)])

@@ -43,6 +43,7 @@ var status_label: Label
 var toast_label: Label
 var name_card: NameCard      ## a named big fish on the hook
 var hint_label: Label
+var follow_view: FollowView   ## a close look at the lure while a fish follows it
 var move_label: Label   ## the fish's move in a fight: a jump, a dive, a head shake (2026-12-19)
 var tension_label: Label
 var distance_label: Label
@@ -147,6 +148,8 @@ func _build_hud() -> void:
 	move_label = UiTheme.chip(_label(32), UiTheme.CORAL)
 	move_label.visible = false
 	column.add_child(move_label)
+	follow_view = FollowView.new()
+	column.add_child(follow_view)
 	toast_label = UiTheme.chip(_label(26))
 	toast_label.visible = false
 	column.add_child(toast_label)
