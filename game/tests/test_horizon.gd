@@ -36,6 +36,12 @@ func test_the_texture_encodes_the_profile_by_bearing() -> void:
 	assert_eq(Horizon.bearing("E"), deg_to_rad(90.0), "east is 90 degrees")
 
 
+func test_a_town_thins_out_into_the_woods() -> void:
+	var img := Horizon.image(Horizon.profile("karakoy_east"))
+	for b in 360:
+		assert_true(absf(img.get_pixel(b, 0).g - img.get_pixel((b + 1) % 360, 0).g) < 0.25, "no upright edge at %d" % b)
+
+
 func test_moda_looks_across_at_the_old_city() -> void:
 	var prof := Horizon.profile("moda_inciburnu")
 	assert_true(Horizon.elevation(prof, 300.0) > 0.005, "the historic peninsula across the water (%.3f rad)" % Horizon.elevation(prof, 300.0))

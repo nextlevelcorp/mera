@@ -122,6 +122,8 @@ var _session_seed := int(Time.get_unix_time_from_system()) ^ Time.get_ticks_usec
 var _neighbours := NeighborAnglers.new(_session_seed)
 var _shoals: ShoalField
 var _gulls: GullFlock
+var _traffic: SeaTraffic
+var _traffic_key := ""
 var _boil_clock := 0.0
 var _shoal_hint_shown := false
 const LOOK := Vector2(-1.35, 1.35)  ## how far the head turns: along the edge to the right, and to the left
@@ -442,6 +444,7 @@ func apply_conditions() -> void:
 			_sound.set_shore(conditions, stage_kind())
 		_water.set_conditions(conditions["slot"], clampf(float(_env["chop"]), 0.05, 1.0), float(_env["visibility"]), float(_env["light"]),
 			String(conditions.get("weather", "clear")), wind_lean())
+		_send_boats()
 	_ui.modulate = UiTheme.NIGHT_DIM if conditions["slot"] == "night" else Color.WHITE
 	_overlay.marks.modulate = _ui.modulate
 	_update_texts()
@@ -1640,6 +1643,17 @@ func look_beside() -> void:
 		_look = float(p["way"]) * minf(atan2(float(p["at"]), _water.stage.edge_z) - LOOK_BESIDE, LOOK.y)
 
 
+## The boats that pass here in this hour and weather. They sail on while
+## nothing of that changes.
+func _send_boats() -> void:
+	var key := "%s %s %s" % [_ctx["position"]["id"], conditions["slot"], conditions.get("weather", "clear")]
+	if _traffic != null and key == _traffic_key:
+		return
+	_traffic_key = key
+	var across := Horizon.ahead(Horizon.profile(String(_ctx["position"]["id"])), String(_ctx["position"]["facing"]))
+	_traffic = SeaTraffic.new(_session_seed if save_enabled else 7, conditions["slot"], String(conditions.get("weather", "clear")), across.x, across.y)
+
+
 ## How the rain leans in the wind: metres sideways for each metre it falls, x
 ## to the right of where the angler faces, y towards the angler.
 func wind_lean() -> Vector2:
@@ -1889,6 +1903,9 @@ func _process(delta: float) -> void:
 	_view_yaw = lerpf(_view_yaw, ahead if is_nan(_look) else _look, minf(real_delta * (16.0 if _looked and _look_from != Vector2.INF else 5.0), 1.0))
 	_water.set_view_yaw(_view_yaw)
 	_step_shoals(delta)
+	if _traffic != null:
+		_traffic.update(delta)
+		_water.traffic.pose(_traffic.boats, clampf(float(_env["chop"]), 0.05, 1.0))
 	if _has_stage():
 		_neighbours.update(delta)
 		_told_s = maxf(_told_s - delta, 0.0)

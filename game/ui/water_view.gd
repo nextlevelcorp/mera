@@ -133,6 +133,7 @@ var _root: Node3D
 var gulls_mm: MultiMeshInstance3D
 var fish_world: Fish3D
 var splash: Splash3D
+var traffic: Traffic3D
 var _shot_zoom := 1.0
 var _shot_centred := 0.0
 var _crop_zoom := 1.0
@@ -222,6 +223,8 @@ func _init() -> void:
 	for mi: MultiMeshInstance3D in splash.get_children():
 		mi.layers |= MIRROR_LAYER
 	root.add_child(splash)
+	traffic = Traffic3D.new()
+	root.add_child(traffic)
 	rig3d = Rig3D.new()
 	camera.add_child(rig3d)
 	_make_mirror()
@@ -363,6 +366,7 @@ func set_conditions(slot: String, chop: float, visibility: float, light: float, 
 	_env.fog_light_color = (palette[1] as Color).lerp(palette[0], 0.12)
 	set_rain(float(look["rain"]), wind, (palette[1] as Color).lerp(Color.WHITE, 0.35))
 	_light = light
+	traffic.set_air((palette[1] as Color).lerp(palette[0], 0.25), float(CITY_LIGHTS[slot]), float(look["mist"]))
 	splash.set_tint((palette[1] as Color).lerp(Color.WHITE, 0.45) * clampf(0.35 + 0.65 * light, 0.0, 1.0))
 	_apply_quality()
 	if sun_dir.y > 0.0:

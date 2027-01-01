@@ -34,7 +34,7 @@ func _init(p_water: WaterView = null) -> void:
 	_figure.pose_hand("L", hand + dir * Stage3D.FORE_M * 0.9, dir)
 	var blank := CylinderMesh.new()
 	blank.bottom_radius = 0.011
-	blank.top_radius = 0.003
+	blank.top_radius = 0.008   # seen from metres away only: thinner, it broke into dashes
 	blank.height = Stage3D.ROD_LEN + Stage3D.BUTT_M
 	blank.radial_segments = 6
 	var rod := MeshInstance3D.new()

@@ -12,6 +12,8 @@ const MAX_RAD := 0.2       ## the texture's red channel at 1 (HORIZON_MAX in the
 const FAR_KM := 60.0       ## the texture's blue channel at 1
 const SOFT_DEG := 9        ## degrees each side the distance is evened out over
 const SLOPE := 0.012        ## the steepest the drawn land falls, in radians per degree of bearing
+const TOWN_SOFT_DEG := 2
+const AHEAD_DEG := 30       ## in front: so far to each side of the facing
 const DIRS: Array[String] = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
 
 static var _profiles := {}
@@ -38,6 +40,24 @@ static func bearing(facing: String) -> float:
 	return deg_to_rad(DIRS.find(facing) * 45.0)
 
 
+## What lies across the water in front: x how far the nearest town is, y the
+## nearest land, in km; 0 where there is none.
+static func ahead(prof: Dictionary, facing: String) -> Vector2:
+	var out := Vector2.ZERO
+	if prof.is_empty():
+		return out
+	for k in range(-AHEAD_DEG, AHEAD_DEG + 1):
+		var b := posmod(roundi(rad_to_deg(bearing(facing))) + k, 360)
+		var km := float((prof["dist_km"] as Array)[b])
+		if float((prof["elev_mrad"] as Array)[b]) <= 0.0:
+			continue
+		if out.y <= 0.0 or km < out.y:
+			out.y = km
+		if float((prof["urban"] as Array)[b]) > 0.5 and (out.x <= 0.0 or km < out.x):
+			out.x = km
+	return out
+
+
 ## The land's distance at a bearing, evened out over SOFT_DEG each side: the
 ## profile jumps where a near hill ends in front of a far range, and drawn as
 ## it is that jump showed as an upright edge through the land (2026-12-22).
@@ -55,6 +75,15 @@ static func soft_dist(prof: Dictionary, bearing_deg: int) -> float:
 	return sum / weights if weights > 0.0 else 0.0
 
 
+## How much of the land is town at a bearing, evened out a little: a town thins
+## out into the woods, it does not end along an upright line.
+static func town_share(urban: Array, bearing_deg: int) -> float:
+	var sum := 0.0
+	for k in range(-TOWN_SOFT_DEG, TOWN_SOFT_DEG + 1):
+		sum += float(urban[posmod(bearing_deg + k, 360)])
+	return sum / (2 * TOWN_SOFT_DEG + 1)
+
+
 ## The texture the shaders sample: one pixel per degree of bearing.
 static func image(prof: Dictionary) -> Image:
 	var img := Image.create(360, 1, false, Image.FORMAT_RGB8)
@@ -69,5 +98,5 @@ static func image(prof: Dictionary) -> Image:
 	for i in range(719, -1, -1):
 		e[i % 360] = minf(e[i % 360], e[(i + 1) % 360] + SLOPE)
 	for b in 360:
-		img.set_pixel(b, 0, Color(clampf(e[b] / MAX_RAD, 0.0, 1.0), float(u[b]), clampf(soft_dist(prof, b) / FAR_KM, 0.0, 1.0)))
+		img.set_pixel(b, 0, Color(clampf(e[b] / MAX_RAD, 0.0, 1.0), town_share(u, b), clampf(soft_dist(prof, b) / FAR_KM, 0.0, 1.0)))
 	return img
