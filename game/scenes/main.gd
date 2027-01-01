@@ -110,6 +110,7 @@ func _ready() -> void:
 	_keep_key.pressed.connect(func() -> void: _backup.open())
 	$Column.add_child(_keep_key)
 	$Column.move_child(_keep_key, _story_key.get_index() + 1)
+	FreshBuild.take()
 	if OS.has_feature("web"):
 		JavaScriptBridge.pwa_update_available.connect(_on_pwa_update)
 		_on_pwa_update()
