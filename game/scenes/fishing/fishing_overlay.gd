@@ -66,8 +66,13 @@ func _draw() -> void:
 			_draw_line(false)
 			if scr.is_float():
 				_draw_float(scr._end_pos, scr.float_dip)
+			elif CastCheck.dives(scr._ctx["lure"]) and float(scr._wait_state.get("depth_m", 0.0)) < 0.3:
+				_draw_tackle(0.15)   # a lure that floats lies on the water
 			else:
-				draw_circle(scr._end_pos, 3.0, Color(0.95, 0.75, 0.3))
+				# No float: the line goes into the water, and the ripple tells where (owner, 2027-01-01).
+				var beat := fposmod(scr._time * 0.7, 1.0)
+				draw_circle(scr._end_pos, 1.2, Color(1, 1, 1, 0.7))
+				_ellipse(scr._end_pos, 3.0 + 9.0 * beat, 1.0 + 3.0 * beat, Color(1, 1, 1, 0.55 * (1.0 - beat)))
 		FishingScreen.Phase.FIGHT, FishingScreen.Phase.RESULT:
 			if scr._lifted() or scr._landing_now():
 				_draw_line(false)
@@ -137,7 +142,8 @@ func _draw_stage(size: Vector2) -> void:
 		if fish != Vector3.INF:
 			lures.append(WaterView.project(Vector2(fish.x, fish.z), fish.y, size))
 		else:
-			lures.append(WaterView.project(bridge.lure_water(i, float(p["cast_m"]) * float(p["out"]), float(p["side"])), 0.0, size))
+			var line := NeighborAnglers.line_at(p)
+			lures.append(WaterView.project(bridge.lure_water(i, line.x, line.y), 0.0, size))
 	scr._neighbours.draw_lines(self, size, float(scr._env.get("light", 0.6)), tips, lures)
 
 

@@ -34,6 +34,9 @@ const HANDS := Vector3(-0.04, 1.02, 0.30)
 const BUTT_M := 0.34                ## how far the rod runs on behind that hand
 const FORE_M := 0.30                ## the left hand on the foregrip, ahead of it
 const UNHOOK_AT := Vector3(0.27, 1.30, 0.44)   ## the left hand holding a fish up, clear of the rod
+const BUCKET_AT := Vector3(0.38, 0.14, 0.0)
+const WALK_BACK_M := 0.45           ## how far they step back from the edge to walk
+const STEPS_PER_M := 4.4            ## the phase of a walk (TAU for two steps) per metre
 const BLANK := 5                    ## the pieces a bending rod is drawn with
 const REEL := Vector3(0.05, -0.08, 0.10)   ## the reel under the rod: aside, below, ahead of the hand
 
@@ -227,6 +230,7 @@ func arrange(spots: Array[Dictionary]) -> void:
 	for i in mini(spots.size(), _people.size()):
 		_people[i].position = Vector3(float(spots[i]["x"]), 0.0, -stand_back - float(spots[i]["back"]))
 		_people[i].rotation.y = float(spots[i]["turn"])
+		_people[i].set_meta("z", _people[i].position.z)
 
 
 ## Poses the neighbours and their rods from NeighborAnglers.people: fishing,
@@ -237,17 +241,26 @@ func pose(people: Array[Dictionary], time: float) -> void:
 		if not _people[i].visible:
 			continue
 		var p: Dictionary = people[i]
+		var walk := float(p.get("walk", 0.0))
+		if float(p.get("at", -1.0)) >= 0.0:
+			_people[i].position.x = float(p["at"])
+			_people[i].position.z = float(_people[i].get_meta("z")) - WALK_BACK_M * walk   # round the lamps
+			_people[i].rotation.y = float(p["face"])
 		var bend: float = float(p["bend"]) + 0.15 * float(p["kick"])
-		var work := clampf(float(p["bend"]) * 1.6, 0.0, 1.0)      # leaning into a fish
-		var bait := float(p.get("raise", 0.0))
+		var yank := float(p.get("yank", 0.0))                     # dragged along by a running fish
+		var work := clampf(float(p["bend"]) * 1.6, 0.0, 1.0) * (1.0 - yank)   # leaning back against it
+		var strong := float(p.get("strong", 0.3))
+		var shake := sin(time * 27.0 + i) * 0.02 * yank
+		var bait := maxf(float(p.get("raise", 0.0)), walk)        # the rod upright
 		var rest := float(p.get("lay", 0.0))
 		var swing := float(p.get("swing", 0.0))                   # +1 over the shoulder, below 0 following through
 		var dir := ROD_DIR.normalized()
 		dir = dir.lerp(Vector3(0.04, 0.72, 0.69), work * 0.45)
 		dir = dir.lerp(Vector3(0.05, 1.0, 0.16).normalized(), bait)
 		dir = dir.lerp(Vector3(0.06, 0.86, 0.50), 0.75 * float(p.get("lift", 0.0)))
+		dir = dir.lerp(Vector3(0.05 + shake * 3.0, 0.02, 1.0), 0.75 * yank)
 		dir = dir.lerp(Vector3(-0.10, 0.62, -0.78), maxf(swing, 0.0)).lerp(Vector3(0.05, 0.05, 1.0), maxf(-swing, 0.0)).normalized()
-		var at := HANDS + Vector3(0.0, 0.05 * work, -0.05 * work)
+		var at := HANDS + Vector3(shake, 0.05 * work - 0.04 * yank, -0.05 * work + 0.16 * yank)
 		at = at.lerp(Vector3(-0.20, 1.44, 0.14), maxf(swing, 0.0)).lerp(Vector3(-0.06, 1.22, 0.42), maxf(-swing, 0.0))
 		var right := at
 		var rod_at := at
@@ -278,20 +291,27 @@ func pose(people: Array[Dictionary], time: float) -> void:
 		# looking at the water, at the hook, or about.
 		var person := _people[i].get_node("Figure") as Person3D
 		var wander := sin(time * 0.31 + i * 2.7) * sin(time * 0.17 + i * 1.3)
-		var gaze := Vector2(wander * (0.25 + 0.6 * rest), 0.10 + 0.42 * bait - 0.1 * absf(swing))
-		person.pose_body(0.05 - 0.17 * work + 0.05 * bait - 0.10 * maxf(swing, 0.0) + 0.14 * maxf(-swing, 0.0),
-			-0.42 * maxf(swing, 0.0) + 0.05 * wander, gaze, sin(time * 1.5 + i))
-		var crank := time * 9.0 * signf(maxf(work, float(p.get("wind", 0.0)) - 0.2))
+		var slump := float(p.get("slump", 0.0))
+		var watch := float(p.get("watch", 0.0))
+		var gaze := Vector2(wander * (0.25 + 0.6 * rest) * (1.0 - absf(watch)) + watch * 1.1 - _people[i].rotation.y * absf(watch), 0.10 + 0.42 * bait * (1.0 - walk) - 0.1 * absf(swing) + 0.5 * slump)
+		person.pose_body(0.05 - (0.12 + 0.22 * strong) * work + (0.16 + 0.18 * strong) * yank + 0.12 * slump + 0.05 * bait - 0.10 * maxf(swing, 0.0) + 0.14 * maxf(-swing, 0.0),
+			-0.42 * maxf(swing, 0.0) + 0.05 * wander, gaze, sin(time * (1.5 + 1.5 * work) + i))
+		person.pose_steps(float(p.get("at", 0.0)) * STEPS_PER_M, walk, maxf(work, yank) * strong)
+		var crank := time * 9.0 * signf(maxf(float(p.get("wind", 0.0)) - 0.2, 0.0))
 		var knob := reel - side * REEL.x * 1.6 + (dir * cos(crank) + under * sin(crank)) * 0.05
-		var left := knob.lerp(rod_at + dir * FORE_M * 0.9, bait).lerp(rod_at - dir * (BUTT_M - 0.06), absf(swing))
+		var left := knob.lerp(rod_at + dir * FORE_M * 0.9, maxf(bait, yank)).lerp(rod_at - dir * (BUTT_M - 0.06), absf(swing))
 		# Baiting: the left hand works at the hook, which hangs before the chest.
-		left = left.lerp(Vector3(0.10 + 0.02 * sin(time * 5.0 + i), 1.16, 0.34), bait)
+		left = left.lerp(Vector3(0.10 + 0.02 * sin(time * 5.0 + i), 1.16, 0.34), bait * (1.0 - walk))
 		if float(p.get("in_hand", 0.0)) > 0.0:
 			left = left.lerp(UNHOOK_AT, bait)
+		left = left.lerp(Person3D.hang("L"), walk)
 		var forward := Vector3(0.0, 0.1, 1.0)
 		person.pose_hand("R", right.lerp(Person3D.hang("R"), rest), dir.lerp(forward, rest))
 		person.pose_hand("L", left.lerp(Person3D.hang("L"), rest), dir.lerp(forward, maxf(rest, bait * 0.7)))
-		_people[i].rotation.z = sin(time * 0.7 + i * 1.9) * 0.006
+		_people[i].rotation.z = sin(time * 0.7 + i * 1.9) * 0.006 + shake * 0.8
+		var bucket := _people[i].get_node_or_null("Bucket") as Node3D
+		if bucket:   # carried along in the left hand
+			bucket.position = BUCKET_AT.lerp(Person3D.hang("L") + Vector3(0.04, -0.34, 0.0), walk)
 		_pose_catch(i, p, time)
 
 
@@ -309,20 +329,40 @@ func _pose_catch(i: int, p: Dictionary, time: float) -> void:
 	var fish := _catches[i]
 	var held := float(p.get("in_hand", 0.0))
 	var lifting := int(p.get("state", 0)) == NeighborAnglers.S.LIFT
-	if String(p.get("species", "")) == "" or (held <= 0.0 and not lifting):
+	var leap := float(p.get("leap", 0.0))
+	if String(p.get("species", "")) == "" or (held <= 0.0 and not lifting and leap <= 0.0):
 		fish.hide_fish()
 		return
 	fish.set_species(String(p["species"]))
 	var long := float(p["length_m"])
 	var mouth := UNHOOK_AT
+	var spine := PackedVector3Array()
+	var line := NeighborAnglers.line_at(p) if lifting or leap > 0.0 else Vector2.ZERO
+	var under := lure_water(i, line.x, line.y)
+	var water := (transform * _people[i].transform).affine_inverse() * Vector3(under.x, 0.0, -under.y)
+	if leap > 0.0:
+		# Out of the water in a bow, shaking its head, larger the farther out (as the player's own fish).
+		long *= Splash3D.scale_at(line.x) * 1.5
+		var v := 1.0 - leap / NeighborAnglers.LEAP_S
+		var way := signf(float(p["swerve"]))
+		mouth = water + Vector3((v - 0.5) * 1.6 * way, 4.0 * v * (1.0 - v) * (0.7 + 0.6 * float(p["strong"])), 0.0)
+		var nose := Vector3(way, 1.6 - 3.2 * v, 0.0).normalized()
+		for k in 6:
+			var s := k / 5.0
+			spine.append(mouth - nose * s * long + Vector3(0.0, 0.0, sin(time * 26.0 - s * 3.0) * 0.28 * s * long))
+		fish.show_along(spine, Vector3(0.0, 1.0, 0.0), long, 0.25)
+		fish.set_meta("mouth", mouth)
+		return
+	# It comes in bouts: thrashing, then hanging still for a moment.
+	var bout := smoothstep(-0.3, 0.5, sin(time * 4.3 + i * 1.7))
 	if lifting:
 		var u := smoothstep(0.0, NeighborAnglers.LIFT_S, float(p["t"]))
-		var under := lure_water(i, float(p["cast_m"]) * 0.35, float(p["side"]))
-		var water := (transform * _people[i].transform).affine_inverse() * Vector3(under.x, 0.0, -under.y)
 		mouth = water.lerp(_tips[i] + Vector3(0.0, -1.3, 0.0), minf(u * 1.6, 1.0)).lerp(mouth, smoothstep(0.55, 1.0, u))
+		mouth += Vector3(sin(time * 5.2 + i), 0.15 * bout * sin(time * 21.0), 0.4 * sin(time * 3.9)) * 0.22 * sin(u * PI)   # swinging
+	else:
+		mouth += Vector3(sin(time * 24.0), cos(time * 19.0), 0.0) * 0.012 * bout
 	# It hangs by the mouth and beats its tail, less in the hand.
-	var beat := sin(time * 15.0 + i * 2.1) * (0.30 if lifting else 0.12)
-	var spine := PackedVector3Array()
+	var beat := sin(time * 23.0 + i * 2.1) * bout * (0.55 if lifting else 0.32)
 	for k in 6:
 		var s := k / 5.0
 		spine.append(mouth + Vector3(beat * s * s, -s, 0.0) * long)
@@ -429,7 +469,8 @@ func _build_person(i: int) -> void:
 		var b := MeshInstance3D.new()
 		b.mesh = bucket
 		b.material_override = _material(Color(0.75, 0.78, 0.8) if i == 0 else Color(0.2, 0.35, 0.6), 0.0, 0.5, 0.0)
-		b.position = Vector3(0.38, 0.14, 0.0)
+		b.name = "Bucket"
+		b.position = BUCKET_AT
 		person.add_child(b)
 	var rod_mat := _material(Color(0.05, 0.05, 0.06), 0.3, 0.3, 0.0)
 	var grip_mat := _material(Color(0.13, 0.12, 0.12), 0.0, 0.85, 0.0)

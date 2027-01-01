@@ -45,7 +45,7 @@ static func cloud() -> ImageTexture:
 ## the water, plus half the field of view). A rectangular grid left a wedge
 ## of sky showing where the view turned past its edge. Vertices are dense
 ## close by, where waves are seen, and sparse far away.
-static func build_grid(rows: int = 150, cols: int = 150, near_m: float = 0.5, far_m: float = 7000.0, half_angle_deg: float = 105.0) -> ArrayMesh:
+static func build_grid(rows: int = 150, cols: int = 178, near_m: float = 0.5, far_m: float = 7000.0, half_angle_deg: float = 125.0) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var half := deg_to_rad(half_angle_deg)

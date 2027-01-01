@@ -2,25 +2,31 @@ class_name NeighborAnglers
 extends RefCounted
 ## Other anglers along the bridge rail (Zengin 2009 counted hundreds a day),
 ## so the player fishes among people who are fishing too: they jig or wind
-## all the time, reel in and cast again, get bites, fight, lift a fish of the
+## all the time, reel in and cast again somewhere else, walk to another place
+## on the edge, get bites, fight (_fight), lift a fish of the
 ## place over the rail and take it off the hook, at a pace that follows how
 ## often a bite comes at this place and hour (set_pace). Visual only; seeded and
 ## deterministic for the same updates. The screen reads take_events() for the
-## fish they lift (a distant splash). One who sees the water boil within
+## fish they lift ("lift"), lose ("lost") and the water it throws up ("splash"). One who sees the water boil within
 ## reach (see_boil) casts to it, soon, and a bite comes sooner there.
 
-enum S { IDLE, NIBBLE, FIGHT, LIFT, RECAST, BAIT, REST, WIND }
+enum S { IDLE, NIBBLE, FIGHT, LIFT, RECAST, BAIT, REST, WIND, WALK }
 
 const COUNT := 4
-const FIGHT_S := Vector2(4.0, 9.0)
-const LIFT_S := 1.7
+const FIGHT_S := Vector2(5.0, 14.0)     ## from the smallest fish to the largest
+const LIFT_S := 2.4
+const NEAR_M := 3.0                     ## how far out the fish is when it is lifted
+const PUMP_ONE_S := 2.0                 ## in a fight: the rod comes up, then winds down again
+const RUN_S := Vector2(0.8, 2.0)        ## the fish takes line
+const LOSE := 0.10                      ## chance to lose the fish at the end of a run
+const LEAP_S := 0.9                     ## in the air
 const RECAST_S := 1.8
 const CAST_AT := 0.62                   ## the share of a cast at which the line flies
 const NIBBLE_S := 0.7
 const BAIT_S := Vector2(4.0, 9.0)       ## rod up, putting a new bait on
 const REST_S := Vector2(8.0, 16.0)      ## rod laid on the rail, a break
 const UNHOOK_S := 2.6                   ## the first part of BAIT after a catch: the fish is in the hand
-const WIND_S := 3.0                     ## reeling in to cast again
+const WIND_MS := 5.0                    ## reeling in to cast again, metres of line a second
 const STAY_S := Vector2(16.0, 34.0)     ## how long a cast is left out without a bite
 const PUMP_S := Vector2(2.0, 5.0)       ## between two bouts of jigging
 const PACE_S := Vector2(20.0, 75.0)     ## the shortest and longest mean wait
@@ -28,6 +34,12 @@ const PACE_ROOT := 5.2
 const LIFT_MAX_CM := 45.0               ## the longest fish they swing over the rail
 const JIG_ONE_S := 1.1                  ## one lift of the rod
 const JIG_S := 4.4                      ## a bout: a whole number of lifts
+const CASTS_M := {"sabiki": Vector2(5.0, 15.0), "spin": Vector2(13.0, 30.0)}   ## how far out each rig is cast
+const OTHER_WAY := 0.25                 ## how much the next cast turns from the last, at least
+const CLEAR_M := 2.0                    ## their lines stay this far to the side of the player
+const WALK_MS := 0.9
+const ROAM_M := 5.0                     ## how far past the last place the last one may go
+const WALK_MIN_M := 1.0                 ## a shorter walk is not worth taking
 const FAR_CAST_M := 20.0                ## the farthest and the most aslant they cast to a boil
 const SIDE_MAX := 0.7
 const BOIL_SEEN_S := 20.0               ## how long they remember one
@@ -35,6 +47,8 @@ const MIN_GAP_M := 1.6                  ## how close two anglers stand along the
 
 var people: Array[Dictionary] = []
 var events: Array[Dictionary] = []
+var first_m := 0.0                      ## the stretch of the edge they fish from
+var last_m := 0.0
 var local: Array[Dictionary] = []       ## what they catch: {id, from_cm, to_cm}, the likeliest first
 
 var _rng := RandomNumberGenerator.new()
@@ -53,9 +67,13 @@ func _init(seed_value: int = 5) -> void:
 		people.append({
 			"x": xs[i], "scale": scales[i], "reach": reach[i], "rig": rig[i],
 			"state": S.IDLE, "t": 0.0, "wait": _draw_wait(), "bend": 0.0, "bob": _rng.randf() * TAU,
-			"cast_m": 5.0 + _rng.randf() * 9.0, "side": _rng.randf_range(-0.2, 0.2),
+			"cast_m": 5.0 + _rng.randf() * 9.0, "side": _rng.randf_range(-0.2, 0.6),
 			"tint": _rng.randf(), "kick": 0.0, "raise": 0.0, "lay": 0.0, "swing": 0.0, "boil": Vector2.ZERO, "boil_s": 0.0,
-			"lift": 0.0, "pump": _rng.randf() * PUMP_S.y, "wind": 0.0, "out": 1.0, "stay": _rng.randf_range(STAY_S.x, STAY_S.y), "species": "", "length_m": 0.15, "in_hand": 0.0,
+			"lift": 0.0, "pump": _rng.randf() * PUMP_S.y, "wind": 0.0, "out": 1.0, "stay": _rng.randf_range(STAY_S.x, STAY_S.y), "dur": 5.0, "species": "", "length_m": 0.15, "in_hand": 0.0,
+			# The place on the edge (metres; below 0 until stand() is called), where they walk to, and which way they face.
+			"at": -1.0, "post": -1.0, "turn": 0.0, "face": 0.0, "walk": 0.0, "casts": 0, "watch": 0.0,
+			# The fish on the line: its strength 0..1, whether it runs, how hard that drags at the angler, its way aside (m).
+			"strong": 0.3, "runs": false, "beat": 1.0, "yank": 0.0, "swerve": 0.0, "fx": 0.0, "leap": 0.0, "slump": 0.0,
 		})
 	# Each session finds them in the middle of something different (owner,
 	# 2026-11-21: "not robots in a row"): waiting, baiting, resting or into a fish.
@@ -72,9 +90,8 @@ func _init(seed_value: int = 5) -> void:
 			p["dur"] = _rng.randf_range(REST_S.x, REST_S.y)
 			p["t"] = _rng.randf() * float(p["dur"])
 		else:
-			p["dur"] = _rng.randf_range(FIGHT_S.x, FIGHT_S.y)
+			_hook_one(p)
 			_to(p, S.FIGHT)
-			p["t"] = _rng.randf() * float(p["dur"]) * 0.6
 
 
 ## Where the anglers stand this session: along the rail between first_m and
@@ -92,6 +109,32 @@ static func layout(seed_value: int, n: int, first_m: float, last_m: float) -> Ar
 	for i in n:
 		out.append({"x": first_m + cuts[i] + MIN_GAP_M * i, "back": rng.randf_range(0.0, 0.35), "turn": rng.randf_range(-0.45, 0.45)})
 	return out
+
+
+## Puts them on the edge: layout()'s places, and how far along they may go.
+func stand(spots: Array[Dictionary], first: float, last: float) -> void:
+	first_m = first
+	last_m = last
+	for i in mini(people.size(), spots.size()):
+		people[i]["at"] = float(spots[i]["x"])
+		people[i]["post"] = people[i]["at"]
+		people[i]["turn"] = float(spots[i]["turn"])
+		people[i]["face"] = _facing(people[i])
+
+
+## Where the line of p meets the water: how far out from the edge, and how
+## far aslant (Stage3D.lure_water).
+static func line_at(p: Dictionary) -> Vector2:
+	var m := maxf(float(p["cast_m"]) * float(p["out"]), 0.5)
+	return Vector2(m, float(p["side"]) + float(p["fx"]) / m)
+
+
+## The one whose fight is worth a look now, the nearest first; -1 for none.
+func fighting() -> int:
+	for i in people.size():
+		if int(people[i]["state"]) in [S.FIGHT, S.LIFT]:
+			return i
+	return -1
 
 
 ## bite_s: how long a bite takes here and now (the player's median wait).
@@ -119,7 +162,9 @@ static func catches(db: Dictionary, k: Dictionary, spot: Dictionary, conditions:
 
 func update(dt: float) -> void:
 	dt = clampf(dt, 0.0, 0.25)
-	for p: Dictionary in people:
+	var drama := fighting()
+	for i in people.size():
+		var p: Dictionary = people[i]
 		p["t"] = float(p["t"]) + dt
 		p["bob"] = float(p["bob"]) + dt
 		p["boil_s"] = maxf(float(p["boil_s"]) - dt, 0.0)
@@ -129,9 +174,22 @@ func update(dt: float) -> void:
 		p["lay"] = lerpf(float(p["lay"]), 1.0 if st == S.REST else 0.0, minf(dt * 2.0, 1.0))
 		p["swing"] = swing_at(float(p["t"]) / RECAST_S) if st == S.RECAST else 0.0
 		p["in_hand"] = maxf(float(p["in_hand"]) - dt, 0.0)
-		var winds: bool = st == S.WIND or (st == S.IDLE and p["rig"] == "spin")
+		var winds: bool = st == S.WIND or (st == S.IDLE and p["rig"] == "spin") or (st == S.FIGHT and not bool(p["runs"]) and _winds_down(p))
 		p["wind"] = lerpf(float(p["wind"]), 1.0 if winds else 0.0, minf(dt * 5.0, 1.0))
-		p["lift"] = lerpf(float(p["lift"]), _pump(p, dt) if st == S.IDLE and not winds else 0.0, minf(dt * 9.0, 1.0))
+		var up := 0.0
+		if st == S.IDLE and not winds:
+			up = _pump(p, dt)
+		elif st == S.FIGHT and not bool(p["runs"]):
+			up = 0.1 if winds else 1.0
+		p["lift"] = lerpf(float(p["lift"]), up, minf(dt * (9.0 if st == S.IDLE else 4.0), 1.0))
+		p["walk"] = lerpf(float(p["walk"]), 1.0 if st == S.WALK else 0.0, minf(dt * 4.0, 1.0))
+		p["face"] = lerpf(float(p["face"]), _facing(p), minf(dt * 3.0, 1.0))
+		# The others look up when someone is into a fish.
+		var look := signf(float(people[drama]["at"]) - float(p["at"])) if drama >= 0 and drama != i and st in [S.IDLE, S.REST] else 0.0
+		p["watch"] = lerpf(float(p["watch"]), look, minf(dt * 3.0, 1.0))
+		p["slump"] = maxf(float(p["slump"]) - dt * 0.5, 0.0)
+		if st != S.FIGHT:
+			p["yank"] = lerpf(float(p["yank"]), 0.0, minf(dt * 6.0, 1.0))
 		match st:
 			S.IDLE:
 				p["wait"] = float(p["wait"]) - dt
@@ -141,33 +199,35 @@ func update(dt: float) -> void:
 				if float(p["wait"]) <= 0.0:
 					_to(p, S.NIBBLE)
 				elif float(p["t"]) >= float(p["stay"]) or (_off_the_boil(p) and _rng.randf() < dt * 0.15):
-					p["from"] = p["out"]
 					_to(p, S.WIND)
 				elif _rng.randf() < dt * 0.01:
 					p["dur"] = _rng.randf_range(REST_S.x, REST_S.y)
 					_to(p, S.REST)
 			S.WIND:
 				p["bend"] = lerpf(float(p["bend"]), 0.12, minf(dt * 4.0, 1.0))
-				p["out"] = lerpf(float(p["from"]), 0.05, minf(float(p["t"]) / WIND_S, 1.0))
-				if float(p["t"]) >= WIND_S:
+				p["out"] = maxf(float(p["out"]) - dt * WIND_MS / float(p["cast_m"]), 0.05)
+				p["fx"] = lerpf(float(p["fx"]), 0.0, minf(dt, 1.0))
+				if float(p["out"]) <= 0.05:
+					if _moves_on(i):
+						_to(p, S.WALK)
+					else:
+						_recast(p)
+			S.WALK:
+				p["bend"] = lerpf(float(p["bend"]), 0.0, minf(dt * 4.0, 1.0))
+				p["at"] = move_toward(float(p["at"]), float(p["post"]), WALK_MS * dt)
+				if p["at"] == p["post"]:
 					_recast(p)
 			S.NIBBLE:
 				p["kick"] = float(p["kick"]) - 3.0 * dt * (1.0 if _rng.randf() < 0.5 else 0.2)
 				if float(p["t"]) >= NIBBLE_S:
-					p["dur"] = _rng.randf_range(FIGHT_S.x, FIGHT_S.y) * (1.0 if p["rig"] != "sabiki" else 0.6)
+					_hook_one(p)
 					_to(p, S.FIGHT)
 			S.FIGHT:
-				var run := 0.55 + 0.35 * sin(float(p["t"]) * 2.6 + float(p["tint"]) * 9.0)
-				p["bend"] = lerpf(float(p["bend"]), clampf(run, 0.2, 1.0), minf(dt * 6.0, 1.0))
-				if _rng.randf() < dt * 2.0:
-					p["kick"] = float(p["kick"]) + _rng.randf_range(-1.0, 1.0)
-				if float(p["t"]) >= float(p["dur"]):
-					_hook_one(p)
-					_to(p, S.LIFT)
+				_fight(p, dt)
 			S.LIFT:
 				p["bend"] = lerpf(float(p["bend"]), 0.7, minf(dt * 6.0, 1.0))
 				if float(p["t"]) >= LIFT_S:
-					events.append({"type": "lift", "x": p["x"], "species": p["species"], "length_m": p["length_m"]})
+					_tell("lift", p)
 					# Off the hook, into the bucket, a new bait on.
 					p["dur"] = _rng.randf_range(BAIT_S.x, BAIT_S.y)
 					p["in_hand"] = UNHOOK_S
@@ -199,26 +259,132 @@ func _off_the_boil(p: Dictionary) -> bool:
 	return float(p["boil_s"]) > 0.0 and Vector2(float(p["cast_m"]), float(p["side"]) * float(p["cast_m"])).distance_to(Vector2(boil.x, boil.y * boil.x)) > 5.0
 
 
-## The next cast: to the boil they have seen, else anywhere in front.
+## The next cast: to the boil they have seen, else somewhere else than the
+## last one, as far as the rig is cast.
 func _recast(p: Dictionary) -> void:
 	if float(p["boil_s"]) > 0.0:
 		p["cast_m"] = clampf(float(p["boil"].x) + _rng.randf_range(-1.5, 1.5), 5.0, FAR_CAST_M)
 		p["side"] = clampf(float(p["boil"].y) + _rng.randf_range(-0.08, 0.08), -SIDE_MAX, SIDE_MAX)
 	else:
-		p["cast_m"] = 5.0 + _rng.randf() * 9.0
-		p["side"] = _rng.randf_range(-0.2, 0.2)
+		var far: Vector2 = CASTS_M[p["rig"]]
+		p["cast_m"] = _rng.randf_range(far.x, far.y)
+		# Aslant towards the player only as far as leaves the player's water free.
+		var low := -0.3 if float(p["at"]) < 0.0 else clampf((CLEAR_M - float(p["at"])) / float(p["cast_m"]), -0.5, 0.0)
+		var last := float(p["side"])
+		var side := _rng.randf_range(low, SIDE_MAX)
+		if absf(side - last) < OTHER_WAY:
+			side = last + OTHER_WAY if last + OTHER_WAY <= SIDE_MAX else last - OTHER_WAY
+		p["side"] = side
 	p["out"] = 1.0
+	p["fx"] = 0.0
+	p["casts"] = int(p["casts"]) + 1
 	p["stay"] = _rng.randf_range(STAY_S.x, STAY_S.y)
 	_to(p, S.RECAST)
 
 
+## After a cast or two without a fish they try another place on the edge:
+## anywhere between the two beside them, or nearer to a boil they have seen.
+## They never pass each other.
+func _moves_on(i: int) -> bool:
+	var p: Dictionary = people[i]
+	if float(p["at"]) < 0.0 or int(p["casts"]) < 1 or _rng.randf() > 0.25 + 0.25 * int(p["casts"]):
+		return false
+	var low := first_m if i == 0 else maxf(float(people[i - 1]["at"]), float(people[i - 1]["post"])) + MIN_GAP_M
+	var high := last_m if i == people.size() - 1 else minf(float(people[i + 1]["at"]), float(people[i + 1]["post"])) - MIN_GAP_M
+	if high < low:
+		return false
+	var to := _rng.randf_range(low, high)
+	if float(p["boil_s"]) > 0.0:
+		to = clampf(float(p["at"]) + float(p["boil"].y) * float(p["boil"].x), low, high)
+	if absf(to - float(p["at"])) < WALK_MIN_M:
+		return false
+	p["post"] = to
+	p["casts"] = 0
+	return true
+
+
+## Which way they stand: along the edge while walking, else to their line.
+func _facing(p: Dictionary) -> float:
+	if int(p["state"]) == S.WALK:
+		return PI * 0.5 * signf(float(p["post"]) - float(p["at"]))
+	return atan2(line_at(p).y, 0.85) * 0.8 + float(p["turn"]) * 0.3
+
+
+## A fish on: by turns it runs, taking line and dragging rod and angler
+## towards the water, and is worked in, the rod heaved up and wound down
+## again (PUMP_ONE_S). It swerves aside, leaps, and now and then gets off.
+## The stronger it is, the longer and the harder.
+func _fight(p: Dictionary, dt: float) -> void:
+	var strong := float(p["strong"])
+	var near := minf(NEAR_M / float(p["cast_m"]), 0.9)
+	p["beat"] = float(p["beat"]) - dt
+	if float(p["leap"]) > 0.0:
+		p["leap"] = maxf(float(p["leap"]) - dt, 0.0)
+		if p["leap"] == 0.0:
+			_tell("splash", p)
+	if float(p["beat"]) <= 0.0:
+		if bool(p["runs"]):
+			if _rng.randf() < LOSE:
+				_tell("lost", p)
+				p["slump"] = 1.0
+				p["kick"] = -3.0   # the rod springs straight
+				p["leap"] = 0.0
+				_to(p, S.WIND)
+				return
+			p["runs"] = false
+			p["beat"] = _rng.randf_range(1.0, 1.8) * PUMP_ONE_S
+		elif float(p["t"]) < float(p["dur"]):
+			p["runs"] = true
+			p["beat"] = lerpf(RUN_S.x, RUN_S.y, strong * _rng.randf_range(0.6, 1.0))
+			p["swerve"] = _rng.randf_range(0.5, 1.0) * (1.0 if _rng.randf() < 0.5 else -1.0)
+			if _rng.randf() < 0.5:
+				p["leap"] = LEAP_S
+			_tell("splash", p)
+	var runs: bool = p["runs"]
+	p["yank"] = lerpf(float(p["yank"]), 1.0 if runs else 0.0, minf(dt * 8.0, 1.0))
+	if runs:
+		p["out"] = minf(float(p["out"]) + dt * (0.4 + 1.6 * strong) / float(p["cast_m"]), 1.1)
+		p["fx"] = clampf(float(p["fx"]) + float(p["swerve"]) * 1.6 * dt, -3.0, 3.0)
+		p["kick"] = float(p["kick"]) + _rng.randf_range(-9.0, 9.0) * dt
+	elif _winds_down(p):
+		p["out"] = float(p["out"]) - dt * (1.0 - near) / (float(p["dur"]) * 0.3)
+	p["bend"] = lerpf(float(p["bend"]), 0.45 + 0.55 * strong if runs or not _winds_down(p) else 0.35, minf(dt * 6.0, 1.0))
+	if float(p["out"]) <= near and p["leap"] == 0.0:
+		p["out"] = near
+		_tell("splash", p)
+		_to(p, S.LIFT)
+
+
+static func _winds_down(p: Dictionary) -> bool:
+	return fposmod(float(p["t"]), PUMP_ONE_S) > PUMP_ONE_S * 0.5
+
+
+func _tell(what: String, p: Dictionary) -> void:
+	events.append({"type": what, "x": p["x"], "i": people.find(p), "species": p["species"], "length_m": p["length_m"], "strong": p["strong"]})
+
+
 ## The fish on the hook: one of the place's own, the likeliest most often.
 func _hook_one(p: Dictionary) -> void:
-	if local.is_empty():
-		return
-	var f: Dictionary = local[0 if local.size() == 1 or _rng.randf() < 0.7 else 1]
-	p["species"] = f["id"]
-	p["length_m"] = _rng.randf_range(float(f["from_cm"]), float(f["to_cm"])) / 100.0
+	if not local.is_empty():
+		var f: Dictionary = local[0 if local.size() == 1 or _rng.randf() < 0.7 else 1]
+		p["species"] = f["id"]
+		p["length_m"] = _rng.randf_range(float(f["from_cm"]), float(f["to_cm"])) / 100.0
+	p["strong"] = clampf((float(p["length_m"]) * 100.0 - 10.0) / (LIFT_MAX_CM - 10.0), 0.15, 1.0)
+	p["dur"] = lerpf(FIGHT_S.x, FIGHT_S.y, float(p["strong"]))
+	p["runs"] = false
+	p["beat"] = 0.0
+	p["fx"] = 0.0
+	p["leap"] = 0.0
+	p["casts"] = 0   # a place that gives fish is kept
+
+
+## A large fish on neighbour i's line at once (the debug menu).
+func hook(i: int) -> void:
+	_hook_one(people[i])
+	people[i]["strong"] = 0.8
+	people[i]["dur"] = 11.0
+	people[i]["out"] = 1.0
+	_to(people[i], S.FIGHT)
 
 
 ## Jigging: a bout of rod lifts, then a pause. 0 down, 1 up.
@@ -239,7 +405,7 @@ static func swing_at(u: float) -> float:
 	return -0.6 * (1.0 - smoothstep(CAST_AT, 1.0, u))
 
 
-## Fish they lifted since the last call.
+## What happened since the last call.
 func take_events() -> Array[Dictionary]:
 	var out := events.duplicate()
 	events.clear()
@@ -269,7 +435,7 @@ func draw_lines(ci: CanvasItem, size: Vector2, light: float, tips: PackedVector2
 		var lure := lures[i]
 		var state := int(p["state"])
 		var hang := size.y * 0.55 / maxf(float(i) * 0.9 + 2.0, 1.0)
-		if state == S.BAIT and float(p["in_hand"]) <= 0.0:
+		if state == S.WALK or (state == S.BAIT and float(p["in_hand"]) <= 0.0):
 			lure = tip + Vector2(0.0, hang * 0.35)   # the line hangs short by the hands
 		elif state == S.RECAST:
 			# Hanging short from the tip, then flying out in an arc.
@@ -284,10 +450,8 @@ func draw_lines(ci: CanvasItem, size: Vector2, light: float, tips: PackedVector2
 			var t := float(k) / 8.0
 			_line[k] = tip.lerp(ctrl, t).lerp(ctrl.lerp(lure, t), t)
 		ci.draw_polyline(_line, line_col, 1.0, true)
-		if state == S.FIGHT:
+		if state == S.FIGHT and float(p["leap"]) <= 0.0:
 			_ring(ci, lure, 5.0 + 3.0 * sin(float(p["t"]) * 7.0), Color(1, 1, 1, 0.35))
-		if state == S.IDLE or state == S.NIBBLE or state == S.WIND:
-			ci.draw_circle(lure, 1.6, Color(0.95, 0.75, 0.3, 0.7))
 
 
 func _ring(ci: CanvasItem, centre: Vector2, r: float, color: Color) -> void:
