@@ -83,6 +83,12 @@ var _give_line := false
 var legend := {}
 var legend_takes := 0
 var _sign_left := 4.0
+## A fish swimming after a lure (2027-01-01): {} or {species_id, want ("faster",
+## "stop" or "move"), commit, elapsed_s, reel (the effort it came to), right_s}.
+## Own random numbers too.
+var follow := {}
+var _wary_until := -1.0   ## no fish comes near until then, after a strike at nothing
+var _rng_f := RandomNumberGenerator.new()
 var _rng_l := RandomNumberGenerator.new()
 
 
@@ -94,6 +100,7 @@ func _init(ctx: Dictionary, k: Dictionary, species_records: Array, cast_m: float
 	_k = k
 	_rng.seed = seed_value
 	_rng_l.seed = seed_value * 61 + 11
+	_rng_f.seed = seed_value * 43 + 7
 	lure_distance_m = cast_m
 	boat = BoatDrift.is_boat(ctx["position"])
 	if boat:
@@ -194,7 +201,12 @@ func step() -> void:
 	if near_bottom and _rng.randf() < float(_k["SNAG_RATE_PER_S"]) * DT:
 		_open_foul("snag")
 		return
+	if is_wary():
+		return
 	if not legend.is_empty() and _step_legend():
+		return
+	if not follow.is_empty():
+		_step_follow()
 		return
 	for sp: Dictionary in _species:
 		var id: String = sp["id"]
@@ -211,10 +223,88 @@ func step() -> void:
 		if drifting:
 			boost *= FloatDrift.ground_gain(_k, float_drift_ms)
 		if _rng.randf() < float(r["rate_interest"]) * boost * DT:
+			if _is_followed() and _rng_f.randf() < float(_k["FOLLOW_SHARE"]):
+				_open_follow(id)
+				return
 			if _rng.randf() < float(r["commit"]):
 				_open_take(id)
 				return
 			_log("nibble", {"species_id": id})
+
+
+## Whether fish follow this lure: one that is wound in by hand, not a bait and
+## not a sabiki's small flies, and not straight under a boat.
+func _is_followed() -> bool:
+	return controlled and not boat and not Presentation.is_bait(_ctx["lure"]) and String(_ctx["lure"].get("type", "")) != "sabiki"
+
+
+## What makes this follower take: a fast hunter wants its prey to flee, a
+## stalker wants it to stop, or to start when it lies still (design fill).
+static func follow_want(k: Dictionary, sp: Dictionary, reel: float) -> String:
+	if float(sp["speed"]) >= float(k["FOLLOW_CHASE_SPEED"]):
+		return "faster"
+	return "stop" if reel > REEL_STILL else "move"
+
+
+func _open_follow(id: String) -> void:
+	var want := follow_want(_k, _species_by_id(id), _reel)
+	follow = {"species_id": id, "want": want, "commit": float(_rates[id]["commit"]), "elapsed_s": 0.0, "reel": _reel, "right_s": 0.0}
+	_log("follow", {"species_id": id, "want": want})
+
+
+## Answered for FOLLOW_TAKES_S it takes with c + (1 - c) * FOLLOW_GAIN; done the
+## opposite it turns away at once; left alone for FOLLOW_S it takes with
+## c * FOLLOW_LEFT_K.
+func _step_follow() -> void:
+	follow["elapsed_s"] = float(follow["elapsed_s"]) + DT
+	var step_up := _reel >= minf(float(follow["reel"]) + float(_k["FOLLOW_STEP"]), 0.9)
+	var still := _reel <= REEL_STILL
+	var moved := float(follow["reel"]) > REEL_STILL
+	var right := false
+	var wrong := false
+	match String(follow["want"]):
+		"faster":
+			right = step_up
+			wrong = still and moved
+		"stop":
+			right = still
+			wrong = step_up
+		"move":
+			right = not still
+	var c := float(follow["commit"])
+	if wrong:
+		_end_follow("wrong")
+	elif right:
+		follow["right_s"] = float(follow["right_s"]) + DT
+		if float(follow["right_s"]) >= float(_k["FOLLOW_TAKES_S"]):
+			_follower_decides(c + (1.0 - c) * float(_k["FOLLOW_GAIN"]))
+	elif float(follow["elapsed_s"]) >= float(_k["FOLLOW_S"]):
+		_follower_decides(c * float(_k["FOLLOW_LEFT_K"]))
+
+
+func _follower_decides(chance: float) -> void:
+	if _rng_f.randf() < chance:
+		var id: String = follow["species_id"]
+		follow = {}
+		_open_take(id)
+	else:
+		_end_follow("left")
+
+
+func _end_follow(why: String) -> void:
+	_log("follow_gone", {"species_id": follow["species_id"], "want": follow["want"], "why": why})
+	follow = {}
+
+
+## Debug menu: this species follows the lure now.
+func force_follow(species_id: String) -> void:
+	if phase == PHASE_FISHING and _rates.has(species_id):
+		_wary_until = -1.0
+		_open_follow(species_id)
+
+
+func is_wary() -> bool:
+	return time_s < _wary_until
 
 
 ## The big fish: every LEGEND_SIGN_S it shows itself near the lure; with its
@@ -268,7 +358,7 @@ func snapshot() -> Dictionary:
 		"depth_m": depth_m, "retrieve_ms": retrieve_ms, "controlled": controlled,
 		"water_depth_m": water_depth(),
 		"take_progress": float(_take.get("elapsed_s", 0.0)) / window if window > 0.0 else 0.0,
-		"hooked": hooked, "fouled": fouled, "boat": boat, "drift_ms": drift_ms, "drift_m": drift_m,
+		"hooked": hooked, "fouled": fouled, "follow": follow, "boat": boat, "drift_ms": drift_ms, "drift_m": drift_m,
 		"float_drift_ms": float_drift_ms, "float_drift_m": float_drift_m, "drifting": drifting,
 	}
 
@@ -300,6 +390,10 @@ func _strike() -> void:
 	if is_over():
 		return
 	if phase != PHASE_TAKE:
+		# The lure jerks away from nothing: fish near it draw back for a while.
+		if not follow.is_empty():
+			_end_follow("struck")
+		_wary_until = time_s + float(_k["STRIKE_WARY_S"])
 		_log("strike_empty", {})
 		return
 	if _take.get("kind", "") != "":
@@ -351,6 +445,7 @@ func _self_hooks() -> bool:
 
 ## A pull that is not a fish: weed (or rubbish) or the bottom.
 func _open_foul(kind: String) -> void:
+	follow = {}
 	_take = {"species_id": "", "kind": kind, "window_s": float(_k["FOUL_WINDOW_S"]), "elapsed_s": 0.0}
 	phase = PHASE_TAKE
 	_log("take", {"species_id": "", "kind": kind, "window_s": _take["window_s"]})
@@ -383,6 +478,7 @@ func force_foul(kind: String) -> void:
 
 
 func _open_take(id: String) -> void:
+	follow = {}
 	var r: Dictionary = _rates[id]
 	_take = {"species_id": id, "window_s": float(r["window_s"]), "elapsed_s": 0.0}
 	phase = PHASE_TAKE

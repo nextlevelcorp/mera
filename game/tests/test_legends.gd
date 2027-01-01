@@ -159,6 +159,23 @@ func test_hooked_it_fights_as_itself_and_comes_up_in_a_net() -> void:
 	assert_true(landed >= 8, "a careful angler lands it (%d of 12)" % landed)
 
 
+## Two of them could not be landed by anyone until 2027-01-01.
+func test_every_named_fish_can_be_landed() -> void:
+	for l: Dictionary in Db.legends():
+		var wire := {"leader_id": Gear.LEADER} if int(l["fight"]["teeth"]) >= 10 else {}
+		var ctx := FightSetup.build(Db.database(), l["species"], l["rig"], l["position"], 0.5, {"slot": l["slot"], "month": 10, "wind_dir": "SW", "wind_ms": 3}, wire, Db.constants())
+		ctx["species"] = Legends.species_of(l, ctx["species"])
+		ctx["play"]["fish_length_cm"] = float(l["length_cm"])
+		ctx["play"]["net"] = true
+		var landed := 0
+		for i in 10:
+			var f := FightSim.new(ctx, Db.constants(), 0.85, i + 1)
+			var r := f.run(func(st: Dictionary) -> Dictionary:
+				return {"reel": 0.0 if st["kicking"] else 1.0, "rod": 1.0 if st["diving"] else 0.0, "drag_kg": f.b_eff * 0.7})
+			landed += 1 if r["outcome"] == FightSim.OUTCOME_LANDED else 0
+		assert_true(landed >= 6, "%s: a careful angler lands it (%d of 10)" % [l["id"], landed])
+
+
 func test_landed_it_is_let_go_and_kept_on_the_wall() -> void:
 	var l := _legend("galata_sultan")
 	var save := SaveGame.fresh()

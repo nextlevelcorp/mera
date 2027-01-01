@@ -39,7 +39,7 @@ func test_lifting_between_kicks_brings_the_same_fish_up() -> void:
 
 func test_a_small_fish_never_parts_the_line() -> void:
 	for seed_value in 30:
-		assert_eq(_lift(_hanging(0.1, seed_value), false), FightSim.OUTCOME_LANDED, "a light fish comes straight up")
+		assert_true(_lift(_hanging(0.1, seed_value), false) != FightSim.OUTCOME_LINE_BREAK, "a light fish does not part it, even reeled through its kicks")
 
 
 func test_the_whole_weight_and_the_kick_are_on_the_line() -> void:

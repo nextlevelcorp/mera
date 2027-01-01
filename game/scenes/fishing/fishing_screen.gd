@@ -183,6 +183,9 @@ var _stats := FrameStats.new(60.0)
 var _was_jumping := false
 var _was_landing := false
 var _was_kicking := false
+var _follow_told := {}          ## how often this visit said what a follower wants, by its want
+var _follow_says := ""          ## the callout while a fish follows the lure
+var _follow_ring_s := 0.0       ## until the next ring of its wake
 var _was_diving := false
 var _shake_t := 0.0
 var _steer_hint_shown := false
@@ -558,6 +561,7 @@ func _set_phase(p: int) -> void:
 	_ui.status_label.visible = p in [Phase.READY, Phase.CHARGE, Phase.FLIGHT, Phase.WAIT]
 	_ui.hint_label.visible = fight and _controller != null and _controller.overmatched
 	_ui.move_label.visible = false
+	_ui.follow_view.visible = false
 	_ui.main_button.visible = p in [Phase.READY, Phase.CHARGE, Phase.WAIT]
 	_ui.main_button.text = tr("FISH_STRIKE") if p == Phase.WAIT else tr("FISH_CAST")
 	_ui.reel_in_button.visible = p == Phase.WAIT
@@ -898,6 +902,18 @@ func force_bite(species_id: String, u: float = -1.0) -> void:
 		_wait.force_take(species_id)
 
 
+## Debug menu: a fish of this species follows the lure, after a cast if needed.
+func force_follow(species_id: String) -> void:
+	if phase in [Phase.READY, Phase.CHARGE]:
+		if not rig in ["lrf", "spin", "egi"]:
+			set_rig("spin", position_id)   # only a lure is followed
+		cast_with_power(0.7)
+		_flight_s = _flight_total_s
+		_land_lure()
+	if phase == Phase.WAIT:
+		_wait.force_follow(species_id)
+
+
 ## Debug menu: a pull that is not a fish ("weed" or "snag"), after a cast if needed.
 func force_foul(kind: String) -> void:
 	if phase in [Phase.READY, Phase.CHARGE]:
@@ -917,6 +933,8 @@ func _step_wait(delta: float) -> void:
 	if _ui.cast_card.visible:
 		_ui.cast_card.follow(float(_wait_state["depth_m"]), float(_wait_state["water_depth_m"]), float(input["reel"]))
 	_work_popper(delta, float(input["reel"]) > 0.0)
+	_follow_wake(delta)
+	_ui.follow_view.show_follow(_wait.follow, _ctx["lure"]["id"], String(conditions["slot"]), float(input["reel"]), float(_k["FOLLOW_S"]), delta)
 	if not _reel_hint_shown and _toast_s <= 0.0 and needs_reel_hint(first_trip(), float(_wait_state["depth_m"]), float(_wait_state["water_depth_m"]), _reel_idle_s):
 		_reel_hint_shown = true
 		_toast(tr("FISH_FIRST_REEL_HINT"), 4.0)
@@ -962,6 +980,58 @@ func jig_amount() -> float:
 	return maxf(float(_motion_state.get("jig", 0.0)), _tap_jig)
 
 
+## Where a fish swimming after the lure is (WaitSim.follow), head first: a
+## chaser closes in, weaving; a stalker hangs back and sways.
+func _follower_spine() -> PackedVector2Array:
+	var f: Dictionary = _wait.follow
+	var lure := _wait_lure_world()
+	var t := float(f["elapsed_s"])
+	var chases := String(f["want"]) == "faster"
+	var gap := lerpf(6.0, 1.2, t / float(_k["FOLLOW_S"])) if chases else 2.4 + 0.3 * sin(t * 2.2)
+	var weave := (0.5 * sin(t * 7.0)) if chases else 0.25 * sin(t * 1.6)
+	var length := float(Db.record("species", f["species_id"])["length_max_cm"]) * 0.006 * FISH_DRAW_SCALE * Splash3D.scale_at(lure.length())
+	var out := PackedVector2Array()
+	for i in 8:
+		var s := float(i) / 7.0
+		out.append(lure + Vector2(weave + 0.16 * length * s * sin(t * (11.0 if chases else 5.0) - s * 4.0), gap + s * length))
+	return out
+
+
+## Its wake: rings that run up behind the lure, quick for a chaser.
+func _follow_wake(delta: float) -> void:
+	_follow_ring_s -= delta
+	if _wait.follow.is_empty() or _follow_ring_s > 0.0:
+		return
+	var chases := String(_wait.follow["want"]) == "faster"
+	_follow_ring_s = 0.22 if chases else 0.7
+	var at := _follower_spine()[0]
+	_fx.add_ring(at, 0.2, 1.1 if chases else 0.7, 0.7 if chases else 0.4)
+	if chases:
+		_splash(at, 0.22)
+
+
+## A fish comes after the lure. The first FOLLOW_TELLS times this visit says
+## what each kind wants; later the player reads it from the wake.
+const FOLLOW_TELLS := 2
+func _on_follow(want: String) -> void:
+	_look = NAN
+	_last_contact_s = _time
+	_speed_on = false
+	_follow_ring_s = 0.0
+	var told := int(_follow_told.get(want, 0))
+	_follow_told[want] = told + 1
+	_follow_says = tr("FOLLOW_" + want.to_upper()) if told < FOLLOW_TELLS else tr("FOLLOW_SEEN")
+	Input.vibrate_handheld(30)
+	_play("nibble")
+
+
+func _on_follow_gone(want: String, why: String) -> void:
+	if why == "struck":
+		return   # the empty strike says it
+	var lesson := "FOLLOW_LOST_CHASER" if want == "faster" else "FOLLOW_LOST_STALKER"
+	_toast(tr(lesson) if why == "wrong" else tr("FOLLOW_GONE"), 3.0 if why == "wrong" else 1.6)
+
+
 func _on_wait_event(e: Dictionary) -> void:
 	var world := Vector2(_lure_x(float(e["lure_distance_m"])) + float(e.get("float_drift_m", 0.0)), NEAR_DRAW_M + float(e["lure_distance_m"]))
 	match e["event"]:
@@ -992,6 +1062,10 @@ func _on_wait_event(e: Dictionary) -> void:
 			if first_trip() and not _take_hint_shown:
 				_take_hint_shown = true
 				_toast(tr("FISH_FIRST_TAKE_HINT"), 2.5)   # a newcomer does not know the red key yet
+		"follow":
+			_on_follow(e["want"])
+		"follow_gone":
+			_on_follow_gone(e["want"], e["why"])
 		"take_missed":
 			if String(e.get("kind", "")) != "":
 				_toast(tr("FISH_TAKE_MISSED"), 1.8)   # it was not a fish; nothing is lost
@@ -1032,7 +1106,8 @@ func _on_wait_event(e: Dictionary) -> void:
 			_toast(tr("LEGEND_SPOOKED"), 3.5)
 		"strike_empty":
 			_tip_vel += 10.0
-			_toast(tr("FISH_STRIKE_EMPTY"), 1.2)
+			_fx.add_ring(world, 0.3, 1.4, 0.6)   # the lure jerks: this is what frightens them
+			_toast(tr("FISH_STRIKE_EMPTY"), 2.0)
 
 
 ## The big fish turns over near the lure: a boil no other fish makes. The
@@ -1378,6 +1453,10 @@ func _update_scene_effects() -> void:
 	elif phase == Phase.WAIT and _has_line:
 		var lw := _wait_lure_world()
 		extra.append(Vector4(lw.x, -lw.y, 0.2 + 0.04 * sin(_time * 3.1), 0.35))
+		if not (_wait_state.get("follow", {}) as Dictionary).is_empty() and not _wait.follow.is_empty():
+			shadow = _follower_spine()
+			shadow_strength = 0.75
+			shadow_radius = 0.16 * shadow[0].distance_to(shadow[-1])
 	_water.set_fish_shadow(shadow, shadow_radius, shadow_strength)
 	_water.set_rings(_fx.rings, extra)
 	if GullFlock.flies_at(String(conditions.get("slot", "day"))):
@@ -1776,7 +1855,9 @@ func _step_rod_and_line(delta: float) -> void:
 		Phase.READY, Phase.CHARGE:
 			amount = 0.04
 		Phase.WAIT:
-			amount = 0.06 + 0.5 * clampf(_tip_kick, 0.0, 1.2)
+			# A taking fish pulls like one that is on: less as the tip nears it.
+			amount = 0.06
+			fish_pull = 0.4 * clampf(_tip_kick, 0.0, 1.2)
 		Phase.FIGHT:
 			var ratio := clampf(float(_hud.get("tension_ratio", 0.0)), 0.0, 1.3)
 			# Out of the water it hangs straight from the tip.
@@ -1822,7 +1903,9 @@ func _step_rod_and_line(delta: float) -> void:
 			slack = 1.0
 		Phase.WAIT:
 			# An angler keeps the line nearly tight; wind gives it a slight belly.
-			slack = 1.006 - 0.004 * clampf(_tip_kick, 0.0, 1.0) + 0.00015 * absf(wind_accel())
+			# A fish that has it pulls it straight.
+			taut = clampf(_tip_kick, 0.0, 1.0)
+			slack = lerpf(1.006 + 0.00015 * absf(wind_accel()), 1.0, taut)
 		Phase.FIGHT:
 			taut = smoothstep(0.01, 0.12, float(_hud.get("tension_ratio", 0.0)))
 			slack = lerpf(1.015, 1.0, taut)
@@ -2516,6 +2599,10 @@ func _update_texts() -> void:
 			elif float(_wait_state.get("float_drift_ms", 0.0)) > 0.0 and (_give_line or float(_wait_state.get("float_drift_m", 0.0)) > 0.0):
 				at += "\n" + tr("FLOAT_DRIFT_HUD") % [float(_wait_state["float_drift_ms"]), float(_wait_state.get("float_drift_m", 0.0))]
 			_ui.say(_ui.depth_label, at)
+			_ui.move_label.visible = not (_wait_state.get("follow", {}) as Dictionary).is_empty()
+			if _ui.move_label.visible:
+				_ui.move_label.text = _follow_says
+				_ui.move_label.modulate.a = 0.8 + 0.2 * sin(_time * 10.0)
 		Phase.FIGHT:
 			_ui.tension_label.text = "%.2f / %.2f kg" % [_hud["tension_kg"], _hud["line_strength_kg"]]
 			var landing: bool = _hud["in_landing"]

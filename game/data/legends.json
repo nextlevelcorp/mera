@@ -302,7 +302,7 @@
    "slot": "night",
    "rig": "bottom",
    "tellers": {"who": "yann", "where": "maelle", "when": "soizic", "how": "erwan"},
-   "fight": {"strength": 19, "stamina": 18, "teeth": 16},
+   "fight": {"strength": 6, "stamina": 3, "teeth": 16},
    "reward": {
     "money": 460,
     "items": {"shrimp": 20}
@@ -319,7 +319,7 @@
    "slot": "dawn",
    "rig": "spin",
    "tellers": {"who": "firmin", "where": "loriane", "when": "lucette", "how": "rodrigue"},
-   "fight": {"strength": 18, "stamina": 16, "teeth": 17},
+   "fight": {"strength": 5, "stamina": 4, "teeth": 17},
    "reward": {
     "money": 460,
     "items": {"spin_minnow": 3}

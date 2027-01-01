@@ -1,6 +1,14 @@
 # Changelog
 
 ## Unreleased
+- What the player does decides (2027-01-01, the owner: "it runs smoothly on the phone, go on with the gameplay"). Found by letting five ways of playing fight the same fish thousands of times.
+  - **Pulling no longer loses the fish.** On the drag the game sets at the start, a player who held Pull could not land any fish, however well they played, while the screen asked them to hold Pull in a dive. The angler's own pull gave line. Now only the fish can take line. Winding without looking lands about half to two thirds, answering the fish 76 to 100 %.
+  - **A fish follows the lure.** With a lure, a fish may swim after it. A small window shows it from the side: a fast hunter closes in and wants the lure to flee, a stalker hangs back and wants it to stop. Right, and it nearly always takes; wrong, and it turns away. The first two of each kind are told in words, after that the player reads the fish.
+  - **Striking at nothing costs.** The fish near the lure draw back for four seconds. Tapping Strike blindly was almost as good as watching.
+  - **Kicks count for small fish too.** Reeled through its kicks on the wall, a small fish can flap off; stopping keeps it on.
+  - **A take pulls the line straight.** The rod tip dived under the point where the line enters the water and the line hung from it in a loop.
+  - **Le Corsaire and L'Amiral can be landed.** The named fish of Saint-Malo and Les Anses-d'Arlet were impossible. They are hard now, and want the steel leader.
+  - Debug menu: "Chaser follows" and "Stalker follows".
 - A far shore one can recognise, and boats on the water (2027-01-01, found by playing: the title showed a town under green hills, but from the rod the same shore was a flat dark outline over an empty sea).
   - The land across the water has woods, gullies and light on its slopes. Where the map says town, houses stand in rows up the hill, thinning out into the trees; the heights stay wooded. With distance it all goes blue. At night it is a slate outline with lit windows, never black.
   - Its shape and where the towns are come from the place's own measured skyline, as before. The houses are a design fill: no real building is shown.

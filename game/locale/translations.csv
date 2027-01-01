@@ -61,7 +61,7 @@ FISH_POSITION,Position,Konum,Posición,Posição
 FISH_CLOSE,Close,Kapat,Cerrar,Fechar
 FISH_TAKE_MISSED,It let go,Bıraktı,Lo ha soltado,Largou
 FISH_HOOK_FAILED,The hook did not set,Kanca tutmadı,El anzuelo no clavó,O anzol não cravou
-FISH_STRIKE_EMPTY,Nothing there,Boşa vurdun,No había nada,Não há nada
+FISH_STRIKE_EMPTY,Nothing there: the fish draw back,Boşa vurdun: balıklar ürktü,Nada: los peces se apartan,Nada: os peixes afastam-se
 FISH_RETRIEVED,Lure is back. Cast again.,Yem geri geldi. Tekrar at.,El señuelo ha vuelto. Lanza otra vez.,A amostra voltou. Lança outra vez.
 FISH_CAST_AGAIN,Cast again,Tekrar at,Lanzar otra vez,Lançar outra vez
 FISH_CATCH,%s · %.1f cm · %.2f kg,%s · %.1f cm · %.2f kg,%s · %.1f cm · %.2f kg,%s · %.1f cm · %.2f kg
@@ -1448,3 +1448,12 @@ BAIT_WHY_LIVE,Well hooked: it swims on and tires slowly,"İyi takıldı: yüzmey
 LOOK_BESIDE,Look beside,Yana bak,Mirar al lado,Olhar ao lado
 LOOK_WATER,To the water,Suya dön,Al agua,Para a água
 DBG_BESIDE,Neighbour hooks a big fish,Komşu büyük balık tutsun,El vecino engancha un pez grande,O vizinho ferra um peixe grande
+FOLLOW_FASTER,It chases the lure: reel faster!,Yemi kovalıyor: daha hızlı sar!,Persigue el señuelo: ¡recoge más rápido!,Persegue a amostra: recolhe mais depressa!
+FOLLOW_STOP,It creeps after the lure: stop the reel!,Yemin peşinden sokuluyor: makarayı durdur!,Sigue el señuelo despacio: ¡para el carrete!,Segue a amostra devagar: para o carreto!
+FOLLOW_MOVE,It is looking at the lure: turn the reel!,Yeme bakıyor: makarayı çevir!,Mira el señuelo: ¡gira el carrete!,Está a olhar para a amostra: roda o carreto!
+FOLLOW_SEEN,A fish is after your lure!,Yeminin peşinde balık var!,¡Un pez sigue tu señuelo!,Há um peixe atrás da amostra!
+FOLLOW_GONE,It turned away,Döndü gitti,Se dio la vuelta,Virou e foi-se
+FOLLOW_LOST_CHASER,It turned away. A fish that chases wants the lure to flee.,"Döndü gitti. Kovalayan balık, yemin kaçmasını ister.",Se dio la vuelta. El pez que persigue quiere que el señuelo huya.,Virou e foi-se. Um peixe que persegue quer que a amostra fuja.
+FOLLOW_LOST_STALKER,It turned away. A fish that creeps up wants the lure to stop.,"Döndü gitti. Sokulan balık, yemin durmasını ister.",Se dio la vuelta. El pez que se acerca despacio quiere que el señuelo pare.,Virou e foi-se. Um peixe que se aproxima devagar quer que a amostra pare.
+DBG_FOLLOW_CHASE,Chaser follows,Kovalayan balık takipte,Pez que persigue,Peixe que persegue
+DBG_FOLLOW_STALK,Stalker follows,Sokulan balık takipte,Pez que acecha,Peixe que espreita
