@@ -6,7 +6,8 @@ extends RefCounted
 ##
 ## While the lure is fished, every species at the spot produces interest
 ## events as a Poisson process (rate_interest). Each event is a committed take
-## with probability c, otherwise a nibble. A take opens the strike window; a
+## with probability c, otherwise a nibble. One whose mouth does not go round
+## the hook only nibbles. A take opens the strike window; a
 ## strike inside it sets the hook with the probability of stage 4, scaled by
 ## how close to the centre of the window it came. After a take the species'
 ## rate is raised for a while (a shoal is under the lure). The lure is
@@ -87,9 +88,13 @@ var _sign_left := 4.0
 ## "stop" or "move"), commit, elapsed_s, reel (the effort it came to), right_s}.
 ## Own random numbers too.
 var follow := {}
+## An angler who has never landed a fish has beginner's luck: fish come
+## FIRST_FISH_GAIN times as often (2027-01-01, design fill).
+var beginner := false
 var _wary_until := -1.0   ## no fish comes near until then, after a strike at nothing
 var _rng_f := RandomNumberGenerator.new()
 var _rng_l := RandomNumberGenerator.new()
+var _rng_m := RandomNumberGenerator.new()   ## mouths, its own too
 
 
 ## ctx: a CatchModel context (species is replaced per species); species_records:
@@ -101,6 +106,7 @@ func _init(ctx: Dictionary, k: Dictionary, species_records: Array, cast_m: float
 	_rng.seed = seed_value
 	_rng_l.seed = seed_value * 61 + 11
 	_rng_f.seed = seed_value * 43 + 7
+	_rng_m.seed = seed_value * 97 + 3
 	lure_distance_m = cast_m
 	boat = BoatDrift.is_boat(ctx["position"])
 	if boat:
@@ -216,6 +222,8 @@ func step() -> void:
 		boost *= 1.0 + float(_k.get("JIG_GAIN", 0.0)) * _jig
 		# A lure in a feeding shoal is among fish (design fill).
 		boost *= shoal_boost()
+		if beginner:
+			boost *= float(_k["FIRST_FISH_GAIN"])
 		# A drifting boat passes over more fish (R23, design fill).
 		if boat:
 			boost *= BoatDrift.ground_gain(_k, drift_ms)
@@ -223,6 +231,10 @@ func step() -> void:
 		if drifting:
 			boost *= FloatDrift.ground_gain(_k, float_drift_ms)
 		if _rng.randf() < float(r["rate_interest"]) * boost * DT:
+			# A mouth the hook does not fit only pulls at the bait (2027-01-01).
+			if _rng_m.randf() >= float(r["mouth"]):
+				_log("nibble", {"species_id": id, "mouth": true})
+				continue
 			if _is_followed() and _rng_f.randf() < float(_k["FOLLOW_SHARE"]):
 				_open_follow(id)
 				return
@@ -382,7 +394,7 @@ func shoal_boost() -> float:
 func median_wait_s() -> float:
 	var total := 0.0
 	for id: String in _rates:
-		total += float(_rates[id]["rate_interest"]) * float(_rates[id]["commit"])
+		total += float(_rates[id]["rate_interest"]) * float(_rates[id]["commit"]) * float(_rates[id]["mouth"])
 	return CatchModel.median_wait_s(total)
 
 
@@ -404,7 +416,7 @@ func _strike() -> void:
 	var timing := clampf(1.0 - absf(float(_take["elapsed_s"]) - half) / half, 0.0, 1.0)
 	var id: String = _take["species_id"]
 	var sp := _species_by_id(id)
-	var hk := CatchModel.hook(_k, sp, _ctx["rod"], _ctx["line"], _ctx["lure"], timing)
+	var hk := _hook_in_mouth(sp, timing)
 	# A drifted float's line sags in a belly: the strike reaches the hook less.
 	hk["hook"] = float(hk["hook"]) * FloatDrift.hook_factor(_k, float_drift_m)
 	if _take.has("legend"):   # it takes the whole bait: the strike's timing decides
@@ -420,8 +432,19 @@ func _strike() -> void:
 		phase = PHASE_HOOKED
 		_take = {}
 	else:
-		_log("hook_failed", {"species_id": id, "timing_quality": timing, "stage_hook": hk, "roll": roll})
+		_log("hook_failed", {"species_id": id, "timing_quality": timing, "early": float(_take["elapsed_s"]) < half, "stage_hook": hk, "roll": roll})
 		_end_take()
+
+
+## Stage 4 for a fish that has the hook in its mouth: whether the mouth goes
+## round it was settled before it took (step), so what is left is the tackle
+## and the strike. From HOOK_TIMED_FROM on a better strike makes up for the
+## tackle: in the middle of the window it holds as well as a hook can.
+func _hook_in_mouth(sp: Dictionary, timing: float) -> Dictionary:
+	var hk := CatchModel.hook(_k, sp, _ctx["rod"], _ctx["line"], _ctx["lure"], timing)
+	var from := float(_k["HOOK_TIMED_FROM"])
+	hk["hook"] = lerpf(minf(float(hk["H2"]) * float(hk["H3"]), float(_k["HOOK_MAX"])), float(_k["HOOK_MAX"]), clampf((timing - from) / (1.0 - from), 0.0, 1.0))
+	return hk
 
 
 ## A fish that takes one of a sabiki's flies and is not struck often hooks
@@ -431,7 +454,7 @@ func _self_hooks() -> bool:
 	if String(_take.get("kind", "")) != "" or String(_ctx["lure"].get("type", "")) != "sabiki" or _take.has("legend"):
 		return false
 	var id: String = _take["species_id"]
-	var hk := CatchModel.hook(_k, _species_by_id(id), _ctx["rod"], _ctx["line"], _ctx["lure"], 0.5)
+	var hk := _hook_in_mouth(_species_by_id(id), 0.5)
 	var roll := _rng.randf()
 	if roll >= float(_k["SABIKI_SELF_HOOK"]) * float(hk["hook"]):
 		return false
@@ -546,17 +569,22 @@ func _refresh_rates() -> void:
 		_ctx["play"]["lure_depth_m"] = depth_m
 		_ctx["play"]["retrieve_speed"] = 1.0 + 19.0 * _reel
 	for sp: Dictionary in _species:
-		var c := _ctx.duplicate()
-		c["species"] = sp
-		var env := CatchModel.environment(_k, c["spot"], c["position"], c["conditions"])
-		var depth := water_depth()
-		var pres := CatchModel.presence(_k, sp, c["spot"], c["position"], c["conditions"], env, depth)
-		var attr := CatchModel.attraction(_k, sp, c["lure"], c["play"], env, depth)
-		var com := CatchModel.commit(_k, sp, c["spot"], c["rod"], c["leader"], env, pres["presence"], attr["attraction"])
-		_rates[sp["id"]] = {
-			"rate_interest": com["rate_interest"], "commit": com["commit"], "window_s": float(com["strike_window_s"]) * Progress.strike_window_factor(_k, _ctx["angler"]),
-			"stages": {"water_depth_m": depth, "presence": pres, "attraction": attr, "commit": com},
-		}
+		_rates[sp["id"]] = bite(_k, _ctx, sp, water_depth())
+
+
+## How a species answers what hangs in the water as ctx["play"] says: how
+## often it comes, how often it then takes, how often its mouth goes round the
+## hook (stage 4's fit) and how long the strike has.
+static func bite(k: Dictionary, ctx: Dictionary, sp: Dictionary, depth: float) -> Dictionary:
+	var env := CatchModel.environment(k, ctx["spot"], ctx["position"], ctx["conditions"])
+	var pres := CatchModel.presence(k, sp, ctx["spot"], ctx["position"], ctx["conditions"], env, depth)
+	var attr := CatchModel.attraction(k, sp, ctx["lure"], ctx["play"], env, depth)
+	var com := CatchModel.commit(k, sp, ctx["spot"], ctx["rod"], ctx["leader"], env, pres["presence"], attr["attraction"])
+	return {
+		"rate_interest": com["rate_interest"], "commit": com["commit"], "window_s": float(com["strike_window_s"]) * Progress.strike_window_factor(k, ctx["angler"]),
+		"mouth": CatchModel.hook(k, sp, ctx["rod"], ctx["line"], ctx["lure"], 1.0)["H1"],
+		"stages": {"water_depth_m": depth, "presence": pres, "attraction": attr, "commit": com},
+	}
 
 
 ## The water under the lure: from the shore, at the lure's distance; from a

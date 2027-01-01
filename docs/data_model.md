@@ -315,6 +315,12 @@ Each interest event is a **committed take** with probability `c`, otherwise a **
 
 **The follower (2027-01-01, design fill).** Half of the interest events (`FOLLOW_SHARE`, 0.5) on a lure that is wound in by hand from the shore are not decided at once: the fish swims after the lure for up to `FOLLOW_S` (2.6 s). Baits, sabikis and boats have none. What it wants (`WaitSim.follow_want`) comes from the species' `speed`: from `FOLLOW_CHASE_SPEED` (15) on it chases and wants the lure **faster** (`FOLLOW_STEP`, 0.25 of the reel's range more, or 0.9); a slower one stalks and wants it to **stop**, or to **move** when it lay still. Done for `FOLLOW_TAKES_S` (0.35 s), the fish takes with `c + (1 - c) * FOLLOW_GAIN` (0.8); left alone it takes with `c * FOLLOW_LEFT_K` (0.6); the opposite sends it off at once. The draw uses its own random numbers.
 
+**Mouths (2027-01-01, design fill).** Whether the hook fits the mouth (stage 4's `H1`) is settled before the take: an interest event from a fish whose mouth does not go round the hook (chance `1 - H1`, its own random numbers) is a nibble marked `mouth`. So a take can always be hooked, and the fish landed over time stay the same but for the better strike (5.4).
+
+**Beginner's luck (2027-01-01, design fill).** While nothing is in the angler's log, every interest rate is multiplied by `FIRST_FISH_GAIN` (3); not in a link challenge.
+
+**The forecast (`BiteForecast`, 2027-01-01, design fill).** For a bait or lure at a position, in the present conditions: takes a minute = the sum over the species of `rate_interest * c * H1` on a cast of 20 m, at the best of four depths and two retrieve speeds. Level 1, 2 or 3 when a take comes at least every 30, 8 or 2.5 minutes (`BITE_LEVELS_MIN`). Shoals, the follower and the named fish are not in it. After `QUIET_CASTS` (2) casts in a row of at least `QUIET_CAST_S` (15 s) without a take or a follower, the screen points to the tackle box if something in the bag has a higher level.
+
 **Striking at nothing** sends the fish near the lure off for `STRIKE_WARY_S` (4 s): no interest in that time, and a follower is gone. Before, tapping all the time hooked 75 % of the takes against 83 % for a strike on time.
 
 Strike window after a take: `window_s = K.TW_BASE + K.TW_SENS * n(rod.sensitivity) + K.TW_AGG * n(sp.aggression)`. A strike outside it misses (PRD F7). `timing_quality` is 1 at the centre of the window and 0 at its edges.
@@ -327,6 +333,8 @@ H2 = K.PEN_BASE + (1 - K.PEN_BASE) * (0.5 * n(rod.power) + 0.5 * (1 - n(line.str
 H3 = K.TIMING_BASE + (1 - K.TIMING_BASE) * timing_quality
 h  = clamp(H1 * H2 * H3, 0, K.HOOK_MAX)           # probability the hook sets and holds
 ```
+
+In the live wait the mouth is settled before the take (5.3), so the strike rolls `min(H2 * H3, HOOK_MAX)`, and from `timing_quality` `HOOK_TIMED_FROM` (0.4) on this rises evenly to `HOOK_MAX` (0.98) at the centre of the window (2027-01-01, design fill).
 
 ### 5.5 Stage 5: fight (does the tackle survive, does the fish tire?)
 

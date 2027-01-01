@@ -61,6 +61,10 @@ FISH_POSITION,Position,Konum,Posición,Posição
 FISH_CLOSE,Close,Kapat,Cerrar,Fechar
 FISH_TAKE_MISSED,It let go,Bıraktı,Lo ha soltado,Largou
 FISH_HOOK_FAILED,The hook did not set,Kanca tutmadı,El anzuelo no clavó,O anzol não cravou
+FISH_HOOK_EARLY,A touch too early: let it take the bait,Biraz erken: yemi almasını bekle,Un poco pronto: deja que coma,Um pouco cedo: deixa-o morder
+FISH_HOOK_LATE,Too late: it spat the hook out,Geç kaldın: iğneyi tükürdü,Tarde: escupió el anzuelo,Tarde: cuspiu o anzol
+FISH_SMALL_MOUTH,"Small mouths pull at the bait, the hook is too big for them","Küçük ağızlar yemi çekiştiriyor, iğne onlara büyük","Bocas pequeñas tiran del cebo, el anzuelo les queda grande","Bocas pequenas puxam o isco, o anzol é grande demais"
+FISH_QUIET_HINT,Quiet on this bait. Open Bait: more fish means more bites here now,Bu yemde ses yok. Yem tuşuna bas: çok balıklı yem burada daha sık vurur,Nada con este cebo. Abre Cebo: más peces son más picadas aquí,Nada com este isco. Abre Isco: mais peixes são mais toques aqui
 FISH_STRIKE_EMPTY,Nothing there: the fish draw back,Boşa vurdun: balıklar ürktü,Nada: los peces se apartan,Nada: os peixes afastam-se
 FISH_RETRIEVED,Lure is back. Cast again.,Yem geri geldi. Tekrar at.,El señuelo ha vuelto. Lanza otra vez.,A amostra voltou. Lança outra vez.
 FISH_CAST_AGAIN,Cast again,Tekrar at,Lanzar otra vez,Lançar outra vez
@@ -352,7 +356,7 @@ FISH_AIM_STRAIGHT,Aim: straight out,Nişan: tam karşı,Puntería: al frente,Pon
 FISH_AIM_LEFT,Aim: %d° left,Nişan: %d° sol,Puntería: %d° izquierda,Pontaria: %d° à esquerda
 FISH_AIM_RIGHT,Aim: %d° right,Nişan: %d° sağ,Puntería: %d° derecha,Pontaria: %d° à direita
 BAIT_CHOOSE_TITLE,What goes on the hook?,İğneye ne takacaksın?,¿Qué pones en el anzuelo?,O que vai no anzol?
-BAIT_CHOOSE_HINT,Pick a bait or lure from your bag; the rig changes with it,Çantandan bir yem seç; takım da ona göre değişir,Elige un cebo o señuelo de la bolsa; el aparejo cambia con él,Escolhe um isco ou uma amostra do saco; a montagem muda com ele
+BAIT_CHOOSE_HINT,"The more fish, the more often it bites here now","Ne kadar çok balık, şu an burada o kadar sık vurur","Cuantos más peces, más pica aquí ahora","Quantos mais peixes, mais morde aqui agora"
 BAIT_IN_BAG,In your bag: %d,Çantada: %d,En la bolsa: %d,No teu saco: %d
 FISH_BAIT,Bait,Yem,Cebo,Isco
 WEEK_TITLE,This week (%s),Bu hafta (%s),Esta semana (%s),Esta semana (%s)

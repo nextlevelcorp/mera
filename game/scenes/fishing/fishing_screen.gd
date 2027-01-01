@@ -201,6 +201,9 @@ var _debug_site := -1
 var _photo_view: PhotoView
 var _photo: PhotoShot         ## the photo mode's scene while it is open
 var _bucket_view: BucketView
+var _bites := {}              ## "rig/item": its level, and "": what they hold for
+var _quiet_casts := 0         ## casts in a row without a fish
+var _mouth_told := false      ## the small mouths were explained
 var _bitten := false          ## a fish mouthed the live bait this cast
 var float_dip := 0.0
 var _float_vel := 0.0
@@ -763,7 +766,19 @@ func bait_options() -> Array[Dictionary]:
 		var level := Db.opens_at(save, o["rig"], o["item_id"])
 		if level > 0:
 			o["locked"] = tr("UNLOCK_SHORT") % level
+		o["bites"] = _bites_of(o)
 	return options
+
+
+## BiteForecast's level, worked out once for each place, hour and weather.
+func _bites_of(o: Dictionary) -> int:
+	var now := str(position_id, conditions)
+	if _bites.get("", "") != now:
+		_bites = {"": now}
+	var id := "%s/%s" % [o["rig"], o["item_id"]]
+	if not _bites.has(id):
+		_bites[id] = BiteForecast.of(_db, _k, o, position_id, conditions)["level"]
+	return _bites[id]
 
 
 ## The baiting screen (R20): choose what goes on, then put it on by hand.
@@ -834,6 +849,7 @@ func cast_with_power(power: float, aim: float = 0.0) -> void:
 
 func _land_lure() -> void:
 	var cast_m: float = _cast["cast_m"]
+	_session.beginner = first_trip() and challenge.is_empty()
 	_wait = _session.start_wait(_ctx, cast_m, _aim_x)
 	_wait_state = _wait.snapshot()
 	_ui.cast_card.set_cast(_ctx, save)
@@ -876,8 +892,23 @@ func toggle_give_line() -> void:
 
 func reel_in() -> void:
 	if phase == Phase.WAIT:
+		_quiet_cast()
 		_end_cast_live()
 		_set_phase(Phase.READY)
+
+
+## A cast came back without a fish on: after QUIET_CASTS in a row that met
+## none, once a visit, the angler hears that another bait bites better here.
+func _quiet_cast() -> bool:
+	if _wait.events.any(func(e: Dictionary) -> bool: return e["event"] in ["take", "follow"] and String(e.get("kind", "")) == ""):
+		_quiet_casts = 0
+	elif _wait.time_s >= float(_k["QUIET_CAST_S"]):
+		_quiet_casts += 1
+	if _quiet_casts < int(_k["QUIET_CASTS"]) or not challenge.is_empty() or first_trip() or not _bites_better():
+		return false
+	_quiet_casts = -1000
+	_toast(tr("FISH_QUIET_HINT"), 4.5)
+	return true
 
 
 ## A cast ended without a fish on: a live bait tires and may be spent.
@@ -946,10 +977,22 @@ func _step_wait(delta: float) -> void:
 			_toast(tr("FISH_SELF_HOOKED"), 2.5)   # it hooked itself on the sabiki
 		_start_fight(_wait_state["hooked"])
 	elif _wait_state["phase"] == WaitSim.PHASE_RETRIEVED:
-		if String(_wait_state.get("fouled", "")) == "":
+		if not _quiet_cast() and String(_wait_state.get("fouled", "")) == "":
 			_toast(tr("FISH_RETRIEVED"), 2.5)
 		_end_cast_live()
 		_set_phase(Phase.READY)
+
+
+## Whether the bag holds something that bites better here now than what is on.
+func _bites_better() -> bool:
+	var now := 0
+	var best := 0
+	for o: Dictionary in bait_options():
+		if o["rig"] == rig and o["item_id"] == _ctx["lure"]["id"]:
+			now = o["bites"]
+		elif int(o["stock"]) > 0 and not o.has("locked"):
+			best = maxi(best, o["bites"])
+	return best > now
 
 
 ## A popper that is wound in spits water at every pull.
@@ -1043,6 +1086,9 @@ func _on_wait_event(e: Dictionary) -> void:
 			_rod.kick(1.5)
 			_fx.add_ring(world, 0.35, 0.8, 0.35)
 			_play("nibble")
+			if e.get("mouth", false) and is_bait() and not _mouth_told:
+				_mouth_told = true
+				_toast(tr("FISH_SMALL_MOUTH"), 3.0)
 		"take":
 			_look = NAN
 			_last_contact_s = _time
@@ -1082,7 +1128,10 @@ func _on_wait_event(e: Dictionary) -> void:
 				_store()
 				_toast(tr("LURE_TORN"), 2.6)
 				return
-			_toast(tr("FISH_HOOK_FAILED"), 1.8)
+			var why := "FISH_HOOK_FAILED"
+			if float(e["timing_quality"]) < 0.5:
+				why = "FISH_HOOK_EARLY" if e["early"] else "FISH_HOOK_LATE"
+			_toast(tr(why), 1.8)
 		"weed":
 			_toast(tr("FOUL_WEED"), 2.8)
 		"snag_freed":
