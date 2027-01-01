@@ -191,13 +191,15 @@ func fight_context(h: Dictionary) -> Dictionary:
 		{"lure_id": option["item_id"], "float_bait": option["float_bait"], "cast_m": far, "hook_distance_m": far, "lure_depth_m": float(h["depth_m"]), "timing_quality": float(h["timing_quality"])})
 
 
-## One key in the boat: held, the rod goes up and the reel turns as hard as
+## One key in the boat: held, the angler pumps the rod and winds as hard as
 ## the drag holds; let go, the fish takes line. The drag is set for the
 ## player at YEAR_DRAG of what the line bears.
 static func pull_input(k: Dictionary, fight: FightController, held: bool) -> Dictionary:
 	var drag := minf(fight.sim.b_eff * float(k["YEAR_DRAG"]), fight.drag_max_kg)
 	var pull := minf(float(k["YEAR_PULL"]) * drag / fight.sim.angler_pull_max, 1.0) if held else 0.0
-	return {"reel": pull, "rod": pull, "drag_kg": drag, "steer": 0.0}
+	var up := float(k["PUMP_UP_S"])
+	var lifting := fmod(fight.sim.time_s, up + float(k["PUMP_DOWN_S"])) < up
+	return {"reel": pull, "rod": pull if lifting else 0.0, "drag_kg": drag, "steer": 0.0}
 
 
 ## After a fight: the fish swims off, lost or put back, and the line goes

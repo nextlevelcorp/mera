@@ -49,6 +49,12 @@ func jolt(strength: float) -> void:
 	shake(strength)
 
 
+## The fish yanks the angler: the picture is drawn along `way` (shares of the
+## view) and comes back by itself.
+func tug(way: Vector2) -> void:
+	_centre_v += way * (CALM_SHARE if calm else 1.0)
+
+
 func shake(strength: float) -> void:
 	if not calm:
 		tremble = maxf(tremble, clampf(strength, 0.0, 1.0))

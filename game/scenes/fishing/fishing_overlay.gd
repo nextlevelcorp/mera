@@ -55,7 +55,7 @@ func _draw() -> void:
 		# The camera is at the fish, or not here yet: nothing is where this draws it.
 		if scr._water.stage != null:
 			scr._water.stage.pose(scr._neighbours.people, scr._time)
-		if not scr.arriving() or scr._water.rig3d.visible:   # posing shows it
+		if scr._water.rig3d.visible:   # posing shows it
 			scr._water.rig3d.pose(scr._rig, scr._rod.points(), size)
 		return
 	draw_set_transform_matrix(scr.feel.transform(size))   # the camera's crop

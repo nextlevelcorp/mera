@@ -43,7 +43,7 @@ func test_a_landed_fish_is_drawn_up_the_sand() -> void:
 	var v := LandingView.new()
 	v.shot = w.shot
 	w.set_stage("beach")
-	v.open("levrek", 40.0, 3.0, "beach")
+	v.open("levrek", 40.0, 3.0, "beach", 0.5)
 	assert_true(v.beach, "a beach")
 	w.shot.pose_landing(v)
 	var low := w.shot.mouth
@@ -53,7 +53,7 @@ func test_a_landed_fish_is_drawn_up_the_sand() -> void:
 	w.shot.pose_landing(v)
 	assert_true(w.shot.mouth.y > low.y + 0.2 and w.shot.mouth.z > low.z + 2.0, "and comes up the slope to the angler (%s to %s)" % [low, w.shot.mouth])
 	w.set_stage("bridge")
-	v.open("levrek", 40.0, 5.0, "bridge")
+	v.open("levrek", 40.0, 5.0, "bridge", 0.5)
 	v.lift = 0.5
 	w.shot.pose_landing(v)
 	assert_true(not v.beach and w.shot.tail.y < w.shot.mouth.y - 0.3, "at a bridge it hangs on the line")

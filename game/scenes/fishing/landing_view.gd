@@ -23,7 +23,8 @@ var swing := 0.0           ## the pendulum angle of the fish on the line (rad)
 var beach := false
 var net := false           ## a net takes the weight (a named big fish)
 var tension_share := 0.0   ## line tension / line strength
-var thrash := 0.5          ## n(surface_thrash): how hard this species kicks on the line
+var flap := FishFlap.new(0.3, 0.5)   ## how the fish fights out of the water
+var burst_t := INF         ## seconds since its last flip threw water off
 var _t := 0.0
 var _end := ""             ## "", "over" (landed) or "fall" (lost)
 var _end_t := 0.0
@@ -35,8 +36,11 @@ func _init() -> void:
 	visible = false
 
 
-## edge: the position's stage ("bridge", "quay", "boat", "beach" or "rocks").
-func open(species: String, fish_cm: float, lift_height_m: float, edge: String) -> void:
+## edge: the position's stage ("bridge", "quay", "boat", "beach" or "rocks");
+## thrash: n(surface_thrash), how hard this species kicks on the line.
+func open(species: String, fish_cm: float, lift_height_m: float, edge: String, thrash: float) -> void:
+	flap = FishFlap.new(fish_cm / 100.0, thrash, int(fish_cm * 10.0))
+	burst_t = INF
 	height_m = lift_height_m
 	beach = edge == "beach"
 	lift = 0.0
@@ -81,6 +85,8 @@ func advance(delta: float) -> void:
 	if not visible:
 		return
 	_t += delta
+	flap.step(delta, kicking or _end == "fall", beach)
+	burst_t += delta
 	if _end != "":
 		_end_t += delta
 		if is_done():
@@ -120,10 +126,14 @@ static func draw_shot_line(ci: CanvasItem, cam: Camera3D, from: Vector3, along: 
 ## Water running off the tail, and thrown off as it kicks.
 func _draw_drops(cam: Camera3D, fade: float) -> void:
 	for i in DROPS:
-		var u := fposmod(_t * (1.7 if kicking else 0.9) + float(i) * 0.381966, 1.0)
+		# Most of it is thrown off by the last flip, the rest runs off the tail.
+		var thrown := i % 4 != 0
+		var u := burst_t / 0.55 - 0.15 * fposmod(float(i) * 0.381966, 1.0) if thrown else fposmod(_t * 0.9 + float(i) * 0.381966, 1.0)
+		if u < 0.0 or u >= 1.0:
+			continue
 		var turn := float(i) * 2.4
-		var out := Vector3(cos(turn), 0.0, sin(turn)) * u * (0.35 if kicking else 0.03)
-		var start := shot.mouth.lerp(shot.tail, 0.98 if not kicking else 0.5 + 0.5 * fposmod(float(i) * 0.618, 1.0))
+		var out := Vector3(cos(turn), 0.25, sin(turn)) * u * (0.55 if thrown else 0.03)
+		var start := shot.mouth.lerp(shot.tail, 0.98 if not thrown else 0.5 + 0.5 * fposmod(float(i) * 0.618, 1.0))
 		var at := start + out + Vector3.DOWN * u * u * 1.1
 		if at.y < 0.0 or cam.is_position_behind(at):
 			continue

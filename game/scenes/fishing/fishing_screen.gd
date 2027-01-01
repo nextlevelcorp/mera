@@ -20,8 +20,6 @@ const NEAR_DRAW_M := FishingSession.NEAR_M  ## drawing depth of the angler's fee
 ## The fish body is drawn this many times its size: at true scale a 20 cm fish
 ## seen head-on from the shore is a few pixels across and cannot be read.
 const JUMP_VIEW_SHARE := 0.17   ## how much of the picture's width a jumping fish takes
-const JUMP_SHAKES := 2.5      ## bends to one side and back in one jump
-const JUMP_POINTS := 8
 const FISH_DRAW_SCALE := 2.0
 const POWER_PERIOD_S := 1.4
 const SPEED_UP := 4.0
@@ -182,11 +180,12 @@ var _stats := FrameStats.new(60.0)
 
 var _was_jumping := false
 var _was_landing := false
-var _was_kicking := false
 var _follow_told := {}          ## how often this visit said what a follower wants, by its want
 var _follow_says := ""          ## the callout while a fish follows the lure
 var _follow_ring_s := 0.0       ## until the next ring of its wake
 var _was_diving := false
+var _pulse := LinePulse.new(0.3)        ## the fish felt on the line
+var _flap := FishFlap.new(0.3, 0.5)     ## and how it beats in the air and at the surface
 var _shake_t := 0.0
 var _steer_hint_shown := false
 var _strike_queued := false
@@ -1209,7 +1208,10 @@ func _start_fight(hooked: Dictionary) -> void:
 	_ui.drag_ratio = clampf(float(_fight_ctx["play"]["drag_kg"]) / float(_fight_ctx["reel"]["drag_max_kg"]), 0.0, 1.0)
 	_controller = _session.start_fight(_fight_ctx)
 	_hud = _controller.hud()
-	_fish = FishBody.new(float(_fight_ctx["play"]["fish_length_cm"]) / 100.0, _fish_world())
+	var long := float(_fight_ctx["play"]["fish_length_cm"]) / 100.0
+	_fish = FishBody.new(long, _fish_world())
+	_pulse = LinePulse.new(long)
+	_flap = FishFlap.new(long, CatchModel.n(float(_fight_ctx["species"]["surface_thrash"])), _session.seed_counter)
 	if _water:
 		_water.fish_world.set_species(String(_fight_ctx["species"]["id"]))
 	_fx = SplashFx.new(_session.seed_counter)
@@ -1220,7 +1222,6 @@ func _start_fight(hooked: Dictionary) -> void:
 	_ui.steer = 0.0
 	_was_jumping = false
 	_was_landing = false
-	_was_kicking = false
 	_was_diving = false
 	_shake_t = 0.0
 	_unhooked = false
@@ -1343,9 +1344,19 @@ func _finish_fight() -> void:
 ## The fish out of the water hangs from the line: a damped pendulum (pillar
 ## 3: oscillation) kicked by the fish's own flapping.
 func _step_lift(delta: float) -> void:
-	var kick := 16.0 * sin(_time * 9.0) if _landing_now() and _hud["kicking"] else 0.0
-	_swing_v += (-12.0 * sin(_swing) - 1.6 * _swing_v + kick) * delta
+	_swing_v += (-12.0 * sin(_swing) - 1.6 * _swing_v) * delta
 	_swing += _swing_v * delta
+	# Every flip of the fish throws it about, knocks the rod and the hand.
+	for how: float in _landing_view.flap.take_hits() if _landing_view.visible else []:
+		_swing_v += 1.5 * how * signf(_landing_view.flap.front)
+		_landing_view.burst_t = 0.0
+		_rod.kick(5.0 * how)
+		Input.vibrate_handheld(int(12.0 + 22.0 * how))
+		if _landing_view.beach or (_hud and float(_hud["lift"]) > 0.2):
+			_slap(-16.0 + 8.0 * how)   # on the sand, or against the wall
+		else:
+			_splash(Vector2(_water.shot.ring.x, -_water.shot.ring.y), 0.12 + 0.3 * how)
+			_snd("splash", -14.0 + 6.0 * how)
 	if _landing_view.visible:
 		_landing_view.swing = _swing
 		if _landing_now():
@@ -1368,8 +1379,8 @@ func _open_landing() -> void:
 	_toast_s = 0.0   # a tip of the fight has nothing to say here
 	_swing = 0.5
 	_swing_v = 0.0
-	_landing_view.open(String(_fight_ctx["species"]["id"]), float(_fight_ctx["play"]["fish_length_cm"]), FightSim.lift_height(_k, _fight_ctx["position"]), String(_fight_ctx["position"].get("stage", "bridge")))
-	_landing_view.thrash = CatchModel.n(float(_fight_ctx["species"]["surface_thrash"]))
+	_landing_view.open(String(_fight_ctx["species"]["id"]), float(_fight_ctx["play"]["fish_length_cm"]), FightSim.lift_height(_k, _fight_ctx["position"]), String(_fight_ctx["position"].get("stage", "bridge")),
+			CatchModel.n(float(_fight_ctx["species"]["surface_thrash"])))
 	_landing_view.net = bool(_fight_ctx["play"].get("net", false))
 	_ui.name_card.visible = false
 	if _landing_view.net:
@@ -1493,6 +1504,8 @@ func _update_scene_effects() -> void:
 			var spine := _fish_spine()
 			if bool(_hud["jumping"]):
 				_show_jumping_fish()
+			elif _surfaced():
+				_show_surfaced_fish()
 			elif _hud["fish_visible"]:
 				shadow = spine
 				shadow_strength = 0.5 + 0.4 * float(_env.get("visibility", 0.5))
@@ -1532,16 +1545,8 @@ func _show_jumping_fish() -> void:
 	var side := -1.0 if _fish.heading.x < 0.0 else 1.0
 	var ahead := Vector3(side * cos(pitch), sin(pitch), 0.0)
 	var up := ahead.cross(Vector3(0.0, 0.0, -side)).rotated(ahead, 0.5 * sin(left * 5.0))
-	var across := ahead.cross(up)
-	var whip := 1.25 * sin(left * TAU * JUMP_SHAKES)
 	var at := _fish_world()
-	var p := Vector3(at.x, _jump_height(), -at.y)
-	var pts := PackedVector3Array([p])
-	for i in JUMP_POINTS:
-		var a := whip * (float(i) / JUMP_POINTS - 0.25)
-		p -= (ahead * cos(a) + across * sin(a)) * length / JUMP_POINTS
-		pts.append(p)
-	_water.fish_world.show_along(pts, up, length)
+	_water.fish_world.show_along(_flap.spine(Vector3(at.x, _jump_height(), -at.y), -ahead, up, length), _flap.back(-ahead, up), length, 0.35)
 
 
 ## A jumping fish is drawn larger the farther out it is, like the splash it
@@ -1604,8 +1609,20 @@ func _fight_effects(delta: float) -> void:
 	var state: String = _hud["fish_state"]
 	if _fish:
 		_fish.step(delta, pos, "landing" if _hud["in_landing"] else ("thrash" if _hud["shaking"] else state))
-	# A jump: the fish leaves the water; the player should ease the rod.
 	var jumping: bool = _hud["jumping"]
+	# The fish's beats on the line: in the rod, the arms and the phone.
+	_pulse.step(delta, state, float(_k["SHAKE_HZ"]) if _hud["shaking"] else 0.0)
+	if _pulse.beat > 0.0 and float(_hud["tension_ratio"]) > 0.15 and not _hud["in_landing"]:
+		var hard := clampf(_pulse.beat * 2.2 * float(_hud["tension_ratio"]), 0.0, 1.0)
+		_rod.kick(6.0 * hard)
+		Input.vibrate_handheld(int(8.0 + 30.0 * hard))
+	# At the surface it beats the water with its tail.
+	_flap.step(delta, state == "thrash" or jumping or _hud["shaking"])
+	for how: float in _flap.take_hits():
+		if _surfaced() and not jumping:
+			_splash(pos + Vector2(0.9 if pos.x < 0.0 else -0.9, -0.2) * 1.3 * _jump_length(), 0.15 + 0.45 * how)
+			_snd("splash_heavy" if how > 0.6 else "splash", -14.0 + 6.0 * how)
+	# A jump: the fish leaves the water; the player should ease the rod.
 	if jumping != _was_jumping:
 		_splash(pos, 0.9 if jumping else 1.2)   # it falls back harder than it leaves
 		_fx.add_ring(pos, 0.6, 2.0, 0.8)
@@ -1644,18 +1661,6 @@ func _fight_effects(delta: float) -> void:
 		_ui.distance_label.visible = false   # the wall's ruler gives the height now
 	if _hud["in_landing"]:
 		_step_lift(delta)
-		if _hud["kicking"] and not _was_kicking:
-			# Harder for a species that thrashes; a slap on the water while it hangs low.
-			var thrash := CatchModel.n(float(_fight_ctx["species"]["surface_thrash"]))
-			_rod.kick(3.0 + 3.0 * thrash)
-			Input.vibrate_handheld(int(25.0 + 25.0 * thrash))
-			if float(_hud["lift"]) < 0.2:
-				_snd("splash", -10.0)
-				var at := _water.shot.ring
-				_water.splash.burst(Vector3(at.x, 0.0, at.y), 0.15 + 0.25 * thrash)
-			else:
-				_slap(-12.0)   # clear of the water it beats against the wall
-		_was_kicking = _hud["kicking"]
 		return
 	if state == "run" and not _steer_hint_shown and float(_hud["time_s"]) > 1.0:
 		_steer_hint_shown = true
@@ -1664,13 +1669,37 @@ func _fight_effects(delta: float) -> void:
 		if state == "run":
 			_fx.add_ring(pos, 0.5, 1.6, 0.5)
 			_rod.kick(4.0)
+			# It tears away: the picture goes with it for a moment.
+			feel.tug((_end_pos / _overlay.size - feel.centre) * 2.5 * clampf(float(_hud["tension_ratio"]) * 1.5, 0.2, 1.0))
 		_last_state = state
+	# Running, the line cuts the water.
 	_splash_clock -= delta
-	if _splash_clock <= 0.0 and (state == "thrash" or (_hud["in_landing"] and state != "rest")):
-		_splash_clock = 0.45
-		_splash(pos, 0.7)
-		_snd("splash_heavy", -8.0)
-		_rod.kick(2.5 if int(_time * 7.0) % 2 == 0 else -2.5)
+	if _splash_clock <= 0.0 and state == "run" and _line_rate > 0.2:
+		_splash_clock = 0.3
+		_splash(pos, 0.12)
+
+
+const SURFACED_M := 14.0      ## nearer than this, a fish at the surface is drawn as itself and not as a shadow
+
+
+## The fish shows itself: it thrashes near the shore, or is spent and comes up
+## on its side.
+func _surfaced() -> bool:
+	return not _hud["in_landing"] and float(_hud["distance_m"]) < SURFACED_M and not _hud["diving"] and (_hud["fish_state"] == "thrash" or _hud["shaking"] or (_hud["spent"] and _hud["fish_state"] == "rest"))
+
+
+## At the surface the line holds its mouth up and towards the angler; the body
+## beats half out of the water, rolling, or lies on its side when it is spent.
+func _show_surfaced_fish() -> void:
+	var length := 1.3 * _jump_length()
+	var at := _fish_world()
+	var out := Vector3(at.x, 0.0, -at.y).normalized()
+	var wild: bool = _hud["fish_state"] == "thrash" or _hud["shaking"]
+	var along := (out.rotated(Vector3.UP, _flap.turn * 0.6) + Vector3(0.9 if at.x < 0.0 else -0.9, -0.15 if wild else -0.03, 0.0)).normalized()
+	var up := Vector3.UP.rotated(along, 0.9 * sin(_time * 5.3) if wild else 1.25)
+	var high := _water.wave_m() * (1.0 if wild else 0.7)
+	var mouth := Vector3(at.x, high + length * (0.10 + 0.12 * absf(_flap.front) if wild else 0.05), -at.y)
+	_water.fish_world.show_along(_flap.spine(mouth, along, up, length), _flap.back(along, up), length, 0.2)
 
 
 ## Where the fish is on the water: out along the line by the simulation's
@@ -1858,7 +1887,11 @@ func _step_rod_and_line(delta: float) -> void:
 	# leans in from the lower right towards the middle.
 	# On top of it the held wrist gives a little (AnglerRig.wrist_sway).
 	var sway := AnglerRig.wrist_sway(_time)
-	var butt := Vector2(size.x * 0.72, size.y * 0.88) + breath + Vector2(sway.x, sway.y)
+	var held := float(_hud.get("tension_ratio", 0.0)) * _pulse.load if phase == Phase.FIGHT and not _landing_now() else 0.0
+	var lifted := float(_hud.get("rod_up", 0.0)) if phase == Phase.FIGHT else 0.0
+	_rig.strain(delta, held, (_end_pos - _rod.points()[0]).normalized() if held > 0.0 else Vector2.ZERO, lifted)
+	var arms := (_rig.give + AnglerRig.tremor(_time, held)) * size.y / 720.0
+	var butt := Vector2(size.x * 0.72, size.y * 0.88) + breath + Vector2(sway.x, sway.y) + arms
 	var rest_tip := Vector2(size.x * (0.56 + 0.07 * (_ui.steer if phase == Phase.FIGHT and _ui.pull_pressed else 0.0)), size.y * 0.30)
 	var base := (rest_tip - butt).angle()
 	var length := butt.distance_to(rest_tip) * rod_length_factor()
@@ -1880,8 +1913,8 @@ func _step_rod_and_line(delta: float) -> void:
 	var back := 0.0
 	match phase:
 		Phase.FIGHT:
-			# A fish on is fought with the rod up, higher still on a pull.
-			back = lerpf(RodSpring.GUARD, 1.0, float(current_input()["rod"]))
+			# The stroke as the rules have it: down to the fish, and heaved up.
+			back = lerpf(RodSpring.LOWERED, RodSpring.LIFTED, lifted)
 		Phase.READY, Phase.WAIT:
 			# The rod follows the phone's tilt, so the mapping is visible at once.
 			back = 0.8 * float(_motion_state.get("pull", 0.0))
@@ -1911,7 +1944,7 @@ func _step_rod_and_line(delta: float) -> void:
 			var ratio := clampf(float(_hud.get("tension_ratio", 0.0)), 0.0, 1.3)
 			# Out of the water it hangs straight from the tip.
 			amount = ratio if _landing_now() else 0.0
-			fish_pull = 0.0 if _landing_now() else ratio
+			fish_pull = 0.0 if _landing_now() else held
 		Phase.LIFT, Phase.RESULT:
 			amount = 0.7 if _lifted() else 0.03
 		Phase.FLIGHT:
@@ -1957,7 +1990,7 @@ func _step_rod_and_line(delta: float) -> void:
 			slack = lerpf(1.006 + 0.00015 * absf(wind_accel()), 1.0, taut)
 		Phase.FIGHT:
 			taut = smoothstep(0.01, 0.12, float(_hud.get("tension_ratio", 0.0)))
-			slack = lerpf(1.015, 1.0, taut)
+			slack = lerpf(1.015, 1.0, taut) + 0.12 * clampf(float(_hud.get("loose_m", 0.0)), 0.0, 1.0)
 		Phase.FLIGHT:
 			# Line leaves the spool faster than the lure pulls it straight: a loose belly early on.
 			slack = 1.0 + 0.03 * (1.0 - clampf(_flight_s / maxf(_flight_total_s, 0.001), 0.0, 1.0))
@@ -2068,7 +2101,7 @@ func _process(delta: float) -> void:
 	_update_scene_effects()
 	_update_texts()
 	var striking: bool = phase == Phase.WAIT and _wait_state.get("phase", "") == WaitSim.PHASE_TAKE
-	_ui.refresh_instruments(delta, power_at(_charge_s) if phase == Phase.CHARGE else 0.0, striking)
+	_ui.refresh_instruments(delta, power_at(_charge_s) if phase == Phase.CHARGE else 0.0, striking, float(_hud.get("rod_up", 0.0)) if phase == Phase.FIGHT else 0.0)
 	_overlay.queue_redraw()
 
 
@@ -2671,8 +2704,12 @@ func _update_texts() -> void:
 			_ui.drag_lever.readout = "%.1f kg" % _hud["drag_set_kg"]
 
 
+const LOOSE_SAY_M := 0.25     ## line left loose before the reel is asked for
+const TOP_SAY_S := 0.7        ## the rod held at the top before it is asked down again
+
 ## The callout for the fish's move in the fight, "" when it makes none: a
 ## jump and a head shake ask for the rod eased, a dive for the rod held up.
+## Then the stroke's own: wind up loose line, and lower a rod that is up.
 static func move_hint_key(hud: Dictionary) -> String:
 	if hud.is_empty() or bool(hud["in_landing"]):
 		return ""
@@ -2682,6 +2719,10 @@ static func move_hint_key(hud: Dictionary) -> String:
 		return "FIGHT_DIVE_HINT"
 	if hud["shaking"]:
 		return "FIGHT_SHAKE_HINT"
+	if float(hud["loose_m"]) > LOOSE_SAY_M:
+		return "FIGHT_LOOSE_HINT"
+	if float(hud["top_s"]) > TOP_SAY_S and hud["fish_state"] != "run":
+		return "FIGHT_PUMP_HINT"
 	return ""
 
 

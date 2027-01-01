@@ -13,12 +13,11 @@ signal flapped               ## the kicking fish beats on the ground once
 
 const DONE_HOLD_S := 1.2   ## the last word stays this long
 const FLASH_S := 0.4
-const FLAP_S := 0.26       ## between two beats of its tail while it kicks
 const TOOL_S := 0.7        ## a hand with a tool stays at the hook this long
 
 var unhook: Unhook
 var shot: CloseShot         ## the camera, the fish and the hands; null in tests
-var thrash := 0.5
+var flap := FishFlap.new(0.3, 0.5)   ## how it fights on the cloth
 var _venomous := false
 var _toothy := false
 var _t := 0.0
@@ -28,7 +27,6 @@ var _done_t := 0.0
 var _last := ""             ## the last thing that happened
 var _tool := ""             ## the tool in the right hand
 var _tool_t := 0.0
-var _flap_t := 0.0
 var _slip_t := INF          ## seconds since a grab that slipped
 var _title: Label
 var _prompt: Label
@@ -85,7 +83,7 @@ func _init() -> void:
 ## species: the landed fish's record.
 func open(rules: Unhook, species: Dictionary, length_cm: float, title: String) -> void:
 	unhook = rules
-	thrash = CatchModel.n(float(species["surface_thrash"]))
+	flap = FishFlap.new(length_cm / 100.0, CatchModel.n(float(species["surface_thrash"])), int(length_cm * 10.0))
 	_venomous = bool(species["venomous"])
 	_toothy = float(species["teeth"]) >= 10.0
 	if shot != null:
@@ -155,6 +153,7 @@ func advance(delta: float) -> void:
 	_feedback_t -= delta
 	_tool_t -= delta
 	_slip_t += delta
+	flap.step(delta, unhook.kicking and not unhook.is_done(), true, 0.0 if unhook.stage == Unhook.STAGE_GRIP else 1.0)
 	if unhook.is_done():
 		_done_t += delta
 		if _done_t >= DONE_HOLD_S:
@@ -163,9 +162,7 @@ func advance(delta: float) -> void:
 			return
 	else:
 		unhook.step(delta)
-		_flap_t -= delta
-		if unhook.kicking and _flap_t <= 0.0:
-			_flap_t = FLAP_S
+		if not flap.take_hits().is_empty():
 			flapped.emit()
 	if _feedback_t <= 0.0 and not unhook.is_done():
 		_feedback.text = ""

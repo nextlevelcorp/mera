@@ -31,7 +31,17 @@ var flick := 0.0               ## fading: the index finger has just let the line
 var squeeze := 0.0             ## how hard the casting hand grips the rod
 var fidget := 0.0              ## an idle tap of the index finger on the rod
 var _was_flying := false
+## The arms under load (2027-01-01): where the pull has drawn the hands, in
+## pixels of a 720 px high picture. A spring: they are yanked towards the fish
+## and fight their way back.
+var give := Vector2.ZERO
+var _give_v := Vector2.ZERO
 
+const GIVE_PX := 46.0          ## drawn forward by a pull at the line's limit
+const GIVE_STIFF := 150.0
+const GIVE_DAMP := 11.0
+const HEAVE := Vector2(26.0, 30.0)   ## the hands come down to the hip as the rod is heaved up
+const TREMOR_PX := 2.2         ## tired arms shake near the limit
 ## While nothing happens the angler taps the rod with a finger now and then.
 const TAP_EVERY := 6.5
 const TAP_S := 0.45
@@ -68,6 +78,24 @@ func update(dt: float, crank_target: float, line_out: float) -> void:
 	squeeze = move_toward(squeeze, grip_squeeze(tension), dt * 5.0)
 	var calm := not charging and not flying and tension < 0.05 and absf(crank_speed) < 0.5 and cast_pose < 0.05
 	fidget = move_toward(fidget, idle_tap(time) if calm else 0.0, dt * 10.0)
+
+
+## The arms' spring for a frame. pull: the load in the hands (tension over the
+## line's strength, with the fish's beats on it); way: to the fish on the
+## picture; heave: 0..1, how far the rod is lifted.
+func strain(dt: float, pull: float, way: Vector2, heave: float) -> void:
+	var to := way * GIVE_PX * pow(clampf(pull, 0.0, 1.4), 0.7) + HEAVE * heave * clampf(pull * 3.0, 0.0, 1.0)
+	var left := minf(dt, 0.1)
+	while left > 0.0:
+		var h := minf(left, 1.0 / 120.0)
+		_give_v += ((to - give) * GIVE_STIFF - _give_v * GIVE_DAMP) * h
+		give += _give_v * h
+		left -= h
+
+
+## The shake of arms held near their limit, pixels.
+static func tremor(t: float, pull: float) -> Vector2:
+	return Vector2(sin(t * 61.0), sin(t * 73.0 + 1.0)) * TREMOR_PX * smoothstep(0.45, 1.0, pull)
 
 
 ## How hard the casting hand grips at a tension (a share of the line's

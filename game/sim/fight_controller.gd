@@ -61,6 +61,7 @@ func hud() -> Dictionary:
 		"in_landing": s["in_landing"],
 		"fish_state": s["fish_state"], "time_s": s["time_s"],
 		"outcome": s["outcome"], "cap_applied": s["cap_applied"],
+		"rod_up": s["rod_up"], "top_s": s["top_s"], "loose_m": s["loose_m"], "spent": s["spent"],
 		"side_m": s["side_m"], "heading": s["heading"], "jumping": s["jumping"], "jump_left_s": s["jump_left_s"],
 		"thrown_on_jump": s["thrown_on_jump"], "lift": s["lift"], "kicking": s["kicking"], "lift_height_m": s["lift_height_m"],
 		"diving": s["diving"], "dive_reach": s["dive_reach"], "cut_on_dive": s["cut_on_dive"],

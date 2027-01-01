@@ -94,6 +94,7 @@ const PURE := Vector3(0.28, 0.03, 0.005)
 ## straight edge beside the player does not show in the water to them: the
 ## ray would have to bounce on the ground.
 const MIRROR_LAYER := 1 << 18
+const ARMS_TO_RAD := 0.5         ## the camera turned further than this from the sea leaves the arms behind
 const MIRROR_SHARE := 0.5        ## its picture's size against the view's
 const MIRROR_YAW := 0.2          ## turned this far the view has the neighbours' rods over the water
 
@@ -539,6 +540,12 @@ func set_drop(m: float) -> void:
 		stage.position.y = Stage3D.DECK_Y + drop
 
 
+## How high the waves near the shore stand, metres (sea.gdshader, `amp`): what
+## floats among them is drawn this much higher, or they would hide it.
+func wave_m() -> float:
+	return 0.04 + 0.26 * _chop
+
+
 ## The camera away from the angler's eye (CloseShot): its place, its field of
 ## view as a share of FOV, how far the picture's middle has moved from the
 ## horizon to the lens (0..1), and how far the standing place is lifted. The
@@ -549,7 +556,8 @@ func set_shot(xf: Transform3D, zoom: float, centred: float, raise: float) -> voi
 	_shot_centred = centred
 	_apply_lens()
 	rig3d.transform = Transform3D(xf.basis.inverse() * Basis(Vector3.UP, view_yaw), Vector3.ZERO)
-	rig3d.visible = centred < 0.5
+	# Turned down to a fish on the sand, the picture would show where the arms end.
+	rig3d.visible = centred < 0.5 and xf.basis.z.angle_to(Basis(Vector3.UP, view_yaw).z) < ARMS_TO_RAD
 	if stage != null:
 		stage.position.y = Stage3D.DECK_Y + drop + raise
 	# Up close the sun's shadows need the whole of their map near the camera.

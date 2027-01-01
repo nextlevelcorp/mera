@@ -22,6 +22,12 @@ extends RefCounted
 ## through (more on rough ground, less with an abrasion-proof leader). A fish
 ## with a high head_shake shakes its head when it stops running; a hard rod
 ## during the shake can throw the hook, like a jump.
+##
+## Changed 2027-01-01 (owner: the rod and the strain must be felt): the rod is
+## pumped. A pull lifts it and brings the fish by one stroke (PUMP_M), slower
+## the harder the fish pulls; at the top the arms can lift no further. Let go
+## and it comes down again, to be wound up on the way: lowered with the reel
+## still, it leaves loose line, and a loose line neither tires nor holds a fish.
 
 const TICK_HZ := 30
 const DT := 1.0 / TICK_HZ
@@ -65,6 +71,9 @@ var outcome := OUTCOME_NONE
 var cap_applied := false
 var side_m := 0.0          ## sideways from the line of the cast, + is right
 var heading := 1.0         ## -1 or 1: which way the fish runs sideways
+var rod_up := 0.0          ## how high the rod is lifted, 0..1 of a stroke
+var top_s := 0.0           ## how long it has been held at the top, where it brings nothing more
+var loose_m := 0.0         ## line left loose by a rod lowered with the reel still
 var jumping := false
 var jump_left_s := 0.0
 var thrown_on_jump := false
@@ -161,9 +170,12 @@ func step(input: Dictionary) -> Dictionary:
 	if shaking:
 		# Each shake of the head is a thump on the line.
 		fish_pull *= 1.0 + float(_k["SHAKE_PULL"]) * absf(sin(TAU * float(_k["SHAKE_HZ"]) * shake_left_s))
+	# Loose line carries nothing until the fish or the reel has taken it up.
+	var tight := 1.0 - clampf(loose_m / float(_k["LOOSE_FULL_M"]), 0.0, 1.0)
+	fish_pull *= tight
 
 	# Tension: fish and angler pull against each other, the drag is the limit.
-	var angler_pull := angler_pull_max * (0.5 * reel + 0.5 * rod)
+	var angler_pull := angler_pull_max * (0.5 * reel + 0.5 * rod) * tight
 	var demand := fish_pull + angler_pull
 	var slipping := demand > drag
 	tension = minf(demand, drag)
@@ -246,13 +258,13 @@ func step(input: Dictionary) -> Dictionary:
 	# 2027-01-01 it did, and the Pull pad lost every fish on the preset drag.
 	if fish_pull > drag:
 		distance_m += run_speed * effort * sqrt(energy_share) * (demand - drag) / demand * DT
-	elif (reel > 0.0 or rod > 0.0) and drag > 0.0:
-		# Line comes in whenever the drag holds; the harder the fish pulls
-		# against the drag setting, the slower it comes. Lifting the rod
-		# (pumping) brings the fish in too, at LIFT_M_PER_S (owner feedback
-		# 2026-11-15: pulling felt useless); it only works while the drag holds.
-		var held := 1.0 - fish_pull / drag
-		distance_m -= (reel * retrieve_m_per_s + rod * float(_k["LIFT_M_PER_S"])) * held * minf(drag / demand, 1.0) * DT
+	# Line comes in whenever the drag holds; the harder the fish pulls against
+	# the drag setting, the slower it comes.
+	var held := (1.0 - fish_pull / drag) * minf(drag / maxf(demand, 0.001), 1.0) if fish_pull < drag else 0.0
+	distance_m -= reel * tight * retrieve_m_per_s * held * DT
+	_pump(reel, rod, held)
+	if loose_m > 0.0:
+		loose_m = maxf(loose_m - (reel * float(_k["LOOSE_REEL_M_PER_S"]) + (run_speed * effort if fish_state == FishState.RUN else 0.0)) * DT, 0.0)
 	distance_m = maxf(distance_m, 0.0)
 
 	# Tiring.
@@ -277,12 +289,27 @@ func step(input: Dictionary) -> Dictionary:
 	return snapshot()
 
 
+## One tick of the rod's stroke. held: how much of an effort brings line in.
+func _pump(reel: float, rod: float, held: float) -> void:
+	var was := rod_up
+	top_s = top_s + DT if rod_up >= 0.99 and rod >= 0.99 else 0.0
+	if rod > rod_up:
+		rod_up = minf(rod_up + (0.35 + 0.65 * held) * DT / float(_k["PUMP_UP_S"]), rod)
+		distance_m -= (rod_up - was) * float(_k["PUMP_M"]) * held
+	else:
+		rod_up = maxf(rod_up - DT / float(_k["PUMP_DOWN_S"]), rod)
+		# Wound up on the way down, the line stays tight.
+		if reel < 0.2:
+			loose_m += (was - rod_up) * float(_k["PUMP_M"])
+
+
 func snapshot() -> Dictionary:
 	return {
 		"time_s": time_s, "tension_kg": tension, "line_strength_kg": b_eff,
 		"energy_share": energy / e0, "distance_m": distance_m,
 		"fish_state": _state_name(), "in_landing": in_landing,
 		"strain_s": strain_s, "outcome": outcome, "cap_applied": cap_applied,
+		"rod_up": rod_up, "top_s": top_s, "loose_m": loose_m, "spent": energy <= float(_k["SPENT_ENERGY"]) * e0,
 		"side_m": side_m, "heading": heading, "jumping": jumping, "jump_left_s": jump_left_s,
 		"thrown_on_jump": thrown_on_jump, "lift": lift, "kicking": kicking,
 		"lift_height_m": lift_height_m,

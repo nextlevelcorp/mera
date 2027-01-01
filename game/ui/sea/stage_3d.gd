@@ -77,6 +77,7 @@ var _figures: Array[int] = []   # which of FIGURES each neighbour wears
 var _rods: Array = []          # per person: the blank's BLANK pieces, the handle and the reel (MeshInstance3D)
 var _tips: Array[Vector3] = [] # local tip of each rod
 var _catches: Array[Fish3D] = []   # the fish each neighbour lifts
+var _flaps: Array[FishFlap] = []   # and how it thrashes
 var _lamp_mat: StandardMaterial3D
 var _lights: Array[OmniLight3D] = []
 var _steel: StandardMaterial3D
@@ -364,19 +365,19 @@ func _pose_catch(i: int, p: Dictionary, time: float) -> void:
 		fish.set_meta("mouth", mouth)
 		return
 	# It comes in bouts: thrashing, then hanging still for a moment.
-	var bout := smoothstep(-0.3, 0.5, sin(time * 4.3 + i * 1.7))
+	var flap := _flaps[i]
+	flap.step(clampf(time - float(fish.get_meta("at", time)), 0.0, 0.1), sin(time * 4.3 + i * 1.7) > 0.0, false, 0.0 if lifting else 0.5)
+	fish.set_meta("at", time)
 	if lifting:
 		var u := smoothstep(0.0, NeighborAnglers.LIFT_S, float(p["t"]))
 		mouth = water.lerp(_tips[i] + Vector3(0.0, -1.3, 0.0), minf(u * 1.6, 1.0)).lerp(mouth, smoothstep(0.55, 1.0, u))
-		mouth += Vector3(sin(time * 5.2 + i), 0.15 * bout * sin(time * 21.0), 0.4 * sin(time * 3.9)) * 0.22 * sin(u * PI)   # swinging
+		mouth += Vector3(sin(time * 5.2 + i), 2.0 * flap.hop, 0.4 * sin(time * 3.9)) * 0.22 * sin(u * PI)   # swinging
 	else:
-		mouth += Vector3(sin(time * 24.0), cos(time * 19.0), 0.0) * 0.012 * bout
-	# It hangs by the mouth and beats its tail, less in the hand.
-	var beat := sin(time * 23.0 + i * 2.1) * bout * (0.55 if lifting else 0.32)
-	for k in 6:
-		var s := k / 5.0
-		spine.append(mouth + Vector3(beat * s * s, -s, 0.0) * long)
-	fish.show_along(spine, Vector3(0.0, 0.0, 1.0), long, 0.25)
+		mouth += Vector3(0.02 * flap.front, flap.hop, 0.0)
+	# It hangs by the mouth and throws itself about, less in the hand (FishFlap).
+	var down := Vector3.DOWN.rotated(Vector3.BACK, 0.3 * flap.front)
+	var back := Vector3.BACK.rotated(Vector3.UP, flap.turn)
+	fish.show_along(flap.spine(mouth, down, back, long), flap.back(down, back), long, 0.25)
 	fish.set_meta("mouth", mouth)
 
 
@@ -515,6 +516,7 @@ func _build_person(i: int) -> void:
 	fish.layers |= WaterView.MIRROR_LAYER
 	person.add_child(fish)
 	_catches.append(fish)
+	_flaps.append(FishFlap.new(0.3, 0.6, _flaps.size() + 1))
 	if rail_h <= 0.0:
 		# The rod holder beside the feet, where the rod stands at rest.
 		var tube := CylinderMesh.new()

@@ -65,7 +65,7 @@ func test_the_instruments_follow_the_thumbs() -> void:
 	ui.reel_pad.size = Vector2(260, 300)
 	scr.set_fight_input(true, 0.0, true, 0.8)
 	ui.steer = 1.0
-	ui.refresh_instruments(0.1, 0.6, true)
+	ui.refresh_instruments(0.1, 0.6, true, 0.0)
 	assert_eq(ui.cast_dial.value, 0.6, "the dial shows the power")
 	assert_true(ui.cast_dial.alert, "and turns to strike on a take")
 	assert_eq(ui.reel_gauge.value, 1.0, "a thumb at the top reels fastest")
@@ -74,7 +74,7 @@ func test_the_instruments_follow_the_thumbs() -> void:
 	assert_eq(ui.pull_well.steer, 1.0, "the well leans with the thumb")
 	scr.set_fight_input(false, 0.0, false, 0.8)
 	var spin := ui.reel_gauge.spin
-	ui.refresh_instruments(0.1, 0.0, false)
+	ui.refresh_instruments(0.1, 0.0, false, 0.0)
 	assert_eq(ui.reel_gauge.spin, spin, "with no thumb the crank stops")
 	assert_eq(ui.pull_well.steer, 0.0, "and the well is centred")
 	scr.free()
