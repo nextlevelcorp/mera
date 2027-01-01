@@ -9,6 +9,7 @@
   - The line about a neighbour's fish also names what to put on for it.
   - The sea reaches further round behind the angler, so that no empty wedge shows at the end of a look.
   - Far hills end in a slope instead of an upright wall, which showed at Sesimbra once the head could turn.
+  - No dark dashes on the horizon while the camera flies in.
   - Debug menu: "Neighbour hooks a big fish".
 - Advice that does not contradict itself, and neighbours who fish (2026-12-31, the owner: "it says turn the reel for the depth, then it says stop, and the lure comes up again"; "the others should catch fish too, they do not move").
   - A diving lure (minnow, popper) swims only while the reel turns. The card beside the water told the player to wait once it was deep enough, so it floated up and the card asked to turn again: a player who obeyed heard 607 changes of mind in one 61 s cast. Now it says to turn, then "right depth, keep turning just like this", and it judges the depth the lure is heading for, not the one it passes.
