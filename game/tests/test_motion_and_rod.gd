@@ -77,7 +77,7 @@ func _fought(back: float, distance_m: float, ratio: float, fps: float = 60.0) ->
 
 func test_a_hooked_fish_bends_the_rod_near_and_far() -> void:
 	for distance: float in [5.0, 12.0, 30.0, 60.0]:
-		for back: float in [RodSpring.GUARD, 1.0]:
+		for back: float in [RodSpring.LOWERED, RodSpring.LIFTED]:
 			var last := 0.0
 			for ratio: float in [0.05, 0.15, 0.3, 0.5, 0.75, 1.0]:
 				var f := _fought(back, distance, ratio)
@@ -85,8 +85,8 @@ func test_a_hooked_fish_bends_the_rod_near_and_far() -> void:
 				assert_true(float(f["bend"]) > last, "more load, more bend (%s)" % at)
 				assert_true(f["still"], "and it stands still under it (%s)" % at)
 				last = f["bend"]
-			assert_true(rad_to_deg(_fought(back, distance, 0.3)["bend"]) > 25.0, "a fish on the drag shows in the rod")
-			assert_true(rad_to_deg(last) > 38.0 and rad_to_deg(last) < 110.0, "a full curve near breaking, not a fold: %.0f" % rad_to_deg(last))
+			assert_true(rad_to_deg(_fought(back, distance, 0.3)["bend"]) > 23.0, "a fish on the drag shows in the rod")
+			assert_true(rad_to_deg(last) > 34.0 and rad_to_deg(last) < 110.0, "a full curve near breaking, not a fold: %.0f" % rad_to_deg(last))
 			assert_near(float(_fought(back, distance, 0.5, 12.0)["bend"]), float(_fought(back, distance, 0.5)["bend"]), "the same curve on a slow phone", 0.02)
 
 

@@ -528,7 +528,7 @@ func _skin(control: Control, instrument_kind: Instrument.Kind, caption: String) 
 
 
 ## Feeds the instruments from the screen's state each frame.
-func refresh_instruments(delta: float, power: float, striking: bool) -> void:
+func refresh_instruments(delta: float, power: float, striking: bool, rod_up: float) -> void:
 	cast_dial.caption = main_button.text
 	cast_dial.value = power
 	cast_dial.alert = striking
@@ -540,6 +540,7 @@ func refresh_instruments(delta: float, power: float, striking: bool) -> void:
 	reel_gauge.spin = fmod(reel_gauge.spin + delta * speed * 12.0, TAU)
 	drag_lever.value = drag_ratio
 	pull_well.pressed = pull_pressed
+	pull_well.lifted = rod_up
 	pull_well.steer = steer if pull_pressed else 0.0
 	for inst: Instrument in [cast_dial, reel_gauge, drag_lever, pull_well]:
 		if inst.is_visible_in_tree():

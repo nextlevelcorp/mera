@@ -173,24 +173,24 @@ func _pose_net(v: LandingView) -> void:
 	_net.transform = Transform3D(Basis(Quaternion(Vector3.UP, up.lerp(Vector3.UP, 0.6).normalized())).scaled(Vector3.ONE * _length), at)
 
 
-## Hung from the line, turning on it, kicking an S down its body.
+## Hung from the line, turning on it, thrown about by its own flips (FishFlap).
 func _pose_hanging(v: LandingView, stage: Stage3D, edge: float) -> void:
 	var dist := clampf(_length / (WaterView.FOV * ZOOM * 0.50), 0.5, 2.3)
 	var top := v.height_m + 0.35
 	var y := lerpf(_length * 0.72, maxf(top, _length + 0.4), v.lift)
 	var foot := stage.foot if stage != null else Vector2(0.05, 0.35)
 	var z := -(edge + foot.y + dist)
-	mouth = Vector3(foot.x + sin(v.swing) * 0.30, y + 0.02 * sin(v.clock() * 2.1), z)
-	var tilt := v.swing * 0.55
-	var spin := 0.3 + 0.45 * sin(v.clock() * 0.9) + v.swing * 0.8
+	mouth = Vector3(foot.x + sin(v.swing) * 0.30, y + 0.02 * sin(v.clock() * 2.1) + clampf(v.flap.hop, -0.1, 0.1) * _length * 3.0, z)
+	# A flip throws the whole body to the side about the mouth, not only the tail.
+	var tilt := v.swing * 0.55 - 0.3 * v.flap.front
+	var spin := 0.3 + 0.35 * sin(v.clock() * 0.9) + v.swing * 0.8 + v.flap.turn
 	if v.end() == "fall":
 		var t := v.end_t()
 		mouth.y -= 4.9 * t * t
 		tilt += t * 4.0
 	var down := Vector3(sin(tilt), -cos(tilt), 0.0)
 	var back := Vector3(-cos(spin), 0.0, sin(spin))
-	var bend := ((0.30 + 0.45 * v.thrash) if v.kicking else 0.07) * sin(v.clock() * (13.0 if v.kicking else 2.6))
-	_show(down, back, bend, v.kicking, 0.28 + (0.18 * absf(sin(v.clock() * 9.0)) if v.kicking else 0.0))
+	_show(down, back, v.flap, 0.28 + 0.2 * absf(v.flap.front))
 	if v.end() == "fall" and mouth.y < -0.05:
 		fish.hide_fish()
 	pull = Vector3(-v.swing * 0.25, 1.0, 0.12).normalized()
@@ -213,12 +213,12 @@ func _pose_on_sand(v: LandingView, beach: Beach3D) -> void:
 		var p := Vector3(0.0, -slope * at, at)
 		return beach.transform * p if beach != null else Vector3(p.x, 0.6 + p.y, -p.z)
 	var wide := _length * _half_width(0.3)
-	mouth = ground.call(out) + Vector3(sin(v.clock() * 0.8) * 0.05, wide * 1.05, 0.0)
+	mouth = ground.call(out) + Vector3(sin(v.clock() * 0.8) * 0.05, wide * 1.05 + v.flap.hop, 0.0)
 	var away := ((ground.call(out + 1.0) as Vector3) - (ground.call(out) as Vector3)).normalized()
-	var yaw := 0.25 * sin(v.clock() * 1.3) + (0.35 * sin(v.clock() * 9.0) if v.kicking else 0.0)
+	# The line holds its mouth towards the angler, so it only slews so far.
+	var yaw := 0.12 * sin(v.clock() * 1.3) + clampf(v.flap.turn, -0.9, 0.9)
 	away = away.rotated(Vector3.UP, yaw)
-	var bend := absf((0.32 + 0.45 * v.thrash) * sin(v.clock() * 11.0)) if v.kicking else 0.03
-	_show(away, Vector3(-1.0, -0.35, 0.0).rotated(Vector3.UP, yaw), bend, v.kicking, 0.3)
+	_show(away, Vector3(-1.0, -0.35, 0.0).rotated(Vector3.UP, yaw), v.flap, 0.3, true)
 	pull = Vector3(0.05, 0.35, 1.0).normalized()
 	ring = Vector4.ZERO
 	_raise = 0.0
@@ -243,7 +243,7 @@ func _pose_over(v: LandingView) -> void:
 	var past := smoothstep(0.0, 0.75, o)
 	mouth = Vector3(lerpf(from.x, lying.x, past), lerpf(from.y, lying.y, smoothstep(0.45, 1.0, o)) + (0.55 if v.beach else 0.3) * sin(PI * o), lerpf(from.z, lying.z, past))
 	var along := leaving.slerp(Vector3.LEFT, turn)
-	_show(along, Vector3(-1.0, 0.0, 0.3).lerp(Vector3.FORWARD, turn), 0.3 * sin(v.clock() * 12.0) * (1.0 - o), true, 0.3)
+	_show(along, Vector3(-1.0, 0.0, 0.3).lerp(Vector3.FORWARD, turn), v.flap, 0.3, turn > 0.5)
 	centre = mouth.lerp(tail, 0.45)
 	var to := _kneeling(rest)
 	var off := _over_from.origin.lerp(to.origin - (lying + Vector3.LEFT * _length * 0.45), turn)
@@ -292,13 +292,9 @@ func pose_unhook(v: UnhookView, delta: float) -> void:
 	_cam = _kneeling(rest)
 	_cloth.transform = Transform3D(ground.basis * Basis(Vector3.UP, 0.10) * Basis.from_scale(Vector3(_length * 1.55, 1.0, _length * 0.85)), rest + Vector3(-_length * 0.1, 0.004, 0.0))
 	# The fish on its side, head to the right; loose, it hops as it kicks.
-	var hard := (0.35 + 0.5 * v.thrash) * (0.35 if held else 1.0)
-	var beat := sin(v.clock() * 14.0)
-	var hop := absf(beat) * 0.028 * hard if kick and not held else 0.0
-	mouth = rest + _lying() + Vector3(0.0, hop, 0.0)
-	var slew := 0.10 * beat * hard if kick else 0.0
-	_show(Vector3.LEFT.rotated(Vector3.UP, slew), Vector3.FORWARD, absf(beat) * hard * 0.75 if kick else 0.015 + 0.012 * sin(v.clock() * 2.2), kick,
-			0.24 + 0.10 * sin(v.clock() * 3.1) + (0.30 if rules.site != "lip" else 0.0))
+	mouth = rest + _lying() + Vector3(0.0, minf(v.flap.hop, 0.09), 0.0)
+	_show(Vector3.LEFT.rotated(Vector3.UP, clampf(v.flap.turn, -0.5, 0.5) * (1.0 - _grip)), Vector3.FORWARD, v.flap,
+			0.24 + 0.10 * sin(v.clock() * 3.1) + (0.30 if rules.site != "lip" else 0.0), true)
 	_pose_hook(v)
 	_pose_grip(v, kick)
 	_pose_tool(v, delta)
@@ -391,17 +387,19 @@ func _pose_tool(v: UnhookView, delta: float) -> void:
 
 # ---------------------------------------------------------------------- pieces
 
-## The fish from `mouth` along a direction, bent sideways like a kick.
-func _show(along: Vector3, back: Vector3, bend: float, kicking: bool, gape: float) -> void:
-	var up := back.slide(along).normalized()
-	var side := along.cross(up)
-	var pts := PackedVector3Array()
-	for i in 13:
-		var u := float(i) / 12.0
-		var off := bend * (u * u - (0.55 * sin(PI * u) * (1.0 - u) if kicking else 0.0)) * _length * 0.42
-		pts.append(mouth + along * u * _length * (1.0 - 0.10 * absf(bend) * u) + side * off)
-	tail = pts[12]
-	fish.show_along(pts, up, _length, gape)
+## The fish from `mouth` along a direction, as its thrashing bends it. On the
+## ground nothing of it goes under: what bends down pushes the rest up.
+func _show(along: Vector3, back: Vector3, flap: FishFlap, gape: float, grounded := false) -> void:
+	var pts := flap.spine(mouth, along, back, _length)
+	if grounded:
+		var sunk := 0.0
+		for i in pts.size():
+			sunk = maxf(sunk, (mouth.y - flap.hop + along.y * i / float(pts.size() - 1) * _length) - pts[i].y)
+		for i in pts.size():
+			pts[i].y += sunk
+		mouth = pts[0]
+	tail = pts[-1]
+	fish.show_along(pts, flap.back(along, back), _length, gape)
 
 
 func _half_width(u: float) -> float:

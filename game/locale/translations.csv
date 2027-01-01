@@ -163,6 +163,8 @@ FEEL_STRIKE_BARELY,Only just!,Kıl payı!,¡Por los pelos!,Por um triz!
 LAND_REEL,Calm: reel it up,Sakin: yukarı sar,Tranquilo: súbelo,Calmo: recolhe-o
 LAND_WAIT,Kicking: wait!,Çırpınıyor: bekle!,Colea: ¡espera!,A debater-se: espera!
 WHY_OUT_JUMP,The fish jumped and threw the hook while the rod was pulled hard (hook hold %.0f%%). Ease the rod when it jumps and keep reeling.,"Balık sıçradı ve kamış sert çekilirken kancayı attı (kanca tutma %.0f%%). Sıçrayınca kamışı gevşet, sarmaya devam et.",El pez saltó y soltó el anzuelo con la caña tirando fuerte (sujeción %.0f%%). Afloja la caña cuando salte y sigue recogiendo.,O peixe saltou e soltou o anzol enquanto a cana puxava com força (fixação do anzol %.0f%%). Alivia a cana quando ele salta e continua a recolher.
+FIGHT_PUMP_HINT,"The rod is up: let go, and wind as it comes down","Kamış yukarıda: bırak, inerken sar","La caña está arriba: suelta y recoge mientras baja","A cana está em cima: larga e enrola enquanto desce"
+FIGHT_LOOSE_HINT,The line is loose: wind it up!,Misina boşaldı: sar!,El sedal está flojo: ¡recoge!,A linha está frouxa: enrola!
 FIGHT_DIVE_HINT,It dives for the bottom! Hold Pull to turn it,Dibe dalıyor! Çevirmek için Çek'i basılı tut,¡Se va al fondo! Mantén Tirar para girarlo,Mergulha para o fundo! Mantém Puxar para o virar
 FIGHT_SHAKE_HINT,"Head shakes! Ease the rod, keep reeling","Kafa sallıyor! Kamışı gevşet, sarmaya devam et","¡Sacude la cabeza! Afloja la caña, sigue recogiendo","Abana a cabeça! Alivia a cana, continua a recolher"
 FIGHT_DIVE_CUT,Into the cover: the line chafed through,Siperine girdi: misina sürtünüp koptu,Se metió en su refugio: el sedal se rozó y rompió,Meteu-se no abrigo: a linha roçou e partiu

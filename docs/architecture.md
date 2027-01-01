@@ -249,6 +249,8 @@ Why view and settings (2026-11-15): `game/sim/why_report.gd` turns `CatchModel.r
 
 Cast and rig (2026-11-15): `game/ui/fx/cast_motion.gd` (rod swing spring, line pay-out, thumb aim mapping) and `game/ui/fx/angler_rig.gd` (rod, reel and hands drawing, reel inertia) are visual only; the distance still comes from `CatchModel.cast`. `DeviceMotion` asks iPhone Safari for motion permission from a JavaScript touch listener.
 
+The fish's own motion (2027-01-01): `game/ui/fx/fish_flap.gd` is the body out of the water (`spine` and `back` for `Fish3D.show_along`), owned by `LandingView`, `UnhookView`, `Stage3D` (one for each neighbour) and the fishing screen (jumps and the surface); `game/ui/fx/line_pulse.gd` is the load as the hands feel it. Both are seeded and decide no rule; the stroke of the rod is a rule and lives in `FightSim` (`rod_up`, `loose_m`, `top_s`).
+
 View physics and motion input (2026-11-14): `game/ui/fx/rod_spring.gd` (rod), `game/ui/fx/verlet_rope.gd` (line), `game/sim/motion_gesture.gd` (pure gesture rules, unit-tested), `game/ui/device_motion.gd` (sensor bridge; web via JavaScriptBridge, native via Input). Rod and line are visual only; the catch outcome still comes from `WaitSim` and `FightSim`, which receive the motion as ordinary input (`strike`, `rod`, `jig`).
 
 Retrieve control and conditions (2026-11-15): `WaitSim` has a controlled mode (input `reel` 0..1) in which reel effort sets the retrieve speed and the live lure depth (`depth_m`) that feed the catch model; without `reel` it keeps the constant retrieve. `FightSim` gains line from rod pull or reel while the drag holds. `game/sim/session_conditions.gd` (pure) derives slot, month and a seeded wind from the phone's clock; the screen uses it only when a save path is set.
