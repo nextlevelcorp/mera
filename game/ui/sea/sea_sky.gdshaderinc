@@ -12,6 +12,7 @@ uniform float light = 1.0;
 // 0..1: lights of the far shore at dusk and night (generic, not a mapped skyline).
 uniform float city_lights = 0.0;
 uniform float city_glow = 0.035;    // the towns' warm light in the air along the horizon
+uniform float shaft_power = 0.4;   // the beams of light a low sun throws through cloud
 uniform sampler2D cloud_tex : filter_linear_mipmap, repeat_enable;
 // The place's own skyline (Horizon, game/data/map/horizons.json): by bearing
 // round the texture, R the land's top in units of HORIZON_MAX rad, G how much
@@ -74,6 +75,15 @@ vec3 far_shore(vec3 d) {
 	return vec3(land, lights, haze);
 }
 
+// The top of the land in direction d by bearing, for its dark mirror image.
+float land_top(vec3 d) {
+	float az = atan(d.x, -d.z);
+	if (horizon_on > 0.5) {
+		return texture(horizon_tex, vec2(fract((horizon_bearing + az) / 6.2831853), 0.5)).r * HORIZON_MAX * HORIZON_LIFT;
+	}
+	return 0.019;
+}
+
 // The far shore's brighter lamps by bearing alone, for their columns on the
 // water: x the light, y how far down the water it reaches (0..1). The same
 // cells as in far_shore, so a column stands under its lamp.
@@ -102,6 +112,16 @@ vec2 shore_columns(float az) {
 	return vec2(sum.x * town, sum.x > 0.0 ? sum.y / sum.x : 0.0);
 }
 
+// The sky right at the horizon in direction d: sky_radiance_k without its
+// clouds and shore, for the air over far water.
+vec3 sky_haze(vec3 d) {
+	float s = max(dot(d, normalize(sun_dir)), 0.0);
+	vec3 c = mix(sky_horizon, sky_top, pow(clamp(d.y, 0.0, 1.0), 0.45));
+	c += sky_horizon * sun_color * pow(s, 6.0) * 0.35;
+	c += sun_color * sun_power * pow(s, 16.0) * 0.22;
+	return c + vec3(1.0, 0.62, 0.32) * city_lights * city_glow;
+}
+
 // Linear-light HDR colour of the sky in direction d (normalised); land_k
 // scales the far shore and its lamps (0: the open sky behind it).
 vec3 sky_radiance_k(vec3 d, float land_k) {
@@ -119,8 +139,17 @@ vec3 sky_radiance_k(vec3 d, float land_k) {
 	// Sun disc, halo and wide glow (above 1 so the glow pass blooms it).
 	float disc = smoothstep(0.99955, 0.99975, s);
 	c += sun_color * sun_power * (disc * 14.0 + pow(s, 400.0) * 1.6 + pow(s, 16.0) * 0.22) * (1.0 - 0.85 * cloud);
+	// Light standing in the hazy air (crepuscular rays): beams that fan out
+	// from a low sun, as many as there is cloud to cut them.
+	float low = sun_power * (1.0 - smoothstep(0.15, 0.6, sun.y));
+	if (land_k > 0.0 && low > 0.05 && s > 0.5) {
+		vec3 sx = normalize(cross(sun, vec3(0.0, 1.0, 0.0)));
+		vec2 q = vec2(dot(d, sx), dot(d, cross(sx, sun)));
+		float beam = textureLod(cloud_tex, vec2(atan(q.y, q.x) * 0.3183, 0.37 + length(q) * 0.06), 1.5).r;
+		c += sun_color * smoothstep(0.44, 0.66, beam) * pow(s, 7.0) * low * (0.12 + 0.5 * cloud_cover) * shaft_power;
+	}
 	// The far shore, hazed by the air between, and its lights.
-	vec3 shore = far_shore(d);
+	vec3 shore = land_k > 0.0 ? far_shore(d) : vec3(0.0);
 	// Land: a cool silhouette, hazier towards its foot and the further it is.
 	vec3 land_col = mix(mix(sky_top, sky_horizon, 0.55) * 0.42, sky_horizon * 0.7, smoothstep(0.012, 0.0, d.y) * 0.6);
 	land_col = mix(land_col, sky_horizon * 0.85, smoothstep(0.05, 0.6, shore.z) * 0.6);

@@ -180,6 +180,7 @@ DBG_STAGE_DATA,from data,veriden,de los datos,dos dados
 DBG_STAGE_BRIDGE,bridge,köprü,puente,ponte
 DBG_STAGE_QUAY,quay,rıhtım,muelle,cais
 DBG_SHADOWS,Shadows,Gölgeler,Sombras,Sombras
+DBG_MIRRORS,Water mirror,Su yansıması,Espejo del agua,Espelho da água
 DBG_GLOW,Glow,Parlama,Resplandor,Brilho
 DBG_LAMPS,Lamp lights,Lamba ışıkları,Luces de farolas,Luzes dos candeeiros
 DBG_FOOD,Fish under water,Su altındaki balıklar,Peces bajo el agua,Peixes debaixo de água

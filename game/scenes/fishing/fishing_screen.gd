@@ -436,6 +436,7 @@ func apply_conditions() -> void:
 	if _water:
 		_water.set_drop(float(_ctx["position"].get("drop_m", 0.0)))
 		_water.sea_look = String(_ctx["spot"].get("sea_look", ""))
+		_water.set_water(_ctx["position"]["depth_profile"], float(_env["clarity_eff"]))
 		if _sound:
 			_sound.set_conditions(float(conditions["wind_ms"]), float(_env["chop"]), String(conditions.get("weather", "clear")))
 			_sound.set_shore(conditions, stage_kind())

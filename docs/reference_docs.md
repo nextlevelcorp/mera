@@ -143,6 +143,17 @@ ambientCG: its API answers (200) from the build environment but its files redire
 ## 3D sea textures (2026-11-15)
 No image, model or HDRI asset is used yet: the ripple normal map, the cloud and noise map and the sea mesh are generated in code (`game/ui/sea/sea_maps.gd`, Godot's `FastNoiseLite`, MIT as part of the engine). The owner approved CC0 assets for the later 3D steps (2026-11-15); each one gets a row here when it is committed.
 
+## The water's picture and optics (2027-01-01)
+`game/assets/water/waves.webp` is our own work, made by `tools/water/bake_water.py` from seeded noise and wave sums; no outside material, no licence. The optics are written from published formulas, with no code copied:
+
+| What | Source | Used as |
+|---|---|---|
+| Light fades by 1.7 over the depth a white disc is last seen at | Poole & Atkins (1929), Journal of the Marine Biological Association 16: 297-324 | `CLEAR_K`; the constant only. The place's clarity scale (1 to 20) is read as metres: design fill |
+| Roughness of the sea by wind, as the variance of its slopes | Cox & Munk (1954), Journal of the Optical Society of America 44: 838-850 | The idea behind the glitter's width |
+| Mean Fresnel reflection of a rough sea from the slope variance | Bruneton, Neyret & Holzschuch (2010), Computer Graphics Forum 29(2): 487-496 | The approximation in `sea.gdshader` |
+
+The colours of water and bed, the foam and the strength of the light beams are design fill.
+
 ## Fight screen demo data (2026-11-13)
 `game/data/demo/` holds invented species, spot, angler and tackle records copied from the test fixtures; every record is `design_fill: true` and names use `DEMO_` keys. No external source, no licence to record. Replace with sourced records before 0.1.
 

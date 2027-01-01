@@ -19,6 +19,12 @@ var marks := Control.new()
 var _edge := ColorRect.new()   ## the coral edge of a line near its limit
 var _aim_at := Vector2.INF     ## where the target ring's tag goes this frame
 var _aim_m := 0.0
+## Motion blur of what moves fast across the view, one object at a time: the
+## rod and the flying bait leave the trace an open shutter would.
+const SHUTTER_S := 1.0 / 30.0
+const SMEAR_PX := Vector2(5.0, 60.0)   ## a move of the tip that shows first, and at full strength
+var _rod_was := PackedVector2Array()
+var _bait_was := Vector2.INF
 
 
 func _init(screen: FishingScreen) -> void:
@@ -53,6 +59,7 @@ func _draw() -> void:
 			scr._water.rig3d.pose(scr._rig, scr._rod.points(), size)
 		return
 	draw_set_transform_matrix(scr.feel.transform(size))   # the camera's crop
+	_draw_smear(get_process_delta_time())   # first: what draws the tackle resets the crop
 	match scr.phase:
 		FishingScreen.Phase.READY, FishingScreen.Phase.CHARGE:
 			_draw_line(false)
@@ -83,6 +90,32 @@ func _draw() -> void:
 	if scr._water.stage != null:
 		_draw_stage(size)
 	scr._water.rig3d.pose(scr._rig, scr._rod.points(), size)
+
+
+## The rod's trace since the last picture, or as much of it as the shutter
+## sees, and the flying bait's: clear where they were, faint where they are.
+func _draw_smear(dt: float) -> void:
+	var rod := scr._rod.points()
+	var share := clampf(SHUTTER_S / maxf(dt, 0.001), 0.0, 1.0)
+	if _rod_was.size() == rod.size() and not rod.is_empty():
+		var tip := rod.size() - 1
+		var strong := smear_at(rod[tip].distance_to(_rod_was[tip]))
+		for i in tip if strong > 0.0 else 0:
+			var back: Array[Vector2] = [rod[i].lerp(_rod_was[i], share), rod[i + 1].lerp(_rod_was[i + 1], share)]
+			var near := Color(0.10, 0.11, 0.13, 0.35 * strong)
+			if absf((rod[i + 1] - rod[i]).cross(back[1] - rod[i])) > 1.0:   # a quad with no area cannot be drawn
+				draw_primitive(PackedVector2Array([rod[i], rod[i + 1], back[1], back[0]]), PackedColorArray([near, near, Color(near, 0.0), Color(near, 0.0)]), PackedVector2Array())
+	_rod_was = rod.duplicate()
+	var flies := scr.phase == FishingScreen.Phase.FLIGHT
+	if flies and _bait_was.is_finite():
+		var moved := scr._end_pos.distance_to(_bait_was)
+		if smear_at(moved) > 0.0:
+			draw_polyline_colors(PackedVector2Array([scr._end_pos.lerp(_bait_was, share), scr._end_pos]), PackedColorArray([Color(1, 1, 1, 0.0), Color(1, 1, 1, 0.6 * smear_at(moved))]), 4.0, true)
+	_bait_was = scr._end_pos if flies else Vector2.INF
+
+
+static func smear_at(moved_px: float) -> float:
+	return smoothstep(SMEAR_PX.x, SMEAR_PX.y, moved_px)
 
 
 func _draw_marks() -> void:

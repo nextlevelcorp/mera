@@ -504,9 +504,12 @@ func _build_person(i: int) -> void:
 	spool.rings = 3
 	var reel := _piece(person, spool, _material(Color(0.45, 0.47, 0.5), 0.5, 0.4, 0.0))
 	parts.append(reel)
+	for part: MeshInstance3D in parts:
+		part.layers |= WaterView.MIRROR_LAYER
 	_rods.append(parts)
 	_tips.append(HANDS + ROD_DIR.normalized() * ROD_LEN)
 	var fish := Fish3D.new()
+	fish.layers |= WaterView.MIRROR_LAYER
 	person.add_child(fish)
 	_catches.append(fish)
 	if rail_h <= 0.0:

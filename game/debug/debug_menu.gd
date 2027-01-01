@@ -156,6 +156,7 @@ func _ready() -> void:
 	_add(grid, "size", func() -> void: _size_i = (_size_i + 1) % SIZES.size())
 	_add(grid, "water", func() -> void: _screen._water.set_detail(not _screen._water.detail))
 	_add(grid, "shadows", func() -> void: _screen._water.set_shadows(not _screen._water.shadows))
+	_add(grid, "mirrors", func() -> void: _screen._water.mirrors = not _screen._water.mirrors)
 	_add(grid, "glow", func() -> void: _screen._water.set_glow(not _screen._water.glow))
 	_add(grid, "lamps", func() -> void: _screen._water.set_lamp_lights(not _screen._water.lamp_lights))
 	_add(grid, "food", func() -> void: _food_view.visible = not _food_view.visible)
@@ -332,6 +333,7 @@ func _refresh() -> void:
 	_buttons["stage"].text = "%s: %s" % [tr("DBG_STAGE"), tr("DBG_STAGE_%s" % ("DATA" if _screen.stage_override == "" else _screen.stage_override.to_upper()))]
 	_buttons["size"].text = "%s: %s" % [tr("DBG_SIZE"), tr(SIZE_KEYS[_size_i])]
 	_buttons["shadows"].text = "%s: %s" % [tr("DBG_SHADOWS"), tr("DBG_ON") if _screen._water.shadows else tr("DBG_OFF")]
+	_buttons["mirrors"].text = "%s: %s" % [tr("DBG_MIRRORS"), tr("DBG_ON") if _screen._water.mirrors else tr("DBG_OFF")]
 	_buttons["glow"].text = "%s: %s" % [tr("DBG_GLOW"), tr("DBG_ON") if _screen._water.glow else tr("DBG_OFF")]
 	_buttons["lamps"].text = "%s: %s" % [tr("DBG_LAMPS"), tr("DBG_ON") if _screen._water.lamp_lights else tr("DBG_OFF")]
 	_buttons["food"].text = "%s: %s" % [tr("DBG_FOOD"), tr("DBG_ON") if _food_view.visible else tr("DBG_OFF")]
