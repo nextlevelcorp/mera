@@ -8,7 +8,7 @@ extends Stage3D
 
 const RAIL_Z := 0.844                       ## the rail runs along x, this far out from the angler
 const RAIL_H := 1.05
-const LENGTH := 150.0
+const LENGTH := 150.0 + RIGHT_M
 
 
 func _init() -> void:
@@ -16,7 +16,7 @@ func _init() -> void:
 	edge_z = RAIL_Z
 	rail_h = RAIL_H
 	ready_yaw = WaterView.BRIDGE_YAW
-	length = LENGTH
+	length = LENGTH - RIGHT_M
 	people_at = [5.0, 6.8, 9.4, 12.4]
 	stand_back = 0.34
 	lamp_first = 7.0
@@ -27,7 +27,7 @@ func _init() -> void:
 
 func _build_surface() -> void:
 	var paving := pbr_material("concrete_pavement", Color(0.82, 0.8, 0.78), 3.0)
-	var back := -6.0
+	var back := -6.0 - RIGHT_M
 	_box(Vector3(LENGTH, 0.6, 14.3), Vector3(LENGTH * 0.5 + back, -0.3, -6.9), paving)
 	_box(Vector3(LENGTH, 0.16, 0.32), Vector3(LENGTH * 0.5 + back, 0.08, 0.02), pbr_material("concrete_pavement", Color(1.0, 0.98, 0.95), 2.0))
 	# Rails: a round handrail and two thinner bars.
@@ -47,7 +47,7 @@ func _build_surface() -> void:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = post
-	mm.instance_count = 64
+	mm.instance_count = 64 + int(RIGHT_M / 1.5)
 	for i in mm.instance_count:
 		mm.set_instance_transform(i, Transform3D(Basis(), Vector3(back + 1.5 * i, RAIL_H * 0.5, 0.0)))
 	var posts := MultiMeshInstance3D.new()

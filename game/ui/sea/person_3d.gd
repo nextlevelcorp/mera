@@ -13,6 +13,7 @@ const DIR := "res://assets/people/"
 const ELBOW := Vector3(0.45, -1.0, -0.35)
 ## Where a hand hangs when it holds nothing (the left; the right mirrors it).
 const HANG := Vector3(0.25, 0.80, 0.05)
+const FEET := 0.075      ## how far each leg is turned in
 
 static var _materials := {}
 
@@ -39,7 +40,7 @@ static func from_body(body: Node3D, mats: Array[StandardMaterial3D]) -> Person3D
 		mesh.set_surface_override_material(k, mats[k])
 	# The model stands with its legs apart; bring the feet nearer.
 	for side: String in ["L", "R"]:
-		var turn := Quaternion(Vector3.BACK, -0.075 if side == "L" else 0.075)
+		var turn := Quaternion(Vector3.BACK, -FEET if side == "L" else FEET)
 		person._turn("upper_leg_" + side, turn)
 		person._turn("foot_" + side, turn.inverse())
 	return person
@@ -128,13 +129,22 @@ func pose_stand() -> void:
 ## A step of a walk (phase in radians, 0 to TAU for two steps), arms swinging.
 func pose_walk(phase: float) -> void:
 	pose_body(0.04, 0.10 * sin(phase), Vector2(-0.10 * sin(phase), 0.05), 0.0)
+	pose_steps(phase, 1.0)
+	for side: String in ["L", "R"]:
+		var swing := -sin(phase + (0.0 if side == "L" else PI))
+		pose_hand(side, hang(side) + Vector3(0.0, 0.07 * absf(swing), 0.26 * swing), Vector3(0.0, 0.25 + 0.5 * maxf(swing, 0.0), 1.0))
+
+
+## The legs alone: walk 0 stands, 1 walks; brace sets one foot forward and
+## one back, to hold against a fish.
+func pose_steps(phase: float, walk: float, brace := 0.0) -> void:
 	for side: String in ["L", "R"]:
 		var at := phase + (0.0 if side == "L" else PI)
-		_turn("upper_leg_" + side, Quaternion(Vector3.RIGHT, -0.48 * sin(at) - 0.08))
-		_turn("lower_leg_" + side, Quaternion(Vector3.RIGHT, 0.12 + 0.75 * maxf(cos(at + 0.35), 0.0)))
-		_turn("foot_" + side, Quaternion(Vector3.RIGHT, -0.10))
-		var swing := -sin(at)
-		pose_hand(side, hang(side) + Vector3(0.0, 0.07 * absf(swing), 0.26 * swing), Vector3(0.0, 0.25 + 0.5 * maxf(swing, 0.0), 1.0))
+		var feet := Quaternion(Vector3.BACK, (-FEET if side == "L" else FEET) * (1.0 - walk))
+		var step := (-0.30 if side == "L" else 0.20) * brace
+		_turn("upper_leg_" + side, feet * Quaternion(Vector3.RIGHT, (-0.48 * sin(at) - 0.08) * walk + step))
+		_turn("lower_leg_" + side, Quaternion(Vector3.RIGHT, (0.12 + 0.75 * maxf(cos(at + 0.35), 0.0)) * walk + 0.22 * brace))
+		_turn("foot_" + side, feet.inverse() * Quaternion(Vector3.RIGHT, -0.10 * walk - 0.10 * brace))
 
 
 ## Where a hand hangs at the person's side.

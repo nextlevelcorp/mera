@@ -269,6 +269,11 @@ func _draw_glyph(c: Vector2, r: float) -> void:
 					pts.append(c + Vector2(s * (-1.0 + 2.0 * t), s * dy + s * 0.22 * sin(t * TAU)))
 				draw_polyline(pts, g, 2.5, true)
 			draw_colored_polygon(PackedVector2Array([c + Vector2(s * 0.75, -s * 0.95), c + Vector2(s * 1.1, -s * 0.7), c + Vector2(s * 0.75, -s * 0.45)]), g)
+		"look":
+			# An eye.
+			for up: float in [-1.0, 1.0]:
+				draw_arc(c + Vector2(0, s * 0.75 * up), s * 1.3, -PI * 0.5 * up - 0.92, -PI * 0.5 * up + 0.92, 16, g, 2.5, true)
+			draw_circle(c, s * 0.32, g)
 		"clock":
 			draw_arc(c, s, 0.0, TAU, 32, g, 2.5, true)
 			draw_line(c, c + Vector2(0, -s * 0.7), g, 3.0, true)

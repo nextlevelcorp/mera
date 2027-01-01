@@ -124,6 +124,10 @@ var _shoals: ShoalField
 var _gulls: GullFlock
 var _boil_clock := 0.0
 var _shoal_hint_shown := false
+const LOOK := Vector2(-1.35, 1.35)  ## how far the head turns: along the edge to the right, and to the left
+const LOOK_DRAG_PX := 14.0   ## a shorter move of the finger is a tap
+const LOOK_GAIN := 2.5       ## how much further the view turns than the finger goes: half a screen to the neighbours
+const LOOK_BESIDE := 0.2     ## a neighbour looked at stands this far left of the middle
 const TOLD_EVERY_S := 25.0   ## between two lines about a neighbour's fish
 var _told_s := 0.0
 ## A trip that began with an empty log; its first landed fish is the
@@ -133,6 +137,11 @@ var _parts_from := {}
 var _began_newcomer := false
 var _first_fish_shown := false
 var _view_yaw := WaterView.BRIDGE_YAW
+## Looking around (owner, 2027-01-01): a drag over the view turns the head.
+## The yaw the player turned to; NAN looks where the phase looks.
+var _look := NAN
+var _look_from := Vector2.INF   ## where the finger went down: screen x, and the yaw then; INF when it is up
+var _looked := false            ## this touch has turned the view, so it is not a tap
 ## Debug menu: a stage kind that replaces the position's own ("" = the position's).
 var stage_override := ""
 var _last_contact_s := -99.0   ## when a fish last touched the lure (_time)
@@ -532,6 +541,8 @@ func _base_context(species_id: String, overrides: Dictionary = {}) -> Dictionary
 
 func _set_phase(p: int) -> void:
 	phase = p
+	_look = NAN
+	_look_from = Vector2.INF
 	var fight := p == Phase.FIGHT
 	if is_inside_tree():
 		get_tree().call_group(Music.GROUP, "duck", fight)   # the score steps back while a fish is on
@@ -950,6 +961,7 @@ func _on_wait_event(e: Dictionary) -> void:
 	var world := Vector2(_lure_x(float(e["lure_distance_m"])) + float(e.get("float_drift_m", 0.0)), NEAR_DRAW_M + float(e["lure_distance_m"]))
 	match e["event"]:
 		"nibble":
+			_look = NAN   # back to the water
 			_last_contact_s = _time
 			_float_vel += 90.0
 			_tip_vel -= 6.0
@@ -957,6 +969,7 @@ func _on_wait_event(e: Dictionary) -> void:
 			_fx.add_ring(world, 0.35, 0.8, 0.35)
 			_play("nibble")
 		"take":
+			_look = NAN
 			_last_contact_s = _time
 			_tip_vel -= 22.0
 			_rod.kick(6.0)
@@ -1582,18 +1595,46 @@ func _gui_input(event: InputEvent) -> void:
 	# The left thumb aims on the gauge at the bottom left, before and while
 	# Cast is held (R19; moved to the left 2026-11-21). The aim stays for the
 	# next cast. Mouse drags count too, for desktop testing.
+	# While getting ready the gauge's own half of the height aims, and the rest looks around.
+	var touch: bool = event is InputEventScreenTouch or (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT)
+	var drag: bool = event is InputEventScreenDrag or (event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))
+	var view := _overlay.size if _overlay and _overlay.size.x > 2.0 else Vector2(1280.0, 720.0)
 	if phase == Phase.CHARGE or phase == Phase.READY:
-		var down: bool = (event is InputEventScreenTouch and event.pressed) or (event is InputEventMouseButton and event.pressed)
-		var drag: bool = event is InputEventScreenDrag or (event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))
-		if (down or drag) and event.position.x < (_overlay.size.x if _overlay and _overlay.size.x > 2.0 else 1280.0) * 0.45:
-			aim_at(event.position.x)
+		var aims: bool = (touch or drag) and event.position.x < view.x * 0.45 and (phase == Phase.CHARGE or event.position.y > view.y * 0.5)
+		if aims and _look_from == Vector2.INF:
+			if drag or event.is_pressed():
+				aim_at(event.position.x)
+			return
+	if phase != Phase.WAIT and phase != Phase.READY:
+		_look_from = Vector2.INF
 		return
-	if phase != Phase.WAIT:
-		return
-	var pressed: bool = (event is InputEventScreenTouch and event.pressed) or (event is InputEventMouseButton and event.pressed)
-	if pressed:
-		_tap_jig = minf(_tap_jig + 0.35, 1.0)
-		_rod.kick(-1.2)
+	if touch and event.is_pressed():
+		_look_from = Vector2(event.position.x, _view_yaw)
+		_looked = false
+	elif drag and _look_from != Vector2.INF:
+		var dx: float = event.position.x - _look_from.x
+		if _looked or absf(dx) > LOOK_DRAG_PX:
+			_looked = true
+			_look = clampf(_look_from.y + LOOK_GAIN * 2.0 * atan(0.5 * view.x / view.y * WaterView.FOV) * dx / view.x, LOOK.x, LOOK.y)
+	elif touch:
+		_look_from = Vector2.INF
+		if phase == Phase.WAIT and not _looked:
+			_tap_jig = minf(_tap_jig + 0.35, 1.0)
+			_rod.kick(-1.2)
+
+
+## The neighbour on this shore who has a fish on now; -1 for none.
+func _fighter() -> int:
+	return _neighbours.fighting() if _has_stage() and not _water.stage.people_at.is_empty() else -1
+
+
+## The look key: to the neighbour who has a fish on, and back to the water.
+func look_beside() -> void:
+	var i := _fighter()
+	if not is_nan(_look) or i < 0:
+		_look = NAN
+	else:
+		_look = minf(atan2(float(_neighbours.people[i]["at"]), _water.stage.edge_z) - LOOK_BESIDE, LOOK.y)
 
 
 ## How the rain leans in the wind: metres sideways for each metre it falls, x
@@ -1841,19 +1882,29 @@ func _process(delta: float) -> void:
 	_step_rod_and_line(delta)
 	# Getting ready the angler looks along the bridge; to cast and fish they
 	# turn to the water (owner, 2026-11-16).
-	_view_yaw = lerpf(_view_yaw, _ready_yaw() if phase == Phase.READY else 0.0, minf(delta * 5.0, 1.0))
+	var ahead := _ready_yaw() if phase == Phase.READY else 0.0
+	_view_yaw = lerpf(_view_yaw, ahead if is_nan(_look) else _look, minf(real_delta * (16.0 if _looked and _look_from != Vector2.INF else 5.0), 1.0))
 	_water.set_view_yaw(_view_yaw)
 	_step_shoals(delta)
 	if _has_stage():
 		_neighbours.update(delta)
 		_told_s = maxf(_told_s - delta, 0.0)
 		for e: Dictionary in _neighbours.take_events():
-			_snd("splash", -24.0)   # a neighbour lifts a fish: a distant splash
+			if e["type"] == "splash":
+				var p: Dictionary = _neighbours.people[e["i"]]
+				var line := NeighborAnglers.line_at(p)
+				var at := _water.stage.lure_water(e["i"], line.x, line.y)
+				_splash(at, 0.25 + 0.5 * float(e["strong"]))
+				_snd("splash", -18.0 - 0.25 * at.length())
+				continue
+			if e["type"] != "lift":
+				continue
 			# The eyes are on the water while the bait is out, so it is said
 			# too: it tells what bites here now.
 			if phase == Phase.WAIT and _told_s <= 0.0 and _toast_s <= 0.0 and e["species"] != "" and _wait_state.get("phase", "") != WaitSim.PHASE_TAKE:
 				_told_s = TOLD_EVERY_S
-				_toast(tr("NEIGHBOUR_CAUGHT") % [tr(Db.record("species", e["species"])["name_key"]), roundi(float(e["length_m"]) * 100.0)], 2.5)
+				var with := Baiting.best_for(_db, _k, Db.record("species", e["species"]))
+				_toast(tr("NEIGHBOUR_CAUGHT") % [tr(Db.record("species", e["species"])["name_key"]), roundi(float(e["length_m"]) * 100.0)] + ("" if with.is_empty() else ", " + tr(with[0]["name_key"]).get_slice(",", 0)), 3.0)
 	_toast_s = maxf(_toast_s - delta, 0.0)
 	# Nothing but the jump's own call while a fish is in the air.
 	_ui.toast_label.visible = _toast_s > 0.0 and not (phase == Phase.FIGHT and bool(_hud.get("jumping", false)))
@@ -1895,7 +1946,9 @@ func apply_stage() -> void:
 			_water.set_horizon(Horizon.profile(String(_ctx["position"]["id"])), String(_ctx["position"]["facing"]))
 		if _water.stage and not _water.stage.people_at.is_empty():   # a boat has no neighbours
 			var places: Array[float] = _water.stage.people_at
-			_water.stage.arrange(NeighborAnglers.layout(_session_seed, places.size(), places[0], places[places.size() - 1] + 2.0))
+			var spots := NeighborAnglers.layout(_session_seed, places.size(), places[0], places[places.size() - 1] + 2.0)
+			_water.stage.arrange(spots)
+			_neighbours.stand(spots, places[0], places[places.size() - 1] + NeighborAnglers.ROAM_M)
 		if _water.stage and request.has("neighbours"):
 			var colors: Array = []
 			var names: Array = []
@@ -2384,6 +2437,8 @@ func _update_texts() -> void:
 	if _ui.status_label == null or _ctx.is_empty():
 		return
 	_strike_flash = maxf(_strike_flash - get_process_delta_time(), 0.0)
+	_ui.look_button.visible = phase == Phase.WAIT and (not is_nan(_look) or _fighter() >= 0)
+	_ui.look_button.text = tr("LOOK_BESIDE") if is_nan(_look) else tr("LOOK_WATER")
 	_ui.status_label.modulate.a = 0.0 if _ui.settings_panel.visible else 1.0
 	if _ui.mon_label and _ui.settings_panel.visible:
 		var live := _motion != null and _motion.available

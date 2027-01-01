@@ -194,6 +194,10 @@ func _ready() -> void:
 	_add(grid, "land", func() -> void:
 		_screen.debug_land()
 		_panel.visible = false)
+	# The neighbour beside the player has a strong fish on (2027-01-01).
+	_add(grid, "beside", func() -> void:
+		_screen._neighbours.hook(0)
+		_panel.visible = false)
 	# The fish on the line jumps at once, to see the camera and the splash.
 	_add(grid, "jump", func() -> void:
 		_screen.debug_jump()
@@ -340,6 +344,7 @@ func _refresh() -> void:
 	_buttons["gear"].text = tr("DBG_GEAR") % Gear.grade_of(_screen.save, _screen.rig)
 	_buttons["land"].text = tr("DBG_LAND")
 	_buttons["jump"].text = tr("DBG_JUMP")
+	_buttons["beside"].text = tr("DBG_BESIDE")
 	var inverted: bool = _screen._motion != null and _screen._motion.invert
 	_buttons["motion"].text = "%s: %s" % [tr("DBG_MOTION"), tr("DBG_INVERTED") if inverted else tr("DBG_NORMAL")]
 	_info.text = _screen.debug_info()

@@ -1444,3 +1444,6 @@ BAIT_WHY_OVER,"Pushed past the arrow, it is bunched up. Stop at the arrow next t
 BAIT_WHY_SHAKEN,It was shaken and tires sooner. Keep your hand still next time,"Çok sarsıldı, çabuk yorulur. Bir dahaki sefere elini sabit tut","Se agitó y se cansa antes. La próxima vez, mano quieta","Foi sacudido e cansa-se mais cedo. Para a próxima, mão quieta"
 BAIT_WHY_LURE,It is on and moves freely,"Takıldı, serbestçe oynuyor",Está puesto y se mueve libre,Está preso e mexe-se livremente
 BAIT_WHY_LIVE,Well hooked: it swims on and tires slowly,"İyi takıldı: yüzmeyi sürdürür, geç yorulur",Bien enganchado: sigue nadando y tarda en cansarse,Bem preso: continua a nadar e cansa-se devagar
+LOOK_BESIDE,Look beside,Yana bak,Mirar al lado,Olhar ao lado
+LOOK_WATER,To the water,Suya dön,Al agua,Para a água
+DBG_BESIDE,Neighbour hooks a big fish,Komşu büyük balık tutsun,El vecino engancha un pez grande,O vizinho ferra um peixe grande

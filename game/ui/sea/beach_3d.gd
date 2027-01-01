@@ -8,19 +8,20 @@ extends Stage3D
 ## the slope and the wash are design fills, not a survey of a real beach.
 
 const EDGE_Z := 0.6
-const LENGTH := 120.0
+const LENGTH := 100.0 + RIGHT_M
 const BLACK_SAND := Color(0.20, 0.225, 0.27)   ## on the light sand of the texture (design fill)
 ## Rows of oak trunks down the beach (POSTS), after the "brise-lames" of the
 ## Sillon at Saint-Malo; where the rows stand and how high they are is a
 ## design fill. Clear of the angler, the fish on the line and the neighbours.
-const POST_ROWS: Array[float] = [-15.0, -7.6, 7.3, 13.6, 21.6, 31.0, 40.0]
+const POST_ROWS: Array[float] = [-31.0, -22.6, -15.0, -7.6, 7.3, 13.6, 21.6, 31.0, 40.0]
 const POSTS_A_ROW := 22
 const POST_R := 0.15
 ## Coconut palms on the beach (PALMS), leaning over the sand towards the sea:
 ## x along the edge, z out from it, how far over (radians) and the height. A
 ## design fill, clear of the angler's rod and of the neighbours on either side.
 const PALM_AT: Array[Array] = [[8.3, -1.5, 0.40, 1.0], [14.0, 0.9, 0.42, 0.96], [15.4, -3.6, 0.10, 1.12], [21.6, 0.6, 0.30, 1.08],
-	[29.8, 0.9, 0.38, 1.0], [33.6, -3.0, 0.12, 1.15], [41.0, 0.7, 0.30, 1.05], [-7.6, -3.4, 0.16, 1.0], [-13.2, -0.6, 0.34, 0.92], [-17.0, -4.2, 0.08, 1.1]]
+	[29.8, 0.9, 0.38, 1.0], [33.6, -3.0, 0.12, 1.15], [41.0, 0.7, 0.30, 1.05], [-7.6, -3.4, 0.16, 1.0], [-13.2, -0.6, 0.34, 0.92], [-17.0, -4.2, 0.08, 1.1],
+	[-22.5, 0.7, 0.36, 1.04], [-28.0, -2.6, 0.14, 1.12], [-35.0, 0.8, 0.32, 0.98]]
 ## The rocky islet in front of the village beach (snorkeling-report.com on Les
 ## Anses-d'Arlet), out past the longest cast; how it looks and the palms on it
 ## are a design fill.
@@ -42,7 +43,7 @@ func _init(stage_look: String = "") -> void:
 	look = stage_look
 	edge_z = EDGE_Z
 	ready_yaw = 0.6
-	length = LENGTH
+	length = LENGTH - RIGHT_M
 	people_at = [4.5, 10.0, 17.0, 26.0]
 	stand_back = 0.4
 	lamp_first = 1000.0   # no lamps on a beach
@@ -63,7 +64,7 @@ func _build_surface() -> void:
 	# (sand.gdshader).
 	var back := -20.0
 	var front := waterline_z() + SEABED_M
-	var slab := _box(Vector3(LENGTH, 0.2, front - back), Vector3(LENGTH * 0.5 - 20.0, 0.0, (front + back) * 0.5), _sand_mat)
+	var slab := _box(Vector3(LENGTH, 0.2, front - back), Vector3(LENGTH * 0.5 - RIGHT_M, 0.0, (front + back) * 0.5), _sand_mat)
 	slab.rotation.x = atan(SLOPE)
 	slab.position.y = -SLOPE * slab.position.z - 0.1
 	if look == POSTS:

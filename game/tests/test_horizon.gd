@@ -62,3 +62,22 @@ func test_teide_stands_across_the_water_from_la_gomera() -> void:
 			top = b
 	assert_true(absi(top - 66) <= 3, "Teide's peak bears 66 degrees from San Sebastián: %d" % top)
 	assert_true(float(elev[top]) > 60.0 and float(elev[top]) < 76.0, "3,715 m at 50 km, less the curve of the earth: %.1f mrad" % float(elev[top]))
+
+
+## Since the player can look round (2027-01-01) the sides of the hills show:
+## Sesimbra's fell 73 mrad within one degree, drawn as the side of a box.
+func test_no_hill_ends_in_an_upright_wall() -> void:
+	for spot: Dictionary in Db.database()["spot"]:
+		for pos: Dictionary in spot["positions"]:
+			var prof := Horizon.profile(String(pos["id"]))
+			if prof.is_empty():
+				continue
+			var img := Horizon.image(prof)
+			var worst := 0.0
+			var added := 0.0
+			for b in 360:
+				var h := img.get_pixel(b, 0).r * Horizon.MAX_RAD
+				worst = maxf(worst, absf(h - img.get_pixel(posmod(b + 1, 360), 0).r * Horizon.MAX_RAD))
+				added = maxf(added, h - Horizon.elevation(prof, b))
+			assert_true(worst < Horizon.SLOPE + 0.001, "%s: the land slopes down (%.3f rad in a degree)" % [pos["id"], worst])
+			assert_true(added < 0.001, "%s: and no land is added" % pos["id"])

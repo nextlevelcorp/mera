@@ -38,6 +38,7 @@ var wait_panel: WaitPanel
 var boat_button: Button
 var anchor_button: Button
 var drift_button: Button
+var look_button: Button     ## turns to the neighbour who has a fish on, and back
 var status_label: Label
 var toast_label: Label
 var name_card: NameCard      ## a named big fish on the hook
@@ -266,6 +267,13 @@ func _build_hud() -> void:
 	drift_button.add_theme_font_size_override("font_size", mini(UiTheme.fit_size(tr("FISH_GIVE_LINE"), TILE_W, 20), UiTheme.fit_size(tr("FISH_GIVE_LINE_ON"), TILE_W, 20)))
 	drift_button.visible = false
 	add_child(drift_button)
+	look_button = _button(tr("LOOK_BESIDE"), 22, scr.look_beside)
+	_tile(look_button, 232.0, "look", UiTheme.BUTTER)
+	look_button.offset_left += TILE_W + 8.0
+	look_button.offset_right += TILE_W + 8.0
+	look_button.add_theme_font_size_override("font_size", mini(UiTheme.fit_size(tr("LOOK_BESIDE"), TILE_W - 10.0, 20), UiTheme.fit_size(tr("LOOK_WATER"), TILE_W - 10.0, 20)))
+	look_button.visible = false
+	add_child(look_button)
 
 
 ## Words in the middle column: a line too long for the room between the keys

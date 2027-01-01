@@ -14,7 +14,9 @@ void sky() {
 	vec3 d = EYEDIR;
 	if (d.y < 0.0) {
 		// Below the horizon only far water shows, where the sea mesh ends.
-		COLOR = sky_horizon * 0.55;
+		// Hazy right under the horizon: a dark dash showed there between two
+		// edges of the mesh when the eye was high (2027-01-01).
+		COLOR = sky_horizon * mix(1.0, 0.55, smoothstep(0.002, 0.02, -d.y));
 	} else {
 		COLOR = sky_radiance(d);
 	}

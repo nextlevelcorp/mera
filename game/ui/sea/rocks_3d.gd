@@ -18,6 +18,7 @@ const EDGE_Z := 0.8
 const FOOT_Z := 1.6          ## past the broken edge's boulders
 const LENGTH := 95.0
 const START_X := -15.0       ## the rocks run from here along the edge to LENGTH
+const RIGHT_ROCKS_M := 45.0   ## and on to the right as far as this: boulders cost more than a deck
 const SHAPES := 5            ## boulder shapes, each drawn many times
 const SPRAY_AT: Array[float] = [-3.5, 2.5, 7.5]   ## where along the edge spray can burst (m)
 const TOP := 0.4             ## a boulder's flattened top, in its own size (boulder_mesh)
@@ -60,7 +61,7 @@ func _build_surface() -> void:
 	elif look == VOLCANIC and _rock_mat is ShaderMaterial:
 		(_rock_mat as ShaderMaterial).set_shader_parameter("tint", BASALT_TINT)
 	# A bed of rock under the shelf that fills the gaps between its rocks.
-	_box(Vector3(LENGTH - START_X, 1.0, 14.0), Vector3((LENGTH + START_X) * 0.5, -0.56, -7.2), _rock_mat)
+	_box(Vector3(LENGTH + RIGHT_ROCKS_M, 1.0, 14.0), Vector3((LENGTH - RIGHT_ROCKS_M) * 0.5, -0.56, -7.2), _rock_mat)
 	var placed := layout(look == ARMOUR)
 	for i in SHAPES:
 		var mm := MultiMesh.new()
@@ -98,32 +99,34 @@ static func layout(armour: bool = false) -> Array:
 	var placed: Array = []
 	for i in SHAPES:
 		placed.append([])
-	# The shelf underfoot: big flat rocks with their tops about level with the deck.
-	var x := START_X
-	while x < LENGTH:
-		for row in 2:
-			var size := Vector3(rng.randf_range(1.6, 3.0), rng.randf_range(0.5, 0.8), rng.randf_range(1.4, 2.4))
-			var at := Vector3(x + rng.randf_range(-0.4, 0.4), rng.randf_range(-0.05, 0.04) - size.y * TOP, -0.9 - row * 2.0 + rng.randf_range(-0.3, 0.3))
-			placed[rng.randi() % SHAPES].append(_rock_at(at, size, rng.randf() * TAU, rng.randf_range(-tip_shelf, tip_shelf)))
-		x += rng.randf_range(1.6, 2.6)
-	# The broken edge: boulders straddling the line, their feet in the sea.
-	x = START_X
-	while x < LENGTH:
-		var size := Vector3(rng.randf_range(0.9, 1.9), rng.randf_range(0.6, 1.1), rng.randf_range(0.8, 1.4))
-		var at := Vector3(x, -0.62 + rng.randf_range(-0.2, 0.12), rng.randf_range(0.0, 0.55))
-		placed[rng.randi() % SHAPES].append(_rock_at(at, size, rng.randf() * TAU, rng.randf_range(-tip, tip)))
-		x += rng.randf_range(0.7, 1.3)
-	# Rocks awash further out: the waves break over their tops. None in the
-	# angler's own lane, where the line goes out and the fish comes in.
-	x = START_X
-	while x < LENGTH:
-		var size := Vector3(rng.randf_range(0.6, 1.4), rng.randf_range(0.4, 0.7), rng.randf_range(0.6, 1.2))
-		var at := Vector3(x, -0.6 - size.y * 0.35 + rng.randf_range(-0.08, 0.08), rng.randf_range(1.3, 3.2))
-		var rock := _rock_at(at, size, rng.randf() * TAU, rng.randf_range(-tip, tip))
-		var shape := rng.randi() % SHAPES
-		if absf(x) > LANE:
-			placed[shape].append(rock)
-		x += rng.randf_range(1.8, 4.5)
+	# Then the stretch further to the right, for when the head turns that way.
+	for span: Vector2 in [Vector2(START_X, LENGTH), Vector2(-RIGHT_ROCKS_M, START_X)]:
+		# The shelf underfoot: big flat rocks with their tops about level with the deck.
+		var x := START_X
+		while x < span.y:
+			for row in 2:
+				var size := Vector3(rng.randf_range(1.6, 3.0), rng.randf_range(0.5, 0.8), rng.randf_range(1.4, 2.4))
+				var at := Vector3(x + rng.randf_range(-0.4, 0.4), rng.randf_range(-0.05, 0.04) - size.y * TOP, -0.9 - row * 2.0 + rng.randf_range(-0.3, 0.3))
+				placed[rng.randi() % SHAPES].append(_rock_at(at, size, rng.randf() * TAU, rng.randf_range(-tip_shelf, tip_shelf)))
+			x += rng.randf_range(1.6, 2.6)
+		# The broken edge: boulders straddling the line, their feet in the sea.
+		x = span.x
+		while x < span.y:
+			var size := Vector3(rng.randf_range(0.9, 1.9), rng.randf_range(0.6, 1.1), rng.randf_range(0.8, 1.4))
+			var at := Vector3(x, -0.62 + rng.randf_range(-0.2, 0.12), rng.randf_range(0.0, 0.55))
+			placed[rng.randi() % SHAPES].append(_rock_at(at, size, rng.randf() * TAU, rng.randf_range(-tip, tip)))
+			x += rng.randf_range(0.7, 1.3)
+		# Rocks awash further out: the waves break over their tops. None in the
+		# angler's own lane, where the line goes out and the fish comes in.
+		x = span.x
+		while x < span.y:
+			var size := Vector3(rng.randf_range(0.6, 1.4), rng.randf_range(0.4, 0.7), rng.randf_range(0.6, 1.2))
+			var at := Vector3(x, -0.6 - size.y * 0.35 + rng.randf_range(-0.08, 0.08), rng.randf_range(1.3, 3.2))
+			var rock := _rock_at(at, size, rng.randf() * TAU, rng.randf_range(-tip, tip))
+			var shape := rng.randi() % SHAPES
+			if absf(x) > LANE:
+				placed[shape].append(rock)
+			x += rng.randf_range(1.8, 4.5)
 	return placed
 
 
