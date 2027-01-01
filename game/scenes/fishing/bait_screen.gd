@@ -117,6 +117,15 @@ func open_tray(rig: String) -> void:
 	queue_redraw()
 
 
+## The fish of a tray: those of its best bait that can be put on now.
+func _tray_bites(rig: String) -> int:
+	var most := 0
+	for o: Dictionary in options:
+		if o["rig"] == rig and not o.has("locked") and int(o["stock"]) > 0:
+			most = maxi(most, int(o.get("bites", 0)))
+	return most
+
+
 func _tab(rig: String) -> Button:
 	var b := Button.new()
 	b.text = tr("RIG_SHORT_%s" % rig.to_upper())
@@ -128,6 +137,11 @@ func _tab(rig: String) -> Button:
 	elif options.all(func(o: Dictionary) -> bool: return o["rig"] != rig or o.has("locked")):
 		b.theme_type_variation = UiTheme.QUIET
 	b.pressed.connect(open_tray.bind(rig))
+	var pips := BitePips.new(_tray_bites(rig))
+	pips.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	pips.offset_top = -20.0
+	pips.offset_bottom = -6.0
+	b.add_child(pips)
 	return b
 
 
@@ -169,11 +183,16 @@ func _card(o: Dictionary, current: bool) -> Button:
 	b.set_meta("current", current)
 	var art := TacklePicture.new(String(o["item_id"]), o.has("locked"))
 	art.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	art.offset_top = 18.0
-	art.offset_bottom = 138.0
+	art.offset_top = 32.0
+	art.offset_bottom = 140.0
 	art.offset_left = 16.0
 	art.offset_right = -16.0
 	b.add_child(art)
+	var pips := BitePips.new(int(o.get("bites", 0)))
+	pips.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	pips.offset_top = 14.0
+	pips.offset_bottom = 28.0
+	b.add_child(pips)
 	var words := RichTextLabel.new()
 	words.bbcode_enabled = true
 	words.scroll_active = false

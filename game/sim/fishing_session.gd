@@ -38,6 +38,8 @@ var wired := {}
 ## Fish with the best outfit and the leaders of the bag; false in a link
 ## challenge, where everybody has the first ones.
 var own_gear := false
+## Nothing in the angler's log yet: beginner's luck (WaitSim.beginner).
+var beginner := false
 ## Baiting (R20): a cut bait (shrimp, worm, mussel) on the hook, the lure last
 ## tied on by hand, and the quality 0..1 of that baiting. A lure rig starts rigged.
 var shrimp_on := false
@@ -199,6 +201,7 @@ func _lose_bait() -> void:
 func start_wait(ctx: Dictionary, cast_m: float, aim_rad: float) -> WaitSim:
 	var wait := WaitSim.new(ctx, k, db["species"], cast_m, seed_counter * 7919)
 	wait.shoals = shoals
+	wait.beginner = beginner
 	wait.lure_x0 = -0.3
 	wait.lure_z0 = NEAR_M
 	wait.lure_x_per_m = tan(aim_rad)

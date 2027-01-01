@@ -28,6 +28,7 @@ func _hooks_within_five_minutes(month: int, seed_value: int) -> bool:
 	while t < 300.0:
 		var ctx := FightSetup.build(Db.database(), "istavrit", "capari", "karakoy_east", 0.5, cond)
 		var w := WaitSim.new(ctx, Db.constants(), Db.database()["species"], 18.0, seed_value * 101 + cast)
+		w.beginner = true
 		cast += 1
 		var strike_at := -1.0
 		while not w.is_over() and t < 300.0:
@@ -45,12 +46,27 @@ func _hooks_within_five_minutes(month: int, seed_value: int) -> bool:
 	return false
 
 
-func test_a_newcomer_hooks_a_fish_within_five_minutes_in_winter_too() -> void:
-	for month: int in [2, 3]:
-		var hooked := 0
+func test_a_newcomer_hooks_a_fish_within_five_minutes_all_year() -> void:
+	var hooked := 0
+	for month: int in [2, 3, 7]:
 		for seed_value in 20:
 			hooked += 1 if _hooks_within_five_minutes(month, seed_value) else 0
-		assert_true(hooked >= 9, "month %d by day: %d of 20 newcomers hooked a fish within five minutes" % [month, hooked])
+	assert_true(hooked >= 45, "%d of 60 newcomers hooked a fish within five minutes, by day in February, March and July" % hooked)
+
+
+func test_beginners_luck_ends_with_the_first_fish_and_is_not_in_a_challenge() -> void:
+	for c: Array in [[{}, "", true], [{"istavrit": {"count": 1}}, "", false], [{}, "a link", false]]:
+		var screen := FishingScreen.new()
+		screen.save_enabled = false
+		Engine.get_main_loop().root.add_child(screen)
+		screen.save["log"] = c[0]
+		screen.challenge = {} if c[1] == "" else {"id": c[1]}
+		screen._session.beginner = not bool(c[2])
+		screen.cast_with_power(0.7)
+		screen._flight_s = screen._flight_total_s
+		screen._land_lure()
+		assert_eq(screen._wait.beginner, c[2], "log %s, challenge '%s'" % [c[0], c[1]])
+		screen.free()
 
 
 func test_a_newcomer_whose_lure_lies_near_the_bottom_is_told_to_reel() -> void:

@@ -12,6 +12,7 @@ After the founder evaluation (`founder/board.md`, `founder/competitors.md`, `fou
 | Catch model, cast, wait and strike, fight, landing, why view | Implemented | `data_model.md` 5 |
 | Species fight moves (dives, head shakes) and unhooking (grip, the hook's place, fingers, pliers or a cut; a venomous scorpionfish; landing thrash) | Implemented (2026-12-19) | `data_model.md` 5, 5.7.5 |
 | Controlled retrieve and lure depth, shoals and gulls, clock-based conditions | Implemented | `changelog.md` |
+| The tackle box shows how each bait bites here now; only a hook that fits the mouth is taken; beginner's luck until the first fish (2027-01-01) | Implemented; how newcomers do with it is to be seen with testers | `data_model.md` 5.3, 5.4 |
 | A fish that follows the lure and answers the reel; the fight, the strike and the landing reward play (2027-01-01) | Implemented; whether players read the follower without words is to be seen with testers | `data_model.md` 5.3, 5.5 |
 | Far shore with woods, towns and lit windows at every place; passing boats by hour, weather and place (2027-01-01) | Implemented; smooth on the owner's phone (2027-01-01) | `architecture.md` 5 |
 | The sea, second pass: ripples by wind, depth and clarity, bed, glitter, foam, mirror, light beams, blur of the cast; anglers on both sides (2027-01-01) | Implemented; smooth on the owner's phone (2027-01-01) | `architecture.md` 5 |
