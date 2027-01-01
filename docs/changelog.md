@@ -1,6 +1,14 @@
 # Changelog
 
 ## Unreleased
+- Anglers on both sides, and a sea that looks like water (2027-01-01, the owner: "put anglers on the right too", "make the sea as realistic and lively as possible", and a picture with ten graphics methods to use).
+  - Two anglers now stand on the right as well, at every shore. They cast, walk, fight and lose fish like those on the left. The timber jetty runs on that way.
+  - The water has ripples at three sizes that move with the wind. Near the angler one sees into it: how far down depends on how clear the place is, the bed comes up where it is shallow, and the sun draws its net of light there. Red fades first, as in real water.
+  - The sun breaks into small flashes instead of one white patch, crests let light through, and foam is torn into lace instead of a white blot. At walls and rocks the water laps with a thin seam of foam.
+  - The water mirrors what is over it: a leaping fish, gulls, splashes, the neighbours' rods and catches, and softly the far shore.
+  - A low sun throws beams through cloud, in the air and into the water.
+  - The rod and the flying bait leave a short blur in a fast cast.
+  - Debug menu: "Water mirror" switches the second camera off, to measure what it costs. The game drops it by itself on a phone that falls behind.
 - Neighbours who fight their fish, and a head that turns (2027-01-01, the owner: "they always cast to the same place from the same place", "it says caught, but the fish does not thrash and the angler does not strain", "then let me look around too", "must a float show with every bait?").
   - Every cast goes another way than the last, 5 to 15 m with a sabiki and 13 to 30 m with a spinning rod, and never across the player's water. After a cast or two without a fish an angler may pick up the bucket and walk to another place on the edge.
   - A fight has runs, when the fish takes line, swerves, may leap and drags rod and angler towards the water, and heaves, when the angler leans back, lifts the rod and winds it down again. A large fish fights longer and harder; some get off. The fish swings and thrashes on the way up and in the hand. The others look on.

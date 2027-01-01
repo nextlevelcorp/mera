@@ -70,12 +70,14 @@ func test_the_fishing_request_brings_the_neighbours_on_that_side() -> void:
 	world.free()
 
 
-func test_the_fishing_view_shows_exactly_the_neighbours_it_was_given() -> void:
+## They stand on the left; the two on the right are always there (owner, 2027-01-01).
+func test_the_fishing_view_shows_the_neighbours_it_was_given_and_two_more() -> void:
 	var screen: FishingScreen = load("res://scenes/fishing/fishing_screen.tscn").instantiate()
 	screen.request = Game.fishing_request("", "", "", {}, [{"id": "hasan", "jacket": Color(0.5, 0.1, 0.1)}, {"id": "nuri", "jacket": Color(0.1, 0.5, 0.1)}])
 	screen.setup("")
-	assert_eq(screen._neighbours.people.size(), 2, "two neighbours")
-	assert_eq(screen._water.stage.visible_people(), 2, "and two figures on the bridge")
+	assert_eq(screen._neighbours.people.size(), 4, "two neighbours and the two on the right")
+	assert_eq(screen._water.stage.visible_people(), 4, "and as many figures on the bridge")
+	assert_eq(screen._neighbours.people.map(func(p: Dictionary) -> float: return p["way"]), [1.0, 1.0, -1.0, -1.0], "two to each side")
 	var stage: Stage3D = screen._water.stage
 	for i in 2:
 		var figure := stage._people[i].get_node_or_null("Figure")
@@ -86,11 +88,11 @@ func test_the_fishing_view_shows_exactly_the_neighbours_it_was_given() -> void:
 	var alone: FishingScreen = load("res://scenes/fishing/fishing_screen.tscn").instantiate()
 	alone.request = Game.fishing_request("", "", "", {}, [])
 	alone.setup("")
-	assert_eq(alone._neighbours.people.size(), 0, "nobody else: an empty rail")
+	assert_eq(alone._neighbours.people.size(), NeighborAnglers.RIGHT, "nobody from the street: only the two on the right")
 	alone.free()
 	var direct: FishingScreen = load("res://scenes/fishing/fishing_screen.tscn").instantiate()
 	direct.setup("")
-	assert_eq(direct._neighbours.people.size(), NeighborAnglers.COUNT, "opened from the title, the usual four")
+	assert_eq(direct._neighbours.people.size(), NeighborAnglers.COUNT, "opened from the title, the usual ones")
 	direct.free()
 
 

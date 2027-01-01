@@ -12,7 +12,8 @@ extends RefCounted
 
 enum S { IDLE, NIBBLE, FIGHT, LIFT, RECAST, BAIT, REST, WIND, WALK }
 
-const COUNT := 4
+const COUNT := 6
+const RIGHT := 2                         ## of them, how many stand to the right of the player; the last ones
 const FIGHT_S := Vector2(5.0, 14.0)     ## from the smallest fish to the largest
 const LIFT_S := 2.4
 const NEAR_M := 3.0                     ## how far out the fish is when it is lifted
@@ -47,8 +48,7 @@ const MIN_GAP_M := 1.6                  ## how close two anglers stand along the
 
 var people: Array[Dictionary] = []
 var events: Array[Dictionary] = []
-var first_m := 0.0                      ## the stretch of the edge they fish from
-var last_m := 0.0
+var _reach: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]   ## the stretch of the edge they fish from, on the left and on the right
 var local: Array[Dictionary] = []       ## what they catch: {id, from_cm, to_cm}, the likeliest first
 
 var _rng := RandomNumberGenerator.new()
@@ -59,10 +59,10 @@ var _line := PackedVector2Array()
 func _init(seed_value: int = 5) -> void:
 	_rng.seed = seed_value
 	# Screen fractions along the rail (left of the player), size by distance along the bridge.
-	var xs := [0.045, 0.13, 0.2, 0.30]
-	var scales := [1.0, 0.86, 0.78, 0.66]
-	var reach := [0.16, 0.14, 0.11, 0.10]     # rod length across the screen
-	var rig := ["sabiki", "sabiki", "spin", "sabiki"]
+	var xs := [0.045, 0.13, 0.2, 0.30, 0.95, 0.85]
+	var scales := [1.0, 0.86, 0.78, 0.66, 1.0, 0.8]
+	var reach := [0.16, 0.14, 0.11, 0.10, 0.16, 0.12]     # rod length across the screen
+	var rig := ["sabiki", "sabiki", "spin", "sabiki", "sabiki", "spin"]
 	for i in COUNT:
 		people.append({
 			"x": xs[i], "scale": scales[i], "reach": reach[i], "rig": rig[i],
@@ -71,7 +71,8 @@ func _init(seed_value: int = 5) -> void:
 			"tint": _rng.randf(), "kick": 0.0, "raise": 0.0, "lay": 0.0, "swing": 0.0, "boil": Vector2.ZERO, "boil_s": 0.0,
 			"lift": 0.0, "pump": _rng.randf() * PUMP_S.y, "wind": 0.0, "out": 1.0, "stay": _rng.randf_range(STAY_S.x, STAY_S.y), "dur": 5.0, "species": "", "length_m": 0.15, "in_hand": 0.0,
 			# The place on the edge (metres; below 0 until stand() is called), where they walk to, and which way they face.
-			"at": -1.0, "post": -1.0, "turn": 0.0, "face": 0.0, "walk": 0.0, "casts": 0, "watch": 0.0,
+			# way: 1 to the left of the player, -1 to the right; at and side count away from the player on both.
+			"way": 1.0, "at": -1.0, "post": -1.0, "turn": 0.0, "face": 0.0, "walk": 0.0, "casts": 0, "watch": 0.0,
 			# The fish on the line: its strength 0..1, whether it runs, how hard that drags at the angler, its way aside (m).
 			"strong": 0.3, "runs": false, "beat": 1.0, "yank": 0.0, "swerve": 0.0, "fx": 0.0, "leap": 0.0, "slump": 0.0,
 		})
@@ -111,11 +112,22 @@ static func layout(seed_value: int, n: int, first_m: float, last_m: float) -> Ar
 	return out
 
 
-## Puts them on the edge: layout()'s places, and how far along they may go.
-func stand(spots: Array[Dictionary], first: float, last: float) -> void:
-	first_m = first
-	last_m = last
+## The places for n anglers on an edge, the last RIGHT of them on the right:
+## left and right hold the stretch on each side, nearest and farthest (metres
+## from the player, Stage3D).
+static func places(seed_value: int, n: int, left: Vector2, right: Vector2) -> Array[Dictionary]:
+	var out := layout(seed_value, n - RIGHT, left.x, left.y)
+	for s: Dictionary in layout(seed_value + 1, RIGHT, right.x, right.y):
+		s["way"] = -1.0
+		out.append(s)
+	return out
+
+
+## Puts them on the edge: places()'s spots, and the stretches they may walk.
+func stand(spots: Array[Dictionary], left: Vector2, right: Vector2) -> void:
+	_reach = [left, right]
 	for i in mini(people.size(), spots.size()):
+		people[i]["way"] = float(spots[i].get("way", 1.0))
 		people[i]["at"] = float(spots[i]["x"])
 		people[i]["post"] = people[i]["at"]
 		people[i]["turn"] = float(spots[i]["turn"])
@@ -123,18 +135,19 @@ func stand(spots: Array[Dictionary], first: float, last: float) -> void:
 
 
 ## Where the line of p meets the water: how far out from the edge, and how
-## far aslant (Stage3D.lure_water).
+## far aslant to the left (Stage3D.lure_water).
 static func line_at(p: Dictionary) -> Vector2:
 	var m := maxf(float(p["cast_m"]) * float(p["out"]), 0.5)
-	return Vector2(m, float(p["side"]) + float(p["fx"]) / m)
+	return Vector2(m, float(p["way"]) * (float(p["side"]) + float(p["fx"]) / m))
 
 
 ## The one whose fight is worth a look now, the nearest first; -1 for none.
 func fighting() -> int:
+	var near := -1
 	for i in people.size():
-		if int(people[i]["state"]) in [S.FIGHT, S.LIFT]:
-			return i
-	return -1
+		if int(people[i]["state"]) in [S.FIGHT, S.LIFT] and (near < 0 or float(people[i]["at"]) < float(people[near]["at"])):
+			near = i
+	return near
 
 
 ## bite_s: how long a bite takes here and now (the player's median wait).
@@ -185,7 +198,7 @@ func update(dt: float) -> void:
 		p["walk"] = lerpf(float(p["walk"]), 1.0 if st == S.WALK else 0.0, minf(dt * 4.0, 1.0))
 		p["face"] = lerpf(float(p["face"]), _facing(p), minf(dt * 3.0, 1.0))
 		# The others look up when someone is into a fish.
-		var look := signf(float(people[drama]["at"]) - float(p["at"])) if drama >= 0 and drama != i and st in [S.IDLE, S.REST] else 0.0
+		var look := signf(float(people[drama]["way"]) * float(people[drama]["at"]) - float(p["way"]) * float(p["at"])) if drama >= 0 and drama != i and st in [S.IDLE, S.REST] else 0.0
 		p["watch"] = lerpf(float(p["watch"]), look, minf(dt * 3.0, 1.0))
 		p["slump"] = maxf(float(p["slump"]) - dt * 0.5, 0.0)
 		if st != S.FIGHT:
@@ -246,11 +259,11 @@ func update(dt: float) -> void:
 					_to(p, S.IDLE)
 
 
-## Neighbour i sees the water boil at aim: how far out and how far along
+## Neighbour i sees the water boil at aim: how far out and how far to the left
 ## (Stage3D.aim_for). Out of their reach it is nothing to them.
 func see_boil(i: int, aim: Vector2) -> void:
 	if aim.x >= 5.0 and aim.x <= FAR_CAST_M and absf(aim.y) <= SIDE_MAX:
-		people[i]["boil"] = aim
+		people[i]["boil"] = Vector2(aim.x, aim.y * float(people[i]["way"]))
 		people[i]["boil_s"] = BOIL_SEEN_S
 
 
@@ -289,8 +302,9 @@ func _moves_on(i: int) -> bool:
 	var p: Dictionary = people[i]
 	if float(p["at"]) < 0.0 or int(p["casts"]) < 1 or _rng.randf() > 0.25 + 0.25 * int(p["casts"]):
 		return false
-	var low := first_m if i == 0 else maxf(float(people[i - 1]["at"]), float(people[i - 1]["post"])) + MIN_GAP_M
-	var high := last_m if i == people.size() - 1 else minf(float(people[i + 1]["at"]), float(people[i + 1]["post"])) - MIN_GAP_M
+	var reach := _reach[0 if float(p["way"]) > 0.0 else 1]
+	var low := reach.x if i == 0 or people[i - 1]["way"] != p["way"] else maxf(float(people[i - 1]["at"]), float(people[i - 1]["post"])) + MIN_GAP_M
+	var high := reach.y if i == people.size() - 1 or people[i + 1]["way"] != p["way"] else minf(float(people[i + 1]["at"]), float(people[i + 1]["post"])) - MIN_GAP_M
 	if high < low:
 		return false
 	var to := _rng.randf_range(low, high)
@@ -306,7 +320,7 @@ func _moves_on(i: int) -> bool:
 ## Which way they stand: along the edge while walking, else to their line.
 func _facing(p: Dictionary) -> float:
 	if int(p["state"]) == S.WALK:
-		return PI * 0.5 * signf(float(p["post"]) - float(p["at"]))
+		return PI * 0.5 * signf(float(p["post"]) - float(p["at"])) * float(p["way"])
 	return atan2(line_at(p).y, 0.85) * 0.8 + float(p["turn"]) * 0.3
 
 

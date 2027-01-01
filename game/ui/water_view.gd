@@ -10,6 +10,8 @@ extends Control
 const SEA_SHADER := preload("res://ui/sea/sea.gdshader")
 const SKY_SHADER := preload("res://ui/sea/sky.gdshader")
 const GULL_SHADER := preload("res://ui/sea/gull.gdshader")
+## Made by tools/water/bake_water.py: wave slopes, caustics, foam.
+const WAVES := preload("res://assets/water/waves.webp")
 const RAIN_SHADER := preload("res://ui/sea/rain.gdshader")
 const MAX_RINGS := 12
 const MAX_SHADOWS := 8
@@ -78,6 +80,23 @@ const SKIES := {
 	"fog": {"grey": 0.8, "cloud": 0.3, "mist": 0.055, "veil": 0.92, "rain": 0.0},
 	"gale": {"grey": 0.6, "cloud": 0.5, "mist": 0.0035, "veil": 0.12, "rain": 0.0},
 }
+## How light fades in the water. Its green fades by CLEAR_K over the depth a
+## white disc is last seen at (Poole and Atkins 1929), for which the clarity
+## scale of the place, 1 to 20, is read as metres (design fill);
+## red and blue by these shares of that, and pure water takes red away on top.
+const CLEAR_K := 1.7
+const FADE := Vector3(1.35, 1.0, 1.2)
+const PURE := Vector3(0.28, 0.03, 0.005)
+
+## What the water mirrors besides the sky: a second camera under the surface
+## sees only things of this render layer, those out over the water (a leaping
+## fish, gulls, the neighbours' rods and catches, splashes). Who stands on a
+## straight edge beside the player does not show in the water to them: the
+## ray would have to bounce on the ground.
+const MIRROR_LAYER := 1 << 18
+const MIRROR_SHARE := 0.5        ## its picture's size against the view's
+const MIRROR_YAW := 0.2          ## turned this far the view has the neighbours' rods over the water
+
 ## Streaks of rain in view at once.
 const RAIN_STREAKS := 620
 
@@ -100,6 +119,7 @@ var detail := true
 var shadows := true
 var glow := true
 var lamp_lights := true
+var mirrors := true
 var lean := false   ## the QualityGovernor's last step: no shadows
 var camera: Camera3D
 var stage: Stage3D
@@ -120,6 +140,10 @@ var _crop_at := Vector2(0.5, 0.5)
 var shot: CloseShot              ## the camera's close shots of a fish
 var _light := 1.0
 var _chop := 0.3
+var _mirror: SubViewport
+var _mirror_cam: Camera3D
+var _mirror_env: Environment
+var _mirror_sun: DirectionalLight3D
 var weather := "clear"
 var sea_look := ""               ## the water's colour (SEA_LOOKS), set before set_conditions
 var _rain: MultiMeshInstance3D
@@ -149,7 +173,8 @@ func _init() -> void:
 	_sea.shader = SEA_SHADER
 	for m: ShaderMaterial in [_sky, _sea]:
 		m.set_shader_parameter("cloud_tex", SeaMaps.cloud())
-	_sea.set_shader_parameter("ripple_tex", SeaMaps.ripple())
+	_sea.set_shader_parameter("waves_tex", WAVES)
+	_sea.set_shader_parameter("waves_near", WAVES)
 	var sky := Sky.new()
 	sky.sky_material = _sky
 	sky.radiance_size = Sky.RADIANCE_SIZE_32
@@ -188,19 +213,92 @@ func _init() -> void:
 	gulls_mm.material_override = gull_mat
 	gulls_mm.custom_aabb = AABB(Vector3(-200, -5, -300), Vector3(400, 60, 300))
 	gulls_mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	gulls_mm.layers |= MIRROR_LAYER
 	root.add_child(gulls_mm)
 	fish_world = Fish3D.new()
+	fish_world.layers |= MIRROR_LAYER
 	root.add_child(fish_world)
 	splash = Splash3D.new()
+	for mi: MultiMeshInstance3D in splash.get_children():
+		mi.layers |= MIRROR_LAYER
 	root.add_child(splash)
 	rig3d = Rig3D.new()
 	camera.add_child(rig3d)
+	_make_mirror()
 	shot = CloseShot.new(self)
 	root.add_child(shot)
 	RenderingServer.directional_shadow_atlas_set_size(SHADOW_ATLAS, false)
 	_sun.shadow_enabled = true
 	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	_sun.directional_shadow_max_distance = 40.0
+
+
+## The mirror: a small picture from under the water, which the sea's shader
+## lays over the sky it reflects. Its sun has no shadows and lights nothing
+## else, so the picture costs a few draw calls and no second shadow map.
+func _make_mirror() -> void:
+	_mirror = SubViewport.new()
+	_mirror.transparent_bg = true
+	_mirror.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	_mirror.positional_shadow_atlas_size = 0
+	add_child(_mirror)
+	_mirror_env = Environment.new()
+	_mirror_env.background_mode = Environment.BG_CLEAR_COLOR
+	_mirror_env.sky = _env.sky
+	_mirror_env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	_mirror_cam = Camera3D.new()
+	_mirror_cam.cull_mask = MIRROR_LAYER
+	camera.cull_mask = 0xFFFFF & ~MIRROR_LAYER
+	_mirror_sun = DirectionalLight3D.new()
+	_mirror_sun.layers = MIRROR_LAYER
+	_root.add_child(_mirror_sun)
+	_mirror_cam.environment = _mirror_env
+	_mirror.add_child(_mirror_cam)
+	_mirror_cam.current = true
+	_sea.set_shader_parameter("mirror_tex", _mirror.get_texture())
+
+
+## Is there something near to mirror? Straight out there is mostly only sky,
+## which the sea's shader mirrors by itself, and the second camera rests.
+func has_mirror() -> bool:
+	return mirrors and not lean and (fish_world.visible or splash.live() > 0 or (stage != null and absf(camera.rotation.y) > MIRROR_YAW))
+
+
+func _process(_delta: float) -> void:
+	var on := has_mirror() and is_visible_in_tree()
+	_sea.set_shader_parameter("mirror_on", 1.0 if on else 0.0)
+	_mirror.render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
+	if not on:
+		return
+	_mirror.size = Vector2i((size * MIRROR_SHARE).max(Vector2(16, 16)))
+	var xf := mirrored(camera.global_transform)
+	_mirror_cam.transform = xf
+	_mirror_cam.set_frustum(camera.size, Vector2(camera.frustum_offset.x, -camera.frustum_offset.y), camera.near, 400.0)
+
+
+## The camera at xf as it stands under the water, looking up through the
+## surface: what it sees, turned upside down, is what the water mirrors.
+static func mirrored(xf: Transform3D) -> Transform3D:
+	var flip := Vector3(1.0, -1.0, 1.0)
+	var b := xf.basis
+	return Transform3D(Basis(b.x * flip, -b.y * flip, b.z * flip), xf.origin * flip)
+
+
+## The water of a position: its depth_profile and how clear it is (metres to
+## a white disc's last sight), which say how far down one sees and the bed.
+func set_water(profile: Array, clarity_m: float) -> void:
+	var at: Array[Vector2] = []
+	for p: Dictionary in profile:
+		at.append(Vector2(float(p["distance_m"]), float(p["depth_m"])))
+	while at.size() < 3:
+		at.append(at[at.size() - 1] + Vector2(20.0, 0.0))
+	_sea.set_shader_parameter("bed_depth", Vector3(at[0].y, at[1].y, at[2].y))
+	_sea.set_shader_parameter("bed_at", Vector2(at[1].x, at[2].x))
+	_sea.set_shader_parameter("absorb", fade_of(clarity_m))
+
+
+static func fade_of(clarity_m: float) -> Vector3:
+	return FADE * CLEAR_K / maxf(clarity_m, 1.0) + PURE
 
 
 ## A camera that sees exactly what project() computes: at CAM_HEIGHT, looking
@@ -256,7 +354,9 @@ func set_conditions(slot: String, chop: float, visibility: float, light: float, 
 	_sky.set_shader_parameter("fill", NIGHT_FILL[2] if slot == "night" else 0.0)
 	# Under cloud the light comes from the whole sky: paler, weaker from the sun.
 	_sun.light_color = (LIGHT_COLOURS.get(slot, SUNS[slot][1]) as Color).lerp(Color(0.86, 0.9, 0.95), grey)
+	_mirror_sun.light_color = _sun.light_color
 	_sun.light_energy = (MOON_ENERGY if slot == "night" else 0.25 + 1.6 * light) * (1.0 - 0.6 * grey)
+	_mirror_sun.light_energy = _sun.light_energy
 	_env.fog_enabled = float(look["mist"]) > 0.0
 	_env.fog_density = look["mist"]
 	_env.fog_sky_affect = look["veil"]
@@ -267,6 +367,7 @@ func set_conditions(slot: String, chop: float, visibility: float, light: float, 
 	_apply_quality()
 	if sun_dir.y > 0.0:
 		_sun.look_at_from_position(Vector3.ZERO, -sun_dir, Vector3.UP if absf(sun_dir.x) + absf(sun_dir.z) > 0.01 else Vector3.FORWARD)
+		_mirror_sun.transform = _sun.transform
 
 
 ## A slot's palette over a sea of this look ("" for the ordinary one).
@@ -334,6 +435,8 @@ func set_stage(kind: String, look: String = "") -> void:
 		stage = null
 	stage = Stage3D.make(kind, look)
 	_sea.shader = sea_shader(stage is Beach3D)
+	_sea.set_shader_parameter("edge_out", stage.edge_z if stage != null else 0.0)
+	_sea.set_shader_parameter("lap", 1.0 if stage is Rocks3D or (stage is Quay3D and look != Stage3D.TIMBER) else 0.0)
 	if stage is Beach3D:
 		_sea.set_shader_parameter("shore_plane", (stage as Beach3D).shore_plane())
 	if stage != null:

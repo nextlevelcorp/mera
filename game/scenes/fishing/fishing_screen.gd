@@ -298,8 +298,9 @@ func _set_rules(save_path: String) -> void:
 	_shoals = ShoalField.new(_k, int(conditions["month"]) * 1000 + int(conditions.get("hour", 0)) if save_enabled else 77)
 	_gulls = GullFlock.new()
 	if request.has("neighbours"):
-		# The anglers beside this spot in the world, and no one else.
-		_neighbours.people.resize(mini((request["neighbours"] as Array).size(), NeighborAnglers.COUNT))
+		# The anglers beside this spot in the world on the left, and on the
+		# right the two who are always there (owner, 2027-01-01).
+		_neighbours.people.resize(mini((request["neighbours"] as Array).size() + NeighborAnglers.RIGHT, NeighborAnglers.COUNT))
 	_session = FishingSession.new(_db, _k, rig, position_id, conditions, _shoals)
 	_session.save = save
 	_session.carried = (save["day_catch"] as Array).duplicate()
@@ -383,7 +384,7 @@ func _step_shoals(delta: float) -> void:
 		_splash(at, 0.7)
 		_snd("splash", -16.0 - 0.25 * at.length())
 		if _has_stage():
-			for i in mini(_neighbours.people.size(), _water.stage.people_at.size()):
+			for i in mini(_neighbours.people.size(), _water.stage.people_count()):
 				_neighbours.see_boil(i, _water.stage.aim_for(i, at))
 	_boil_clock -= delta
 	if _boil_clock <= 0.0:
@@ -435,6 +436,7 @@ func apply_conditions() -> void:
 	if _water:
 		_water.set_drop(float(_ctx["position"].get("drop_m", 0.0)))
 		_water.sea_look = String(_ctx["spot"].get("sea_look", ""))
+		_water.set_water(_ctx["position"]["depth_profile"], float(_env["clarity_eff"]))
 		if _sound:
 			_sound.set_conditions(float(conditions["wind_ms"]), float(_env["chop"]), String(conditions.get("weather", "clear")))
 			_sound.set_shore(conditions, stage_kind())
@@ -1625,7 +1627,7 @@ func _gui_input(event: InputEvent) -> void:
 
 ## The neighbour on this shore who has a fish on now; -1 for none.
 func _fighter() -> int:
-	return _neighbours.fighting() if _has_stage() and not _water.stage.people_at.is_empty() else -1
+	return _neighbours.fighting() if _has_stage() and _water.stage.people_count() > 0 else -1
 
 
 ## The look key: to the neighbour who has a fish on, and back to the water.
@@ -1634,7 +1636,8 @@ func look_beside() -> void:
 	if not is_nan(_look) or i < 0:
 		_look = NAN
 	else:
-		_look = minf(atan2(float(_neighbours.people[i]["at"]), _water.stage.edge_z) - LOOK_BESIDE, LOOK.y)
+		var p: Dictionary = _neighbours.people[i]
+		_look = float(p["way"]) * minf(atan2(float(p["at"]), _water.stage.edge_z) - LOOK_BESIDE, LOOK.y)
 
 
 ## How the rain leans in the wind: metres sideways for each metre it falls, x
@@ -1944,17 +1947,26 @@ func apply_stage() -> void:
 		_water.set_stage(stage_kind(), Stage3D.look_of(stage_kind(), tags))
 		if not _ctx.is_empty():
 			_water.set_horizon(Horizon.profile(String(_ctx["position"]["id"])), String(_ctx["position"]["facing"]))
-		if _water.stage and not _water.stage.people_at.is_empty():   # a boat has no neighbours
+		if _water.stage and _water.stage.people_count() > 0:   # a boat has no neighbours
 			var places: Array[float] = _water.stage.people_at
-			var spots := NeighborAnglers.layout(_session_seed, places.size(), places[0], places[places.size() - 1] + 2.0)
+			# On the right only the nearer half of the stretch: two stand there.
+			var left := Vector2(places[0], places[places.size() - 1] + 2.0)
+			var right := Vector2(places[0], places[2])
+			var spots := NeighborAnglers.places(_session_seed, _neighbours.people.size(), left, right)
 			_water.stage.arrange(spots)
-			_neighbours.stand(spots, places[0], places[places.size() - 1] + NeighborAnglers.ROAM_M)
+			_neighbours.stand(spots, left + Vector2(0.0, NeighborAnglers.ROAM_M - 2.0), right + Vector2(0.0, NeighborAnglers.ROAM_M))
 		if _water.stage and request.has("neighbours"):
 			var colors: Array = []
 			var names: Array = []
-			for nb: Dictionary in request["neighbours"]:
+			for nb: Dictionary in (request["neighbours"] as Array).slice(0, NeighborAnglers.COUNT - NeighborAnglers.RIGHT):
 				colors.append(nb["jacket"])
 				names.append(nb.get("figure", ""))
+			var others := Stage3D.FIGURES.duplicate()
+			for i in colors.size():
+				others.erase(names[i] if names[i] in Stage3D.FIGURES else Stage3D.figure_name(Stage3D.figure_for(colors[i])))
+			for i in NeighborAnglers.RIGHT:
+				colors.append(Color.WHITE)
+				names.append(others[(_session_seed + i) % others.size()])
 			_water.stage.set_people(colors, names)
 
 

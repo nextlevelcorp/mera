@@ -129,7 +129,7 @@ func build() -> void:
 	_steel = pbr_material("metal_plate", Color(0.3, 0.42, 0.4), 1.0, 0.55)
 	_build_surface()
 	_build_lamps(_steel)
-	for i in people_at.size():
+	for i in NeighborAnglers.COUNT if not people_at.is_empty() else 0:
 		_build_person(i)
 
 
@@ -220,6 +220,11 @@ func _dress(i: int, f: int) -> void:
 	person.add_child(figure)
 
 
+## How many anglers stand here beside the player; none in a boat.
+func people_count() -> int:
+	return _people.size()
+
+
 func visible_people() -> int:
 	var n := 0
 	for p: Node3D in _people:
@@ -230,7 +235,7 @@ func visible_people() -> int:
 ## Moves the anglers to this session's places (NeighborAnglers.layout).
 func arrange(spots: Array[Dictionary]) -> void:
 	for i in mini(spots.size(), _people.size()):
-		_people[i].position = Vector3(float(spots[i]["x"]), 0.0, -stand_back - float(spots[i]["back"]))
+		_people[i].position = Vector3(float(spots[i]["x"]) * float(spots[i].get("way", 1.0)), 0.0, -stand_back - float(spots[i]["back"]))
 		_people[i].rotation.y = float(spots[i]["turn"])
 		_people[i].set_meta("z", _people[i].position.z)
 
@@ -245,7 +250,7 @@ func pose(people: Array[Dictionary], time: float) -> void:
 		var p: Dictionary = people[i]
 		var walk := float(p.get("walk", 0.0))
 		if float(p.get("at", -1.0)) >= 0.0:
-			_people[i].position.x = float(p["at"])
+			_people[i].position.x = float(p["at"]) * float(p["way"])
 			_people[i].position.z = float(_people[i].get_meta("z")) - WALK_BACK_M * walk   # round the lamps
 			_people[i].rotation.y = float(p["face"])
 		var bend: float = float(p["bend"]) + 0.15 * float(p["kick"])
@@ -455,7 +460,7 @@ func _build_person(i: int) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 100 + i
 	var person := Node3D.new()
-	person.position = Vector3(people_at[i], 0.0, -stand_back - 0.08 * rng.randf())
+	person.position = Vector3(people_at[i] if i < people_at.size() else -people_at[i - people_at.size()], 0.0, -stand_back - 0.08 * rng.randf())
 	person.rotation.y = rng.randf_range(-0.25, 0.25)
 	var tall := rng.randf_range(0.97, 1.03)
 	person.scale = Vector3.ONE * tall
@@ -499,9 +504,12 @@ func _build_person(i: int) -> void:
 	spool.rings = 3
 	var reel := _piece(person, spool, _material(Color(0.45, 0.47, 0.5), 0.5, 0.4, 0.0))
 	parts.append(reel)
+	for part: MeshInstance3D in parts:
+		part.layers |= WaterView.MIRROR_LAYER
 	_rods.append(parts)
 	_tips.append(HANDS + ROD_DIR.normalized() * ROD_LEN)
 	var fish := Fish3D.new()
+	fish.layers |= WaterView.MIRROR_LAYER
 	person.add_child(fish)
 	_catches.append(fish)
 	if rail_h <= 0.0:

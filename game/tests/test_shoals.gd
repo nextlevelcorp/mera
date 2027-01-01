@@ -274,7 +274,7 @@ func test_bridge_builds_with_the_neighbours_fishing_over_the_rail() -> void:
 		var tip := b.tip_water(i)
 		assert_true(tip.y > 2.0 and tip.y < 6.0, "rod tip %d is above the rail (%.2f m)" % [i, tip.y])
 		assert_true(tip.z > Bridge3D.RAIL_Z, "and out over the water")
-		assert_true(tip.x < -2.0, "to the angler's left")
+		assert_true(tip.x < -2.0 if i < b.people_at.size() else tip.x > 2.0, "to the side of the angler")
 		var lure := b.lure_water(i, 10.0, 0.0)
 		assert_true(lure.y > Bridge3D.RAIL_Z + 5.0, "its lure is in the water")
 	var f := ShoalField.new(_k(), 3)
