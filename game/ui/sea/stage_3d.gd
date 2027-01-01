@@ -45,6 +45,8 @@ const REEL := Vector3(0.05, -0.08, 0.10)   ## the reel under the rod: aside, bel
 ## (measured 2026-12-17 on the bridge at 1280x720: at 3.4 m the body ran from
 ## y 300 to 853, at 5.0 m from 293 to 635).
 const NEAREST_M := 4.5
+## How far the shore runs on to the angler's right, where the head can turn too.
+const RIGHT_M := 90.0
 
 ## Rain on the place: how dark and how smooth it goes, as shares of dry.
 const WET_DARK := 0.62
@@ -411,6 +413,8 @@ func _build_lamps(steel: StandardMaterial3D) -> void:
 	_lamp_mat.emission_enabled = true
 	_lamp_mat.emission = Color(1.0, 0.82, 0.52)
 	var x := lamp_first
+	while x - lamp_step > -RIGHT_M and lamp_first < length:
+		x -= lamp_step
 	var n := 0
 	while x < length - 10.0:
 		var pole := CylinderMesh.new()
@@ -427,7 +431,7 @@ func _build_lamps(steel: StandardMaterial3D) -> void:
 			globe.radial_segments = 12
 			globe.rings = 6
 			_mesh(globe, _lamp_mat).position = Vector3(x + sgn * 0.75, lamp_height - 0.22, -0.3)
-		if n < 2:
+		if x > 0.0 and n < 2:
 			var light := OmniLight3D.new()
 			light.light_color = Color(1.0, 0.8, 0.52)
 			light.omni_range = 17.0
@@ -435,8 +439,8 @@ func _build_lamps(steel: StandardMaterial3D) -> void:
 			light.position = Vector3(x, lamp_height - 0.4, -0.3)
 			add_child(light)
 			_lights.append(light)
+			n += 1
 		x += lamp_step
-		n += 1
 	# The lamp behind the angler: lights the hands, the rod and the near rail.
 	var near := OmniLight3D.new()
 	near.light_color = Color(1.0, 0.8, 0.52)

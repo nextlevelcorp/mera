@@ -11,6 +11,7 @@ const FILE := "res://data/map/horizons.json"
 const MAX_RAD := 0.2       ## the texture's red channel at 1 (HORIZON_MAX in the shader)
 const FAR_KM := 60.0       ## the texture's blue channel at 1
 const SOFT_DEG := 9        ## degrees each side the distance is evened out over
+const SLOPE := 0.012        ## the steepest the drawn land falls, in radians per degree of bearing
 const DIRS: Array[String] = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
 
 static var _profiles := {}
@@ -57,8 +58,16 @@ static func soft_dist(prof: Dictionary, bearing_deg: int) -> float:
 ## The texture the shaders sample: one pixel per degree of bearing.
 static func image(prof: Dictionary) -> Image:
 	var img := Image.create(360, 1, false, Image.FORMAT_RGB8)
-	var e: Array = prof["elev_mrad"]
 	var u: Array = prof["urban"]
+	# A hill ends in a slope, not in an upright wall (2027-01-01): lowered
+	# towards its foot from both sides, so that no land is added over the sea.
+	var e: Array[float] = []
 	for b in 360:
-		img.set_pixel(b, 0, Color(clampf(float(e[b]) / 1000.0 / MAX_RAD, 0.0, 1.0), float(u[b]), clampf(soft_dist(prof, b) / FAR_KM, 0.0, 1.0)))
+		e.append(elevation(prof, b))
+	for i in 720:
+		e[i % 360] = minf(e[i % 360], e[posmod(i - 1, 360)] + SLOPE)
+	for i in range(719, -1, -1):
+		e[i % 360] = minf(e[i % 360], e[(i + 1) % 360] + SLOPE)
+	for b in 360:
+		img.set_pixel(b, 0, Color(clampf(e[b] / MAX_RAD, 0.0, 1.0), float(u[b]), clampf(soft_dist(prof, b) / FAR_KM, 0.0, 1.0)))
 	return img

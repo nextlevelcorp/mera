@@ -13,7 +13,7 @@ extends Stage3D
 ## stone and no lamps. Its measures are a design fill.
 
 const EDGE_Z := 0.9
-const LENGTH := 90.0
+const LENGTH := 90.0 + RIGHT_M
 const JETTY_LENGTH := 52.0
 const JETTY_WIDE := 3.6
 ## Where its piles stand along the edge: clear of the angler and the neighbours.
@@ -25,7 +25,7 @@ func _init(stage_look: String = "") -> void:
 	look = stage_look
 	edge_z = EDGE_Z
 	ready_yaw = 0.72
-	length = LENGTH
+	length = LENGTH - RIGHT_M
 	people_at = [4.5, 6.4, 9.0, 12.5]
 	stand_back = 0.12
 	lamp_first = 9.0
@@ -45,14 +45,14 @@ func _build_surface() -> void:
 	var stone := pbr_material("rough_concrete", Color(0.95, 0.93, 0.9), 2.0)
 	var wet := pbr_material("stone_wall_04", Color(0.4, 0.45, 0.5), 1.5)
 	var iron := pbr_material("rusty_metal_02", Color(0.7, 0.7, 0.72), 0.8, 0.25)
-	var back := -6.0
+	var back := -6.0 - RIGHT_M
 	# The apron, the coping and the wall below the waterline.
 	_box(Vector3(LENGTH, 0.6, 16.0), Vector3(LENGTH * 0.5 + back, -0.3, -8.0), cobbles)
 	_box(Vector3(LENGTH, 0.22, 0.7), Vector3(LENGTH * 0.5 + back, 0.11, 0.2), stone)
 	_box(Vector3(LENGTH, 5.2, 0.5), Vector3(LENGTH * 0.5 + back, -3.2, 0.35), wet)   # down past low water (Tide)
 	# Bollards every 8 m, with a cap.
-	var x := 3.0
-	while x < LENGTH - 6.0:
+	var x := 3.0 - 88.0
+	while x < LENGTH + back:
 		var body := CylinderMesh.new()
 		body.top_radius = 0.14
 		body.bottom_radius = 0.2

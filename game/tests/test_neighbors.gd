@@ -209,6 +209,12 @@ func test_the_player_can_look_around() -> void:
 	assert_eq(scr._tap_jig, 0.0, "and leaves the bait alone")
 	scr._on_wait_event({"event": "nibble", "lure_distance_m": 20.0})
 	assert_true(is_nan(scr._look), "a bite turns the eyes back to the water")
+	scr.phase = FishingScreen.Phase.WAIT
+	send.call(900.0, 300.0, "down")
+	send.call(100.0, 300.0, "drag")
+	send.call(100.0, 300.0, "up")
+	assert_near(scr._look, -FishingScreen.LOOK.y, "and as far to the right as to the left", 1e-4)
+	scr._look = NAN
 	scr._neighbours.hook(0)
 	scr.look_beside()
 	assert_true(scr._look > 0.8, "the key looks at the neighbour with the fish")

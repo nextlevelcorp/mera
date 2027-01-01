@@ -124,8 +124,9 @@ var _shoals: ShoalField
 var _gulls: GullFlock
 var _boil_clock := 0.0
 var _shoal_hint_shown := false
-const LOOK := Vector2(-0.5, 1.35)   ## how far the head turns: to the right, and along the edge to the left
+const LOOK := Vector2(-1.35, 1.35)  ## how far the head turns: along the edge to the right, and to the left
 const LOOK_DRAG_PX := 14.0   ## a shorter move of the finger is a tap
+const LOOK_GAIN := 2.5       ## how much further the view turns than the finger goes: half a screen to the neighbours
 const LOOK_BESIDE := 0.2     ## a neighbour looked at stands this far left of the middle
 const TOLD_EVERY_S := 25.0   ## between two lines about a neighbour's fish
 var _told_s := 0.0
@@ -1614,8 +1615,7 @@ func _gui_input(event: InputEvent) -> void:
 		var dx: float = event.position.x - _look_from.x
 		if _looked or absf(dx) > LOOK_DRAG_PX:
 			_looked = true
-			# The water follows the finger.
-			_look = clampf(_look_from.y + 2.0 * atan(0.5 * view.x / view.y * WaterView.FOV) * dx / view.x, LOOK.x, LOOK.y)
+			_look = clampf(_look_from.y + LOOK_GAIN * 2.0 * atan(0.5 * view.x / view.y * WaterView.FOV) * dx / view.x, LOOK.x, LOOK.y)
 	elif touch:
 		_look_from = Vector2.INF
 		if phase == Phase.WAIT and not _looked:
