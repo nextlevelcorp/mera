@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- A far shore one can recognise, and boats on the water (2027-01-01, found by playing: the title showed a town under green hills, but from the rod the same shore was a flat dark outline over an empty sea).
+  - The land across the water has woods, gullies and light on its slopes. Where the map says town, houses stand in rows up the hill, thinning out into the trees; the heights stay wooded. With distance it all goes blue. At night it is a slate outline with lit windows, never black.
+  - Its shape and where the towns are come from the place's own measured skyline, as before. The houses are a design fill: no real building is shown.
+  - Boats pass beyond the longest cast: a fishing boat, a sailing boat by day, a ferry where a town lies across the water, a ship on an open sea. They rock with the waves and carry their lights at night. In fog and gale they stay in harbour.
+  - The neighbours' rods were thinner than a pixel and came out as dashes. They are whole lines now.
 - Anglers on both sides, and a sea that looks like water (2027-01-01, the owner: "put anglers on the right too", "make the sea as realistic and lively as possible", and a picture with ten graphics methods to use).
   - Two anglers now stand on the right as well, at every shore. They cast, walk, fight and lose fish like those on the left. The timber jetty runs on that way.
   - The water has ripples at three sizes that move with the wind. Near the angler one sees into it: how far down depends on how clear the place is, the bed comes up where it is shallow, and the sun draws its net of light there. Red fades first, as in real water.

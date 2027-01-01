@@ -12,6 +12,7 @@ After the founder evaluation (`founder/board.md`, `founder/competitors.md`, `fou
 | Catch model, cast, wait and strike, fight, landing, why view | Implemented | `data_model.md` 5 |
 | Species fight moves (dives, head shakes) and unhooking (grip, the hook's place, fingers, pliers or a cut; a venomous scorpionfish; landing thrash) | Implemented (2026-12-19) | `data_model.md` 5, 5.7.5 |
 | Controlled retrieve and lure depth, shoals and gulls, clock-based conditions | Implemented | `changelog.md` |
+| Far shore with woods, towns and lit windows at every place; passing boats by hour, weather and place (2027-01-01) | Implemented; the frame rate on a real phone is still to be measured | `architecture.md` 5 |
 | The sea, second pass: ripples by wind, depth and clarity, bed, glitter, foam, mirror, light beams, blur of the cast; anglers on both sides (2027-01-01) | Implemented; the frame rate on a real phone is still to be measured | `architecture.md` 5 |
 | Living food chain at every place: bait fish, hunters, gulls and neighbours by local rules (2026-12-31) | Implemented; whether players read the signs is for the testers to show | `data_model.md` 5.8, `architecture.md` |
 | First-person 3D: sea, sky, bridge, neighbours, rod, reel, hands | Implemented; every species as a 3D fish and a close shot for landing and unhooking (2026-12-23); real people at the rail with hands that hold their rods in every pose (2026-12-23); jointed hands that grip the rod, pinch the knob and move with the cast and the fight (2026-12-20) | `architecture.md` 5, 6 |

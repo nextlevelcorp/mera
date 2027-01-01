@@ -37,6 +37,7 @@ const UNHOOK_AT := Vector3(0.27, 1.30, 0.44)   ## the left hand holding a fish u
 const BUCKET_AT := Vector3(0.38, 0.14, 0.0)
 const WALK_BACK_M := 0.45           ## how far they step back from the edge to walk
 const STEPS_PER_M := 4.4            ## the phase of a walk (TAU for two steps) per metre
+const LEAST_ANGLE := 0.0022         ## the thinnest a rod is drawn, as seen: under two pixels of a 720 high view
 const BLANK := 5                    ## the pieces a bending rod is drawn with
 const REEL := Vector3(0.05, -0.08, 0.10)   ## the reel under the rod: aside, below, ahead of the hand
 
@@ -244,6 +245,7 @@ func arrange(spots: Array[Dictionary]) -> void:
 ## reeling a fish in, casting, baiting the hook with the rod upright, or at
 ## rest with the rod on the rail or in its holder.
 func pose(people: Array[Dictionary], time: float) -> void:
+	var eye := get_viewport().get_camera_3d() if is_inside_tree() else null
 	for i in mini(people.size(), _people.size()):
 		if not _people[i].visible:
 			continue
@@ -284,10 +286,11 @@ func pose(people: Array[Dictionary], time: float) -> void:
 		# The blank as a curve through mid: straight at the butt, bent at the tip.
 		var ctrl := mid * 2.0 - (rod_at + tip) * 0.5
 		var last := rod_at
+		var away := _people[i].global_position.distance_to(eye.global_position) if eye != null else 0.0
 		for k in BLANK:
 			var t := float(k + 1) / BLANK
 			var next := rod_at.lerp(ctrl, t).lerp(ctrl.lerp(tip, t), t)
-			_stretch(_rods[i][k], last, next)
+			_stretch(_rods[i][k], last, next, true, thick(lerpf(0.008, 0.002, float(k) / BLANK), away))
 			last = next
 		_stretch(_rods[i][BLANK], rod_at - dir * BUTT_M, rod_at + dir * FORE_M)
 		var side := dir.cross(Vector3.UP).normalized() if absf(dir.y) < 0.99 else Vector3.LEFT
@@ -533,14 +536,20 @@ func _piece(parent: Node3D, mesh: Mesh, mat: Material) -> MeshInstance3D:
 	return mi
 
 
+## How many times thicker a round thing of this radius is drawn so far away:
+## thinner than a pixel it came out as a row of dashes (2027-01-01).
+static func thick(radius: float, dist: float) -> float:
+	return maxf(1.0, LEAST_ANGLE * dist / (2.0 * radius))
+
+
 ## Puts a unit-height mesh (its Y axis) between two points; scale_len stretches it.
-func _stretch(mi: MeshInstance3D, from: Vector3, to: Vector3, scale_len: bool = true) -> void:
+func _stretch(mi: MeshInstance3D, from: Vector3, to: Vector3, scale_len: bool = true, wide: float = 1.0) -> void:
 	var d := to - from
 	var len := maxf(d.length(), 0.001)
 	var y := d / len
 	var x := y.cross(Vector3.FORWARD if absf(y.dot(Vector3.FORWARD)) < 0.95 else Vector3.RIGHT).normalized()
 	var z := x.cross(y)
-	mi.transform = Transform3D(Basis(x, y * (len if scale_len else 1.0), z), (from + to) * 0.5)
+	mi.transform = Transform3D(Basis(x * wide, y * (len if scale_len else 1.0), z * wide), (from + to) * 0.5)
 
 
 func _box(size: Vector3, at: Vector3, mat: Material) -> MeshInstance3D:
