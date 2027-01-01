@@ -103,8 +103,7 @@ func _near(home: String) -> void:
 	_vp.add_child(stage)
 	var at: Array = [3.5, 5.3, 7.9, 9.9, 13.6, 17.4] if home == "istanbul" else [3.5, 6.4, 10.6, 15.0, 20.0, 27.0]
 	var turns := [0.0, 0.12, -0.1, 0.05, 0.0, 0.1]
-	for i in range(stage.people_at.size(), at.size()):
-		stage.people_at.append(at[i])
+	for i in range(stage.people_count(), at.size()):
 		stage._build_person(i)
 	var spots: Array[Dictionary] = []
 	var people: Array[Dictionary] = []

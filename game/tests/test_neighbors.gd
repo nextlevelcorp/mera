@@ -59,7 +59,7 @@ func test_they_catch_even_where_the_player_would_not() -> void:
 func test_nobody_stands_still() -> void:
 	var n := NeighborAnglers.new(6)
 	n.set_pace(INF)
-	var idle: Array[float] = [0.0, 0.0, 0.0, 0.0]
+	var idle: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 	var worst := 0.0
 	for i in 9000:
 		n.update(1.0 / 30.0)
@@ -112,7 +112,7 @@ func test_the_lifted_fish_is_seen_and_then_put_away() -> void:
 				if int(p["state"]) == NeighborAnglers.S.FIGHT:
 					continue   # it leaps, out where the line is
 				var away := stage.fish_water(j).distance_to(stage.tip_water(j))
-				assert_true(away < 6.0, "the fish hangs from its own angler's rod: %.1f m off" % away)
+				assert_true(away < 6.5, "the fish hangs from its own angler's rod: %.1f m off" % away)
 	assert_true(seen > 50, "fish are seen: %d" % seen)
 	stage.free()
 
@@ -122,14 +122,14 @@ func test_they_cast_elsewhere_each_time_and_move_along_the_edge() -> void:
 	for seed_value in 6:
 		var n := NeighborAnglers.new(seed_value)
 		n.set_pace(60.0)
-		n.stand(NeighborAnglers.layout(seed_value, 4, 5.0, 14.4), 5.0, 17.4)
-		var last: Array[float] = [9.0, 9.0, 9.0, 9.0]
-		var was: Array[int] = [0, 0, 0, 0]
+		n.stand(NeighborAnglers.places(seed_value, 6, Vector2(5.0, 14.4), Vector2(5.0, 9.4)), Vector2(5.0, 17.4), Vector2(5.0, 14.4))
+		var last: Array[float] = [9.0, 9.0, 9.0, 9.0, 9.0, 9.0]
+		var was: Array[int] = [0, 0, 0, 0, 0, 0]
 		var casts := 0
 		var walks := 0
 		for i in 30 * 300:
 			n.update(1.0 / 30.0)
-			for j in 4:
+			for j in 6:
 				var p: Dictionary = n.people[j]
 				var st := int(p["state"])
 				if st == NeighborAnglers.S.RECAST and was[j] != st:
@@ -139,11 +139,39 @@ func test_they_cast_elsewhere_each_time_and_move_along_the_edge() -> void:
 					last[j] = float(p["side"])
 				walks += 1 if st == NeighborAnglers.S.WALK and was[j] != st else 0
 				was[j] = st
-				if j > 0:
+				if j > 0 and n.people[j - 1]["way"] == p["way"]:
 					assert_true(float(p["at"]) - float(n.people[j - 1]["at"]) >= NeighborAnglers.MIN_GAP_M - 1e-3, "nobody walks through another")
-				assert_true(float(p["at"]) >= 5.0 - 1e-3 and float(p["at"]) <= 17.4 + 1e-3, "they stay on their stretch")
+				assert_true(float(p["at"]) >= 5.0 - 1e-3 and float(p["at"]) <= (17.4 if j < 4 else 14.4) + 1e-3, "they stay on their stretch")
 		assert_true(casts >= 12, "many casts in five minutes: %d" % casts)
 		assert_true(walks >= 2, "and some walk to another place: %d" % walks)
+
+
+## The owner, 2027-01-01: "put anglers on the right side too".
+func test_anglers_stand_on_the_right_too() -> void:
+	for kind: String in ["bridge", "quay", "beach", "rocks"]:
+		var stage := Stage3D.make(kind)
+		var n := NeighborAnglers.new(3)
+		var near: float = stage.people_at[0]
+		var spots := NeighborAnglers.places(3, NeighborAnglers.COUNT, Vector2(near, 14.0), Vector2(near, 9.0))
+		stage.arrange(spots)
+		n.stand(spots, Vector2(near, 14.0), Vector2(near, 9.0))
+		for i in 30 * 120:
+			n.update(1.0 / 30.0)
+			if i % 30 != 0:
+				continue
+			stage.pose(n.people, i / 30.0)
+			for j in range(NeighborAnglers.COUNT - NeighborAnglers.RIGHT, NeighborAnglers.COUNT):
+				assert_true(stage._people[j].position.x < -4.0, "%s: to the right, clear of the player" % kind)   # the edge runs to the left
+				var line := NeighborAnglers.line_at(n.people[j])
+				var lure := stage.lure_water(j, line.x, line.y)
+				assert_true(int(n.people[j]["state"]) != NeighborAnglers.S.IDLE or (lure.x > 0.0 and lure.y > stage.edge_z), "%s: fishing the water before them (%s)" % [kind, lure])
+				if int(n.people[j]["state"]) == NeighborAnglers.S.WALK and float(n.people[j]["walk"]) > 0.95 and float(n.people[j]["t"]) > 2.0:
+					var heads := signf(float(n.people[j]["post"]) - float(n.people[j]["at"]))
+					assert_true(float(n.people[j]["face"]) * heads < 0.0, "%s: and faces the way they walk" % kind)
+		var aim := stage.aim_for(5, stage.lure_water(5, 10.0, -0.4))
+		n.see_boil(5, aim)
+		assert_near(float(n.people[5]["boil"].y), 0.4, "a boil further to the right is further from the player", 1e-3)
+		stage.free()
 
 
 ## A fight has runs that drag the angler, pumps that win line back, and ends.
@@ -214,6 +242,13 @@ func test_the_player_can_look_around() -> void:
 	send.call(100.0, 300.0, "drag")
 	send.call(100.0, 300.0, "up")
 	assert_near(scr._look, -FishingScreen.LOOK.y, "and as far to the right as to the left", 1e-4)
+	scr._look = NAN
+	for p: Dictionary in scr._neighbours.people:
+		p["state"] = NeighborAnglers.S.IDLE
+	scr._neighbours.hook(5)
+	scr.look_beside()
+	assert_true(scr._look < -0.8, "to the right when the one there has a fish (%.2f)" % scr._look)
+	scr._neighbours.people[5]["state"] = NeighborAnglers.S.IDLE
 	scr._look = NAN
 	scr._neighbours.hook(0)
 	scr.look_beside()

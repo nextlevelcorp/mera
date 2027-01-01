@@ -14,10 +14,11 @@ extends Stage3D
 
 const EDGE_Z := 0.9
 const LENGTH := 90.0 + RIGHT_M
-const JETTY_LENGTH := 52.0
+const JETTY_LENGTH := 66.0
+const JETTY_RIGHT := 20.0            ## of that, to the right of the angler
 const JETTY_WIDE := 3.6
 ## Where its piles stand along the edge: clear of the angler and the neighbours.
-const PILES: Array[float] = [-5.6, -2.4, 2.4, 7.7, 10.8, 14.6, 18.0, 21.4, 24.8, 28.2, 31.6, 35.0, 38.4, 41.8, 45.2]
+const PILES: Array[float] = [-5.6, -2.4, 2.4, 7.7, 10.8, 14.6, 18.0, 21.4, 24.8, 28.2, 31.6, 35.0, 38.4, 41.8, 45.2, -9.0, -12.4, -15.8, -19.2]
 
 
 func _init(stage_look: String = "") -> void:
@@ -32,7 +33,7 @@ func _init(stage_look: String = "") -> void:
 	lamp_step = 18.0
 	lamp_height = 4.2
 	if look == TIMBER:
-		length = JETTY_LENGTH
+		length = JETTY_LENGTH - JETTY_RIGHT
 		lamp_first = 1000.0
 	build()
 
@@ -74,7 +75,7 @@ func _build_jetty() -> void:
 	wood.albedo_color = Color(1.5, 1.42, 1.34)
 	wood.roughness = 0.9
 	wood.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	var mid := JETTY_LENGTH * 0.5 - 6.0
+	var mid := JETTY_LENGTH * 0.5 - JETTY_RIGHT
 	var back := 0.55 - JETTY_WIDE
 	# The deck: planks laid across, so the picture is turned a quarter.
 	var deck := PlaneMesh.new()
