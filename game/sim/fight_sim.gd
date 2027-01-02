@@ -61,6 +61,7 @@ var stamina_n: float
 var time_s := 0.0
 var energy: float
 var distance_m: float
+var line_rate := 0.0        ## m/s of line in the last tick: above 0 the fish takes it, below it comes in
 var fish_state: int = FishState.RUN
 var state_left_s := 0.0
 var tension := 0.0
@@ -156,6 +157,7 @@ func step(input: Dictionary) -> Dictionary:
 	var steer: float = clampf(float(input.get("steer", 0.0)), -1.0, 1.0)
 	time_s += DT
 
+	line_rate = 0.0
 	if in_landing:
 		_step_landing(reel)
 		return snapshot()
@@ -252,6 +254,7 @@ func step(input: Dictionary) -> Dictionary:
 	var side_max := float(_k["SIDE_MAX_SHARE"]) * distance_m
 	side_m = clampf(side_m, -side_max, side_max)
 
+	var was_m := distance_m
 	# Line out or line in. Only the fish can take line, and only when it pulls
 	# harder than the drag; the angler's own pull makes the spool slip, which
 	# wastes part of the effort (drag / demand) but gives no line. Until
@@ -266,6 +269,7 @@ func step(input: Dictionary) -> Dictionary:
 	if loose_m > 0.0:
 		loose_m = maxf(loose_m - (reel * float(_k["LOOSE_REEL_M_PER_S"]) + (run_speed * effort if fish_state == FishState.RUN else 0.0)) * DT, 0.0)
 	distance_m = maxf(distance_m, 0.0)
+	line_rate = (distance_m - was_m) / DT
 
 	# Tiring.
 	energy = maxf(energy - (tension * (1.0 + float(_k["SIDE_STRAIN_DRAIN"]) * strain) + float(_k["REST_DRAIN"]) * f_max) * DT, 0.0)
@@ -306,7 +310,7 @@ func _pump(reel: float, rod: float, held: float) -> void:
 func snapshot() -> Dictionary:
 	return {
 		"time_s": time_s, "tension_kg": tension, "line_strength_kg": b_eff,
-		"energy_share": energy / e0, "distance_m": distance_m,
+		"energy_share": energy / e0, "distance_m": distance_m, "line_rate_m_s": line_rate,
 		"fish_state": _state_name(), "in_landing": in_landing,
 		"strain_s": strain_s, "outcome": outcome, "cap_applied": cap_applied,
 		"rod_up": rod_up, "top_s": top_s, "loose_m": loose_m, "spent": energy <= float(_k["SPENT_ENERGY"]) * e0,

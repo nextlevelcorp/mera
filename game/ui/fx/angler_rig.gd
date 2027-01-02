@@ -14,7 +14,7 @@ const SPOOL_TURNS_PER_M := 6.0 ## spool radians per metre of line taken
 
 ## Set by the screen each frame.
 var light := 0.6
-var tension := 0.0             ## tension over line strength
+var tension := 0.0             ## the load in the hands, over what the rod can lift
 var bail_open := false
 var cast_pose := 0.0           ## 0..1: the left hand leaves the handle for the cast
 var charging := false          ## the cast is being drawn back

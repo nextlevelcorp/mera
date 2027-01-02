@@ -399,6 +399,8 @@ The load shown (2027-01-01, `LinePulse`, drawing only): `1 + depth x beat + 0.4 
 
 `FishFlap` (drawing only, seeded): a flip every `lerp(0.075, 0.17, (length_m - 0.15) / 0.65)` s times 0.7 to 1.5, as hard as `(0.55 + 0.45 x n(surface_thrash)) x vigor`, where the vigor falls by 0.05 a second to 0.55. The front half's bend is a spring after the muscle, the tail's a softer one after the front.
 
+Two loads (2027-01-02). `tension_ratio` is the tension over the line's strength and means danger: the bar, the hum, the tremor of the arms, the buzz. `rod_load = max(tension / angler_pull_max, tension_ratio)` is what the rod and the arms carry: the bend, the arms' spring, the grip, the beats of the tail, the creak (from 0.75) and the labouring reel. `line_rate_m_s` is the change of the distance in the last tick of the rules, 0 in the landing; above 0 the drag ticks 25 times a metre (the loop's speed is `clamp(rate x load, 0.3, 2.6)`).
+
 ### 5.7.3 Rare fish (2026-12-12, design fill)
 
 `Almanac.is_rare(species)`: `rarity >= RARE_FROM` (15). Today the brown meagre (17), the common pandora (16) and the shi drum (19). The log hides a rare fish's name until it is caught; nothing else uses `rarity`.
