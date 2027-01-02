@@ -317,7 +317,11 @@ Each interest event is a **committed take** with probability `c`, otherwise a **
 
 **Mouths (2027-01-01, design fill).** Whether the hook fits the mouth (stage 4's `H1`) is settled before the take: an interest event from a fish whose mouth does not go round the hook (chance `1 - H1`, its own random numbers) is a nibble marked `mouth`. So a take can always be hooked, and the fish landed over time stay the same but for the better strike (5.4).
 
-**Beginner's luck (2027-01-01, design fill).** While nothing is in the angler's log, every interest rate is multiplied by `FIRST_FISH_GAIN` (3); not in a link challenge.
+**Beginner's luck (2027-01-01, design fill).** While nothing is in the angler's log, every interest rate is multiplied by `FIRST_FISH_GAIN` (3); not in a link challenge. Until that first fish, also (2027-01-02, design fill):
+- the place's clock gives clear weather instead of the day's (`Profile.clock_at`, `WorldClock.at(..., fair)`); hour and month stay real;
+- a strike at nothing frightens no fish, a take waits at least `FIRST_FISH_STRIKE_S` (3 s) and a strike inside it always holds (`H` with timing 1), and no weed or snag bites;
+- what goes wrong by chance in the fight goes wrong `FIRST_FISH_RISK` (0.2) times as often (`FightSim.lend_luck`: the hook, teeth, the rocks, the lift). A line pulled past its strength breaks as ever, and a fish left without the reel is lost;
+- the fish is never below the place's legal size (`FishingSession._length_cm`), nor are its companions on a sabiki.
 
 **The forecast (`BiteForecast`, 2027-01-01, design fill).** For a bait or lure at a position, in the present conditions: takes a minute = the sum over the species of `rate_interest * c * H1` on a cast of 20 m, at the best of four depths and two retrieve speeds. Level 1, 2 or 3 when a take comes at least every 30, 8 or 2.5 minutes (`BITE_LEVELS_MIN`). Shoals, the follower and the named fish are not in it. After `QUIET_CASTS` (2) casts in a row of at least `QUIET_CAST_S` (15 s) without a take or a follower, the screen points to the tackle box if something in the bag has a higher level.
 

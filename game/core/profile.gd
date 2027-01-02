@@ -13,6 +13,17 @@ static var path := ""
 
 
 ## Loads the save at save_path, or starts a fresh one in memory for "".
+## Nothing is in the log yet.
+static func newcomer() -> bool:
+	return (save.get("log", {}) as Dictionary).is_empty()
+
+
+## The conditions at a spot now (WorldClock). Until the first fish the weather
+## is clear: fog hid the whole sea from who came on a foggy day (2027-01-02).
+static func clock_at(spot: Dictionary) -> Dictionary:
+	return WorldClock.at(Db.database(), Db.constants(), spot, Game.now_utc(), newcomer())
+
+
 static func open(save_path: String) -> void:
 	path = save_path
 	var loaded := SaveFile.load_save(save_path) if save_path != "" else SaveGame.from_data(null)

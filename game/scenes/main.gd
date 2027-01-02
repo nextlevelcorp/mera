@@ -426,7 +426,7 @@ static func release_page(page: String) -> String:
 ## The home shore's sky as it is there now: the hour and the weather
 ## (WorldClock), as the game itself would show it.
 static func sky_now(spot_id: String) -> Dictionary:
-	return WorldClock.at(Db.database(), Db.constants(), Db.record("spot", spot_id), Game.now_utc())
+	return Profile.clock_at(Db.record("spot", spot_id))
 
 
 ## scene: a TitleScene or the TitleWater.
@@ -803,7 +803,7 @@ func _show_shore() -> TitleScene:
 ## and the year; the map and the rest come in once a fish is in the log
 ## (2026-12-12: fewer choices for a newcomer).
 func _show_newcomer_keys() -> void:
-	var newcomer := (Profile.save.get("log", {}) as Dictionary).is_empty()
+	var newcomer := Profile.newcomer()
 	_map_button.visible = not newcomer
 	_almanac.visible = not newcomer
 	_hut.visible = not newcomer
@@ -917,7 +917,7 @@ func _apply_home() -> void:
 	_ink_for_sky()
 	_home_key.text = tr(String(home["name_key"]))
 	var events := CalendarEvents.current(Db.database(), k, home["events"], Time.get_date_dict_from_system())
-	_event_key.visible = not events.is_empty()
+	_event_key.visible = not events.is_empty() and not Profile.newcomer()   # not before they can fish
 	if events.is_empty():
 		return
 	var e: Dictionary = events[0]

@@ -222,7 +222,7 @@ func fight_context(hooked: Dictionary, forced_u: float = -1.0) -> Dictionary:
 		if hooked.has(key):
 			overrides[key] = hooked[key]
 	var ctx := context(hooked["species_id"], overrides)
-	ctx["play"]["fish_length_cm"] = FightController.draw_length_cm(ctx["species"], u)
+	ctx["play"]["fish_length_cm"] = _length_cm(ctx["species"], u)
 	if hooked.has("legend"):
 		var l: Dictionary = hooked["legend"]
 		ctx["legend"] = l
@@ -232,8 +232,21 @@ func fight_context(hooked: Dictionary, forced_u: float = -1.0) -> Dictionary:
 	return ctx
 
 
+## The fish's length; a newcomer's first one is never below the place's legal
+## size, so the fish to be proud of is not one the law sends back.
+func _length_cm(sp: Dictionary, u: float) -> float:
+	var length := FightController.draw_length_cm(sp, u)
+	if not beginner:
+		return length
+	var legal := float(Regulations.rule(db, jurisdiction(), String(sp["id"])).get("min_length_cm", 0.0))
+	return minf(maxf(length, legal), float(sp["length_max_cm"]))
+
+
 func start_fight(fight_ctx: Dictionary) -> FightController:
-	return FightController.new(fight_ctx, k, seed_counter)
+	var fight := FightController.new(fight_ctx, k, seed_counter)
+	if beginner:
+		fight.sim.lend_luck(float(k["FIRST_FISH_RISK"]))
+	return fight
 
 
 ## The landed fish's hook comes out (Unhook, data_model.md 5.7): where the
@@ -363,7 +376,7 @@ func sabiki_extras(fight_ctx: Dictionary) -> Array[Dictionary]:
 	var p := float(k["SABIKI_EXTRA_P"]) * CatchModel.n(float(sp["schooling"]))
 	for i in int(k["SABIKI_HOOKS"]) - 1:
 		if _rng.randf() < p:
-			var length := FightController.draw_length_cm(sp, _rng.randf())
+			var length := _length_cm(sp, _rng.randf())
 			out.append({"species_id": sp["id"], "length_cm": length, "weight_kg": float(sp["lw_a"]) * pow(length, float(sp["lw_b"])) / 1000.0})
 	return out
 
