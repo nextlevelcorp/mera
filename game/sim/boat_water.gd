@@ -199,7 +199,7 @@ static func pull_input(k: Dictionary, fight: FightController, held: bool) -> Dic
 	var pull := minf(float(k["YEAR_PULL"]) * drag / fight.sim.angler_pull_max, 1.0) if held else 0.0
 	var up := float(k["PUMP_UP_S"])
 	var lifting := fmod(fight.sim.time_s, up + float(k["PUMP_DOWN_S"])) < up
-	return {"reel": pull, "rod": pull if lifting else 0.0, "drag_kg": drag, "steer": 0.0}
+	return {"reel": pull, "rod": pull if lifting and fight.sim.flat_s <= 0.0 else 0.0, "drag_kg": drag, "steer": 0.0}
 
 
 ## After a fight: the fish swims off, lost or put back, and the line goes

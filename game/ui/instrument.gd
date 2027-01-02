@@ -20,6 +20,7 @@ var value := 0.0       ## dial: cast power 0..1; reel: speed 0..1; lever: drag 0
 var spin := 0.0        ## reel: crank angle (radians)
 var steer := 0.0       ## well: -1..1 while pressed
 var lifted := 0.0      ## well: 0..1, how high the rod is in its stroke
+var flat := false      ## well: a run has pulled the rod flat, let go
 var pressed := false
 var alert := false     ## dial: a take is on, strike now
 var glyph := ""        ## GLYPH: the sign's name (_draw_glyph)
@@ -182,6 +183,8 @@ func _draw_well() -> void:
 	# The stroke: the rim fills from the bottom as the rod goes up; full, it is time to lower it.
 	if lifted > 0.01:
 		draw_arc(c, r - 5.0, PI * (0.5 - lifted), PI * (0.5 + lifted), 48, UiTheme.APRICOT_EDGE if lifted >= 0.99 else UiTheme.SKY.darkened(0.3), 7.0, true)
+	if flat:
+		draw_arc(c, r - 6.0, 0.0, TAU, 48, Color(UiTheme.CORAL_INK, 0.55 + 0.45 * sin(Time.get_ticks_msec() * 0.018)), 10.0, true)
 	var hub := c + Vector2(steer * r * 0.45, 0.0)
 	draw_circle(hub, r * 0.27, UiTheme.SKY.darkened(0.15) if pressed else UiTheme.SKY)
 	# Steer arrows at the two outer thirds (FightController.steer_from_pad).

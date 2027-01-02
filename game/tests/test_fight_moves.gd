@@ -150,7 +150,7 @@ func test_why_report_explains_the_moves() -> void:
 
 
 func test_the_callout_names_the_move() -> void:
-	var calm := {"in_landing": false, "jumping": false, "diving": false, "shaking": false, "loose_m": 0.0, "top_s": 0.0}
+	var calm := {"in_landing": false, "jumping": false, "diving": false, "shaking": false, "loose_m": 0.0, "top_s": 0.0, "flat_s": 0.0}
 	assert_eq(FishingScreen.move_hint_key(calm), "", "no move, no callout")
 	assert_eq(FishingScreen.move_hint_key({}), "", "no fight, no callout")
 	var d := calm.duplicate()

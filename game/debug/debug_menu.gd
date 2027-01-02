@@ -203,6 +203,10 @@ func _ready() -> void:
 	_add(grid, "jump", func() -> void:
 		_screen.debug_jump()
 		_panel.visible = false)
+	# It runs hard enough to pull the rod flat against a held Pull (2027-01-02).
+	_add(grid, "run", func() -> void:
+		_screen.debug_run()
+		_panel.visible = false)
 	# The outfits of every rig, a grade up each time (Gear, 2026-12-23).
 	_add(grid, "gear", func() -> void:
 		wear(_screen.save, Gear.grade_of(_screen.save, _screen.rig) % Gear.GRADES + 1)
@@ -363,6 +367,7 @@ func _refresh() -> void:
 	_buttons["gear"].text = tr("DBG_GEAR") % Gear.grade_of(_screen.save, _screen.rig)
 	_buttons["land"].text = tr("DBG_LAND")
 	_buttons["jump"].text = tr("DBG_JUMP")
+	_buttons["run"].text = tr("DBG_RUN")
 	_buttons["beside"].text = tr("DBG_BESIDE")
 	var inverted: bool = _screen._motion != null and _screen._motion.invert
 	_buttons["motion"].text = "%s: %s" % [tr("DBG_MOTION"), tr("DBG_INVERTED") if inverted else tr("DBG_NORMAL")]

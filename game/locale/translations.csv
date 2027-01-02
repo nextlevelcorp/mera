@@ -164,6 +164,8 @@ LAND_REEL,Calm: reel it up,Sakin: yukarı sar,Tranquilo: súbelo,Calmo: recolhe-
 LAND_WAIT,Kicking: wait!,Çırpınıyor: bekle!,Colea: ¡espera!,A debater-se: espera!
 WHY_OUT_JUMP,The fish jumped and threw the hook while the rod was pulled hard (hook hold %.0f%%). Ease the rod when it jumps and keep reeling.,"Balık sıçradı ve kamış sert çekilirken kancayı attı (kanca tutma %.0f%%). Sıçrayınca kamışı gevşet, sarmaya devam et.",El pez saltó y soltó el anzuelo con la caña tirando fuerte (sujeción %.0f%%). Afloja la caña cuando salte y sigue recogiendo.,O peixe saltou e soltou o anzol enquanto a cana puxava com força (fixação do anzol %.0f%%). Alivia a cana quando ele salta e continua a recolher.
 FIGHT_PUMP_HINT,"The rod is up: let go, and wind as it comes down","Kamış yukarıda: bırak, inerken sar","La caña está arriba: suelta y recoge mientras baja","A cana está em cima: larga e enrola enquanto desce"
+FIGHT_FLAT_HINT,It pulled the rod flat: let go of Pull!,Kamışı dümdüz çekti: Çek'i bırak!,Te ha bajado la caña: ¡suelta Tirar!,Puxou a cana para baixo: larga Puxar!
+FIGHT_FLAT_TORN,It pulled the rod flat and tore free,Kamışı dümdüz çekip kancadan kurtuldu,Bajó la caña del todo y se soltó,Baixou a cana toda e soltou-se
 FIGHT_LOOSE_HINT,The line is loose: wind it up!,Misina boşaldı: sar!,El sedal está flojo: ¡recoge!,A linha está frouxa: enrola!
 FIGHT_DIVE_HINT,It dives for the bottom! Hold Pull to turn it,Dibe dalıyor! Çevirmek için Çek'i basılı tut,¡Se va al fondo! Mantén Tirar para girarlo,Mergulha para o fundo! Mantém Puxar para o virar
 FIGHT_SHAKE_HINT,"Head shakes! Ease the rod, keep reeling","Kafa sallıyor! Kamışı gevşet, sarmaya devam et","¡Sacude la cabeza! Afloja la caña, sigue recogiendo","Abana a cabeça! Alivia a cana, continua a recolher"
@@ -886,6 +888,7 @@ QUEST_ACCEPT_DEED,I will do it,Yaparım,Lo haré,Eu faço
 QUEST_DEED_DONE,Quest done: %s · +%s,Görev tamam: %s · +%s,Misión cumplida: %s · +%s,Missão cumprida: %s · +%s
 QUEST_SAYS,%s: %s,%s: %s,%s: %s,%s: %s
 DBG_LAND,Land the fish now,Balığı hemen karaya al,Sacar el pez ya,Tirar o peixe já
+DBG_RUN,Make the fish run hard,Balığı sert kaçır,Hacer huir fuerte al pez,Fazer o peixe fugir com força
 DBG_JUMP,Make the fish jump,Balığı zıplat,Hacer saltar al pez,Fazer saltar o peixe
 QUEST_HASAN_CLEAN5_TITLE,A steady hand,Sağlam el,Pulso firme,Mão firme
 QUEST_HASAN_CLEAN5_ASK,"One clean unhook can be luck. Do it five times, each in six seconds or less, on as many trips as you need.","Bir kere temiz çıkarmak şans olabilir. Beş kez yap, her biri altı saniye ya da daha kısa sürsün; kaç avda istersen.","Desanzuelar limpio una vez puede ser suerte. Hazlo cinco veces, cada una en seis segundos o menos, en las salidas que necesites.","Tirar o anzol bem uma vez pode ser sorte. Faz isso cinco vezes, cada uma em seis segundos ou menos, nas saídas que precisares."
