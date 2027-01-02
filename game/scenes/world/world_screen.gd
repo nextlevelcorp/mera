@@ -186,7 +186,7 @@ func apply_conditions() -> void:
 
 ## The conditions at this place by Game's clock (WorldClock).
 func clock_conditions() -> Dictionary:
-	return WorldClock.at(Db.database(), Db.constants(), Db.record("spot", area.spot_id), Game.now_utc())
+	return Profile.clock_at(Db.record("spot", area.spot_id))
 
 
 ## Time moved on (it passes as it does outside, or the player waited): when

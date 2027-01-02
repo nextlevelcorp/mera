@@ -189,6 +189,7 @@ var _pulse := LinePulse.new(0.3)        ## the fish felt on the line
 var _flap := FishFlap.new(0.3, 0.5)     ## and how it beats in the air and at the surface
 var _shake_t := 0.0
 var _steer_hint_shown := false
+var _first_reel_s := 0.0   # how long a newcomer has held the reel on a fish
 var _strike_queued := false
 ## The float on the water (R12), in screen pixels below its resting line:
 ## nibbles bob it, a take pulls it under. A damped spring, view only.
@@ -287,7 +288,7 @@ func _set_rules(save_path: String) -> void:
 		asked = Challenge.conditions_of(challenge)   # fixed: the same water for both anglers
 	if save_enabled and (asked.is_empty() or asked.has("minute")):
 		_clock_driven = true
-		_clock_applied = WorldClock.at(_db, _k, want, Game.now_utc())
+		_clock_applied = Profile.clock_at(want)
 	if not asked.is_empty():
 		conditions = asked
 		if _clock_driven:
@@ -410,9 +411,6 @@ func _step_shoals(delta: float) -> void:
 		_fx.add_ring(hit, 0.3, 1.2, 0.7)
 		_splash(hit, 0.25)
 	# The first trip's hints only (2026-12-12): after the first fish the screen stays quiet.
-	if phase == Phase.READY and first_trip() and not _aim_hint_shown and _time > 1.0 and _toast_s <= 0.0 and not challenge_over():   # never over an outcome
-		_aim_hint_shown = true
-		_toast(tr("FISH_AIM_HINT"), 4.0)
 	if phase == Phase.READY and first_trip() and not _shoal_hint_shown and not _shoals.boils.is_empty() and _time > 6.0 and _toast_s <= 0.0 and not challenge_over():
 		_shoal_hint_shown = true
 		_toast(tr("FISH_SHOAL_HINT"), 5.0)
@@ -966,7 +964,7 @@ func _step_wait(delta: float) -> void:
 	_work_popper(delta, float(input["reel"]) > 0.0)
 	_follow_wake(delta)
 	_ui.follow_view.show_follow(_wait.follow, _ctx["lure"]["id"], String(conditions["slot"]), float(input["reel"]), float(_k["FOLLOW_S"]), delta)
-	if not _reel_hint_shown and _toast_s <= 0.0 and needs_reel_hint(first_trip(), float(_wait_state["depth_m"]), float(_wait_state["water_depth_m"]), _reel_idle_s):
+	if not _reel_hint_shown and (_toast_s <= 0.0 or _toast_s == INF) and needs_reel_hint(first_trip(), float(_wait_state["depth_m"]), float(_wait_state["water_depth_m"]), _reel_idle_s):
 		_reel_hint_shown = true
 		_toast(tr("FISH_FIRST_REEL_HINT"), 4.0)
 	for i in range(_last_event_count, _wait.events.size()):
@@ -1156,7 +1154,8 @@ func _on_wait_event(e: Dictionary) -> void:
 		"strike_empty":
 			_tip_vel += 10.0
 			_fx.add_ring(world, 0.3, 1.4, 0.6)   # the lure jerks: this is what frightens them
-			_toast(tr("FISH_STRIKE_EMPTY"), 2.0)
+			if not _wait.beginner:
+				_toast(tr("FISH_STRIKE_EMPTY"), 2.0)
 
 
 ## The big fish turns over near the lure: a boil no other fish makes. The
@@ -1255,6 +1254,7 @@ func set_fight_input(reel_pressed: bool, reel_y: float, pull_pressed: bool, drag
 func _step_fight(delta: float) -> void:
 	_hud = _controller.advance(delta, current_input())
 	_line_rate = float(_hud["line_rate_m_s"])
+	_first_reel_s += delta if _ui.reel_pressed else 0.0
 	# The line near its limit is felt in the hand: faster, longer pulses.
 	var buzz := FightFeel.step(_buzz_clock, float(_hud["tension_ratio"]), delta, _k)
 	_buzz_clock = float(buzz["clock"])
@@ -1694,7 +1694,7 @@ func _fight_effects(delta: float) -> void:
 	if _hud["in_landing"]:
 		_step_lift(delta)
 		return
-	if state == "run" and not _steer_hint_shown and float(_hud["time_s"]) > 1.0:
+	if state == "run" and not _steer_hint_shown and float(_hud["time_s"]) > 1.0 and standing_hint() == "":   # the reel first
 		_steer_hint_shown = true
 		_toast(tr("FIGHT_STEER_HINT"), 4.0)
 	if state != _last_state:
@@ -2126,6 +2126,7 @@ func _process(delta: float) -> void:
 				_told_s = TOLD_EVERY_S
 				var with := Baiting.best_for(_db, _k, Db.record("species", e["species"]))
 				_toast(tr("NEIGHBOUR_CAUGHT") % [tr(Db.record("species", e["species"])["name_key"]), roundi(float(e["length_m"]) * 100.0)] + ("" if with.is_empty() else ", " + tr(with[0]["name_key"]).get_slice(",", 0)), 3.0)
+	_step_hints()
 	_toast_s = maxf(_toast_s - delta, 0.0)
 	# Nothing but the jump's own call while a fish is in the air.
 	_ui.toast_label.visible = _toast_s > 0.0 and not (phase == Phase.FIGHT and bool(_hud.get("jumping", false)))
@@ -2140,6 +2141,34 @@ func _process(delta: float) -> void:
 	_ui.pull_well.flat = phase == Phase.FIGHT and float(_hud["flat_s"]) > 0.0
 	_ui.refresh_instruments(delta, power_at(_charge_s) if phase == Phase.CHARGE else 0.0, striking, float(_hud.get("rod_up", 0.0)) if phase == Phase.FIGHT else 0.0)
 	_overlay.queue_redraw()
+
+
+## What a newcomer is to do now, until they have done it ("" for nothing):
+## one thing at a time, by day and by night (2027-01-02).
+func standing_hint() -> String:
+	if not first_trip() or not challenge.is_empty():
+		return ""
+	if phase == Phase.READY and int(_session.trip["casts"]) == 0 and _time > 1.0:
+		return "FISH_CAST_HINT"
+	if phase == Phase.WAIT and _wait_state.get("phase", "") == WaitSim.PHASE_FISHING:
+		return "FISH_WAIT_HINT"
+	if phase == Phase.FIGHT and _first_reel_s < FIRST_REEL_S and not _was_landing:
+		return "FIGHT_REEL_HINT"
+	return ""
+
+
+## The first trip's hints: a standing one gives way to anything else said.
+func _step_hints() -> void:
+	var hint := standing_hint()
+	if _toast_s == INF and (hint == "" or _ui.toast_label.text != tr(hint)):
+		_toast_s = 0.0
+	if _toast_s > 0.0:
+		return
+	if hint != "":
+		_toast(tr(hint), INF)
+	elif phase == Phase.READY and first_trip() and not _aim_hint_shown and _time > 1.0 and not challenge_over():   # never over an outcome
+		_aim_hint_shown = true
+		_toast(tr("FISH_AIM_HINT"), 4.0)
 
 
 ## The kind of standing place scene for this position: the debug override,
@@ -2361,7 +2390,7 @@ func leave() -> void:
 func follow_clock() -> void:
 	if not _clock_driven:
 		return
-	var now := WorldClock.at(_db, _k, spot(), Game.now_utc())
+	var now := Profile.clock_at(spot())
 	conditions["hour"] = now["hour"]
 	conditions["minute"] = now["minute"]
 	if phase == Phase.READY and (now["slot"] != _clock_applied.get("slot") or now["hour"] != _clock_applied.get("hour") or Tide.moved(_k, _clock_applied, now) or now.has("tide") != conditions.has("tide")):
@@ -2571,7 +2600,7 @@ func _show_result() -> void:
 	if first_fish_moment(_began_newcomer, _first_fish_shown, outcome):
 		_first_fish_shown = true
 		_ui.result_label.text = tr("FISH_FIRST_EVER")
-		lines.append(tr("FISH_FIRST_EVER_HASAN"))
+		lines.append(tr(Homes.chosen(save, _k)["first_key"]))
 		_ui.result_label.pivot_offset = _ui.result_label.size / 2.0
 		_ui.result_label.scale = Vector2(0.6, 0.6)
 		create_tween().tween_property(_ui.result_label, "scale", Vector2.ONE, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -2727,7 +2756,7 @@ func _update_texts() -> void:
 			var landing: bool = _hud["in_landing"]
 			_ui.drag_slider.visible = not landing
 			_ui.pull_button.visible = not landing
-			var move := move_hint_key(_hud)
+			var move := move_hint_key(_hud) if standing_hint() == "" else ""
 			_ui.move_label.visible = move != ""
 			if move != "":
 				_ui.move_label.text = tr(move)
@@ -2742,6 +2771,7 @@ func _update_texts() -> void:
 
 
 const LOOSE_SAY_M := 0.25     ## line left loose before the reel is asked for
+const FIRST_REEL_S := 2.0     ## held that long, a newcomer has found the reel
 const TOP_SAY_S := 0.7        ## the rod held at the top before it is asked down again
 
 ## The callout for the fish's move in the fight, "" when it makes none: a

@@ -84,11 +84,14 @@ static func slot_at(k: Dictionary, sun_times: Dictionary, minute: float) -> Stri
 ## The conditions at a place at a moment: the slot from the sun, the month and
 ## the wind and the weather of that local date and hour (SessionConditions), with the local
 ## day, hour and minute and the sun's times for the clock and the almanac.
-static func at(db: Dictionary, k: Dictionary, spot: Dictionary, utc_s: float) -> Dictionary:
+## fair: clear weather whatever the day brings, the hour and the month the real ones.
+static func at(db: Dictionary, k: Dictionary, spot: Dictionary, utc_s: float, fair: bool = false) -> Dictionary:
 	var t := _local(db, spot, utc_s)
 	var s := sun(float(spot["lat"]), float(spot["lon"]), int(t["year"]), int(t["month"]), int(t["day"]), float(t["offset_h"]))
 	var minute := fposmod(utc_s + float(t["offset_h"]) * 3600.0, DAY_S) / 60.0
-	var c := SessionConditions.from_clock(t, slot_at(k, s, minute), Weather.climate(db, spot), k)
+	var c := SessionConditions.from_clock(t, slot_at(k, s, minute), {} if fair else Weather.climate(db, spot), k)
+	if fair:
+		c["weather"] = "clear"
 	c["day"] = int(t["day"])
 	c["hour"] = int(t["hour"])
 	c["minute"] = int(t["minute"])

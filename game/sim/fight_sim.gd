@@ -151,6 +151,17 @@ func _init(ctx: Dictionary, k: Dictionary, hook_hold_value: float, seed_value: i
 	_enter(FishState.RUN)
 
 
+## An angler who has never landed a fish has luck in the fight too: what goes
+## wrong by chance (the hook, teeth, the rocks, the lift) goes wrong share
+## times as often. A line pulled past its strength still breaks.
+func lend_luck(share: float) -> void:
+	hook_hold = 1.0 - (1.0 - hook_hold) * share
+	landing_q = 1.0 - (1.0 - landing_q) * share
+	cut_rate *= share
+	dive_cut_p *= share
+	kick_risk_min *= share
+
+
 func is_over() -> bool:
 	return outcome != OUTCOME_NONE
 

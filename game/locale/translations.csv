@@ -155,6 +155,7 @@ SET_RECENTER,Set the current pose as the rest pose,Şu anki duruşu dinlenme dur
 SET_MOTION_HELP,Flick the phone back to strike when a fish touches. Tilt it back to pull in a fight. Small twitches work the lure. The rod on screen follows your tilt.,Balık dokununca telefonu hızla geriye çek: Tak. Savaşta geriye eğ: çekme. Küçük sarsmalar yemi oynatır. Ekrandaki kamış eğimini izler.,Echa el teléfono atrás cuando un pez toque: clavada. Inclínalo atrás en la pelea: tirón. Pequeños movimientos trabajan el señuelo. La caña sigue tu inclinación.,Dá um puxão ao telemóvel para trás para ferrar quando um peixe toca. Inclina-o para trás para puxar na luta. Pequenos toques trabalham a amostra. A cana no ecrã segue a tua inclinação.
 WAIT_HUD,Lure depth %.1f m of %.0f m · retrieve %.1f m/s,Yem derinliği %.1f m / %.0f m · sarım %.1f m/sn,Profundidad del señuelo %.1f m de %.0f m · recogida %.1f m/s,Amostra a %.1f m de %.0f m · recolha %.1f m/s
 DBG_MONTH,Month,Ay,Mes,Mês
+FIGHT_REEL_HINT,Fish on! Hold the reel to bring it in,Balık oltada! Getirmek için makarayı basılı tut,¡Lo tienes! Mantén el carrete para traerlo,Peixe na linha! Segura o carreto para o trazer
 FIGHT_STEER_HINT,"If it runs sideways, slide Pull the other way",Yana koşarsa Çek'i ters yöne kaydır,"Si corre de lado, desliza Tirar hacia el otro lado","Se fugir de lado, desliza Puxar ao contrário"
 FIGHT_JUMP_HINT,"It jumps! Ease the rod, keep reeling","Sıçradı! Kamışı gevşet, sarmaya devam et","¡Salta! Afloja la caña, sigue recogiendo","Salta! Alivia a cana, continua a recolher"
 FEEL_STRIKE_PERFECT,Perfect timing!,Tam zamanında!,¡En el momento justo!,Mesmo a tempo!
@@ -286,6 +287,8 @@ BAG_TITLE,Bag,Çanta,Bolsa,Saco
 BAG_FISH,Fish: %d · worth %s,Balık: %d · değeri %s,Peces: %d · valen %s,Peixe: %d · vale %s
 BAG_TACKLE,Tackle and bait,Takım ve yem,Aparejos y cebo,Material e isco
 BAG_TACKLE_LINE,%s × %d,%s × %d,%s × %d,%s × %d
+FISH_CAST_HINT,"Hold Cast, then let go",At'a basılı tut ve bırak,Mantén Lanzar y suelta,Mantém Lançar e larga
+FISH_WAIT_HINT,Now wait: tap Strike when it turns red,Şimdi bekle: Tak! kırmızıya dönünce bas,Ahora espera: pulsa Clava cuando se ponga rojo,Agora espera: toca em Ferrar quando ficar vermelho
 FISH_AIM_HINT,"Aim with your left thumb on the gauge, then hold Cast","Sol başparmağınla göstergeden nişan al, sonra At'a basılı tut",Apunta con el pulgar izquierdo en el indicador y mantén Lanzar,Aponta com o polegar esquerdo e mantém Lançar
 BAIT_TITLE,Bait the hook: %s,İğneye tak: %s,Ceba el anzuelo: %s,Iscar o anzol: %s
 BAIT_DONE,Baited: %s,Takıldı: %s,Cebado: %s,Iscado: %s
@@ -537,7 +540,7 @@ MONTH_9,September,Eylül,Septiembre,setembro
 MONTH_10,October,Ekim,Octubre,outubro
 MONTH_11,November,Kasım,Noviembre,novembro
 MONTH_12,December,Aralık,Diciembre,dezembro
-FISH_SELF_HOOKED,It hooked itself on the sabiki!,Çapariye kendi takıldı!,¡Se ha clavado solo en la potera!,Ferrou-se sozinho no çapari!
+FISH_SELF_HOOKED,It hooked itself on the sabiki!,Çapariye kendi takıldı!,¡Se ha clavado solo en el sabiki!,Ferrou-se sozinho no sabiki!
 ALMANAC_CLOSED_NOW,closed now: do not keep it,şu an yasak: tutma,veda ahora: no lo guardes,em defeso: não o guardes
 FIGHT_MARK_DRAG,drag,fren,freno,travão
 FIGHT_MARK_BREAK,line breaks,misina kopar,se rompe,a linha parte
@@ -692,6 +695,7 @@ INTRO_GO,To the rail,Korkuluğa,A la barandilla,Ao parapeito
 INTRO_SKIP,Skip,Geç,Saltar,Saltar
 FISH_FIRST_EVER,Your first fish!,İlk balığın!,¡Tu primer pez!,O teu primeiro peixe!
 FISH_FIRST_EVER_HASAN,"Hasan: ""Told you! Now walk the street, everyone will want to see it.""","Hasan: ""Demedim mi! Şimdi sokağa çık, herkes görmek isteyecek.""","Hasán: «¡Te lo dije! Ahora sal a la calle, todos querrán verlo.»","Hasan: ""Eu não disse? Agora vai à rua, toda a gente o vai querer ver."""
+FISH_FIRST_EVER_JOAO,"João: ""Told you! Now walk the street, everyone will want to see it.""","João: ""Demedim mi! Şimdi sokağa çık, herkes görmek isteyecek.""","João: «¡Te lo dije! Ahora sal a la calle, todos querrán verlo.»","João: ""Eu não disse? Agora vai à rua, toda a gente o vai querer ver."""
 LEVEL_CARD,Level %d · %s,Seviye %d · %s,Nivel %d · %s,Nível %d · %s
 LEVEL_XP,%d/%d XP,%d/%d XP,%d/%d XP,%d/%d XP
 LEVEL_UP_BANNER,Level %d!,Seviye %d!,¡Nivel %d!,Nível %d!

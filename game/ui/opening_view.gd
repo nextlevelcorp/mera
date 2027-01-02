@@ -33,6 +33,7 @@ var next := Button.new()
 var _pages: Array = []
 var _page := 0
 var _over := false
+var _shown_ms := 0
 var _dots := Control.new()
 var _move: Tween
 
@@ -88,6 +89,7 @@ func _lay_card() -> void:
 	card.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	card.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	card.offset_bottom = -22.0
+	card.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(card)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 24)
@@ -119,11 +121,7 @@ func _lay_card() -> void:
 	keys.add_child(skip)
 	next.theme_type_variation = UiTheme.PRIMARY
 	next.custom_minimum_size = Vector2(240, 72)
-	next.pressed.connect(func() -> void:
-		if _page == _pages.size() - 1:
-			_end()
-		elif not _over:
-			show_page(_page + 1))
+	next.pressed.connect(_turn)
 	keys.add_child(next)
 
 
@@ -156,6 +154,8 @@ func show_page(i: int) -> void:
 	next.text = _go_word() if i == _pages.size() - 1 else tr("INTRO_NEXT")
 	var shot := _shots()[i]
 	lure.visible = shot.get("shows", "") == "lure"
+	words.custom_minimum_size.x = WORDS_W if lure.visible else WORDS_W + 174.0   # the keys stay where they are
+	_shown_ms = Time.get_ticks_msec()
 	places.visible = shot.get("shows", "") == "places"
 	_dots.queue_redraw()
 	if _move != null:
@@ -174,6 +174,19 @@ func show_page(i: int) -> void:
 			var tile: Control = places.get_child(n)
 			tile.modulate.a = 0.0
 			_move.tween_property(tile, "modulate:a", 1.0, 0.35).set_delay(0.5 + 0.18 * n)
+
+
+func _turn() -> void:
+	if _page == _pages.size() - 1:
+		_end()
+	elif not _over:
+		show_page(_page + 1)
+
+
+## A tap anywhere turns the page too, but not one that came with the last.
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and Time.get_ticks_msec() - _shown_ms > 400:
+		_turn()
 
 
 func _end() -> void:

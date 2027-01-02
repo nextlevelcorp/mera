@@ -1,6 +1,15 @@
 # Changelog
 
 ## Unreleased
+- The first five minutes, played as a newcomer (2027-01-02, owner approved). All of it holds until the first fish is landed; after that the sea is the sea.
+  - **The first look.** The day's fog could hide the sea on the title, in the opening and on the water; the weather is clear until the first fish. The week's news waits too.
+  - **The opening.** The Next key stays in its place from page to page, and a tap anywhere turns the page.
+  - **One thing asked at a time, and it stays until it is done**, by night as well: hold Cast, then let go; now wait, tap Strike when it turns red; fish on, hold the reel. Before, the first line went after four seconds, nothing was said after the cast, and in the fight two lines spoke at once.
+  - **The strike.** A curious tap on Strike no longer frightens the fish, a take waits three seconds, and a strike in time holds. Before, 43 % of the first takes were lost, and some were weed.
+  - **The fight.** Who only holds the reel lands about 84 % of first fish (before 61 %); who does nothing still loses it.
+  - **The fish.** Almost half of first fish were below the legal size: "Your first fish!" stood next to "release it". The first one is now a fish to keep.
+  - In Sesimbra João praises it, not Hasan. Spanish and Portuguese say sabiki where they said a squid jig and a Turkish word.
+  - **Measured** (30 waits, a full cast): the first hook-up at Sesimbra by day in January comes after 67 s (median, before 92), and for a player who keeps tapping Strike after 66 s (before 270).
 - A running fish drags the rod down (2027-01-02, owner approved). On the drag the game sets, most small and middling fish never took a metre of line, so a run changed nothing.
   - **The rule.** A run that pulls harder than about a third of what the rod can lift takes the rod down against a held Pull, in 1.2 s from a very strong fish and slower from a weaker one, and the fish gains that line (up to 1.3 m). Small fish cannot.
   - **Resist or let go.** Once the rod is pulled flat it is no spring any more: who keeps hauling tears the hook out sooner or later. Letting go is safe, and so is a drag that gives line, which gives the drag lever a reason. In a dive the Pull stays the right answer.

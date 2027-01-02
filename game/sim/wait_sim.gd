@@ -89,7 +89,9 @@ var _sign_left := 4.0
 ## Own random numbers too.
 var follow := {}
 ## An angler who has never landed a fish has beginner's luck: fish come
-## FIRST_FISH_GAIN times as often (2027-01-01, design fill).
+## FIRST_FISH_GAIN times as often (2027-01-01, design fill), a strike at nothing
+## frightens none, and one while a fish has it is a good one; the fish holds on
+## for FIRST_FISH_STRIKE_S, and no weed or snag pulls at the line (2027-01-02).
 var beginner := false
 var _wary_until := -1.0   ## no fish comes near until then, after a strike at nothing
 var _rng_f := RandomNumberGenerator.new()
@@ -201,10 +203,10 @@ func step() -> void:
 	# A bottom rig lying still does not snag; dragged in, its sinker can.
 	var still_on_bottom := Presentation.is_bottom(_ctx["lure"]) and not (controlled and _reel > 0.0)
 	var near_bottom := not Presentation.is_float(_ctx["lure"]) and not still_on_bottom and depth_m >= water_depth() - float(_k["SNAG_NEAR_BOTTOM_M"])
-	if _rng.randf() < float(_k["WEED_RATE_PER_S"]) * DT:
+	if _rng.randf() < float(_k["WEED_RATE_PER_S"]) * DT and not beginner:
 		_open_foul("weed")
 		return
-	if near_bottom and _rng.randf() < float(_k["SNAG_RATE_PER_S"]) * DT:
+	if near_bottom and _rng.randf() < float(_k["SNAG_RATE_PER_S"]) * DT and not beginner:
 		_open_foul("snag")
 		return
 	if is_wary():
@@ -405,7 +407,8 @@ func _strike() -> void:
 		# The lure jerks away from nothing: fish near it draw back for a while.
 		if not follow.is_empty():
 			_end_follow("struck")
-		_wary_until = time_s + float(_k["STRIKE_WARY_S"])
+		if not beginner:
+			_wary_until = time_s + float(_k["STRIKE_WARY_S"])
 		_log("strike_empty", {})
 		return
 	if _take.get("kind", "") != "":
@@ -416,7 +419,7 @@ func _strike() -> void:
 	var timing := clampf(1.0 - absf(float(_take["elapsed_s"]) - half) / half, 0.0, 1.0)
 	var id: String = _take["species_id"]
 	var sp := _species_by_id(id)
-	var hk := _hook_in_mouth(sp, timing)
+	var hk := _hook_in_mouth(sp, 1.0 if beginner else timing)
 	# A drifted float's line sags in a belly: the strike reaches the hook less.
 	hk["hook"] = float(hk["hook"]) * FloatDrift.hook_factor(_k, float_drift_m)
 	if _take.has("legend"):   # it takes the whole bait: the strike's timing decides
@@ -503,9 +506,12 @@ func force_foul(kind: String) -> void:
 func _open_take(id: String) -> void:
 	follow = {}
 	var r: Dictionary = _rates[id]
-	_take = {"species_id": id, "window_s": float(r["window_s"]), "elapsed_s": 0.0}
+	var window := float(r["window_s"])
+	if beginner:
+		window = maxf(window, float(_k["FIRST_FISH_STRIKE_S"]))
+	_take = {"species_id": id, "window_s": window, "elapsed_s": 0.0}
 	phase = PHASE_TAKE
-	_log("take", {"species_id": id, "window_s": r["window_s"], "stages": r["stages"]})
+	_log("take", {"species_id": id, "window_s": window, "stages": r["stages"]})
 
 
 func _end_take() -> void:

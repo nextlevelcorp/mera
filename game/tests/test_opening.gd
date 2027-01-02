@@ -76,6 +76,29 @@ func test_the_keys_lead_to_the_rail_once() -> void:
 		_drop(o)
 
 
+func test_the_next_key_stays_where_the_thumb_is() -> void:
+	var o := _opening(Homes.all(Db.constants())[0])
+	var wide: Array[float] = []
+	for i in OpeningView.SHOTS.size():
+		o.show_page(i)
+		wide.append((await room_of(o.card)).x)
+	assert_eq(wide, [wide[0], wide[0], wide[0]] as Array[float], "the card is as wide on every page")
+	_drop(o)
+
+
+func test_a_tap_anywhere_turns_the_page() -> void:
+	var o := _opening(Homes.all(Db.constants())[0])
+	var tap := InputEventMouseButton.new()
+	tap.button_index = MOUSE_BUTTON_LEFT
+	tap.pressed = true
+	o._gui_input(tap)
+	assert_eq(o._page, 0, "not with the tap that opened it")
+	o._shown_ms -= 1000
+	o._gui_input(tap)
+	assert_eq(o._page, 1, "the next page")
+	_drop(o)
+
+
 func test_the_words_fit_in_every_language() -> void:
 	var before := TranslationServer.get_locale()
 	for lang: String in LANGS:

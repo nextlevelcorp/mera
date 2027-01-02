@@ -69,6 +69,7 @@ func test_the_debug_menu_fills_the_day() -> void:
 
 func test_an_undersize_fish_is_still_put_back_as_one() -> void:
 	var screen := _screen()
+	screen.save["log"] = {"istavrit": {"count": 1}}   # a newcomer's first fish is never undersize
 	_land(screen, "colas", 0.0)
 	assert_eq(screen._ui.release_button.text, tr("FISH_RELEASE_SMALL") % 1, "the undersize key")
 	screen._ui.release_button.pressed.emit()
