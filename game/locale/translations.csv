@@ -178,11 +178,14 @@ WHY_OUT_SHAKE,The fish shook its head and threw the hook while the rod was pulle
 NEIGHBOUR_CAUGHT,"Caught beside you: %s, %d cm","Yanındaki tuttu: %s, %d cm","A tu lado sacan: %s, %d cm","Ao teu lado sai: %s, %d cm"
 FISH_SHOAL_HINT,Gulls mark a feeding shoal: cast near them,Martılar beslenen sürüyü gösterir: yakınına at,Las gaviotas marcan un banco: lanza cerca,Gaivotas sobre um cardume: lança perto
 PICTURE_LOST,"Your phone took the picture away, so the game started again. Your catch is safe.","Telefonun görüntüyü kapattığı için oyun yeniden başladı. Avın kayıtlı.","Tu teléfono cerró la imagen y el juego volvió a empezar. Tu captura está guardada.","O teu telemóvel fechou a imagem e o jogo recomeçou. A tua captura está guardada."
-TRIP_SUMMARY,"Last trip: %d casts, %d fish landed","Son sefer: %d atış, %d balık karaya alındı","Última salida: %d lances, %d peces en tierra","Última saída: %d lançamentos, %d peixes capturados"
+TRIP_SUMMARY,Last trip · casts: %d · fish landed: %d,Son sefer · atış: %d · karaya alınan balık: %d,Última salida · lances: %d · peces en tierra: %d,Última saída · lançamentos: %d · peixes capturados: %d
 BAG_SUMMARY,In the bag: %d fish,Çantada: %d balık,En la bolsa: %d peces,No saco: %d peixes
 BAG_SUMMARY_ONE,In the bag: %d fish,Çantada: %d balık,En la bolsa: %d pez,No saco: %d peixe
 WORLD_FISH_HERE,Fish here,Burada balık tut,Pescar aquí,Pescar aqui
 WORLD_WALK_HINT,Walk to a rope ring by the water,Sudaki halat halkasına yürü,Ve a un aro de cuerda junto al agua,Vai até uma argola de corda na água
+WORLD_STEP_SHOW,Show your fish: %s,Balığını göster: %s,Enseña tu pez: %s,Mostra o teu peixe: %s
+WORLD_STEP_BRING,Bring the fish: %s,Balıkları götür: %s,Lleva los peces: %s,Leva os peixes: %s
+WORLD_STEP_SELL,Sell your fish at the fishmonger,Balığını balıkçı dükkânında sat,Vende tus peces en la pescadería,Vende os teus peixes na peixaria
 DBG_NEXT_MARKER,Next fishing spot,Sonraki olta yeri,Siguiente puesto de pesca,Próximo pesqueiro
 DBG_STAGE,Place,Mekân,Lugar,Lugar
 DBG_STAGE_DATA,from data,veriden,de los datos,dos dados
@@ -696,6 +699,7 @@ INTRO_SKIP,Skip,Geç,Saltar,Saltar
 FISH_FIRST_EVER,Your first fish!,İlk balığın!,¡Tu primer pez!,O teu primeiro peixe!
 FISH_FIRST_EVER_HASAN,"Hasan: ""Told you! Now walk the street, everyone will want to see it.""","Hasan: ""Demedim mi! Şimdi sokağa çık, herkes görmek isteyecek.""","Hasán: «¡Te lo dije! Ahora sal a la calle, todos querrán verlo.»","Hasan: ""Eu não disse? Agora vai à rua, toda a gente o vai querer ver."""
 FISH_FIRST_EVER_JOAO,"João: ""Told you! Now walk the street, everyone will want to see it.""","João: ""Demedim mi! Şimdi sokağa çık, herkes görmek isteyecek.""","João: «¡Te lo dije! Ahora sal a la calle, todos querrán verlo.»","João: ""Eu não disse? Agora vai à rua, toda a gente o vai querer ver."""
+FISH_TO_STREET,Show it in the street,Sokakta göster,Enséñalo en la calle,Mostra-o na rua
 LEVEL_CARD,Level %d · %s,Seviye %d · %s,Nivel %d · %s,Nível %d · %s
 LEVEL_XP,%d/%d XP,%d/%d XP,%d/%d XP,%d/%d XP
 LEVEL_UP_BANNER,Level %d!,Seviye %d!,¡Nivel %d!,Nível %d!

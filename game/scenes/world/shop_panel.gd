@@ -26,6 +26,7 @@ var _tabs: HBoxContainer      ## the tackle shop's two counters
 var show_gear := false        ## the rods' counter is open
 var _scroll: ScrollContainer
 var _rows: VBoxContainer
+var _all: Button              ## sells every fish; under the list, so it is always in sight
 var _note: Label
 
 
@@ -58,6 +59,12 @@ func _init() -> void:
 	_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_rows.add_theme_constant_override("separation", 8)
 	_scroll.add_child(_rows)
+	_all = _button(tr("SHOP_SELL_ALL"), 24)
+	_all.theme_type_variation = UiTheme.PRIMARY
+	_all.pressed.connect(func() -> void:
+		var r := Economy.sell_all(Profile.save, Db.shop(), species)
+		_after(tr(Plural.key("SHOP_SOLD", int(r["count"]))) % [int(r["count"]), Plural.text("MONEY_FMT", int(r["money"]))]))
+	box.add_child(_all)
 	_note = _label(20)
 	box.add_child(_note)
 	visible = false
@@ -111,9 +118,11 @@ func _refresh() -> void:
 			c.queue_free()
 	var save := Profile.save
 	_money.text = Plural.text("MONEY_FMT", Economy.money(save))
+	_all.visible = false
 	if kind == "fishmonger":
 		_title.text = tr("SHOP_FISHMONGER")
 		_fill_fishmonger(save)
+		_scroll.custom_minimum_size.y = rows_height(_story.text if _story.visible else "") - (_all.get_combined_minimum_size().y + SEPARATION if _all.visible else 0.0)
 	else:
 		_title.text = tr("SHOP_TACKLE")
 		for gear: bool in [false, true]:
@@ -159,13 +168,7 @@ func _fill_fishmonger(save: Dictionary) -> void:
 				_after())
 			line.add_child(sell)
 		_rows.add_child(line)
-	if sellable > 1:
-		var all := _button(tr("SHOP_SELL_ALL"), 24)
-		all.theme_type_variation = UiTheme.PRIMARY
-		all.pressed.connect(func() -> void:
-			var r := Economy.sell_all(Profile.save, Db.shop(), species)
-			_after(tr(Plural.key("SHOP_SOLD", int(r["count"]))) % [int(r["count"]), Plural.text("MONEY_FMT", int(r["money"]))]))
-		_rows.add_child(all)
+	_all.visible = sellable > 1
 
 
 ## The shop's lures and baits, each with its picture and what it is for, the

@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- The ten minutes after the first fish, played as a newcomer (2027-01-02, owner approved).
+  - **Out to the street.** The first fish's card told the player to walk the street, but its keys were "Cast again" and "Back", and Back led to the title. The card now has the key "Show it in the street", in the place of the photo key, and the first trip from the title ends in the street of the home shore.
+  - **One thing to do there** (`FirstSteps`). The arrow pointed back to the water. On the first day fished it points to one thing at a time, and the line above says it: show your fish to the nearest person who has something to ask; bring them what they asked for; sell the rest at the fishmonger. A person talked to or a shop opened is an answer, and the arrow goes on. Nothing new is saved.
+  - **The sale.** "Sell all" was the last row of the list and was cut off under a seller's story; it now stands under the list, always in sight.
+  - The trip's summary waits until the level card has gone; it lay half under it.
+  - "1 casts" is gone: the last trip's counts stand after their words in all four languages.
 - The first five minutes, played as a newcomer (2027-01-02, owner approved). All of it holds until the first fish is landed; after that the sea is the sea.
   - **The first look.** The day's fog could hide the sea on the title, in the opening and on the water; the weather is clear until the first fish. The week's news waits too.
   - **The opening.** The Next key stays in its place from page to page, and a tap anywhere turns the page.

@@ -622,7 +622,7 @@ func _passage(spot_id: String, position_id: String, conditions: Dictionary, stil
 	add_child(view)
 	var spot: Dictionary = Db.record("spot", spot_id)
 	if conditions.is_empty():
-		conditions = WorldClock.at(Db.database(), Db.constants(), spot, Game.now_utc())
+		conditions = Profile.clock_at(spot)
 	view.show_place(spot, position_id, conditions)
 	if hut:
 		view.show_hut(Profile.save, Profile.level())
@@ -688,6 +688,7 @@ func _open_fishing(request: Dictionary, world: WorldScreen = null, leaving: Cont
 	# experience on the way, and the level-up is paid when it ends.
 	var level_from := Profile.level()
 	var parts_from := Profile.level_parts()
+	var newcomer := Profile.newcomer()
 	screen.finished.connect(func(result: Dictionary) -> void:
 		var last := await _still(get_viewport_rect().size * Vector2(0.5, 0.6))
 		screen.queue_free()
@@ -702,6 +703,11 @@ func _open_fishing(request: Dictionary, world: WorldScreen = null, leaving: Cont
 		_music.play("town")
 		if world != null:
 			world.resume(result, earned, up)
+		elif newcomer and not Profile.newcomer() and String(request["spot_id"]) == String(_home()["spot_id"]) and (request.get("challenge", {}) as Dictionary).is_empty():
+			# The first fish is taken to the street, where everyone wants to see it.
+			_melt(last, 1.0, 0.45)
+			(await _enter_street(String(_home()["area_id"]), null)).resume(result, earned, up)
+			return
 		else:
 			_show_title(true)
 			_note.text = tr("TRIP_SUMMARY") % [int(result["casts"]), (result["catches"] as Array).size()] + "\n" + Plural.text("BAG_SUMMARY", Inventory.fish_count(Profile.save))

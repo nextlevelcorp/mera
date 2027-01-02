@@ -13,6 +13,7 @@ After the founder evaluation (`founder/board.md`, `founder/competitors.md`, `fou
 | Species fight moves (dives, head shakes) and unhooking (grip, the hook's place, fingers, pliers or a cut; a venomous scorpionfish; landing thrash) | Implemented (2026-12-19) | `data_model.md` 5, 5.7.5 |
 | Controlled retrieve and lure depth, shoals and gulls, clock-based conditions | Implemented | `changelog.md` |
 | The fish thrashes in uneven flips; the rod is pumped; the load beats in the rod, the arms and the phone (2027-01-01) | Implemented; whether the strain is felt is for the owner's phone to say | `data_model.md` 5.5, 5.7.2 |
+| The ten minutes after the first fish: out to the street, one thing at a time, the first sale (2027-01-02) | Implemented; the real answer is five newcomers watched in silence | `data_model.md` 5.3 |
 | The first five minutes: one thing asked at a time, a first fish that can be caught (2027-01-02) | Implemented; the real answer is five newcomers watched in silence | `data_model.md` 5.3 |
 | A run drags the rod down: resist, let go or loosen the drag (2027-01-02) | Implemented; whether it is understood without words is to be seen with testers | `data_model.md` 5.5 |
 | The fight is heard at every frame rate; the rod bends by its own power (2027-01-02) | Implemented; loudness on a phone is for the owner to judge | `data_model.md` 5.7.2 |
