@@ -2592,6 +2592,7 @@ func debug_fill_limit(species_id: String) -> void:
 func _show_result() -> void:
 	_ui.release_button.visible = false
 	_ui.photo_button.visible = has_photo()
+	_ui.street_button.visible = false
 	_ui.card_button.visible = String(_result.get("outcome", "")) == FightSim.OUTCOME_LANDED
 	_ui.card_button.text = tr("CARD_SHARE") if _can_share else tr("CARD_SAVE")
 	var outcome: String = _result["outcome"]
@@ -2599,6 +2600,8 @@ func _show_result() -> void:
 	var lines: Array[String] = []
 	if first_fish_moment(_began_newcomer, _first_fish_shown, outcome):
 		_first_fish_shown = true
+		_ui.photo_button.visible = false
+		_ui.street_button.visible = challenge.is_empty() and spot()["id"] == Homes.chosen(save, _k)["spot_id"]
 		_ui.result_label.text = tr("FISH_FIRST_EVER")
 		lines.append(tr(Homes.chosen(save, _k)["first_key"]))
 		_ui.result_label.pivot_offset = _ui.result_label.size / 2.0

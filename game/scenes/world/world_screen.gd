@@ -82,6 +82,7 @@ var _guide: Control      ## arrow to the closest fishing place
 var _guide_label: Label
 var _toast: Label
 var _toast_s := 0.0
+var _level_card: PanelContainer   ## a level just reached; the toast waits behind it
 var _shop: ShopPanel
 var _talk: TalkPanel
 var _bag: BagPanel
@@ -372,6 +373,7 @@ func is_home() -> bool:
 ## up: Profile.apply's result ({from, to, money, items, xp}).
 func resume(result: Dictionary, earned: Array = [], up: Dictionary = {}) -> void:
 	wake()
+	_answered.clear()
 	var text := tr("TRIP_SUMMARY") % [int(result["casts"]), (result["catches"] as Array).size()]
 	for id: String in earned:
 		if id.begins_with("week:"):
@@ -442,6 +444,7 @@ func celebrate_level(up: Dictionary) -> void:
 	var to := int(up["to"])
 	var levels := Db.levels()
 	var banner := PanelContainer.new()
+	_level_card = banner
 	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var col := VBoxContainer.new()
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -566,6 +569,7 @@ func _update_goal_card() -> void:
 	var away := _talk.away()
 	for n: Dictionary in _npcs:
 		_marks[n["id"]] = _talk.mark_of(n["id"])
+	_step = _first_step()
 	_next_goal.text = next_goal_text(Profile.save, spot, away)
 	var g := Mastery.next_goal(Db.goals(), Profile.save, k, spot, away)
 	_goal_bar.visible = not g.is_empty()
@@ -580,6 +584,25 @@ func _update_goal_card() -> void:
 		lines.append(streak)
 	_unlock_label.visible = not lines.is_empty()
 	_unlock_label.text = "\n".join(lines)
+
+
+## What a beginner's first day points to here, or {}.
+func _first_step() -> Dictionary:
+	var people := {}
+	for n: Dictionary in _npcs:
+		if _npc_state[n["id"]]["present"]:
+			people[n["id"]] = _npc_state[n["id"]]["pos"]
+	return FirstSteps.next(Profile.save, _quests, _marks, people, area.shops, _shop.species, Db.shop(), walk.pos, _answered)
+
+
+## The step in words: "Show your fish: Teresa".
+func _step_text() -> String:
+	if _step["step"] == FirstSteps.SELL:
+		return tr("WORLD_STEP_SELL")
+	for n: Dictionary in _npcs:
+		if n["id"] == _step["id"]:
+			return tr("WORLD_STEP_%s" % String(_step["step"]).to_upper()) % tr(n["name_key"])
+	return ""
 
 
 func show_toast(text: String, seconds: float) -> void:
@@ -661,8 +684,13 @@ func act() -> void:
 	var cat := life.cat_near(walk.pos, CAT_REACH_M)
 	if not shop.is_empty():
 		_shop.open(shop["id"])
+		if shop["id"] == "fishmonger":
+			_answered.append(FirstSteps.SELL)
+			_step = {}
 	elif not person.is_empty():
 		_talk.open(person)
+		_answered.append(FirstSteps.SHOW)
+		_step = {}
 	elif cat >= 0:
 		life.stroke(cat)
 		_audio.cue("purr", 0.4)
@@ -752,7 +780,7 @@ func _process(delta: float) -> void:
 		_prompt.text = tr("MAIN_HUT")
 		_action.text = tr("WORLD_ENTER")
 	elif m.is_empty():
-		_prompt.text = tr("WORLD_WALK_HINT")
+		_prompt.text = tr("WORLD_WALK_HINT") if _step.is_empty() else _step_text()
 	else:
 		_prompt.text = tr(_position_name_key(m["position_id"]))
 		_action.text = tr("WORLD_FISH_HERE")
@@ -764,8 +792,10 @@ func _process(delta: float) -> void:
 	if _goal_s <= 0.0:
 		_goal_s = 0.5
 		_update_goal_card()
-	_toast_s = maxf(_toast_s - delta, 0.0)
-	_toast.visible = _toast_s > 0.0
+	var waits := is_instance_valid(_level_card)
+	if not waits:
+		_toast_s = maxf(_toast_s - delta, 0.0)
+	_toast.visible = _toast_s > 0.0 and not waits
 	if is_inside_tree():
 		var seen := _seen_m()
 		_air.set_shader_parameter("view_m", seen.position)
@@ -777,7 +807,7 @@ func _process(delta: float) -> void:
 ## The guide arrow: at the edge of a ring round the player, towards the
 ## closest fishing place, with its distance; hidden at a place or in a panel.
 func _update_guide() -> void:
-	var m := walk.guide_target()
+	var m := walk.guide_target() if _step.is_empty() else _step
 	_guide.visible = not m.is_empty() and not _busy()
 	_guide_label.visible = _guide.visible
 	if not _guide.visible or not is_inside_tree():
@@ -862,6 +892,8 @@ var _stand: Node2D      ## holds _things, sorted by y
 var _top: Node2D
 var _things: Array[StreetThing] = []
 var _far_s := 0.0
+var _step := {}         ## what a first day points to now (FirstSteps.next)
+var _answered: Array[String] = []   ## its steps already answered since the last trip
 var _goal_s := 0.0      ## until the goal card is read again
 var _tiles := {}                     ## kind -> TextureRect
 var _water_mats: Array[ShaderMaterial] = []
