@@ -158,7 +158,7 @@ The colours of water and bed, the foam and the strength of the light beams are d
 `game/data/demo/` holds invented species, spot, angler and tackle records copied from the test fixtures; every record is `design_fill: true` and names use `DEMO_` keys. No external source, no licence to record. Replace with sourced records before 0.1.
 
 ## Generated sound cues (2026-11-13)
-`game/ui/audio/cue_synth.gd` computes the nibble, take and landed cues from formulas at start-up (filtered noise and sine partials, fixed seeds). No external source, no file, no licence. They are generated sound, not recordings of a place.
+`game/ui/audio/cue_synth.gd` computes the nibble, take and landed cues and the ratchet of the drag from formulas at start-up (filtered noise and sine partials, fixed seeds). No external source, no file, no licence. They are generated sound, not recordings of a place.
 Added 2026-11-18 (R13), the same way: `tram_bell`, `ferry_horn`, `gull`, `step`, `step_stone` and the looping `traffic` rumble for the top-down world. Generated, not recorded at the Galata Bridge; the sea and wind beds there reuse the CC0 recordings listed below.
 
 ## Recorded sounds in `game/audio/` (2026-11-13, owner listened and approved on 2026-11-13)
@@ -174,7 +174,7 @@ Converted to mono 22.05 kHz Ogg Vorbis; cuts and loops made with ffmpeg and nump
 | `splash_heavy.ogg` | https://opengameart.org/content/ocean-splash | Thimras | CC0 | mono, normalised |
 | `lure_drop.ogg` | https://opengameart.org/content/object-dropping-into-water-0 | angeloyazar | CC0 | 0.15-0.65 s (first drop), gain raised |
 | `cast_swish.ogg` | https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes | qubodup (own recording of a bamboo stick) | CC0 | 5.1-5.7 s of the montage preview; owner go-ahead 2026-11-14 |
-| `drag_click.ogg` | https://opengameart.org/content/mechanical-sounds (`rattle1.wav`) | BMacZero | CC0 | mono; looped and pitched with line-out speed in the game |
+| `drag_click.ogg` | https://opengameart.org/content/mechanical-sounds (`rattle1.wav`) | BMacZero | CC0 | mono; one-shots only (the bail, a dive) since 2027-01-02, when the looping drag became a generated ratchet |
 | `rod_creak.ogg` | https://opengameart.org/content/tree-creaking | AntumDeluge, cleaned from a recording by Department64 (original page not checked) | CC0 as stated on the page | first 2.5 s |
 | `line_zip.ogg` | https://opengameart.org/content/zipper | AntumDeluge (recording of a jacket zipper) | CC0 | mono |
 | `rain_loop.ogg` | https://opengameart.org/content/amb-rain-loop-1 | Kresiek The Furry (asks to be credited as "XeonFolf" if at all) | CC0 (as shown on the page on 2026-12-23) | 3.0-15.2 s, mono, level raised, 1.2 s crossfade loop |

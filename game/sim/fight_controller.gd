@@ -54,9 +54,12 @@ func hud() -> Dictionary:
 	return {
 		"tension_kg": s["tension_kg"], "line_strength_kg": strength,
 		"tension_ratio": float(s["tension_kg"]) / strength,
+		# What the rod and the arms carry, by what they can lift: a fish far under
+		# the line's limit still bends the rod.
+		"rod_load": maxf(float(s["tension_kg"]) / sim.angler_pull_max, float(s["tension_kg"]) / strength),
 		"strain_ratio": float(s["strain_s"]) / float(_k["STRAIN_LIMIT_S"]),
 		"strain_threshold_ratio": float(_k["STRAIN_SHARE"]),
-		"distance_m": s["distance_m"],
+		"distance_m": s["distance_m"], "line_rate_m_s": s["line_rate_m_s"],
 		"fish_visible": float(s["distance_m"]) <= visible_at_m or s["in_landing"],
 		"in_landing": s["in_landing"],
 		"fish_state": s["fish_state"], "time_s": s["time_s"],

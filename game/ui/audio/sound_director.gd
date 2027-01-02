@@ -7,9 +7,9 @@ extends Node
 ##   waves         single waves at random, more often and louder with chop
 ##   life          crickets, cicadas or birds, by the hour and season (LifeBed)
 ##   gusts         now and then when the wind is 5 m/s or more
-##   reel loop     line coming in: slower with less effort
-##   drag clicker  line going out against the drag: faster and louder with speed
-##   rod creak     tension above 75 % of the line's strength, now and then
+##   reel loop     while the handle turns: faster with effort, labouring under load
+##   drag ratchet  line going out against the drag: a tick for every 4 cm (generated)
+##   rod creak     a load above 75 % of what the rod can lift, now and then
 ##   strain hum    a tight line sings, higher the nearer it is to breaking
 ##   one-shots     cast swish, lure landing, splashes, line zip on a fast run
 ## Visual only in the sense of pillar 4: calm sounds while waiting, the reel
@@ -22,6 +22,7 @@ const CREAK_SHARE := 0.75
 const ZIP_SPEED_M_S := 1.2
 const HUM_FROM := 0.55
 const RAIN_LEVEL := 0.7
+const TICKS_FROM_M_S := 0.05   ## slower than this, line going out is not heard
 
 var _wind: AudioStreamPlayer
 var _rain: AudioStreamPlayer
@@ -53,7 +54,7 @@ func _ready() -> void:
 	_rain = _player(_load("rain_loop", true))
 	_reel = _player(_load("reel_loop", true))
 	_reel.volume_db = -80.0
-	_drag = _player(_load("drag_click", true))
+	_drag = _player(CueSynth.make("ratchet"))
 	_drag.volume_db = -80.0
 	_hum = _player(CueSynth.make("strain"))
 	_hum.volume_db = -80.0
@@ -92,33 +93,34 @@ func slap(volume_db: float) -> void:
 	play("slap_%d" % _rng.randi_range(1, 2), volume_db)
 
 
-## line_rate_m_s: positive while line goes out, negative while it comes in;
-## 0 or fight over silences the reel.
-func set_reel(line_rate_m_s: float, active: bool) -> void:
-	_reel_target_db = -80.0
+## turning: how fast the handle turns, 0..1 of full speed; load: tension over
+## line strength, which makes it labour.
+func set_reel(turning: float, load: float) -> void:
+	_reel_target_db = linear_to_db(0.08 + 0.34 * minf(turning, 1.0)) if turning > 0.04 else -80.0
+	_reel_target_pitch = lerpf(0.7, 1.1, clampf(turning, 0.0, 1.0)) * (1.0 - 0.25 * clampf(load, 0.0, 1.0))
+
+
+## Metres of line a second going out against the drag; 0 or less is silent.
+func set_line_out(m_s: float) -> void:
 	_drag_target_db = -80.0
-	if not active or absf(line_rate_m_s) < 0.02:
+	if m_s < TICKS_FROM_M_S:
 		return
-	if line_rate_m_s > 0.0:
-		# Line going out: the drag clicks, faster as the fish takes line faster.
-		_drag_target_db = linear_to_db(clampf(0.35 + line_rate_m_s * 0.35, 0.3, 1.0))
-		_drag_target_pitch = clampf(0.9 + line_rate_m_s * 0.35, 0.9, 2.0)
-		if line_rate_m_s >= ZIP_SPEED_M_S and _zip_clock <= 0.0:
-			_zip_clock = 2.5
-			play("line_zip", linear_to_db(0.6))
-	else:
-		_reel_target_db = linear_to_db(clampf(0.2 + -line_rate_m_s * 0.25, 0.15, 0.6))
-		_reel_target_pitch = clampf(0.75 + -line_rate_m_s * 0.1, 0.75, 1.0)
+	_drag_target_db = linear_to_db(clampf(0.25 + 0.3 * m_s, 0.25, 0.8))
+	_drag_target_pitch = clampf(m_s, 0.3, 2.6)
+	if m_s >= ZIP_SPEED_M_S and _zip_clock <= 0.0:
+		_zip_clock = 2.5
+		play("line_zip", linear_to_db(0.5))
 
 
-## tension_ratio: tension over line strength. The rod creaks when it is high.
-func set_tension(tension_ratio: float) -> void:
+## tension_ratio: tension over line strength, heard in the line's hum;
+## rod_load: over what the rod can lift, which makes it creak.
+func set_tension(tension_ratio: float, rod_load: float) -> void:
 	var tight := clampf((tension_ratio - HUM_FROM) / (1.0 - HUM_FROM), 0.0, 1.0)
 	_hum_target_db = linear_to_db(0.04 + 0.30 * tight * tight) if tight > 0.0 else -80.0
 	_hum_target_pitch = 0.9 + 0.8 * tight
-	if tension_ratio >= CREAK_SHARE and _creak_clock <= 0.0:
+	if rod_load >= CREAK_SHARE and _creak_clock <= 0.0:
 		_creak_clock = _rng.randf_range(1.6, 3.0)
-		play("rod_creak", linear_to_db(clampf((tension_ratio - 0.5) * 1.6, 0.3, 0.9)))
+		play("rod_creak", linear_to_db(clampf((rod_load - 0.5) * 1.6, 0.3, 0.9)))
 
 
 func play(name_id: String, volume_db: float = 0.0) -> void:
@@ -152,8 +154,9 @@ func _process(delta: float) -> void:
 		_drag.play()
 	elif _drag.volume_db <= -70.0 and _drag.playing:
 		_drag.stop()
-	_hum.volume_db = lerpf(_hum.volume_db, _hum_target_db, k)
-	_hum.pitch_scale = lerpf(_hum.pitch_scale, _hum_target_pitch, k)
+	var quick := minf(delta * 16.0, 1.0)   # the fish's beats are heard in it
+	_hum.volume_db = lerpf(_hum.volume_db, _hum_target_db, quick)
+	_hum.pitch_scale = lerpf(_hum.pitch_scale, _hum_target_pitch, quick)
 	if _hum.volume_db > -60.0 and not _hum.playing:
 		_hum.play()
 	elif _hum.volume_db <= -70.0 and _hum.playing:

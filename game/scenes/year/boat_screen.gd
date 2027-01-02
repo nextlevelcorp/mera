@@ -39,7 +39,6 @@ var _sound: SoundDirector
 var _paused := false
 var _aboard := {}            ## that fish: {left_s, species_id, length_cm}; no key answers meanwhile
 var _shown := {}             ## water.known as the marks were last drawn
-var _last_m := 0.0
 var _was := {}               ## the fight's signs a moment ago, for the splashes
 
 
@@ -305,8 +304,7 @@ func press() -> void:
 		return
 	fight = FightController.new(water.fight_context(hook), Db.constants(), hash([lesson["month"], water.time_s]))
 	view.fight = fight.hud()
-	_last_m = fight.sim.distance_m
-	view.hooked = {"species_id": hook["species_id"], "depth_m": hook["depth_m"], "start_m": _last_m}
+	view.hooked = {"species_id": hook["species_id"], "depth_m": hook["depth_m"], "start_m": fight.sim.distance_m}
 	Input.vibrate_handheld(45)
 	_sound.play("splash", -6.0)
 	_say("LESSON_FIGHT", 0.0)
@@ -357,18 +355,18 @@ func _hear() -> void:
 func _step_fight(delta: float) -> void:
 	view.fight = fight.advance(delta, BoatWater.pull_input(Db.constants(), fight, held))
 	var hud := view.fight
-	var rate := (fight.sim.distance_m - _last_m) / maxf(delta, 0.001)
-	_last_m = fight.sim.distance_m
-	_sound.set_reel(rate, true)
-	_sound.set_tension(hud["tension_ratio"])
+	_sound.set_reel(1.0 if held else 0.0, hud["rod_load"])
+	_sound.set_line_out(hud["line_rate_m_s"])
+	_sound.set_tension(hud["tension_ratio"], hud["rod_load"])
 	if bool(hud["jumping"]) and not bool(_was.get("jumping", false)):
 		_sound.play("splash", -2.0)
 		Input.vibrate_handheld(40)
 	_was = hud
 	if not fight.sim.is_over():
 		return
-	_sound.set_reel(0.0, false)
-	_sound.set_tension(0.0)
+	_sound.set_reel(0.0, 0.0)
+	_sound.set_line_out(0.0)
+	_sound.set_tension(0.0, 0.0)
 	var landed := fight.sim.outcome == FightSim.OUTCOME_LANDED
 	fight = null
 	view.fight = {}

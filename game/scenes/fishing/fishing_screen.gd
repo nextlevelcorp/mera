@@ -169,7 +169,6 @@ var challenge := {}
 var _rival := {}
 var _audio: Dictionary = {}
 var _sound: SoundDirector
-var _last_distance := -1.0
 var _buzz_clock := 0.0     # countdown to the next tension pulse (FightFeel)
 var _moment := ""          # the moment the clock slows for (FightFeel.moment_scale), "" when none
 var _moment_t := 0.0       # real seconds into it
@@ -179,6 +178,7 @@ var word_t := 0.0
 var _stats := FrameStats.new(60.0)
 
 var _was_jumping := false
+var _was_loose := false
 var _was_landing := false
 var _follow_told := {}          ## how often this visit said what a follower wants, by its want
 var _follow_says := ""          ## the callout while a fish follows the lure
@@ -1216,11 +1216,11 @@ func _start_fight(hooked: Dictionary) -> void:
 		_water.fish_world.set_species(String(_fight_ctx["species"]["id"]))
 	_fx = SplashFx.new(_session.seed_counter)
 	_last_state = ""
-	_last_distance = -1.0
 	_ui.reel_pressed = false
 	_ui.pull_pressed = false
 	_ui.steer = 0.0
 	_was_jumping = false
+	_was_loose = false
 	_was_landing = false
 	_was_diving = false
 	_shake_t = 0.0
@@ -1252,13 +1252,7 @@ func set_fight_input(reel_pressed: bool, reel_y: float, pull_pressed: bool, drag
 
 func _step_fight(delta: float) -> void:
 	_hud = _controller.advance(delta, current_input())
-	var d := float(_hud["distance_m"])
-	if delta > 0.0 and _last_distance >= 0.0:
-		_line_rate = (d - _last_distance) / delta
-		if _sound:
-			_sound.set_reel(_line_rate, _hud["outcome"] == "")
-			_sound.set_tension(float(_hud["tension_ratio"]))
-	_last_distance = d
+	_line_rate = float(_hud["line_rate_m_s"])
 	# The line near its limit is felt in the hand: faster, longer pulses.
 	var buzz := FightFeel.step(_buzz_clock, float(_hud["tension_ratio"]), delta, _k)
 	_buzz_clock = float(buzz["clock"])
@@ -1271,7 +1265,8 @@ func _step_fight(delta: float) -> void:
 
 func _finish_fight() -> void:
 	if _sound:
-		_sound.set_reel(0.0, false)
+		_sound.set_line_out(0.0)
+		_sound.set_tension(0.0, 0.0)
 	var outcome: String = _hud["outcome"]
 	if outcome != FightSim.OUTCOME_LANDED:
 		_shoals.scare(_fish_world(), float(_k["SHOAL_FIELD_LOST_SCARE_M"]))   # a fish that gets away takes fright with it
@@ -1612,10 +1607,22 @@ func _fight_effects(delta: float) -> void:
 	var jumping: bool = _hud["jumping"]
 	# The fish's beats on the line: in the rod, the arms and the phone.
 	_pulse.step(delta, state, float(_k["SHAKE_HZ"]) if _hud["shaking"] else 0.0)
-	if _pulse.beat > 0.0 and float(_hud["tension_ratio"]) > 0.15 and not _hud["in_landing"]:
-		var hard := clampf(_pulse.beat * 2.2 * float(_hud["tension_ratio"]), 0.0, 1.0)
+	if _sound:
+		var load := 1.0 if _hud["in_landing"] else _pulse.load
+		_sound.set_line_out(_line_rate * load)
+		_sound.set_tension(float(_hud["tension_ratio"]) * load, float(_hud["rod_load"]) * load)
+	if _pulse.beat > 0.0 and float(_hud["rod_load"]) > 0.15 and not _hud["in_landing"]:
+		var hard := clampf(_pulse.beat * 2.2 * float(_hud["rod_load"]), 0.0, 1.0)
 		_rod.kick(6.0 * hard)
 		Input.vibrate_handheld(int(8.0 + 30.0 * hard))
+	# Loose line drawn tight again comes up with a knock.
+	if float(_hud["loose_m"]) > LOOSE_SAY_M:
+		_was_loose = true
+	elif _was_loose and float(_hud["loose_m"]) <= 0.0:
+		_was_loose = false
+		_rod.kick(6.0)
+		_snd("rod_creak", -10.0)
+		Input.vibrate_handheld(35)
 	# At the surface it beats the water with its tail.
 	_flap.step(delta, state == "thrash" or jumping or _hud["shaking"])
 	for how: float in _flap.take_hits():
@@ -1670,7 +1677,7 @@ func _fight_effects(delta: float) -> void:
 			_fx.add_ring(pos, 0.5, 1.6, 0.5)
 			_rod.kick(4.0)
 			# It tears away: the picture goes with it for a moment.
-			feel.tug((_end_pos / _overlay.size - feel.centre) * 2.5 * clampf(float(_hud["tension_ratio"]) * 1.5, 0.2, 1.0))
+			feel.tug((_end_pos / _overlay.size - feel.centre) * 2.5 * clampf(float(_hud["rod_load"]), 0.2, 1.0))
 		_last_state = state
 	# Running, the line cuts the water.
 	_splash_clock -= delta
@@ -1887,10 +1894,10 @@ func _step_rod_and_line(delta: float) -> void:
 	# leans in from the lower right towards the middle.
 	# On top of it the held wrist gives a little (AnglerRig.wrist_sway).
 	var sway := AnglerRig.wrist_sway(_time)
-	var held := float(_hud.get("tension_ratio", 0.0)) * _pulse.load if phase == Phase.FIGHT and not _landing_now() else 0.0
+	var held := float(_hud.get("rod_load", 0.0)) * _pulse.load if phase == Phase.FIGHT and not _landing_now() else 0.0
 	var lifted := float(_hud.get("rod_up", 0.0)) if phase == Phase.FIGHT else 0.0
 	_rig.strain(delta, held, (_end_pos - _rod.points()[0]).normalized() if held > 0.0 else Vector2.ZERO, lifted)
-	var arms := (_rig.give + AnglerRig.tremor(_time, held)) * size.y / 720.0
+	var arms := (_rig.give + AnglerRig.tremor(_time, float(_hud.get("tension_ratio", 0.0)) if held > 0.0 else 0.0)) * size.y / 720.0
 	var butt := Vector2(size.x * 0.72, size.y * 0.88) + breath + Vector2(sway.x, sway.y) + arms
 	var rest_tip := Vector2(size.x * (0.56 + 0.07 * (_ui.steer if phase == Phase.FIGHT and _ui.pull_pressed else 0.0)), size.y * 0.30)
 	var base := (rest_tip - butt).angle()
@@ -1941,7 +1948,7 @@ func _step_rod_and_line(delta: float) -> void:
 			amount = 0.06
 			fish_pull = 0.4 * clampf(_tip_kick, 0.0, 1.2)
 		Phase.FIGHT:
-			var ratio := clampf(float(_hud.get("tension_ratio", 0.0)), 0.0, 1.3)
+			var ratio := clampf(float(_hud.get("rod_load", 0.0)), 0.0, 1.0)
 			# Out of the water it hangs straight from the tip.
 			amount = ratio if _landing_now() else 0.0
 			fish_pull = 0.0 if _landing_now() else held
@@ -1967,12 +1974,14 @@ func _step_rod_and_line(delta: float) -> void:
 		crank_target = 14.0 * float(_wait_state.get("retrieve_ms", 0.0)) / maxf(float(_ctx["reel"]["retrieve_m_per_s"]), 0.1)
 	_cast_pose = lerpf(_cast_pose, 1.0 if phase in [Phase.CHARGE, Phase.FLIGHT] else 0.0, minf(delta * 6.0, 1.0))
 	_rig.light = float(_env.get("light", 0.6))
-	_rig.tension = clampf(float(_hud.get("tension_ratio", 0.0)), 0.0, 1.2) if phase == Phase.FIGHT else 0.0
+	_rig.tension = clampf(float(_hud.get("rod_load", 0.0)), 0.0, 1.2) if phase == Phase.FIGHT else 0.0
 	_rig.bail_open = phase == Phase.FLIGHT or phase == Phase.CHARGE
 	_rig.cast_pose = _cast_pose
 	_rig.charging = phase == Phase.CHARGE
 	_rig.flying = phase == Phase.FLIGHT
 	_rig.update(delta, crank_target, line_out)
+	if _sound:
+		_sound.set_reel(_rig.crank_speed / 14.0, held)
 	# Line: taut when tension is high, sagging and wind-blown when slack.
 	if not _has_line:
 		_rope = null

@@ -10,6 +10,7 @@ extends RefCounted
 ##   landed  short warm two-note confirmation
 ## World layer (R13), made the same way, so no recording or licence is needed:
 ##   strain      a thin hum of a line near its limit, looped (2026-12-23)
+##   ratchet     the clicker of a slipping drag, 25 ticks a second, looped (2027-01-02)
 ##   tram_bell   two bright strikes of a bell, as a tram warns walkers
 ##   ferry_horn  a long low two-tone horn
 ##   gull        a falling cry
@@ -70,6 +71,21 @@ static func _build(cue: String) -> AudioStreamWAV:
 			hum.loop_mode = AudioStreamWAV.LOOP_FORWARD
 			hum.loop_end = int(2.0 * MIX_RATE)
 			return hum
+		"ratchet":
+			# A spring tongue over the teeth of a spool: each tick a little
+			# different, evenly spaced; the caller sets the speed.
+			var ticks := PackedFloat32Array()
+			ticks.resize(MIX_RATE)
+			for i in 25:
+				var gain := 0.55 + 0.2 * sin(i * 2.4)
+				var tick := _mix(_tick(0.012, 6000.0, gain, 71 + i % 5), _tone([2900.0 + 130.0 * (i % 3), 4700.0], 0.03, 0.35 * gain, 0.0005, 0.012))
+				var at := i * MIX_RATE / 25
+				for j in tick.size():
+					ticks[at + j] += tick[j]
+			var ratchet := _to_wav(ticks)
+			ratchet.loop_mode = AudioStreamWAV.LOOP_FORWARD
+			ratchet.loop_end = MIX_RATE
+			return ratchet
 	return _to_wav(PackedFloat32Array())
 
 
