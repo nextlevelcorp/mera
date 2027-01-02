@@ -125,6 +125,26 @@ func test_the_screen_sounds_the_reel_wherever_it_turns() -> void:
 	_hold(screen, false, true)
 	assert_true(screen._sound._reel_target_db < -70.0, "a rod lifted with the reel still makes no reel sound")
 	assert_true(screen._rig.tension > float(screen._hud["tension_ratio"]), "and the hands feel the rod's load")
+	# The debug menu's hard run pulls the rod flat, and the screen says to let go.
+	# Also with a 13 cm horse mackerel on, which has hardly any breath.
+	var sim := screen._controller.sim
+	sim.hook_hold = 1.0
+	_hold(screen, false, false)
+	assert_true(not screen._ui.pull_well.flat, "nothing to warn of yet")
+	sim.f_max = 0.028
+	sim.e0 = 0.296
+	screen.debug_run()
+	guard = 0
+	while float(screen._hud["flat_s"]) < 0.5 and guard < 300 and screen.phase == FishingScreen.Phase.FIGHT:
+		guard += 1
+		screen.set_fight_input(false, 0.0, true, 0.33)
+		screen._process(1.0 / 60.0)
+	assert_true(screen._ui.pull_well.flat, "the rim of the Pull key warns, and not for a blink only")
+	assert_eq(FishingScreen.move_hint_key(screen._hud), "FIGHT_FLAT_HINT", "and the callout says to let go")
+	screen.set_fight_input(false, 0.0, false, 0.33)
+	for i in 6:
+		screen._process(1.0 / 60.0)
+	assert_true(not screen._ui.pull_well.flat, "let go, the warning is over")
 	screen._sound.free()
 	screen._sound = null
 	screen.free()

@@ -16,6 +16,7 @@ const STIFF_TIP := 140.0
 const DAMPING := 0.22          ## share of critical damping per joint
 const RAISE := 0.45            ## radians towards upright with the rod pulled right back
 const LOWERED := 0.45          ## how far back the rod is when a stroke begins; lower, it points at the fish and no longer bends
+const DRAGGED := -0.35  ## pulled flat by a run: it points at the fish
 const LIFTED := 1.35           ## and at the top of the stroke
 const GIVE := 0.55             ## load to bend: a blank gives early at the tip, late at the butt
 const FADE := 0.3              ## share of the rod's length from which the line's end pulls less

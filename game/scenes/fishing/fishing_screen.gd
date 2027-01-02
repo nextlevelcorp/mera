@@ -179,6 +179,7 @@ var _stats := FrameStats.new(60.0)
 
 var _was_jumping := false
 var _was_loose := false
+var _was_flat := false
 var _was_landing := false
 var _follow_told := {}          ## how often this visit said what a follower wants, by its want
 var _follow_says := ""          ## the callout while a fish follows the lure
@@ -1221,6 +1222,7 @@ func _start_fight(hooked: Dictionary) -> void:
 	_ui.steer = 0.0
 	_was_jumping = false
 	_was_loose = false
+	_was_flat = false
 	_was_landing = false
 	_was_diving = false
 	_shake_t = 0.0
@@ -1408,6 +1410,20 @@ func debug_jump() -> void:
 	if phase == Phase.FIGHT and _controller != null and not _controller.sim.is_over():
 		_controller.sim.jumping = true
 		_controller.sim.jump_left_s = float(_k["JUMP_S"])
+
+
+## Debug menu: the fish on the line, fresh, runs for five seconds hard enough
+## to pull the rod flat and not hard enough to make the drag slip.
+func debug_run() -> void:
+	if phase == Phase.FIGHT and _controller != null and not _controller.sim.is_over():
+		var sim := _controller.sim
+		var strong := 0.9 * minf(sim.angler_pull_max, float(current_input()["drag_kg"]))
+		sim.e0 *= strong / sim.f_max   # the breath that goes with the strength
+		sim.f_max = strong
+		sim.energy = sim.e0
+		sim.fish_state = FightSim.FishState.RUN
+		sim.state_left_s = 5.0
+		sim.diving = false
 
 
 ## Debug menu: the unhooking screen for a species without landing one; the
@@ -1623,6 +1639,15 @@ func _fight_effects(delta: float) -> void:
 		_rod.kick(6.0)
 		_snd("rod_creak", -10.0)
 		Input.vibrate_handheld(35)
+	# A run has pulled the rod flat: a hard stop in the hands.
+	var flat := float(_hud["flat_s"]) > 0.0
+	if flat and not _was_flat:
+		_toast_s = 0.0   # one thing to do at a time
+		_rod.kick(7.0)
+		feel.jolt(0.35)
+		_snd("rod_creak", -4.0)
+		Input.vibrate_handheld(45)
+	_was_flat = flat
 	# At the surface it beats the water with its tail.
 	_flap.step(delta, state == "thrash" or jumping or _hud["shaking"])
 	for how: float in _flap.take_hits():
@@ -1921,7 +1946,9 @@ func _step_rod_and_line(delta: float) -> void:
 	match phase:
 		Phase.FIGHT:
 			# The stroke as the rules have it: down to the fish, and heaved up.
-			back = lerpf(RodSpring.LOWERED, RodSpring.LIFTED, lifted)
+			# Held against a run it is dragged down along the line; let go, it springs again.
+			var resists: bool = _hud["dragged"] and not _landing_now() and float(current_input()["rod"]) > 0.5
+			back = lerpf(RodSpring.DRAGGED if resists else RodSpring.LOWERED, RodSpring.LIFTED, lifted)
 		Phase.READY, Phase.WAIT:
 			# The rod follows the phone's tilt, so the mapping is visible at once.
 			back = 0.8 * float(_motion_state.get("pull", 0.0))
@@ -2110,6 +2137,7 @@ func _process(delta: float) -> void:
 	_update_scene_effects()
 	_update_texts()
 	var striking: bool = phase == Phase.WAIT and _wait_state.get("phase", "") == WaitSim.PHASE_TAKE
+	_ui.pull_well.flat = phase == Phase.FIGHT and float(_hud["flat_s"]) > 0.0
 	_ui.refresh_instruments(delta, power_at(_charge_s) if phase == Phase.CHARGE else 0.0, striking, float(_hud.get("rod_up", 0.0)) if phase == Phase.FIGHT else 0.0)
 	_overlay.queue_redraw()
 
@@ -2718,7 +2746,7 @@ const TOP_SAY_S := 0.7        ## the rod held at the top before it is asked down
 
 ## The callout for the fish's move in the fight, "" when it makes none: a
 ## jump and a head shake ask for the rod eased, a dive for the rod held up.
-## Then the stroke's own: wind up loose line, and lower a rod that is up.
+## Then the stroke's own: let go of a rod pulled flat, wind up loose line, and lower a rod that is up.
 static func move_hint_key(hud: Dictionary) -> String:
 	if hud.is_empty() or bool(hud["in_landing"]):
 		return ""
@@ -2728,6 +2756,8 @@ static func move_hint_key(hud: Dictionary) -> String:
 		return "FIGHT_DIVE_HINT"
 	if hud["shaking"]:
 		return "FIGHT_SHAKE_HINT"
+	if float(hud["flat_s"]) > 0.0:
+		return "FIGHT_FLAT_HINT"
 	if float(hud["loose_m"]) > LOOSE_SAY_M:
 		return "FIGHT_LOOSE_HINT"
 	if float(hud["top_s"]) > TOP_SAY_S and hud["fish_state"] != "run":

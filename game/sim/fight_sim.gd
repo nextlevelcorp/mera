@@ -28,6 +28,11 @@ extends RefCounted
 ## the harder the fish pulls; at the top the arms can lift no further. Let go
 ## and it comes down again, to be wound up on the way: lowered with the reel
 ## still, it leaves loose line, and a loose line neither tires nor holds a fish.
+##
+## Added 2027-01-02 (owner: a running fish should drag the rod down): a run
+## that pulls harder than the arms can hold takes the rod down, and the fish
+## gains that line. Pulled flat the rod is no spring any more: hauling on it
+## tears the hook out, letting go (or a drag that gives line) does not.
 
 const TICK_HZ := 30
 const DT := 1.0 / TICK_HZ
@@ -74,6 +79,9 @@ var side_m := 0.0          ## sideways from the line of the cast, + is right
 var heading := 1.0         ## -1 or 1: which way the fish runs sideways
 var rod_up := 0.0          ## how high the rod is lifted, 0..1 of a stroke
 var top_s := 0.0           ## how long it has been held at the top, where it brings nothing more
+var dragged := false       ## a run is taking the rod down
+var flat_s := 0.0          ## how long a run has held the rod pulled flat against the Pull
+var torn_flat := false
 var loose_m := 0.0         ## line left loose by a rod lowered with the reel still
 var jumping := false
 var jump_left_s := 0.0
@@ -265,11 +273,17 @@ func step(input: Dictionary) -> Dictionary:
 	# the drag setting, the slower it comes.
 	var held := (1.0 - fish_pull / drag) * minf(drag / maxf(demand, 0.001), 1.0) if fish_pull < drag else 0.0
 	distance_m -= reel * tight * retrieve_m_per_s * held * DT
-	_pump(reel, rod, held)
+	_pump(reel, rod, held, minf(fish_pull, drag) / angler_pull_max)
 	if loose_m > 0.0:
 		loose_m = maxf(loose_m - (reel * float(_k["LOOSE_REEL_M_PER_S"]) + (run_speed * effort if fish_state == FishState.RUN else 0.0)) * DT, 0.0)
 	distance_m = maxf(distance_m, 0.0)
 	line_rate = (distance_m - was_m) / DT
+
+	# Flat against a run: nothing springs any more. A slipping drag still gives.
+	flat_s = flat_s + DT if dragged and not diving and rod > 0.5 and rod_up <= 0.02 and fish_pull <= drag else 0.0
+	if flat_s > float(_k["FLAT_GRACE_S"]) and _rng_c.randf() < float(_k["FLAT_HAZARD"]) * (1.0 - hook_hold) * DT:
+		torn_flat = true
+		return _finish(OUTCOME_HOOK_PULLED)
 
 	# Tiring.
 	energy = maxf(energy - (tension * (1.0 + float(_k["SIDE_STRAIN_DRAIN"]) * strain) + float(_k["REST_DRAIN"]) * f_max) * DT, 0.0)
@@ -277,6 +291,7 @@ func step(input: Dictionary) -> Dictionary:
 	if energy <= float(_k["LAND_ENERGY"]) * e0 and distance_m <= float(_k["LAND_DISTANCE_M"]):
 		in_landing = true
 		landing_s = 0.0
+		flat_s = 0.0
 		jumping = false
 		diving = false
 		shaking = false
@@ -293,9 +308,19 @@ func step(input: Dictionary) -> Dictionary:
 	return snapshot()
 
 
-## One tick of the rod's stroke. held: how much of an effort brings line in.
-func _pump(reel: float, rod: float, held: float) -> void:
+## One tick of the rod's stroke. held: how much of an effort brings line in;
+## load: the fish's pull over what the arms can lift.
+func _pump(reel: float, rod: float, held: float, load: float) -> void:
 	var was := rod_up
+	var hold := float(_k["RUN_HOLD_SHARE"])
+	dragged = fish_state == FishState.RUN and load > hold
+	if dragged:
+		# The run takes the rod down, at once if it is let go, and the line with it.
+		top_s = 0.0
+		var down_s := lerpf(float(_k["RUN_DOWN_S"]) * (1.0 - hold) / (load - hold), float(_k["PUMP_DOWN_S"]), 1.0 - minf(rod / maxf(rod_up, 0.01), 1.0))
+		rod_up = maxf(rod_up - DT / down_s, 0.0)
+		distance_m += (was - rod_up) * float(_k["PUMP_M"])
+		return
 	top_s = top_s + DT if rod_up >= 0.99 and rod >= 0.99 else 0.0
 	if rod > rod_up:
 		rod_up = minf(rod_up + (0.35 + 0.65 * held) * DT / float(_k["PUMP_UP_S"]), rod)
@@ -313,7 +338,7 @@ func snapshot() -> Dictionary:
 		"energy_share": energy / e0, "distance_m": distance_m, "line_rate_m_s": line_rate,
 		"fish_state": _state_name(), "in_landing": in_landing,
 		"strain_s": strain_s, "outcome": outcome, "cap_applied": cap_applied,
-		"rod_up": rod_up, "top_s": top_s, "loose_m": loose_m, "spent": energy <= float(_k["SPENT_ENERGY"]) * e0,
+		"rod_up": rod_up, "top_s": top_s, "loose_m": loose_m, "dragged": dragged, "flat_s": flat_s, "torn_flat": torn_flat, "spent": energy <= float(_k["SPENT_ENERGY"]) * e0,
 		"side_m": side_m, "heading": heading, "jumping": jumping, "jump_left_s": jump_left_s,
 		"thrown_on_jump": thrown_on_jump, "lift": lift, "kicking": kicking,
 		"lift_height_m": lift_height_m,
@@ -328,6 +353,8 @@ static func outcome_key(result: String, state: Dictionary) -> String:
 		return "FIGHT_DIVE_CUT"
 	if result == OUTCOME_HOOK_PULLED and bool(state.get("thrown_on_shake", false)):
 		return "FIGHT_SHAKE_THROWN"
+	if result == OUTCOME_HOOK_PULLED and bool(state.get("torn_flat", false)):
+		return "FIGHT_FLAT_TORN"
 	if result == OUTCOME_HOOK_PULLED and bool(state.get("thrown_on_jump", false)):
 		return "FIGHT_JUMP_THROWN"
 	return "FIGHT_%s" % result.to_upper()

@@ -134,11 +134,67 @@ func test_wound_up_on_the_way_down_the_line_stays_tight() -> void:
 
 
 func test_the_screen_asks_for_the_stroke() -> void:
-	var hud := {"in_landing": false, "jumping": false, "diving": false, "shaking": false, "loose_m": 0.0, "top_s": 0.0, "fish_state": "rest"}
+	var hud := {"in_landing": false, "jumping": false, "diving": false, "shaking": false, "loose_m": 0.0, "flat_s": 0.0, "top_s": 0.0, "fish_state": "rest"}
 	assert_eq(FishingScreen.move_hint_key(hud), "", "nothing to say")
 	assert_eq(FishingScreen.move_hint_key(hud.merged({"top_s": 1.0}, true)), "FIGHT_PUMP_HINT", "held up, it asks the rod down")
 	assert_eq(FishingScreen.move_hint_key(hud.merged({"top_s": 1.0, "fish_state": "run"}, true)), "", "not while the fish runs: there the rod turns it")
 	assert_eq(FishingScreen.move_hint_key(hud.merged({"loose_m": 0.5}, true)), "FIGHT_LOOSE_HINT", "loose, it asks for the reel")
+	assert_eq(FishingScreen.move_hint_key(hud.merged({"flat_s": 0.1, "fish_state": "run"}, true)), "FIGHT_FLAT_HINT", "pulled flat, it asks to let go")
+
+
+# ------------------------------------------------------------------ a run drags the rod down
+
+## A fish of length_cm that runs without end, the rod already up.
+func _run(length_cm: float, drag_kg: float, rod: float, seconds: float, seed_value := 1) -> FightSim:
+	var ctx := FightSetup.build(Db.database(), "levrek", "spin", "karakoy_east", 0.5, {"slot": "dawn", "month": 10, "wind_dir": "W", "wind_ms": 3}, {"hook_distance_m": 22.0, "cast_m": 25.0})
+	ctx["play"]["fish_length_cm"] = length_cm
+	var f := FightSim.new(ctx, Db.constants(), 0.75, seed_value)
+	f.rod_up = 1.0
+	for i in int(seconds * 30.0):
+		f.fish_state = FightSim.FishState.RUN
+		f.state_left_s = 9.0
+		f.diving = false
+		f.energy = f.e0
+		f.step({"reel": 0.0, "rod": rod, "drag_kg": drag_kg})
+	return f
+
+
+func test_a_strong_run_drags_the_rod_down_and_takes_the_line() -> void:
+	var f := _run(39.0, 2.0, 1.0, 0.8)
+	assert_true(f.rod_up < 0.9 and f.rod_up > 0.2, "held, the rod gives way slowly (%.2f)" % f.rod_up)
+	assert_near(f.distance_m, 22.0 + (1.0 - f.rod_up) * float(Db.constants()["PUMP_M"]), "the fish has gained that stroke")
+	var let_go := _run(39.0, 2.0, 0.0, 0.8)
+	assert_near(let_go.rod_up, 0.0, "let go, it is down at once")
+	assert_near(let_go.loose_m, 0.0, "the run keeps the line tight")
+	assert_near(_run(18.0, 2.0, 1.0, 0.8).rod_up, 1.0, "a small fish cannot")
+
+
+func test_the_landing_ends_the_tug_of_war() -> void:
+	# A big fish, close in, still pulls the rod flat at the energy a landing begins with.
+	var f := _run(60.0, 3.0, 0.0, 0.0)
+	f.rod_up = 0.0
+	f.flat_s = 0.5
+	f.hook_hold = 1.0
+	f.fish_state = FightSim.FishState.RUN
+	f.state_left_s = 9.0
+	f.diving = false
+	f.energy = 0.149 * f.e0
+	f.distance_m = 1.0
+	f.step({"reel": 0.0, "rod": 1.0, "drag_kg": 3.0})
+	assert_true(f.in_landing, "the landing has begun")
+	assert_near(f.flat_s, 0.0, "nothing asks for the Pull to be let go any more")
+
+
+func test_hauling_on_a_rod_pulled_flat_tears_the_hook_out() -> void:
+	var torn := {"held": 0, "let go": 0, "loose drag": 0}
+	for s in 40:
+		torn["held"] += int(_run(39.0, 2.0, 1.0, 6.0, s + 1).torn_flat)
+		torn["let go"] += int(_run(39.0, 2.0, 0.0, 6.0, s + 1).torn_flat)
+		torn["loose drag"] += int(_run(39.0, 1.0, 1.0, 6.0, s + 1).torn_flat)
+	assert_true(torn["held"] >= 10, "held on, it often tears free (%d of 40)" % torn["held"])
+	assert_eq(torn["let go"], 0, "let go, never")
+	assert_eq(torn["loose drag"], 0, "nor with a drag that gives line")
+	assert_eq(FightSim.outcome_key(FightSim.OUTCOME_HOOK_PULLED, {"torn_flat": true}), "FIGHT_FLAT_TORN", "and the result says why")
 
 
 func test_the_arms_give_to_a_pull_and_come_back() -> void:

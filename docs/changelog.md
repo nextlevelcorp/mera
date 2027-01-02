@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- A running fish drags the rod down (2027-01-02, owner approved). On the drag the game sets, most small and middling fish never took a metre of line, so a run changed nothing.
+  - **The rule.** A run that pulls harder than about a third of what the rod can lift takes the rod down against a held Pull, in 1.2 s from a very strong fish and slower from a weaker one, and the fish gains that line (up to 1.3 m). Small fish cannot.
+  - **Resist or let go.** Once the rod is pulled flat it is no spring any more: who keeps hauling tears the hook out sooner or later. Letting go is safe, and so is a drag that gives line, which gives the drag lever a reason. In a dive the Pull stays the right answer.
+  - **How it shows.** The rod straightens and points at the fish, the rim of the Pull key turns red, one callout says to let go, a knock in the phone; let go, the rod springs again. A hook lost this way is named in the result.
+  - **To see it.** Debug menu, "Make the fish run hard", with a fish on and Pull held.
+  - **Measured** over 30 fights with each of 8 fish: a player who answers the fish lands as many as before (63 to 100 %, before 66 to 100 %), one who answers a second late up to 7 points fewer; holding Pull all the time lands 16 to 60 % (before 13 to 70 %), pumping without looking 26 to 83 % (before 23 to 90 %).
 - The fight is heard, and the rod bends by its own power (2027-01-02, going on with "the rod's movement and the strain must be felt").
   - **The drag and the reel were silent on a smooth phone.** The sound followed the change of the distance from one picture to the next, but the rules run 30 times a second: at 60 pictures a second every other one said "nothing moves", and both sounds sat at -40 dB instead of -3 and -7. The rate now comes from the rules (`line_rate_m_s`) and is the same at 30, 60 and 120.
   - **The drag is a ratchet**: one tick for every 4 cm of line the fish takes, faster with its speed and with the beat of its tail (generated, `CueSynth`). Before, it was a short rattle with gaps, repeated.
